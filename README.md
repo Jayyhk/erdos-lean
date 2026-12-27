@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-375 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 374 `complete`
+381 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 380 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -84,6 +84,7 @@ lake build
 | [150](https://www.erdosproblems.com/150) | `complete` | [problems/150/](problems/150/) | |
 | [152](https://www.erdosproblems.com/152) | `complete` | [problems/152/](problems/152/) | |
 | [154](https://www.erdosproblems.com/154) | `complete` | [problems/154/](problems/154/) | |
+| [157](https://www.erdosproblems.com/157) | `complete` | [problems/157/](problems/157/) | |
 | [164](https://www.erdosproblems.com/164) | `complete` | [problems/164/](problems/164/) | |
 | [171](https://www.erdosproblems.com/171) | `complete` | [problems/171/](problems/171/) | |
 | [175](https://www.erdosproblems.com/175) | `complete` | [problems/175/](problems/175/) | |
@@ -188,6 +189,7 @@ lake build
 | [434](https://www.erdosproblems.com/434) | `complete` | [problems/434/](problems/434/) | |
 | [435](https://www.erdosproblems.com/435) | `complete` | [problems/435/](problems/435/) | |
 | [437](https://www.erdosproblems.com/437) | `complete` | [problems/437/](problems/437/) | |
+| [438](https://www.erdosproblems.com/438) | `complete` | [problems/438/](problems/438/) | |
 | [440](https://www.erdosproblems.com/440) | `complete` | [problems/440/](problems/440/) | |
 | [441](https://www.erdosproblems.com/441) | `complete` | [problems/441/](problems/441/) | |
 | [442](https://www.erdosproblems.com/442) | `complete` | [problems/442/](problems/442/) | |
@@ -221,6 +223,7 @@ lake build
 | [522](https://www.erdosproblems.com/522) | `complete` | [problems/522/](problems/522/) | |
 | [532](https://www.erdosproblems.com/532) | `complete` | [problems/532/](problems/532/) | |
 | [533](https://www.erdosproblems.com/533) | `complete` | [problems/533/](problems/533/) | |
+| [534](https://www.erdosproblems.com/534) | `complete` | [problems/534/](problems/534/) | |
 | [537](https://www.erdosproblems.com/537) | `complete` | [problems/537/](problems/537/) | |
 | [540](https://www.erdosproblems.com/540) | `complete` | [problems/540/](problems/540/) | |
 | [541](https://www.erdosproblems.com/541) | `complete` | [problems/541/](problems/541/) | |
@@ -270,6 +273,7 @@ lake build
 | [729](https://www.erdosproblems.com/729) | `complete` | [problems/729/](problems/729/) | |
 | [737](https://www.erdosproblems.com/737) | `complete` | [problems/737/](problems/737/) | |
 | [741](https://www.erdosproblems.com/741) | `complete` | [problems/741/](problems/741/) | |
+| [745](https://www.erdosproblems.com/745) | `complete` | [problems/745/](problems/745/) | |
 | [748](https://www.erdosproblems.com/748) | `complete` | [problems/748/](problems/748/) | |
 | [750](https://www.erdosproblems.com/750) | `complete` | [problems/750/](problems/750/) | |
 | [751](https://www.erdosproblems.com/751) | `complete` | [problems/751/](problems/751/) | |
@@ -294,6 +298,7 @@ lake build
 | [803](https://www.erdosproblems.com/803) | `complete` | [problems/803/](problems/803/) | |
 | [804](https://www.erdosproblems.com/804) | `complete` | [problems/804/](problems/804/) | |
 | [806](https://www.erdosproblems.com/806) | `complete` | [problems/806/](problems/806/) | |
+| [814](https://www.erdosproblems.com/814) | `complete` | [problems/814/](problems/814/) | |
 | [816](https://www.erdosproblems.com/816) | `complete` | [problems/816/](problems/816/) | |
 | [818](https://www.erdosproblems.com/818) | `complete` | [problems/818/](problems/818/) | |
 | [825](https://www.erdosproblems.com/825) | `complete` | [problems/825/](problems/825/) | |
@@ -302,6 +307,7 @@ lake build
 | [845](https://www.erdosproblems.com/845) | `complete` | [problems/845/](problems/845/) | |
 | [846](https://www.erdosproblems.com/846) | `complete` | [problems/846/](problems/846/) | |
 | [847](https://www.erdosproblems.com/847) | `complete` | [problems/847/](problems/847/) | |
+| [858](https://www.erdosproblems.com/858) | `complete` | [problems/858/](problems/858/) | |
 | [862](https://www.erdosproblems.com/862) | `complete` | [problems/862/](problems/862/) | |
 | [865](https://www.erdosproblems.com/865) | `complete` | [problems/865/](problems/865/) | |
 | [867](https://www.erdosproblems.com/867) | `complete` | [problems/867/](problems/867/) | |
