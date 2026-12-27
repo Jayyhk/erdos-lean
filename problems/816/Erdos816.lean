@@ -8,7 +8,7 @@ namespace Erdos816
 Let $G$ be a graph with $2n+1$ vertices and $n^2+n+1$ edges. Must $G$ contain two vertices of the
 same degree which are joined by a path of length $3$?
 
-The answer is **yes** for $n \geq 2$, by Chen, Liu, Ma and Zeng: `erdos_816` finds two distinct
+The answer is **yes** for $n \geq 2$, by Chen and Ma: `erdos_816` finds two distinct
 vertices of equal degree joined by a path with three edges. The condition $n \geq 2$ is needed: for
 $n = 1$ the triangle has the right order and size but no such path.
 

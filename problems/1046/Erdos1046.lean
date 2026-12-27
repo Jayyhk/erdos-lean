@@ -9,8 +9,9 @@ Let $f\in \mathbb{C}[x]$ be a monic polynomial and
 \[E=\{ z: \lvert f(z)\rvert <1\}.\]
 If $E$ is connected then is $E$ contained in a disc of radius $2$?
 
-The answer is **yes**, by Pommerenke: `erdos_1046` shows that $E$ lies in the open disc of radius
-$2$ centred at the mean $\frac{z_1+\cdots+z_n}{n}$ of the roots of $f$.
+The answer is **yes**, by Pommerenke: `erdos_1046` shows that $E$ lies in an open disc of radius
+$2$. (The proof takes the disc centred at the mean of the roots of $f$; the statement asserts only
+that some such disc exists.)
 
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1046.lean`), with Codex and GPT-5.6
 Sol as formal authors; the 2 modules forming its import closure are flattened here in dependency

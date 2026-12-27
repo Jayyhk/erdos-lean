@@ -10,9 +10,9 @@ at least $n$ many distinct distances. Estimate $g_d(n)$. In particular, does
 \[\lim_{d\to \infty}\frac{g_d(n)}{d^{n-1}}\]
 exist?
 
-By the bounds of Bannai, Bannai and Stanton, $\binom{d+1}{n-1} + 1 \leq g_d(n) \leq
-\binom{d+n-1}{n-1} + 1$, so the limit exists and equals $1/(n-1)!$: `erdos_1089` proves both
-statements for every $n \geq 2$.
+For $n \geq 2$, $\binom{d+1}{n-1} + 1 \leq g_d(n) \leq \binom{d+n-1}{n-1} + 1$, the lower bound due
+to Aletheia and the upper bound to Bannai, Bannai and Stanton, so the limit exists and equals
+$1/(n-1)!$: `erdos_1089` proves both statements for every $n \geq 2$.
 
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1089.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
