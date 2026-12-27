@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-381 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 380 `complete`
+388 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 387 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -85,6 +85,7 @@ lake build
 | [152](https://www.erdosproblems.com/152) | `complete` | [problems/152/](problems/152/) | |
 | [154](https://www.erdosproblems.com/154) | `complete` | [problems/154/](problems/154/) | |
 | [157](https://www.erdosproblems.com/157) | `complete` | [problems/157/](problems/157/) | |
+| [163](https://www.erdosproblems.com/163) | `complete` | [problems/163/](problems/163/) | |
 | [164](https://www.erdosproblems.com/164) | `complete` | [problems/164/](problems/164/) | |
 | [171](https://www.erdosproblems.com/171) | `complete` | [problems/171/](problems/171/) | |
 | [175](https://www.erdosproblems.com/175) | `complete` | [problems/175/](problems/175/) | |
@@ -137,8 +138,10 @@ lake build
 | [280](https://www.erdosproblems.com/280) | `complete` | [problems/280/](problems/280/) | |
 | [281](https://www.erdosproblems.com/281) | `complete` | [problems/281/](problems/281/) | |
 | [283](https://www.erdosproblems.com/283) | `complete` | [problems/283/](problems/283/) | |
+| [284](https://www.erdosproblems.com/284) | `complete` | [problems/284/](problems/284/) | |
 | [285](https://www.erdosproblems.com/285) | `complete` | [problems/285/](problems/285/) | |
 | [290](https://www.erdosproblems.com/290) | `complete` | [problems/290/](problems/290/) | |
+| [292](https://www.erdosproblems.com/292) | `complete` | [problems/292/](problems/292/) | |
 | [296](https://www.erdosproblems.com/296) | `complete` | [problems/296/](problems/296/) | |
 | [298](https://www.erdosproblems.com/298) | `complete` | [problems/298/](problems/298/) | |
 | [299](https://www.erdosproblems.com/299) | `complete` | [problems/299/](problems/299/) | |
@@ -203,6 +206,7 @@ lake build
 | [466](https://www.erdosproblems.com/466) | `complete` | [problems/466/](problems/466/) | |
 | [469](https://www.erdosproblems.com/469) | `complete` | [problems/469/](problems/469/) | |
 | [476](https://www.erdosproblems.com/476) | `complete` | [problems/476/](problems/476/) | |
+| [477](https://www.erdosproblems.com/477) | `complete` | [problems/477/](problems/477/) | |
 | [480](https://www.erdosproblems.com/480) | `complete` | [problems/480/](problems/480/) | |
 | [481](https://www.erdosproblems.com/481) | `complete` | [problems/481/](problems/481/) | |
 | [482](https://www.erdosproblems.com/482) | `complete` | [problems/482/](problems/482/) | |
@@ -289,6 +293,7 @@ lake build
 | [772](https://www.erdosproblems.com/772) | `complete` | [problems/772/](problems/772/) | |
 | [775](https://www.erdosproblems.com/775) | `complete` | [problems/775/](problems/775/) | |
 | [777](https://www.erdosproblems.com/777) | `complete` | [problems/777/](problems/777/) | |
+| [780](https://www.erdosproblems.com/780) | `complete` | [problems/780/](problems/780/) | |
 | [781](https://www.erdosproblems.com/781) | `complete` | [problems/781/](problems/781/) | |
 | [785](https://www.erdosproblems.com/785) | `complete` | [problems/785/](problems/785/) | |
 | [793](https://www.erdosproblems.com/793) | `complete` | [problems/793/](problems/793/) | |
@@ -396,6 +401,7 @@ lake build
 | [1141](https://www.erdosproblems.com/1141) | `complete` | [problems/1141/](problems/1141/) | |
 | [1147](https://www.erdosproblems.com/1147) | `complete` | [problems/1147/](problems/1147/) | |
 | [1148](https://www.erdosproblems.com/1148) | `complete` | [problems/1148/](problems/1148/) | |
+| [1161](https://www.erdosproblems.com/1161) | `complete` | [problems/1161/](problems/1161/) | |
 | [1179](https://www.erdosproblems.com/1179) | `complete` | [problems/1179/](problems/1179/) | |
 | [1180](https://www.erdosproblems.com/1180) | `complete` | [problems/1180/](problems/1180/) | |
 | [1185](https://www.erdosproblems.com/1185) | `complete` | [problems/1185/](problems/1185/) | |
@@ -406,6 +412,7 @@ lake build
 | [1197](https://www.erdosproblems.com/1197) | `complete` | [problems/1197/](problems/1197/) | |
 | [1205](https://www.erdosproblems.com/1205) | `complete` | [problems/1205/](problems/1205/) | |
 | [1213](https://www.erdosproblems.com/1213) | `complete` | [problems/1213/](problems/1213/) | |
+| [1217](https://www.erdosproblems.com/1217) | `complete` | [problems/1217/](problems/1217/) | |
 | [1219](https://www.erdosproblems.com/1219) | `complete` | [problems/1219/](problems/1219/) | |
 
 <!-- TABLE:END -->
