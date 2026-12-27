@@ -2236,6 +2236,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/541#post-2617"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos541.lean"
+- number: "542"
+  proof:
+    path: "problems/542/"
+    theorem: "Erdos542.erdos_542"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos542.lean"
 - number: "548"
   proof:
     path: "problems/548/"
