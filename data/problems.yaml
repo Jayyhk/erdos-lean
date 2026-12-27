@@ -956,6 +956,16 @@
       - "https://gist.github.com/LorenzoLuccioli/d9854d75aa8494921cbb50c465a9b9dd#file-erdos231-lean"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos231.lean"
       - "https://github.com/AxiomMath/erdos-public/blob/main/Erdos/Erdos231/solution.lean"
+- number: "235"
+  proof:
+    path: "problems/235/"
+    theorem: "Erdos235.erdos_235"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos235.lean"
 - number: "237"
   proof:
     path: "problems/237/"
@@ -1340,6 +1350,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/337#post-2142"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos337.lean"
+- number: "341"
+  proof:
+    path: "problems/341/"
+    theorem: "Erdos341.erdos_341"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos341.lean"
 - number: "343"
   proof:
     path: "problems/343/"
@@ -1614,6 +1634,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/419#post-3992"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos419.lean"
+- number: "424"
+  proof:
+    path: "problems/424/"
+    theorem: "Erdos424.erdos_424"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos424.lean"
 - number: "426"
   proof:
     path: "problems/426/"
@@ -1861,6 +1891,16 @@
     mathlib_revision: "8f9d9cff6bd728b17a24e163c9402775d9e6a365"
     sources:
       - "https://www.erdosproblems.com/forum/thread/484#post-5448"
+- number: "486"
+  proof:
+    path: "problems/486/"
+    theorem: "Erdos486.erdos_486"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos486.lean"
 - number: "487"
   proof:
     path: "problems/487/"
@@ -2088,6 +2128,16 @@
     mathlib_revision: "8f9d9cff6bd728b17a24e163c9402775d9e6a365"
     sources:
       - "https://github.com/tadamcz/erdos548/blob/main/Erdos548/Resolutions/Erdos548_192usd_21h.lean"
+- number: "559"
+  proof:
+    path: "problems/559/"
+    theorem: "Erdos559.erdos_559"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos559.lean"
 - number: "571"
   proof:
     path: "problems/571/"
@@ -2328,6 +2378,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/659#post-3156"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos659.lean"
+- number: "664"
+  proof:
+    path: "problems/664/"
+    theorem: "Erdos664.erdos_664"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos664.lean"
 - number: "666"
   proof:
     path: "problems/666/"
@@ -2361,6 +2421,16 @@
       - "https://www.erdosproblems.com/forum/thread/678#post-2855"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos678.lean"
       - "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+- number: "690"
+  proof:
+    path: "problems/690/"
+    theorem: "Erdos690.erdos_690"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos690.lean"
 - number: "692"
   proof:
     path: "problems/692/"
@@ -2409,6 +2479,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/698#post-3276"
       - "https://github.com/Woett/Lean-files/blob/main/ErdosProblem698.lean"
+- number: "702"
+  proof:
+    path: "problems/702/"
+    theorem: "Erdos702.erdos_702"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos702.lean"
 - number: "703"
   proof:
     path: "problems/703/"
@@ -2420,6 +2500,16 @@
     sources:
       - "https://github.com/CollinYuanjieRen/awards/blob/bb7c6ed15ed8c2cf8b7a2be0e9388871cb16d59c/submissions/jsp-000573-cyr/README.md"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos703.lean"
+- number: "705"
+  proof:
+    path: "problems/705/"
+    theorem: "Erdos705.erdos_705"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos705.lean"
 - number: "707"
   proof:
     path: "problems/707/"
@@ -2593,6 +2683,26 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/762#post-4237"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos762.lean"
+- number: "763"
+  proof:
+    path: "problems/763/"
+    theorem: "Erdos763.erdos_763"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos763.lean"
+- number: "764"
+  proof:
+    path: "problems/764/"
+    theorem: "Erdos764.erdos_764"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos764.lean"
 - number: "765"
   proof:
     path: "problems/765/"
@@ -2761,6 +2871,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos825.lean"
+- number: "842"
+  proof:
+    path: "problems/842/"
+    theorem: "Erdos842.erdos_842"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos842.lean"
 - number: "844"
   proof:
     path: "problems/844/"
@@ -2849,6 +2969,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos868.lean"
+- number: "869"
+  proof:
+    path: "problems/869/"
+    theorem: "Erdos869.erdos_869"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos869.lean"
 - number: "871"
   proof:
     path: "problems/871/"
@@ -2984,6 +3114,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos921.lean"
+- number: "922"
+  proof:
+    path: "problems/922/"
+    theorem: "Erdos922.erdos_922"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos922.lean"
 - number: "923"
   proof:
     path: "problems/923/"
@@ -3211,6 +3351,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1008#post-3299"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos1008c.lean"
+- number: "1009"
+  proof:
+    path: "problems/1009/"
+    theorem: "Erdos1009.erdos_1009"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1009.lean"
 - number: "1010"
   proof:
     path: "problems/1010/"
@@ -3310,6 +3460,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1026#post-2094"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos1026.lean"
+- number: "1027"
+  proof:
+    path: "problems/1027/"
+    theorem: "Erdos1027.erdos_1027"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1027.lean"
 - number: "1028"
   proof:
     path: "problems/1028/"
@@ -3569,6 +3729,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1114.lean"
+- number: "1116"
+  proof:
+    path: "problems/1116/"
+    theorem: "Erdos1116.erdos_1116"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1116.lean"
 - number: "1121"
   proof:
     path: "problems/1121/"
