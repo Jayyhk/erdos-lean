@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-352 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 351 `complete`
+355 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 354 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -303,12 +303,14 @@ lake build
 | [905](https://www.erdosproblems.com/905) | `complete` | [problems/905/](problems/905/) | |
 | [907](https://www.erdosproblems.com/907) | `complete` | [problems/907/](problems/907/) | |
 | [914](https://www.erdosproblems.com/914) | `complete` | [problems/914/](problems/914/) | |
+| [915](https://www.erdosproblems.com/915) | `complete` | [problems/915/](problems/915/) | |
 | [921](https://www.erdosproblems.com/921) | `complete` | [problems/921/](problems/921/) | |
 | [923](https://www.erdosproblems.com/923) | `complete` | [problems/923/](problems/923/) | |
 | [926](https://www.erdosproblems.com/926) | `complete` | [problems/926/](problems/926/) | |
 | [927](https://www.erdosproblems.com/927) | `complete` | [problems/927/](problems/927/) | |
 | [937](https://www.erdosproblems.com/937) | `complete` | [problems/937/](problems/937/) | |
 | [947](https://www.erdosproblems.com/947) | `complete` | [problems/947/](problems/947/) | |
+| [948](https://www.erdosproblems.com/948) | `complete` | [problems/948/](problems/948/) | |
 | [958](https://www.erdosproblems.com/958) | `complete` | [problems/958/](problems/958/) | |
 | [964](https://www.erdosproblems.com/964) | `complete` | [problems/964/](problems/964/) | |
 | [965](https://www.erdosproblems.com/965) | `complete` | [problems/965/](problems/965/) | |
@@ -370,6 +372,7 @@ lake build
 | [1148](https://www.erdosproblems.com/1148) | `complete` | [problems/1148/](problems/1148/) | |
 | [1179](https://www.erdosproblems.com/1179) | `complete` | [problems/1179/](problems/1179/) | |
 | [1180](https://www.erdosproblems.com/1180) | `complete` | [problems/1180/](problems/1180/) | |
+| [1185](https://www.erdosproblems.com/1185) | `complete` | [problems/1185/](problems/1185/) | |
 | [1190](https://www.erdosproblems.com/1190) | `complete` | [problems/1190/](problems/1190/) | |
 | [1193](https://www.erdosproblems.com/1193) | `complete` | [problems/1193/](problems/1193/) | |
 | [1195](https://www.erdosproblems.com/1195) | `complete` | [problems/1195/](problems/1195/) | |
