@@ -11,7 +11,7 @@ where $G_k$ is the bipartite graph between $\{y_1,\ldots,y_k\}$ and
 $\{z_1,\ldots,z_{\binom{k}{2}}\}$, with each $z_j$ joined to a unique pair of $y_i$?
 
 The answer is **yes**, by Conlon and Lee, with $c_k = \frac{1}{4k-6}$ due to Janzer: `erdos_1021`
-proves it with that value.
+proves that some $c_k > 0$ works for every $k \geq 3$ (the proof uses Janzer's value).
 
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1021.lean`), with Codex and GPT-5.6
 Sol as formal authors; the 3 modules forming its import closure are flattened here in dependency
