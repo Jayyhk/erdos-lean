@@ -631,6 +631,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/164#post-5760"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.29.0/ErdosProblems/Erdos164.lean"
+- number: "166"
+  proof:
+    path: "problems/166/"
+    theorem: "Erdos166.erdos_166"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos166.lean"
 - number: "171"
   proof:
     path: "problems/171/"
@@ -3403,6 +3413,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos977.lean"
+- number: "986"
+  proof:
+    path: "problems/986/"
+    theorem: "Erdos986.erdos_986"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos986.lean"
 - number: "987"
   proof:
     path: "problems/987/"

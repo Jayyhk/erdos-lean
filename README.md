@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-388 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 387 `complete`
+390 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 389 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -87,6 +87,7 @@ lake build
 | [157](https://www.erdosproblems.com/157) | `complete` | [problems/157/](problems/157/) | |
 | [163](https://www.erdosproblems.com/163) | `complete` | [problems/163/](problems/163/) | |
 | [164](https://www.erdosproblems.com/164) | `complete` | [problems/164/](problems/164/) | |
+| [166](https://www.erdosproblems.com/166) | `complete` | [problems/166/](problems/166/) | |
 | [171](https://www.erdosproblems.com/171) | `complete` | [problems/171/](problems/171/) | |
 | [175](https://www.erdosproblems.com/175) | `complete` | [problems/175/](problems/175/) | |
 | [178](https://www.erdosproblems.com/178) | `complete` | [problems/178/](problems/178/) | |
@@ -346,6 +347,7 @@ lake build
 | [973](https://www.erdosproblems.com/973) | `complete` | [problems/973/](problems/973/) | |
 | [974](https://www.erdosproblems.com/974) | `complete` | [problems/974/](problems/974/) | |
 | [977](https://www.erdosproblems.com/977) | `complete` | [problems/977/](problems/977/) | |
+| [986](https://www.erdosproblems.com/986) | `complete` | [problems/986/](problems/986/) | |
 | [987](https://www.erdosproblems.com/987) | `complete` | [problems/987/](problems/987/) | |
 | [990](https://www.erdosproblems.com/990) | `complete` | [problems/990/](problems/990/) | |
 | [994](https://www.erdosproblems.com/994) | `complete` | [problems/994/](problems/994/) | |
