@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-372 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 371 `complete`
+375 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 374 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -187,6 +187,7 @@ lake build
 | [433](https://www.erdosproblems.com/433) | `complete` | [problems/433/](problems/433/) | |
 | [434](https://www.erdosproblems.com/434) | `complete` | [problems/434/](problems/434/) | |
 | [435](https://www.erdosproblems.com/435) | `complete` | [problems/435/](problems/435/) | |
+| [437](https://www.erdosproblems.com/437) | `complete` | [problems/437/](problems/437/) | |
 | [440](https://www.erdosproblems.com/440) | `complete` | [problems/440/](problems/440/) | |
 | [441](https://www.erdosproblems.com/441) | `complete` | [problems/441/](problems/441/) | |
 | [442](https://www.erdosproblems.com/442) | `complete` | [problems/442/](problems/442/) | |
@@ -251,6 +252,7 @@ lake build
 | [659](https://www.erdosproblems.com/659) | `complete` | [problems/659/](problems/659/) | |
 | [664](https://www.erdosproblems.com/664) | `complete` | [problems/664/](problems/664/) | |
 | [666](https://www.erdosproblems.com/666) | `complete` | [problems/666/](problems/666/) | |
+| [673](https://www.erdosproblems.com/673) | `complete` | [problems/673/](problems/673/) | |
 | [674](https://www.erdosproblems.com/674) | `complete` | [problems/674/](problems/674/) | |
 | [678](https://www.erdosproblems.com/678) | `complete` | [problems/678/](problems/678/) | |
 | [690](https://www.erdosproblems.com/690) | `complete` | [problems/690/](problems/690/) | |
@@ -338,6 +340,7 @@ lake build
 | [994](https://www.erdosproblems.com/994) | `complete` | [problems/994/](problems/994/) | |
 | [997](https://www.erdosproblems.com/997) | `complete` | [problems/997/](problems/997/) | |
 | [1000](https://www.erdosproblems.com/1000) | `complete` | [problems/1000/](problems/1000/) | |
+| [1001](https://www.erdosproblems.com/1001) | `complete` | [problems/1001/](problems/1001/) | |
 | [1007](https://www.erdosproblems.com/1007) | `complete` | [problems/1007/](problems/1007/) | |
 | [1008](https://www.erdosproblems.com/1008) | `complete` | [problems/1008/](problems/1008/) | |
 | [1009](https://www.erdosproblems.com/1009) | `complete` | [problems/1009/](problems/1009/) | |
