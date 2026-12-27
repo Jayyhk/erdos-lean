@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-395 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 394 `complete`
+398 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 397 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -65,6 +65,7 @@ lake build
 | [105](https://www.erdosproblems.com/105) | `complete` | [problems/105/](problems/105/) | |
 | [106](https://www.erdosproblems.com/106) | `complete` | [problems/106/](problems/106/) | |
 | [109](https://www.erdosproblems.com/109) | `complete` | [problems/109/](problems/109/) | |
+| [110](https://www.erdosproblems.com/110) | `complete` | [problems/110/](problems/110/) | |
 | [113](https://www.erdosproblems.com/113) | `complete` | [problems/113/](problems/113/) | |
 | [115](https://www.erdosproblems.com/115) | `complete` | [problems/115/](problems/115/) | |
 | [116](https://www.erdosproblems.com/116) | `complete` | [problems/116/](problems/116/) | |
@@ -215,6 +216,7 @@ lake build
 | [481](https://www.erdosproblems.com/481) | `complete` | [problems/481/](problems/481/) | |
 | [482](https://www.erdosproblems.com/482) | `complete` | [problems/482/](problems/482/) | |
 | [484](https://www.erdosproblems.com/484) | `complete` | [problems/484/](problems/484/) | |
+| [485](https://www.erdosproblems.com/485) | `complete` | [problems/485/](problems/485/) | |
 | [486](https://www.erdosproblems.com/486) | `complete` | [problems/486/](problems/486/) | |
 | [487](https://www.erdosproblems.com/487) | `complete` | [problems/487/](problems/487/) | |
 | [490](https://www.erdosproblems.com/490) | `complete` | [problems/490/](problems/490/) | |
@@ -242,6 +244,7 @@ lake build
 | [571](https://www.erdosproblems.com/571) | `complete` | [problems/571/](problems/571/) | |
 | [581](https://www.erdosproblems.com/581) | `complete` | [problems/581/](problems/581/) | |
 | [582](https://www.erdosproblems.com/582) | `complete` | [problems/582/](problems/582/) | |
+| [586](https://www.erdosproblems.com/586) | `complete` | [problems/586/](problems/586/) | |
 | [590](https://www.erdosproblems.com/590) | `complete` | [problems/590/](problems/590/) | |
 | [594](https://www.erdosproblems.com/594) | `complete` | [problems/594/](problems/594/) | |
 | [608](https://www.erdosproblems.com/608) | `complete` | [problems/608/](problems/608/) | |
