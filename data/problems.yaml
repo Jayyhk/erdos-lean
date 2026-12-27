@@ -19,6 +19,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos2.lean"
+- number: "3"
+  proof:
+    path: "problems/3/"
+    theorem: "Erdos3.erdos_3"
+    state: "complete"
+    last_update: "2026-12-27"
+    lean_toolchain: "leanprover/lean4:v4.34.1"
+    mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+    sources:
+      - "https://github.com/openai/math/tree/main/lean/OAI/Combinatorics/Progressions"
 - number: "6"
   proof:
     path: "problems/6/"
