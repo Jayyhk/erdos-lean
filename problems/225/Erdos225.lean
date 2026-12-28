@@ -19,10 +19,11 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos225.lean`), wit
 Sol as formal authors; the 3 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_225` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos228/Bernstein.lean` -/
 
-section
 /-!
 # Bernstein bounds for complex polynomials and finite Fourier sums
 
@@ -34,63 +35,6 @@ principle, and Gauss--Lucas.
 -/
 
 namespace Erdos228.Bernstein
-
-open scoped BigOperators
-
-/-- The purely imaginary frequency corresponding to the character
-`x ↦ exp (k x i)`. -/
-def frequency (k : ℕ) : ℂ := (k : ℂ) * Complex.I
-
-/-- The `r`-th formal derivative of a finite Fourier sum.  At `r = 0` this is
-the original sum; increasing `r` multiplies the `k`-th coefficient by `k i`.
--/
-noncomputable def fourierDerivative (r : ℕ) (s : Finset ℕ) (a : ℕ → ℂ) (x : ℝ) : ℂ :=
-  ∑ k ∈ s, a k * frequency k ^ r *
-    Complex.exp (((k : ℂ) * (x : ℂ)) * Complex.I)
-
-@[simp]
-theorem fourierDerivative_zero (s : Finset ℕ) (a : ℕ → ℂ) (x : ℝ) :
-    fourierDerivative 0 s a x =
-      ∑ k ∈ s, a k * Complex.exp (((k : ℂ) * (x : ℂ)) * Complex.I) := by
-  simp [fourierDerivative]
-
-theorem hasDerivAt_fourierDerivative (r : ℕ) (s : Finset ℕ) (a : ℕ → ℂ) (x : ℝ) :
-    HasDerivAt (fun y : ℝ ↦ fourierDerivative r s a y)
-      (fourierDerivative (r + 1) s a x) x := by
-  classical
-  simp only [fourierDerivative]
-  refine HasDerivAt.fun_sum fun k hk ↦ ?_
-  have hlin : HasDerivAt
-      (fun y : ℝ ↦ ((k : ℂ) * (y : ℂ)) * Complex.I)
-      (frequency k) x := by
-    simpa [frequency, mul_assoc] using
-      ((((hasDerivAt_id x).ofReal_comp).const_mul (k : ℂ)).mul_const Complex.I)
-  simpa [frequency, pow_succ, mul_assoc, mul_comm, mul_left_comm] using
-    (((Complex.hasDerivAt_exp _).comp x hlin).const_mul (a k * frequency k ^ r))
-
-theorem deriv_fourierDerivative (r : ℕ) (s : Finset ℕ) (a : ℕ → ℂ) (x : ℝ) :
-    deriv (fun y : ℝ ↦ fourierDerivative r s a y) x =
-      fourierDerivative (r + 1) s a x :=
-  (hasDerivAt_fourierDerivative r s a x).deriv
-
-/-- Iterating the analytic derivative agrees with the explicitly defined
-formal Fourier derivative. -/
-theorem iter_deriv_fourierDerivative (q r : ℕ) (s : Finset ℕ) (a : ℕ → ℂ) :
-    deriv^[q] (fun y : ℝ ↦ fourierDerivative r s a y) =
-      fun y : ℝ ↦ fourierDerivative (r + q) s a y := by
-  induction q with
-  | zero => simp
-  | succ q ih =>
-      rw [Function.iterate_succ_apply', ih]
-      funext x
-      simpa [Nat.add_assoc] using deriv_fourierDerivative (r + q) s a x
-
-/-- In particular, the `r`-fold derivative of the original finite Fourier
-sum is `fourierDerivative r`. -/
-theorem iter_deriv_fourierSum (r : ℕ) (s : Finset ℕ) (a : ℕ → ℂ) :
-    deriv^[r] (fun y : ℝ ↦ fourierDerivative 0 s a y) =
-      fun y : ℝ ↦ fourierDerivative r s a y := by
-  simpa using iter_deriv_fourierDerivative r 0 s a
 
 /-! ### Maximum-modulus preparation for the sharp Bernstein inequality -/
 
@@ -269,135 +213,14 @@ theorem norm_derivative_eval_le_degree_mul_circleSup {p : Polynomial ℂ} {n : �
 
 /-! ### Iteration for derivatives of `p (exp (i x))` -/
 
-/-- The Euler derivative `z p'(z)`.  Under the substitution `z = exp (i x)`,
-ordinary differentiation in `x` is multiplication of this operator by `i`.
--/
-noncomputable def eulerDerivative (p : Polynomial ℂ) : Polynomial ℂ :=
-  Polynomial.X * p.derivative
-
-@[simp]
-theorem eval_eulerDerivative (p : Polynomial ℂ) (z : ℂ) :
-    (eulerDerivative p).eval z = z * p.derivative.eval z := by
-  simp [eulerDerivative]
-
-/-- The Euler derivative does not increase polynomial degree. -/
-theorem natDegree_eulerDerivative_le (p : Polynomial ℂ) :
-    (eulerDerivative p).natDegree ≤ p.natDegree := by
-  by_cases hp : p.natDegree = 0
-  · simp [eulerDerivative, Polynomial.derivative_of_natDegree_zero hp, hp]
-  have hd := Polynomial.natDegree_derivative_le p
-  calc
-    (eulerDerivative p).natDegree ≤
-        Polynomial.X.natDegree + p.derivative.natDegree := by
-      exact Polynomial.natDegree_mul_le
-    _ ≤ 1 + (p.natDegree - 1) := by
-      simp only [Polynomial.natDegree_X]
-      exact Nat.add_le_add_left hd 1
-    _ = p.natDegree := by omega
-
-/-- Every iterate of the Euler derivative has degree at most that of the
-starting polynomial. -/
-theorem natDegree_iterate_eulerDerivative_le (r : ℕ) (p : Polynomial ℂ) :
-    (eulerDerivative^[r] p).natDegree ≤ p.natDegree := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-      rw [Function.iterate_succ_apply']
-      exact (natDegree_eulerDerivative_le _).trans ih
-
-/-- Iterated sharp Bernstein inequality for the Euler derivative.  This is
-the precise uniform estimate used after composing a polynomial with the unit
-circle parametrization. -/
-theorem norm_iterate_eulerDerivative_eval_le_pow_mul_circleSup
-    {p : Polynomial ℂ} {n : ℕ} (hdeg : p.natDegree ≤ n) {M : ℝ}
-    (hM : ∀ w : ℂ, ‖w‖ = 1 → ‖p.eval w‖ ≤ M)
-    (r : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖(eulerDerivative^[r] p).eval z‖ ≤ (n : ℝ) ^ r * M := by
-  induction r generalizing z with
-  | zero => simpa using hM z hz
-  | succ r ih =>
-      let q := eulerDerivative^[r] p
-      have hqdeg : q.natDegree ≤ n :=
-        (natDegree_iterate_eulerDerivative_le r p).trans hdeg
-      have hqM : ∀ w : ℂ, ‖w‖ = 1 → ‖q.eval w‖ ≤ (n : ℝ) ^ r * M := by
-        intro w hw
-        exact ih hw
-      have hderiv :=
-        norm_derivative_eval_le_degree_mul_circleSup hqdeg hqM hz
-      rw [Function.iterate_succ_apply']
-      calc
-        ‖(eulerDerivative q).eval z‖ = ‖q.derivative.eval z‖ := by
-          rw [eval_eulerDerivative, norm_mul, hz, one_mul]
-        _ ≤ (n : ℝ) * ((n : ℝ) ^ r * M) := hderiv
-        _ = (n : ℝ) ^ (r + 1) * M := by rw [pow_succ]; ring
-
-/-- Coefficient form of the derivative bound: the norm of an iterated
-derivative is at most the weighted `ℓ1` norm of its coefficients. -/
-theorem norm_fourierDerivative_le_weighted (r : ℕ) (s : Finset ℕ)
-    (a : ℕ → ℂ) (x : ℝ) :
-    ‖fourierDerivative r s a x‖ ≤ ∑ k ∈ s, ‖a k‖ * (k : ℝ) ^ r := by
-  classical
-  calc
-    ‖fourierDerivative r s a x‖ ≤
-        ∑ k ∈ s, ‖a k * frequency k ^ r *
-          Complex.exp (((k : ℂ) * (x : ℂ)) * Complex.I)‖ := by
-      exact norm_sum_le _ _
-    _ = ∑ k ∈ s, ‖a k‖ * (k : ℝ) ^ r := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [norm_mul, norm_mul, norm_pow]
-      have hexp :
-          ‖Complex.exp (((k : ℂ) * (x : ℂ)) * Complex.I)‖ = 1 := by
-        rw [show (((k : ℂ) * (x : ℂ)) * Complex.I) =
-            ((((k : ℝ) * x : ℝ) : ℂ) * Complex.I) by norm_num]
-        exact Complex.norm_exp_ofReal_mul_I ((k : ℝ) * x)
-      simp [frequency, hexp]
-
-/-- If every occurring frequency is at most `N`, the weighted coefficient
-bound is at most `N^r` times the coefficient `ℓ1` norm. -/
-theorem norm_fourierDerivative_le_degree (r N : ℕ) (s : Finset ℕ)
-    (a : ℕ → ℂ) (hs : ∀ k ∈ s, k ≤ N) (x : ℝ) :
-    ‖fourierDerivative r s a x‖ ≤
-      (N : ℝ) ^ r * ∑ k ∈ s, ‖a k‖ := by
-  refine (norm_fourierDerivative_le_weighted r s a x).trans ?_
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro k hk
-  have hk0 : (0 : ℝ) ≤ (k : ℝ) := by positivity
-  have hkN : (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast hs k hk
-  simpa [mul_comm] using
-    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hk0 hkN r) (norm_nonneg (a k)))
-
-/-- The specialization to coefficients of norm at most one. -/
-theorem norm_fourierDerivative_le_card_mul_degree (r N : ℕ) (s : Finset ℕ)
-    (a : ℕ → ℂ) (hs : ∀ k ∈ s, k ≤ N) (ha : ∀ k ∈ s, ‖a k‖ ≤ 1)
-    (x : ℝ) :
-    ‖fourierDerivative r s a x‖ ≤ s.card * (N : ℝ) ^ r := by
-  calc
-    ‖fourierDerivative r s a x‖ ≤
-        (N : ℝ) ^ r * ∑ k ∈ s, ‖a k‖ :=
-      norm_fourierDerivative_le_degree r N s a hs x
-    _ ≤ (N : ℝ) ^ r * ∑ _k ∈ s, (1 : ℝ) := by
-      exact mul_le_mul_of_nonneg_left
-        (Finset.sum_le_sum fun k hk ↦ ha k hk) (by positivity)
-    _ = s.card * (N : ℝ) ^ r := by
-      simp [mul_comm]
-
 end Erdos228.Bernstein
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1215/Reciprocal.lean` -/
-
-section
-open scoped _root_.Polynomial
 
 noncomputable section
 
 namespace Erdos1215
 
-open _root_.Complex Metric _root_.Set
-open _root_.Filter
 open _root_.Polynomial
 
 /-- Conjugate reciprocal with respect to an ambient degree `N`. -/
@@ -418,37 +241,6 @@ lemma norm_conjReflect_eval_of_norm_eq_one (p : ℂ[X]) {z : ℂ} (hz : ‖z‖ 
   have hn := congrArg norm h
   simpa [conjReflect, norm_mul, norm_pow, hz] using hn
 
-/-- The conjugate reciprocal is no larger than the original polynomial on the closed unit disk,
-provided that the original polynomial has no zero there.  This is the finite Blaschke-product
-estimate, proved here directly by the maximum-modulus principle. -/
-lemma norm_conjReflect_eval_le (p : ℂ[X])
-    (hp : ∀ z : ℂ, ‖z‖ ≤ 1 → p.eval z ≠ 0) {z : ℂ} (hz : ‖z‖ ≤ 1) :
-    ‖(conjReflect p.natDegree p).eval z‖ ≤ ‖p.eval z‖ := by
-  let q := conjReflect p.natDegree p
-  let f : ℂ → ℂ := fun w ↦ q.eval w / p.eval w
-  have hdiff : DifferentiableOn ℂ f (closedBall 0 1) := by
-    intro w hw
-    have hw' : ‖w‖ ≤ 1 := by simpa [mem_closedBall, dist_eq_norm] using hw
-    exact (q.differentiableAt.div p.differentiableAt (hp w hw')).differentiableWithinAt
-  have hf : DiffContOnCl ℂ f (ball 0 1) := hdiff.diffContOnCl_ball subset_rfl
-  have hboundary : ∀ w ∈ frontier (ball (0 : ℂ) 1), ‖f w‖ ≤ 1 := by
-    intro w hw
-    have hw' : ‖w‖ = 1 := by
-      exact mem_sphere_zero_iff_norm.mp (frontier_ball_subset_sphere hw)
-    have hpw : p.eval w ≠ 0 := hp w hw'.le
-    rw [show f w = q.eval w / p.eval w by rfl, norm_div]
-    rw [show ‖q.eval w‖ = ‖p.eval w‖ by
-      simpa [q] using norm_conjReflect_eval_of_norm_eq_one p hw']
-    exact (div_self (norm_ne_zero_iff.mpr hpw)).le
-  have hzcl : z ∈ closure (ball (0 : ℂ) 1) := by
-    rw [closure_ball 0 one_ne_zero]
-    simpa [mem_closedBall, dist_eq_norm] using hz
-  have hratio : ‖f z‖ ≤ 1 :=
-    norm_le_of_forall_mem_frontier_norm_le isBounded_ball hf hboundary hzcl
-  have hpz : 0 < ‖p.eval z‖ := norm_pos_iff.mpr (hp z hz)
-  rw [show f z = q.eval z / p.eval z by rfl, norm_div] at hratio
-  exact (div_le_one hpz).mp (by simpa [q] using hratio)
-
 @[simp] lemma conjReflect_conjReflect (N : ℕ) (p : ℂ[X]) :
     conjReflect N (conjReflect N p) = p := by
   ext i
@@ -466,219 +258,10 @@ lemma conjReflect_sub (N : ℕ) (p q : ℂ[X]) :
     conjReflect N (p - q) = conjReflect N p - conjReflect N q := by
   simp [conjReflect]
 
-lemma natDegree_conjReflect (p : ℂ[X]) (hp0 : p.eval 0 = 1) :
-    (conjReflect p.natDegree p).natDegree = p.natDegree := by
-  have hpcoeff : p.coeff 0 ≠ 0 := by
-    rw [coeff_zero_eq_eval_zero, hp0]
-    exact one_ne_zero
-  have hmapdeg : (p.map (starRingEnd ℂ)).natDegree = p.natDegree :=
-    natDegree_map_eq_of_injective (starRingEnd ℂ).injective p
-  have htrail : (p.map (starRingEnd ℂ)).natTrailingDegree = 0 := by
-    rw [natTrailingDegree_eq_zero]
-    exact Or.inr (by simpa [coeff_map] using hpcoeff)
-  rw [conjReflect, ← hmapdeg]
-  change (p.map (starRingEnd ℂ)).reverse.natDegree = _
-  rw [reverse_natDegree, htrail, Nat.sub_zero, hmapdeg]
-
-/-- Mac Lane's reciprocal perturbation `p - X^(n-deg p) p⁺`. -/
-def macLanePolynomial (p : ℂ[X]) (n : ℕ) : ℂ[X] :=
-  p - X ^ (n - p.natDegree) * conjReflect p.natDegree p
-
-lemma macLanePolynomial_natDegree (p : ℂ[X]) (hp0 : p.eval 0 = 1) {n : ℕ}
-    (hn : p.natDegree < n) : (macLanePolynomial p n).natDegree = n := by
-  let q := conjReflect p.natDegree p
-  have hqdeg : q.natDegree = p.natDegree := by
-    simpa [q] using natDegree_conjReflect p hp0
-  have hq0 : q ≠ 0 := by
-    intro hq
-    have hp : p = 0 := by
-      rw [← conjReflect_conjReflect p.natDegree p, show conjReflect p.natDegree p = 0 by
-        simpa [q] using hq]
-      simp [conjReflect]
-    rw [hp] at hp0
-    simp at hp0
-  have htermdeg : (X ^ (n - p.natDegree) * q).natDegree = n := by
-    rw [natDegree_X_pow_mul (n - p.natDegree) hq0, hqdeg, Nat.add_sub_of_le hn.le]
-  have hlt : p.natDegree < (X ^ (n - p.natDegree) * q).natDegree := by
-    rw [htermdeg]
-    exact hn
-  rw [macLanePolynomial]
-  change (p - X ^ (n - p.natDegree) * q).natDegree = n
-  rw [natDegree_sub_eq_right_of_natDegree_lt hlt, htermdeg]
-
-lemma macLanePolynomial_eval_zero (p : ℂ[X]) (hp0 : p.eval 0 = 1) {n : ℕ}
-    (hn : p.natDegree < n) : (macLanePolynomial p n).eval 0 = 1 := by
-  have hk : n - p.natDegree ≠ 0 := Nat.ne_of_gt (Nat.sub_pos_iff_lt.mpr hn)
-  simp [macLanePolynomial, hp0, hk]
-
-@[simp] lemma conjReflect_one (N : ℕ) : conjReflect N (1 : ℂ[X]) = X ^ N := by
-  simp [conjReflect]
-
-@[simp] lemma conjReflect_X_pow (N : ℕ) : conjReflect N (X ^ N : ℂ[X]) = 1 := by
-  simp [conjReflect, reflect_monomial, revAt_le]
-
-lemma conjReflect_macLanePolynomial (p : ℂ[X]) (hp0 : p.eval 0 = 1) {n : ℕ}
-    (hn : p.natDegree < n) :
-    conjReflect n (macLanePolynomial p n) = -macLanePolynomial p n := by
-  let m := p.natDegree
-  let k := n - m
-  let q := conjReflect m p
-  have hmk : m + k = n := Nat.add_sub_of_le hn.le
-  have hkm : k + m = n := by simpa [Nat.add_comm] using hmk
-  have hqdeg : q.natDegree = m := by
-    simpa [q, m] using natDegree_conjReflect p hp0
-  have hstarP : conjReflect n p = q * X ^ k := by
-    rw [← hmk]
-    simpa [q, m] using conjReflect_mul m k p 1 le_rfl (by simp)
-  have hstarTerm : conjReflect n (X ^ k * q) = p := by
-    rw [← hkm]
-    simpa [q] using conjReflect_mul k m (X ^ k) q (by simp) hqdeg.le
-  rw [macLanePolynomial]
-  change conjReflect n (p - X ^ k * q) = -(p - X ^ k * q)
-  rw [conjReflect_sub, hstarP, hstarTerm]
-  ring
-
-lemma macLanePolynomial_no_root_in_unitBall (p : ℂ[X])
-    (hp : ∀ z : ℂ, ‖z‖ ≤ 1 → p.eval z ≠ 0) {n : ℕ} (hn : p.natDegree < n)
-    {z : ℂ} (hz : ‖z‖ < 1) : ¬(macLanePolynomial p n).IsRoot z := by
-  intro hroot
-  let q := conjReflect p.natDegree p
-  let k := n - p.natDegree
-  have hk : k ≠ 0 := Nat.ne_of_gt (Nat.sub_pos_iff_lt.mpr hn)
-  have heq : p.eval z = z ^ k * q.eval z := by
-    rw [IsRoot, macLanePolynomial, eval_sub, eval_mul, eval_pow, eval_X, sub_eq_zero] at hroot
-    simpa [q, k] using hroot
-  have hqle : ‖q.eval z‖ ≤ ‖p.eval z‖ := by
-    simpa [q] using norm_conjReflect_eval_le p hp hz.le
-  have hpz : 0 < ‖p.eval z‖ := norm_pos_iff.mpr (hp z hz.le)
-  have hzpow : ‖z‖ ^ k < 1 := pow_lt_one₀ (norm_nonneg z) hz hk
-  have hfalse : ‖p.eval z‖ < ‖p.eval z‖ := calc
-    ‖p.eval z‖ = ‖z‖ ^ k * ‖q.eval z‖ := by rw [heq, norm_mul, norm_pow]
-    _ ≤ ‖z‖ ^ k * ‖p.eval z‖ :=
-      mul_le_mul_of_nonneg_left hqle (pow_nonneg (norm_nonneg z) k)
-    _ < 1 * ‖p.eval z‖ := mul_lt_mul_of_pos_right hzpow hpz
-    _ = ‖p.eval z‖ := one_mul _
-  exact (lt_irrefl _ hfalse)
-
-lemma isRoot_conj_inv_of_conjReflect_eq_neg {P : ℂ[X]} {N : ℕ}
-    (hdeg : P.natDegree ≤ N) (hself : conjReflect N P = -P) {z : ℂ}
-    (hz0 : z ≠ 0) (hz : P.IsRoot z) : P.IsRoot (star z)⁻¹ := by
-  have hstarz0 : star z ≠ 0 := (map_ne_zero (starRingEnd ℂ)).mpr hz0
-  let : Invertible (star z) := invertibleOfNonzero hstarz0
-  have hmapzero : (P.map (starRingEnd ℂ)).eval (star z) = 0 := by
-    simpa using congrArg (starRingEnd ℂ) hz.eq_zero
-  have hreflect : (conjReflect N P).eval (star z)⁻¹ = 0 := by
-    have hiff := eval₂_reflect_eq_zero_iff (RingHom.id ℂ) (star z) N
-      (P.map (starRingEnd ℂ)) (natDegree_map_le.trans hdeg)
-    rw [invOf_eq_inv] at hiff
-    exact hiff.mpr hmapzero
-  rw [hself, eval_neg, neg_eq_zero] at hreflect
-  exact hreflect
-
-lemma macLanePolynomial_roots_on_unitCircle (p : ℂ[X]) (hp0 : p.eval 0 = 1)
-    (hp : ∀ z : ℂ, ‖z‖ ≤ 1 → p.eval z ≠ 0) {n : ℕ} (hn : p.natDegree < n)
-    {z : ℂ} (hz : (macLanePolynomial p n).IsRoot z) : ‖z‖ = 1 := by
-  have hnotin : ¬ ‖z‖ < 1 := fun hlt ↦
-    macLanePolynomial_no_root_in_unitBall p hp hn hlt hz
-  have hge : 1 ≤ ‖z‖ := le_of_not_gt hnotin
-  apply le_antisymm ?_ hge
-  by_contra hnotle
-  have hout : 1 < ‖z‖ := lt_of_not_ge hnotle
-  have hz0 : z ≠ 0 := by
-    exact norm_ne_zero_iff.mp (ne_of_gt (zero_lt_one.trans hout))
-  have hreflect : (macLanePolynomial p n).IsRoot (star z)⁻¹ :=
-    isRoot_conj_inv_of_conjReflect_eq_neg (macLanePolynomial_natDegree p hp0 hn).le
-      (conjReflect_macLanePolynomial p hp0 hn) hz0 hz
-  have hin : ‖(star z)⁻¹‖ < 1 := by
-    rw [norm_inv, norm_star]
-    exact inv_lt_one_of_one_lt₀ hout
-  exact macLanePolynomial_no_root_in_unitBall p hp hn hin hreflect
-
-/-- Checked form of Mac Lane's reciprocal-polynomial step.  Once `p` is normalized, zero-free on
-the closed unit disk, and larger than `5/2` on a compact subset `K` of the open disk, every
-sufficiently large target degree is obtained by a normalized polynomial whose roots all lie on the
-unit circle and whose norm is larger than `2` on `K`. -/
-theorem exists_macLanePolynomial_for_all_large_degrees (p : ℂ[X]) (K : Set ℂ)
-    (hp0 : p.eval 0 = 1)
-    (hp : ∀ z : ℂ, ‖z‖ ≤ 1 → p.eval z ≠ 0)
-    (hK : IsCompact K) (hKdisk : ∀ z ∈ K, ‖z‖ < 1)
-    (hplarge : ∀ z ∈ K, (5 : ℝ) / 2 < ‖p.eval z‖) :
-    ∃ N : ℕ, ∀ n ≥ N, ∃ P : ℂ[X],
-      P.natDegree = n ∧ P.eval 0 = 1 ∧
-      (∀ z : ℂ, P.IsRoot z → ‖z‖ = 1) ∧
-      ∀ z ∈ K, 2 < ‖P.eval z‖ := by
-  rcases K.eq_empty_or_nonempty with hKempty | hKne
-  · refine ⟨p.natDegree + 1, fun n hn ↦ ⟨macLanePolynomial p n, ?_, ?_, ?_, ?_⟩⟩
-    · exact macLanePolynomial_natDegree p hp0 (by omega)
-    · exact macLanePolynomial_eval_zero p hp0 (by omega)
-    · intro z hz
-      exact macLanePolynomial_roots_on_unitCircle p hp0 hp (by omega) hz
-    · intro z hz
-      simp [hKempty] at hz
-  · let q := conjReflect p.natDegree p
-    obtain ⟨a, haK, haMax⟩ := hK.exists_isMaxOn hKne continuous_norm.continuousOn
-    let r := ‖a‖
-    have hr0 : 0 ≤ r := norm_nonneg a
-    have hr1 : r < 1 := hKdisk a haK
-    have hnorm_le : ∀ z ∈ K, ‖z‖ ≤ r := by
-      intro z hz
-      exact haMax hz
-    obtain ⟨b, hbK, hbMax⟩ := hK.exists_isMaxOn hKne
-      (q.differentiable.continuous.norm.continuousOn)
-    let B := ‖q.eval b‖
-    have hq_le : ∀ z ∈ K, ‖q.eval z‖ ≤ B := by
-      intro z hz
-      exact hbMax hz
-    have htend : Tendsto (fun k : ℕ ↦ r ^ k * B) atTop (nhds 0) :=
-      by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).mul_const B
-    have hevent : ∀ᶠ k : ℕ in atTop, r ^ k * B < (1 : ℝ) / 2 :=
-      htend.eventually_lt_const (by norm_num)
-    obtain ⟨k₀, hk₀⟩ := (eventually_atTop.1 hevent)
-    refine ⟨p.natDegree + k₀ + 1, fun n hn ↦ ⟨macLanePolynomial p n, ?_, ?_, ?_, ?_⟩⟩
-    · exact macLanePolynomial_natDegree p hp0 (by omega)
-    · exact macLanePolynomial_eval_zero p hp0 (by omega)
-    · intro z hz
-      exact macLanePolynomial_roots_on_unitCircle p hp0 hp (by omega) hz
-    · intro z hzK
-      let k := n - p.natDegree
-      have hk₀le : k₀ ≤ k := by omega
-      have hsmall : r ^ k * B < (1 : ℝ) / 2 := hk₀ k hk₀le
-      have hpow : ‖z‖ ^ k ≤ r ^ k :=
-        pow_le_pow_left₀ (norm_nonneg z) (hnorm_le z hzK) k
-      have hterm : ‖z ^ k * q.eval z‖ < (1 : ℝ) / 2 := by
-        rw [norm_mul, norm_pow]
-        exact (mul_le_mul hpow (hq_le z hzK) (norm_nonneg _)
-          (pow_nonneg hr0 k)).trans_lt hsmall
-      have hlower : ‖p.eval z‖ - ‖z ^ k * q.eval z‖ ≤
-          ‖(macLanePolynomial p n).eval z‖ := by
-        simpa [macLanePolynomial, q, k] using
-          (norm_sub_norm_le (p.eval z) (z ^ k * q.eval z))
-      exact lt_of_lt_of_le (by linarith [hplarge z hzK]) hlower
-
 end Erdos1215
 
 end
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos225.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 225.
-https://www.erdosproblems.com/forum/thread/225
-
-Informal authors:
-- E. B. Saff
-- T. Sheil-Small
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos225.md
--/
 
 /-!
 # Erdős Problem 225
@@ -702,18 +285,9 @@ noncomputable def trigPolynomial (n : ℕ) (c : ℕ → ℂ) (θ : ℝ) : ℂ :=
   ∑ k ∈ Finset.range (n + 1),
     c k * Complex.exp (Complex.I * ((k : ℂ) * (θ : ℂ)))
 
-/-- The entire extension whose zeros are required to be real. -/
-noncomputable def entireTrigPolynomial (n : ℕ) (c : ℕ → ℂ) (z : ℂ) : ℂ :=
-  ∑ k ∈ Finset.range (n + 1),
-    c k * Complex.exp (Complex.I * ((k : ℂ) * z))
-
 /-- Exact algebraic root condition corresponding to real angular roots. -/
 def RootsOnUnitCircle (p : Polynomial ℂ) : Prop :=
   ∀ z : ℂ, p.IsRoot z → ‖z‖ = 1
-
-/-- All zeros of the entire angular extension are real. -/
-def OnlyRealAngularRoots (n : ℕ) (c : ℕ → ℂ) : Prop :=
-  ∀ z : ℂ, entireTrigPolynomial n c z = 0 → z.im = 0
 
 @[simp]
 theorem coeffPolynomial_eval (n : ℕ) (c : ℕ → ℂ) (z : ℂ) :
@@ -739,15 +313,6 @@ theorem natDegree_coeffPolynomial_eq (n : ℕ) (c : ℕ → ℂ) (hcn : c n ≠ 
   · exact natDegree_coeffPolynomial_le n c
   · classical
     simp [coeffPolynomial, hcn]
-
-/-- Ordinary Bernstein control for the associated algebraic polynomial.  The
-sharp half-degree estimate later strengthens this under the root condition. -/
-theorem norm_derivative_coeffPolynomial_le (n : ℕ) (c : ℕ → ℂ) {M : ℝ}
-    (hcircle : ∀ z : ℂ, ‖z‖ = 1 → ‖(coeffPolynomial n c).eval z‖ ≤ M)
-    {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖(coeffPolynomial n c).derivative.eval z‖ ≤ (n : ℝ) * M := by
-  exact Erdos228.Bernstein.norm_derivative_eval_le_degree_mul_circleSup
-    (natDegree_coeffPolynomial_le n c) hcircle hz
 
 /-- Every point of the complex unit circle has an angular representative in
 the closed fundamental interval. -/
@@ -782,30 +347,6 @@ theorem trigPolynomial_eq_eval_exp (n : ℕ) (c : ℕ → ℂ) (θ : ℝ) :
   congr 2
   ring
 
-theorem norm_derivative_coeffPolynomial_le_of_trig_bound
-    (n : ℕ) (c : ℕ → ℂ) {M : ℝ}
-    (hbound : ∀ θ ∈ Icc (0 : ℝ) (2 * Real.pi),
-      ‖trigPolynomial n c θ‖ ≤ M)
-    {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖(coeffPolynomial n c).derivative.eval z‖ ≤ (n : ℝ) * M := by
-  apply norm_derivative_coeffPolynomial_le n c
-  · intro w hw
-    obtain ⟨θ, hθ, rfl⟩ := exists_angle_Icc_of_norm_eq_one hw
-    rw [← trigPolynomial_eq_eval_exp]
-    exact hbound θ hθ
-  · exact hz
-
-theorem entireTrigPolynomial_eq_eval_exp (n : ℕ) (c : ℕ → ℂ) (z : ℂ) :
-    entireTrigPolynomial n c z =
-      (coeffPolynomial n c).eval (Complex.exp (Complex.I * z)) := by
-  classical
-  rw [coeffPolynomial_eval]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [← Complex.exp_nat_mul]
-  congr 2
-  ring
-
 theorem continuous_trigPolynomial (n : ℕ) (c : ℕ → ℂ) :
     Continuous (trigPolynomial n c) := by
   classical
@@ -816,56 +357,6 @@ theorem intervalIntegrable_norm_trigPolynomial (n : ℕ) (c : ℕ → ℂ) :
     IntervalIntegrable (fun θ : ℝ ↦ ‖trigPolynomial n c θ‖) volume
       0 (2 * Real.pi) := by
   exact (continuous_trigPolynomial n c).norm.intervalIntegrable _ _
-
-/-- Algebraic unit-circle roots imply that every angular zero is real. -/
-theorem rootsOnUnitCircle_onlyRealAngularRoots (n : ℕ) (c : ℕ → ℂ)
-    (hroots : RootsOnUnitCircle (coeffPolynomial n c)) :
-    OnlyRealAngularRoots n c := by
-  intro z hz
-  have hz' :
-      (coeffPolynomial n c).eval (Complex.exp (Complex.I * z)) = 0 := by
-    rw [← entireTrigPolynomial_eq_eval_exp]
-    exact hz
-  have hnorm :
-      ‖Complex.exp (Complex.I * z)‖ = 1 := by
-    apply hroots
-    exact hz'
-  rw [Complex.norm_exp] at hnorm
-  have hre : (Complex.I * z).re = 0 := by
-    apply Real.exp_injective
-    simpa using hnorm
-  simpa using hre
-
-/-- If the constant coefficient is nonzero, real angular roots imply the
-equivalent algebraic unit-circle root condition. -/
-theorem onlyRealAngularRoots_rootsOnUnitCircle (n : ℕ) (c : ℕ → ℂ)
-    (hc0 : c 0 ≠ 0) (hreal : OnlyRealAngularRoots n c) :
-    RootsOnUnitCircle (coeffPolynomial n c) := by
-  intro α hα
-  have hα0 : α ≠ 0 := by
-    intro hzero
-    subst α
-    have heval : (coeffPolynomial n c).eval 0 = 0 := hα
-    rw [← Polynomial.coeff_zero_eq_eval_zero] at heval
-    apply hc0
-    simpa [coeffPolynomial] using heval
-  let w : ℂ := -Complex.I * Complex.log α
-  have hexp : Complex.exp (Complex.I * w) = α := by
-    dsimp [w]
-    rw [show Complex.I * (-Complex.I * Complex.log α) = Complex.log α by
-      calc
-        Complex.I * (-Complex.I * Complex.log α) =
-            -(Complex.I * Complex.I) * Complex.log α := by ring
-        _ = Complex.log α := by rw [Complex.I_mul_I]; simp]
-    exact Complex.exp_log hα0
-  have hz : entireTrigPolynomial n c w = 0 := by
-    rw [entireTrigPolynomial_eq_eval_exp, hexp]
-    exact hα
-  have hwim : w.im = 0 := hreal w hz
-  rw [← hexp, Complex.norm_exp]
-  have hre : (Complex.I * w).re = 0 := by
-    simpa using hwim
-  rw [hre, Real.exp_zero]
 
 /-- The elementary absolute-cosine integral used by the sharp constant. -/
 theorem integral_abs_cos_half :
@@ -944,157 +435,6 @@ theorem norm_one_add_exp_I (θ : ℝ) :
   have hhalf : (θ - Real.pi) / 2 = θ / 2 - Real.pi / 2 := by ring
   rw [hhalf, Real.sin_sub]
   simp
-
-/-- Chord length between two angular points on the unit circle. -/
-theorem norm_exp_diff (θ φ : ℝ) :
-    ‖Complex.exp (Complex.I * (θ : ℂ)) -
-        Complex.exp (Complex.I * (φ : ℂ))‖ =
-      2 * |Real.sin ((θ - φ) / 2)| := by
-  rw [show Complex.I * (θ : ℂ) = (θ : ℂ) * Complex.I from mul_comm _ _,
-      show Complex.I * (φ : ℂ) = (φ : ℂ) * Complex.I from mul_comm _ _]
-  rw [Complex.exp_ofReal_mul_I, Complex.exp_ofReal_mul_I]
-  have hdiff :
-      ((Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I) -
-        ((Real.cos φ : ℂ) + (Real.sin φ : ℂ) * Complex.I) =
-      ((Real.cos θ - Real.cos φ : ℝ) : ℂ) +
-        ((Real.sin θ - Real.sin φ : ℝ) : ℂ) * Complex.I := by
-    push_cast
-    ring
-  rw [hdiff, Complex.norm_add_mul_I]
-  have hsq :
-      (Real.cos θ - Real.cos φ) ^ 2 + (Real.sin θ - Real.sin φ) ^ 2 =
-        (2 * |Real.sin ((θ - φ) / 2)|) ^ 2 := by
-    rw [mul_pow, sq_abs]
-    have h1 := Real.sin_sq_add_cos_sq θ
-    have h2 := Real.sin_sq_add_cos_sq φ
-    have h3 := Real.cos_sub θ φ
-    have h4 := Real.cos_two_mul ((θ - φ) / 2)
-    have h5 : 2 * ((θ - φ) / 2) = θ - φ := by ring
-    rw [h5] at h4
-    have h6 := Real.sin_sq_add_cos_sq ((θ - φ) / 2)
-    linear_combination h1 + h2 + 2 * h3 - 2 * h4 - 4 * h6
-  rw [hsq, Real.sqrt_sq (by positivity)]
-
-theorem periodic_abs_sin_half :
-    Function.Periodic (fun θ : ℝ ↦ |Real.sin (θ / 2)|) (2 * Real.pi) := by
-  intro θ
-  have harg : (θ + 2 * Real.pi) / 2 = θ / 2 + Real.pi := by ring
-  change |Real.sin ((θ + 2 * Real.pi) / 2)| = |Real.sin (θ / 2)|
-  rw [harg, Real.sin_add_pi, abs_neg]
-
-theorem integral_abs_sin_half_shift (φ : ℝ) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      |Real.sin ((θ - φ) / 2)|) = 4 := by
-  let F : ℝ → ℝ := fun x ↦ |Real.sin (x / 2)|
-  have hper : Function.Periodic F (2 * Real.pi) := by
-    simpa [F] using periodic_abs_sin_half
-  have hshift := intervalIntegral.integral_comp_add_right
-    (f := F) (a := (0 : ℝ)) (b := 2 * Real.pi) (-φ)
-  have hperiod := hper.intervalIntegral_add_eq (-φ) 0
-  have hsin :
-      (∫ x : ℝ in (0 : ℝ)..Real.pi, |Real.sin x|) = 2 := by
-    calc
-      (∫ x : ℝ in (0 : ℝ)..Real.pi, |Real.sin x|) =
-          ∫ x : ℝ in (0 : ℝ)..Real.pi, Real.sin x := by
-            apply intervalIntegral.integral_congr
-            intro x hx
-            change |Real.sin x| = Real.sin x
-            rw [abs_of_nonneg]
-            have hx' : x ∈ Icc (0 : ℝ) Real.pi := by
-              simpa [uIcc_of_le Real.pi_pos.le] using hx
-            exact Real.sin_nonneg_of_mem_Icc hx'
-      _ = 2 := by rw [integral_sin]; simp; norm_num
-  have hbase : (∫ x : ℝ in (0 : ℝ)..(2 * Real.pi), F x) = 4 := by
-    have hscale := intervalIntegral.integral_comp_mul_left
-      (f := fun x : ℝ => |Real.sin x|) (a := (0 : ℝ)) (b := 2 * Real.pi)
-      (c := (1 / 2 : ℝ)) (by norm_num)
-    norm_num [div_eq_mul_inv] at hscale
-    have hendpoint : (1 / 2 : ℝ) * (2 * Real.pi) = Real.pi := by ring
-    rw [hendpoint, hsin] at hscale
-    norm_num at hscale
-    simpa [F, div_eq_mul_inv, mul_comm] using hscale
-  rw [show (0 : ℝ) + -φ = -φ by ring,
-    show 2 * Real.pi + -φ = -φ + 2 * Real.pi by ring] at hshift
-  rw [hperiod, zero_add, hbase] at hshift
-  simpa [F, sub_eq_add_neg] using hshift
-
-/-- Every unit-circle chord has the same unnormalized mean length, namely
-eight. -/
-theorem integral_norm_exp_sub_of_norm_eq_one (α : ℂ) (hα : ‖α‖ = 1) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ‖Complex.exp (Complex.I * (θ : ℂ)) - α‖) = 8 := by
-  rw [Complex.norm_eq_one_iff] at hα
-  obtain ⟨φ, rfl⟩ := hα
-  calc
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ‖Complex.exp (Complex.I * (θ : ℂ)) -
-        Complex.exp ((φ : ℂ) * Complex.I)‖) =
-        ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          2 * |Real.sin ((θ - φ) / 2)| := by
-            apply intervalIntegral.integral_congr
-            intro θ hθ
-            rw [show (φ : ℂ) * Complex.I = Complex.I * (φ : ℂ) by ring]
-            exact norm_exp_diff θ φ
-    _ = 2 * ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          |Real.sin ((θ - φ) / 2)| := by
-            rw [intervalIntegral.integral_const_mul]
-    _ = 8 := by rw [integral_abs_sin_half_shift]; norm_num
-
-/-- The full inequality in degree one.  This also checks every normalization
-used by the general proof: a normalized unit-circle chord has mean four. -/
-theorem erdos_225_degree_one (c : ℕ → ℂ) (hc1 : c 1 ≠ 0)
-    (hroots : RootsOnUnitCircle (coeffPolynomial 1 c))
-    (hbound : ∀ θ ∈ Icc (0 : ℝ) (2 * Real.pi),
-      ‖trigPolynomial 1 c θ‖ ≤ 1) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), ‖trigPolynomial 1 c θ‖) ≤ 4 := by
-  let α : ℂ := -c 0 / c 1
-  have hroot : (coeffPolynomial 1 c).IsRoot α := by
-    rw [Polynomial.IsRoot.def, coeffPolynomial_eval]
-    simp [α, Finset.sum_range_succ]
-    field_simp
-    ring
-  have hα : ‖α‖ = 1 := hroots α hroot
-  have hc0norm : ‖c 0‖ = ‖c 1‖ := by
-    dsimp [α] at hα
-    rw [norm_div, norm_neg, div_eq_one_iff_eq] at hα
-    · exact hα
-    · rwa [norm_ne_zero_iff]
-  have hnegα : ‖-α‖ = 1 := by simpa using hα
-  obtain ⟨θ0, hθ0, hθ0exp⟩ := exists_angle_Icc_of_norm_eq_one hnegα
-  have hmax := hbound θ0 hθ0
-  have hvalue : trigPolynomial 1 c θ0 = 2 * c 0 := by
-    rw [trigPolynomial]
-    norm_num [Finset.sum_range_succ]
-    rw [← hθ0exp]
-    simp [α]
-    field_simp
-    ring
-  rw [hvalue, norm_mul] at hmax
-  norm_num at hmax
-  have hc1half : ‖c 1‖ ≤ (1 / 2 : ℝ) := by
-    rw [← hc0norm]
-    nlinarith
-  have hfactor : ∀ θ : ℝ,
-      trigPolynomial 1 c θ =
-        c 1 * (Complex.exp (Complex.I * (θ : ℂ)) - α) := by
-    intro θ
-    simp [trigPolynomial, Finset.sum_range_succ, α]
-    field_simp
-    ring
-  calc
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi), ‖trigPolynomial 1 c θ‖) =
-        ∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          ‖c 1‖ * ‖Complex.exp (Complex.I * (θ : ℂ)) - α‖ := by
-            apply intervalIntegral.integral_congr
-            intro θ hθ
-            change ‖trigPolynomial 1 c θ‖ =
-              ‖c 1‖ * ‖Complex.exp (Complex.I * (θ : ℂ)) - α‖
-            rw [hfactor θ, norm_mul]
-    _ = ‖c 1‖ * (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-          ‖Complex.exp (Complex.I * (θ : ℂ)) - α‖) := by
-            rw [intervalIntegral.integral_const_mul]
-    _ = ‖c 1‖ * 8 := by rw [integral_norm_exp_sub_of_norm_eq_one α hα]
-    _ ≤ 4 := by nlinarith
 
 /-- The unnormalized circle integral of the extremal chord function is eight. -/
 theorem integral_norm_one_add_exp_I :
@@ -2681,22 +2021,6 @@ theorem erdos_225
     hmalik
   ring_nf
   exact le_rfl
-
-theorem erdos_225_of_onlyRealAngularRoots
-    (n : ℕ) (c : ℕ → ℂ) (hn : 0 < n) (hcn : c n ≠ 0) (hc0 : c 0 ≠ 0)
-    (hreal : OnlyRealAngularRoots n c)
-    (hmax :
-      (∀ θ ∈ Icc (0 : ℝ) (2 * Real.pi),
-        ‖trigPolynomial n c θ‖ ≤ 1) ∧
-      ∃ θ ∈ Icc (0 : ℝ) (2 * Real.pi),
-        ‖trigPolynomial n c θ‖ = 1) :
-    (∫ θ : ℝ in (0 : ℝ)..(2 * Real.pi),
-      ‖trigPolynomial n c θ‖) ≤ 4 := by
-  apply erdos_225 n c hn hcn hc0
-  · exact onlyRealAngularRoots_rootsOnUnitCircle n c hc0 hreal
-  · exact hmax
-
-end
 
 end
 

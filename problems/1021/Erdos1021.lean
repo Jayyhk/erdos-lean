@@ -17,28 +17,12 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1021.lean`), wi
 Sol as formal authors; the 3 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_1021` does not depend on have been removed.
 -/
 universe u
 
 /-! ### Upstream module `ErdosProblems/Erdos182/Foundations.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright 2026 The Formal Conjectures Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
 
 /-!
 # Erdős Problem 182: foundational definitions
@@ -47,230 +31,6 @@ This file gives the literal finite-graph formulation of the problem and the
 associated extremal number.  In particular, a regular subgraph is not required
 to be induced or spanning, but it is required to have at least one vertex.
 -/
-
-open _root_.Finset Fintype
-
-namespace Erdos182
-
-/-- `ContainsRegularSubgraph G k` means that `G` has a nonempty (not
-necessarily induced or spanning) subgraph all of whose vertices have degree
-exactly `k` inside that subgraph. -/
-def ContainsRegularSubgraph {V : Type*} [Fintype V]
-    (G : SimpleGraph V) (k : ℕ) : Prop :=
-  ∃ H : G.Subgraph, H.verts.Nonempty ∧
-    ∀ v : H.verts, (H.coe.neighborSet v).ncard = k
-
-/-- A graph is `k`-regular-subgraph-free if it has no nonempty `k`-regular
-subgraph. -/
-def IsRegularSubgraphFree {V : Type*} [Fintype V]
-    (G : SimpleGraph V) (k : ℕ) : Prop :=
-  ¬ ContainsRegularSubgraph G k
-
-/-- The finite set of labelled `k`-regular-subgraph-free graphs on `n`
-vertices. -/
-noncomputable def regularSubgraphFreeGraphs (n k : ℕ) :
-    Finset (SimpleGraph (Fin n)) :=
-  open scoped Classical in
-  Finset.univ.filter fun G ↦ IsRegularSubgraphFree G k
-
-/-- The maximum number of edges in a graph on `n` labelled vertices which
-contains no nonempty `k`-regular subgraph.
-
-When no such graph exists the finite supremum has its standard value `0`.
-For the range of Erdős Problem 182 (`k ≥ 3`) the admissible family is
-nonempty; see `regularSubgraphFreeGraphs_nonempty`. -/
-noncomputable def regularExtremalNumber (n k : ℕ) : ℕ :=
-  open scoped Classical in
-  (regularSubgraphFreeGraphs n k).sup fun G ↦ G.edgeFinset.card
-
-@[simp]
-lemma mem_regularSubgraphFreeGraphs {n k : ℕ} {G : SimpleGraph (Fin n)} :
-    G ∈ regularSubgraphFreeGraphs n k ↔ IsRegularSubgraphFree G k := by
-  classical
-  simp [regularSubgraphFreeGraphs]
-
-lemma bot_isRegularSubgraphFree {V : Type*} [Fintype V] {k : ℕ} (hk : 0 < k) :
-    IsRegularSubgraphFree (⊥ : SimpleGraph V) k := by
-  rintro ⟨H, hHne, hHreg⟩
-  obtain ⟨v, hv⟩ := hHne
-  let v' : H.verts := ⟨v, hv⟩
-  have hneighbors : H.coe.neighborSet v' = ∅ := by
-    ext w
-    constructor
-    · intro hw
-      have : False := by
-        simpa using (H.coe_adj_sub v' w hw : (⊥ : SimpleGraph V).Adj v' w)
-      exact this.elim
-    · simp
-  have hzero : (H.coe.neighborSet v').ncard = 0 := by
-    rw [hneighbors]
-    simp
-  exact (Nat.ne_of_gt hk) ((hHreg v').symm.trans hzero)
-
-lemma regularSubgraphFreeGraphs_nonempty {n k : ℕ} (hk : 0 < k) :
-    (regularSubgraphFreeGraphs n k).Nonempty := by
-  classical
-  exact ⟨⊥, mem_regularSubgraphFreeGraphs.mpr (bot_isRegularSubgraphFree hk)⟩
-
-open Classical in
-/-- Every admissible labelled graph has at most the extremal number of edges. -/
-lemma card_edgeFinset_le_regularExtremalNumber {n k : ℕ}
-    (G : SimpleGraph (Fin n)) (hG : IsRegularSubgraphFree G k) :
-    G.edgeFinset.card ≤ regularExtremalNumber n k := by
-  classical
-  exact Finset.le_sup (f := fun H : SimpleGraph (Fin n) ↦ H.edgeFinset.card)
-    (mem_regularSubgraphFreeGraphs.mpr hG)
-
-/-- The extremal number never exceeds the number of edges in the complete
-graph. -/
-lemma regularExtremalNumber_le_choose (n k : ℕ) :
-    regularExtremalNumber n k ≤ n.choose 2 := by
-  classical
-  rw [regularExtremalNumber, Finset.sup_le_iff]
-  intro G _
-  simpa using G.card_edgeFinset_le_card_choose_two
-
-open Classical in
-/-- The extremal number is at most `m` exactly when every admissible labelled
-graph has at most `m` edges. -/
-lemma regularExtremalNumber_le_iff {n k m : ℕ} :
-    regularExtremalNumber n k ≤ m ↔
-      ∀ G : SimpleGraph (Fin n), IsRegularSubgraphFree G k → G.edgeFinset.card ≤ m := by
-  classical
-  simp only [regularExtremalNumber, Finset.sup_le_iff]
-  constructor
-  · intro h G hG
-    exact h G (mem_regularSubgraphFreeGraphs.mpr hG)
-  · intro h G hG
-    exact h G (mem_regularSubgraphFreeGraphs.mp hG)
-
-open Classical in
-/-- A strict lower bound for the extremal number is witnessed by an admissible
-labelled graph.  The positivity assumption is precisely what guarantees that
-the admissible family is nonempty. -/
-lemma lt_regularExtremalNumber_iff {n k m : ℕ} (hk : 0 < k) :
-    m < regularExtremalNumber n k ↔
-      ∃ G : SimpleGraph (Fin n),
-        IsRegularSubgraphFree G k ∧ m < G.edgeFinset.card := by
-  classical
-  constructor
-  · intro hm
-    obtain ⟨G, hGmem, hGcard⟩ := Finset.exists_mem_eq_sup
-      (regularSubgraphFreeGraphs n k) (regularSubgraphFreeGraphs_nonempty hk)
-      (fun H : SimpleGraph (Fin n) ↦ H.edgeFinset.card)
-    exact ⟨G, mem_regularSubgraphFreeGraphs.mp hGmem,
-      hGcard ▸ hm⟩
-  · rintro ⟨G, hG, hm⟩
-    exact hm.trans_le (card_edgeFinset_le_regularExtremalNumber G hG)
-
-/-- A graph realizes the extremal number for avoiding nonempty `k`-regular
-subgraphs. -/
-noncomputable def IsRegularExtremal {V : Type*} [Fintype V]
-    (G : SimpleGraph V) (k : ℕ) : Prop := by
-  classical
-  exact
-    IsRegularSubgraphFree G k ∧
-    ∀ H : SimpleGraph V, IsRegularSubgraphFree H k →
-      H.edgeFinset.card ≤ G.edgeFinset.card
-
-open Classical in
-/-- For every positive target degree, the finite maximum is attained. -/
-lemma exists_regularExtremalGraph (n k : ℕ) (hk : 0 < k) :
-    ∃ G : SimpleGraph (Fin n),
-      IsRegularSubgraphFree G k ∧
-      G.edgeFinset.card = regularExtremalNumber n k := by
-  classical
-  obtain ⟨G, hGmem, hGcard⟩ := Finset.exists_mem_eq_sup
-    (regularSubgraphFreeGraphs n k) (regularSubgraphFreeGraphs_nonempty hk)
-    (fun H : SimpleGraph (Fin n) ↦ H.edgeFinset.card)
-  exact ⟨G, mem_regularSubgraphFreeGraphs.mp hGmem, hGcard.symm⟩
-
-/-- A chosen labelled extremizer.  The proof of `0 < k` is an argument because
-for degree zero and a nonempty vertex set there is no admissible graph. -/
-noncomputable def regularExtremalGraph (n k : ℕ) (hk : 0 < k) :
-    SimpleGraph (Fin n) :=
-  Classical.choose (exists_regularExtremalGraph n k hk)
-
-lemma regularExtremalGraph_isRegularSubgraphFree (n k : ℕ) (hk : 0 < k) :
-    IsRegularSubgraphFree (regularExtremalGraph n k hk) k :=
-  (Classical.choose_spec (exists_regularExtremalGraph n k hk)).1
-
-open Classical in
-lemma regularExtremalGraph_card_edgeFinset (n k : ℕ) (hk : 0 < k) :
-    (regularExtremalGraph n k hk).edgeFinset.card = regularExtremalNumber n k :=
-  (Classical.choose_spec (exists_regularExtremalGraph n k hk)).2
-
-lemma regularExtremalGraph_isRegularExtremal (n k : ℕ) (hk : 0 < k) :
-    IsRegularExtremal (regularExtremalGraph n k hk) k := by
-  refine ⟨regularExtremalGraph_isRegularSubgraphFree n k hk, ?_⟩
-  intro H hH
-  rw [regularExtremalGraph_card_edgeFinset n k hk]
-  exact card_edgeFinset_le_regularExtremalNumber H hH
-
-open Classical in
-/-- Characterization of extremizers on the canonical labelled vertex set. -/
-lemma isRegularExtremal_iff {n k : ℕ} {G : SimpleGraph (Fin n)}
-    (hk : 0 < k) :
-    IsRegularExtremal G k ↔
-      IsRegularSubgraphFree G k ∧
-        G.edgeFinset.card = regularExtremalNumber n k := by
-  constructor
-  · intro hG
-    refine ⟨hG.1, le_antisymm
-      (card_edgeFinset_le_regularExtremalNumber G hG.1) ?_⟩
-    rw [← regularExtremalGraph_card_edgeFinset n k hk]
-    exact hG.2 _ (regularExtremalGraph_isRegularSubgraphFree n k hk)
-  · rintro ⟨hGfree, hGcard⟩
-    refine ⟨hGfree, ?_⟩
-    intro H hH
-    rw [hGcard]
-    exact card_edgeFinset_le_regularExtremalNumber H hH
-
-open Classical in
-/-- The exact specification of the finite maximum: it is attained and bounds
-every admissible graph. -/
-lemma regularExtremalNumber_spec (n k : ℕ) (hk : 0 < k) :
-    (∃ G : SimpleGraph (Fin n),
-      IsRegularSubgraphFree G k ∧ G.edgeFinset.card = regularExtremalNumber n k) ∧
-    (∀ G : SimpleGraph (Fin n), IsRegularSubgraphFree G k →
-      G.edgeFinset.card ≤ regularExtremalNumber n k) := by
-  exact ⟨exists_regularExtremalGraph n k hk,
-    fun G hG ↦ card_edgeFinset_le_regularExtremalNumber G hG⟩
-
-open Classical in
-/-- Crossing the extremal number forces a regular subgraph. -/
-lemma containsRegularSubgraph_of_regularExtremalNumber_lt {n k : ℕ}
-    (G : SimpleGraph (Fin n))
-    (hG : regularExtremalNumber n k < G.edgeFinset.card) :
-    ContainsRegularSubgraph G k := by
-  by_contra hfree
-  exact (Nat.not_lt_of_ge
-    (card_edgeFinset_le_regularExtremalNumber G hfree)) hG
-
-open Classical in
-/-- Exact threshold formulation: for positive `k`, every labelled graph with
-at least `m` edges contains a nonempty `k`-regular subgraph exactly when `m`
-is strictly larger than the extremal number. -/
-lemma regularExtremalNumber_lt_iff_forall_contains {n k m : ℕ} (hk : 0 < k) :
-    regularExtremalNumber n k < m ↔
-      ∀ G : SimpleGraph (Fin n), m ≤ G.edgeFinset.card →
-        ContainsRegularSubgraph G k := by
-  constructor
-  · intro hExt G hEdges
-    apply containsRegularSubgraph_of_regularExtremalNumber_lt G
-    exact hExt.trans_le hEdges
-  · intro hGuarantee
-    by_contra hnot
-    have hm : m ≤ regularExtremalNumber n k := Nat.le_of_not_gt hnot
-    let G := regularExtremalGraph n k hk
-    have hContains : ContainsRegularSubgraph G k := by
-      apply hGuarantee G
-      simpa [G, regularExtremalGraph_card_edgeFinset n k hk] using hm
-    exact (regularExtremalGraph_isRegularSubgraphFree n k hk) hContains
-
-end Erdos182
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos182/Elementary.lean` -/
 
@@ -286,9 +46,6 @@ needed by the later quantitative arguments.
 open _root_.Finset
 
 namespace Erdos182
-
-open _root_.SimpleGraph
-open scoped symmDiff
 
 section Support
 
@@ -309,161 +66,7 @@ theorem support_nonempty_of_edgeFinset_nonempty [DecidableRel G.Adj]
       have hadj : G.Adj v w := by simpa using he
       exact ⟨v, w, hadj⟩
 
-omit [Fintype V] in
-/-- Every edge of a bipartite graph has one endpoint in each of the support-trimmed
-parts.  Thus unused vertices may be removed from either displayed part without changing
-the bipartition. -/
-theorem IsBipartiteWith.trim_support {s t : Set V}
-    (hG : G.IsBipartiteWith s t) :
-    G.IsBipartiteWith (s ∩ G.support) (t ∩ G.support) := by
-  refine ⟨hG.disjoint.mono (Set.inter_subset_left (s := s) (t := G.support))
-    (Set.inter_subset_left (s := t) (t := G.support)), ?_⟩
-  intro v w hvw
-  rcases hG.mem_of_adj hvw with h | h
-  · exact Or.inl ⟨⟨h.1, w, hvw⟩, ⟨h.2, v, hvw.symm⟩⟩
-  · exact Or.inr ⟨⟨h.1, w, hvw⟩, ⟨h.2, v, hvw.symm⟩⟩
-
-omit [Fintype V] in
-theorem IsBipartiteWith.trim_support_union {s t : Set V}
-    (hG : G.IsBipartiteWith s t) :
-    (s ∩ G.support) ∪ (t ∩ G.support) = G.support := by
-  apply Set.Subset.antisymm
-  · exact Set.union_subset (Set.inter_subset_right (s := s) (t := G.support))
-      (Set.inter_subset_right (s := t) (t := G.support))
-  · intro v hv
-    rcases SimpleGraph.isBipartiteWith_support_subset hG hv with hv | hv
-    · exact Or.inl ⟨hv, by assumption⟩
-    · exact Or.inr ⟨hv, by assumption⟩
-
-omit [Fintype V] in
-/-- Orient a displayed bipartition so that the first side is the larger one. -/
-theorem IsBipartiteWith.orient_larger_side {s t : Set V}
-    (hG : G.IsBipartiteWith s t) :
-    ∃ a b : Set V, G.IsBipartiteWith a b ∧ b.ncard ≤ a.ncard ∧
-      ((a = s ∧ b = t) ∨ (a = t ∧ b = s)) := by
-  by_cases h : t.ncard ≤ s.ncard
-  · exact ⟨s, t, hG, h, Or.inl ⟨rfl, rfl⟩⟩
-  · exact ⟨t, s, hG.symm, Nat.le_of_lt (Nat.lt_of_not_ge h), Or.inr ⟨rfl, rfl⟩⟩
-
 end Support
-
-section BipartiteCut
-
-variable {V : Type u} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-
-/-- The spanning bipartite subgraph consisting of the edges crossing a finite cut. -/
-def cutAt (s : Finset V) : SimpleGraph V :=
-  G.between (↑s : Set V) ↑(Finset.univ \ s)
-
-private instance (s : Finset V) : DecidableRel (cutAt G s).Adj := by
-  dsimp [cutAt]
-  infer_instance
-
-private def toggle (s : Finset V) (v : V) : Finset V :=
-  if v ∈ s then s.erase v else insert v s
-
-omit [Fintype V] in
-@[simp] private lemma mem_toggle (s : Finset V) (v w : V) :
-    w ∈ toggle s v ↔ (w ∈ s ↔ w ≠ v) := by
-  by_cases hv : v ∈ s <;> by_cases hw : w = v <;> simp [toggle, hv, hw]
-
-omit [DecidableRel G.Adj] in
-private lemma cutAt_le (s : Finset V) : cutAt G s ≤ G :=
-  SimpleGraph.between_le
-
-omit [DecidableRel G.Adj] in
-private lemma cutAt_isBipartiteWith (s : Finset V) :
-    (cutAt G s).IsBipartiteWith (↑s : Set V) ↑(Finset.univ \ s) := by
-  apply G.between_isBipartiteWith
-  rw [Finset.coe_sdiff, Finset.coe_univ]
-  exact disjoint_sdiff_self_right
-
-omit [DecidableRel G.Adj] in
-private lemma cutAt_toggle_delete (s : Finset V) (v : V) :
-    (cutAt G s).deleteIncidenceSet v =
-      (cutAt G (toggle s v)).deleteIncidenceSet v := by
-  ext x y
-  simp only [SimpleGraph.deleteIncidenceSet_adj, cutAt, SimpleGraph.between_adj]
-  constructor <;> rintro ⟨hxy, hx, hy⟩ <;> refine ⟨?_, hx, hy⟩
-  · refine ⟨hxy.1, ?_⟩
-    simpa [hx, hy] using hxy.2
-  · refine ⟨hxy.1, ?_⟩
-    simpa [hx, hy] using hxy.2
-
-private lemma degree_cutAt_add_degree_toggle (s : Finset V) (v : V) :
-    (cutAt G s).degree v + (cutAt G (toggle s v)).degree v = G.degree v := by
-  classical
-  rw [← card_neighborFinset_eq_degree, ← card_neighborFinset_eq_degree,
-    ← card_neighborFinset_eq_degree, ← Finset.card_union_of_disjoint]
-  · congr 1
-    ext w
-    simp only [Finset.mem_union, SimpleGraph.mem_neighborFinset]
-    simp only [cutAt, SimpleGraph.between_adj, Finset.mem_coe, Finset.mem_sdiff,
-      Finset.mem_univ, true_and, mem_toggle]
-    constructor
-    · rintro (⟨hadj, _⟩ | ⟨hadj, _⟩) <;> exact hadj
-    · intro hadj
-      have hvw : v ≠ w := G.ne_of_adj hadj
-      have hwv : w ≠ v := hvw.symm
-      by_cases hv : v ∈ s <;> by_cases hw : w ∈ s <;>
-        simp_all
-  · rw [Finset.disjoint_left]
-    intro w hw hw'
-    rw [SimpleGraph.mem_neighborFinset] at hw hw'
-    simp only [cutAt, SimpleGraph.between_adj, Finset.mem_coe, Finset.mem_sdiff,
-      Finset.mem_univ, true_and, mem_toggle] at hw hw'
-    by_cases hv : v ∈ s <;> by_cases hws : w ∈ s <;> simp_all
-
-/-- Every finite graph has a bipartite subgraph containing at least half of its edges.
-The witness is a genuine cut of the original vertex set. -/
-theorem exists_bipartite_cut_half :
-    ∃ s : Finset V,
-      (cutAt G s).IsBipartiteWith (↑s : Set V) ↑(Finset.univ \ s) ∧
-      cutAt G s ≤ G ∧ #G.edgeFinset ≤ 2 * #(cutAt G s).edgeFinset := by
-  classical
-  obtain ⟨s, -, hs⟩ := Finset.exists_max_image (Finset.univ : Finset (Finset V))
-    (fun s ↦ #(cutAt G s).edgeFinset) Finset.univ_nonempty
-  have hsmax (s' : Finset V) :
-      #(cutAt G s').edgeFinset ≤ #(cutAt G s).edgeFinset :=
-    hs s' (Finset.mem_univ s')
-  have hdegree (v : V) : G.degree v ≤ 2 * (cutAt G s).degree v := by
-    let H := cutAt G s
-    let H' := cutAt G (toggle s v)
-    have hHdeg : H.degree v ≤ #H.edgeFinset := H.degree_le_card_edgeFinset v
-    have hH'deg : H'.degree v ≤ #H'.edgeFinset := H'.degree_le_card_edgeFinset v
-    have hdelete : H.deleteIncidenceSet v = H'.deleteIncidenceSet v := by
-      exact cutAt_toggle_delete G s v
-    have hedge : #H'.edgeFinset ≤ #H.edgeFinset := hsmax (toggle s v)
-    have hdecomp : #(H.deleteIncidenceSet v).edgeFinset + H.degree v = #H.edgeFinset := by
-      rw [H.card_edgeFinset_deleteIncidenceSet]
-      exact Nat.sub_add_cancel hHdeg
-    have hdecomp' : #(H'.deleteIncidenceSet v).edgeFinset + H'.degree v = #H'.edgeFinset := by
-      rw [H'.card_edgeFinset_deleteIncidenceSet]
-      exact Nat.sub_add_cancel hH'deg
-    have hdeg' : H'.degree v ≤ H.degree v := by
-      have hc : #(H.deleteIncidenceSet v).edgeFinset =
-          #(H'.deleteIncidenceSet v).edgeFinset := by
-        calc
-          #(H.deleteIncidenceSet v).edgeFinset =
-              (H.deleteIncidenceSet v).edgeSet.ncard :=
-            (Set.ncard_eq_toFinset_card' _).symm
-          _ = (H'.deleteIncidenceSet v).edgeSet.ncard :=
-            congrArg (fun K : SimpleGraph V ↦ K.edgeSet.ncard) hdelete
-          _ = #(H'.deleteIncidenceSet v).edgeFinset :=
-            Set.ncard_eq_toFinset_card' _
-      omega
-    have hsum : H.degree v + H'.degree v = G.degree v :=
-      degree_cutAt_add_degree_toggle G s v
-    simpa [H, H'] using (show G.degree v ≤ 2 * H.degree v by omega)
-  refine ⟨s, cutAt_isBipartiteWith G s, cutAt_le G s, ?_⟩
-  have hsum := Finset.sum_le_sum fun v (_ : v ∈ (Finset.univ : Finset V)) ↦ hdegree v
-  rw [G.sum_degrees_eq_twice_card_edges] at hsum
-  simp_rw [← Finset.mul_sum] at hsum
-  rw [(cutAt G s).sum_degrees_eq_twice_card_edges] at hsum
-  omega
-
-end BipartiteCut
 
 section MinimumDegreeCore
 
@@ -582,77 +185,7 @@ theorem exists_minDegree_core (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
     have hH'cast : (0 : ℤ) ≤ #H'.edgeFinset := by positivity
     omega)
 
-/-- The support form of `exists_minDegree_core`: the induced graph on the returned
-nonempty set has exactly the same edges and satisfies the rounded minimum-degree bound. -/
-theorem exists_induced_minDegree_core (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ)
-    (hE : G.edgeFinset.Nonempty)
-    (hdense : d * G.support.ncard ≤ 2 * #G.edgeFinset) :
-    ∃ H : SimpleGraph V, ∃ _ : DecidableRel H.Adj, ∃ _hne : H.support.Nonempty,
-      H ≤ G ∧ #(H.induce H.support).edgeFinset = #H.edgeFinset ∧
-      d ≤ 2 * (H.induce H.support).minDegree := by
-  obtain ⟨H, inst, hHG, hHE, -, hdeg⟩ := exists_minDegree_core G d hE hdense
-  let : DecidableRel H.Adj := inst
-  have hsupp : H.support.Nonempty := support_nonempty_of_edgeFinset_nonempty hHE
-  let : Nonempty H.support := hsupp.to_subtype
-  refine ⟨H, inst, hsupp, hHG, H.card_edgeFinset_induce_support, ?_⟩
-  obtain ⟨v, hv⟩ := (H.induce H.support).exists_minimal_degree_vertex
-  rw [hv, H.degree_induce_support]
-  exact hdeg v v.property
-
 end MinimumDegreeCore
-
-section Trim
-
-variable {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-
-omit [DecidableEq V] in
-/-- Independently keep exactly `r` neighbors at every vertex in the left part of a
-bipartite graph.  Because every edge has a unique left endpoint, these choices are
-compatible and define a simple subgraph. -/
-theorem exists_left_degree_trim [DecidableRel G.Adj]
-    {s t : Set V} (hG : G.IsBipartiteWith s t) (r : ℕ)
-    (hr : ∀ v ∈ s, r ≤ G.degree v) :
-    ∃ H : SimpleGraph V, ∃ _ : DecidableRel H.Adj,
-      H ≤ G ∧ H.IsBipartiteWith s t ∧
-      ∀ v ∈ s, H.degree v = r := by
-  classical
-  have hex : ∀ (v : V) (hv : v ∈ s),
-      ∃ N : Finset V, N ⊆ G.neighborFinset v ∧ #N = r := by
-    intro v hv
-    exact Finset.exists_subset_card_eq (hr v hv)
-  choose N hNG hNcard using hex
-  let N' : V → Finset V := fun v ↦ if hv : v ∈ s then N v hv else ∅
-  let H : SimpleGraph V :=
-    { Adj := fun v w ↦ G.Adj v w ∧
-        ((v ∈ s ∧ w ∈ N' v) ∨ (w ∈ s ∧ v ∈ N' w))
-      symm := ⟨fun v w hvw ↦ ⟨G.symm.symm v w hvw.1, hvw.2.symm⟩⟩
-      loopless := ⟨fun v hv ↦ G.loopless.irrefl v hv.1⟩ }
-  let : DecidableRel H.Adj := Classical.decRel H.Adj
-  have hle : H ≤ G := fun _ _ h ↦ h.1
-  have hbip : H.IsBipartiteWith s t := by
-    refine ⟨hG.disjoint, ?_⟩
-    intro v w hvw
-    exact hG.mem_of_adj (hle hvw)
-  refine ⟨H, inferInstance, hle, hbip, ?_⟩
-  intro v hv
-  have hNv : N' v = N v hv := by simp [N', hv]
-  have hneighbor : H.neighborFinset v = N' v := by
-    ext w
-    simp only [SimpleGraph.mem_neighborFinset]
-    constructor
-    · intro hw
-      have hwG : G.Adj v w := hw.1
-      rcases hw.2 with hw | hw
-      · exact hw.2
-      · have hwt : w ∈ t := hG.mem_of_mem_adj hv hwG
-        exact (Set.disjoint_left.1 hG.disjoint hw.1 hwt).elim
-    · intro hw
-      have hwN : w ∈ N v hv := by simpa [hNv] using hw
-      have hwG : G.Adj v w := by simpa using hNG v hv hwN
-      exact ⟨hwG, Or.inl ⟨hv, hw⟩⟩
-  rw [← card_neighborFinset_eq_degree, hneighbor, hNv, hNcard]
-
-end Trim
 
 end Erdos182
 
@@ -728,20 +261,6 @@ def cliqueSubdivision (k : ℕ) : SimpleGraph (CliqueSubdivisionVertex k) where
     constructor
     intro x
     cases x <;> simp
-
-instance cliqueSubdivision.instDecidableAdj (k : ℕ) :
-    DecidableRel (cliqueSubdivision k).Adj := by
-  intro x y
-  cases x <;> cases y <;> simp only [cliqueSubdivision] <;> infer_instance
-
-theorem cliqueSubdivision_isBipartite (k : ℕ) :
-    (cliqueSubdivision k).IsBipartite := by
-  let c : (cliqueSubdivision k).Coloring Bool :=
-    { toFun := fun x => Sum.elim (fun _ => false) (fun _ => true) x
-      map_rel' := by
-        intro x y h
-        cases x <;> cases y <;> simp_all [cliqueSubdivision] }
-  exact c.colorable
 
 /-- A convenient introduction rule for a concrete copy of the subdivision. -/
 theorem cliqueSubdivision_isContained_of_maps
@@ -960,8 +479,6 @@ theorem natCast_pow_le_janzerAlpha_room
       rw [← hsubcast, Real.rpow_mul hnonneg, Real.rpow_natCast]
 
 /-! ## Codegrees and light/heavy pairs -/
-
-section FiniteHost
 
 noncomputable section
 
@@ -1540,24 +1057,6 @@ theorem crossIncidence_le_twice_between_edges
       Finset.sum_le_sum_of_subset (Finset.subset_univ B)
     _ = 2 * J.edgeFinset.card := J.sum_degrees_eq_twice_card_edges
 
-/-- Summing oriented incidences over all parts of a finite partition counts
-every edge-end at a vertex of `A` exactly once. -/
-theorem sum_crossIncidence_parts
-    (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
-    (P : Finpartition (Finset.univ : Finset V)) :
-    (∑ B ∈ P.parts, crossIncidence G A B) = ∑ a ∈ A, G.degree a := by
-  classical
-  rw [show (∑ B ∈ P.parts, crossIncidence G A B) =
-      ∑ B ∈ P.parts, ∑ x ∈ B, (neighborsIn G A x).card by
-        simp [crossIncidence]]
-  have hparts := Finset.sum_biUnion
-    (f := fun x : V ↦ (neighborsIn G A x).card) P.disjoint
-  rw [P.biUnion_parts] at hparts
-  calc
-    (∑ B ∈ P.parts, ∑ x ∈ B, (neighborsIn G A x).card) =
-        ∑ x : V, (neighborsIn G A x).card := hparts.symm
-    _ = ∑ a ∈ A, G.degree a := sum_neighborsIn_card G A
-
 theorem sum_crossIncidence_support_parts
     (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
     (P : Finpartition G.support.toFinset) :
@@ -1615,35 +1114,6 @@ theorem card_edgesMeeting_le_sum_degree
       Finset.card_le_card hsub
     _ ≤ ∑ v ∈ A, (G.incidenceFinset v).card := Finset.card_biUnion_le
     _ = ∑ v ∈ A, G.degree v := by simp
-
-/-- Deleting all vertices of `A` loses at most the sum of their degrees. -/
-theorem edge_count_le_induce_compl_add_degree_sum
-    (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) :
-    G.edgeFinset.card ≤ (G.induce (↑Aᶜ : Set V)).edgeFinset.card +
-      ∑ v ∈ A, G.degree v := by
-  classical
-  let inside := {e ∈ G.edgeFinset | e.toFinset ⊆ Aᶜ}
-  let outside := G.edgeFinset \ inside
-  have hinside : inside ⊆ G.edgeFinset := by
-    intro e he
-    exact (Finset.mem_filter.mp he).1
-  have houtside : outside ⊆ edgesMeeting G A := by
-    intro e he
-    have he' := Finset.mem_sdiff.mp he
-    have hnsub : ¬ e.toFinset ⊆ Aᶜ := by
-      intro hsub
-      exact he'.2 (Finset.mem_filter.mpr ⟨he'.1, hsub⟩)
-    rw [Finset.not_subset] at hnsub
-    obtain ⟨v, hve, hv⟩ := hnsub
-    apply mem_edgesMeeting G A e |>.mpr
-    exact ⟨he'.1, v, hve, by simpa using hv⟩
-  have houtsideCard : outside.card ≤ ∑ v ∈ A, G.degree v :=
-    (Finset.card_le_card houtside).trans (card_edgesMeeting_le_sum_degree G A)
-  have hdecomp : outside.card + inside.card = G.edgeFinset.card := by
-    simpa [outside] using Finset.card_sdiff_add_card_eq_card hinside
-  have hinsideCard : inside.card = (G.induce (↑Aᶜ : Set V)).edgeFinset.card := by
-    simpa [inside] using G.card_filter_edgeFinset_toFinset_subset Aᶜ
-  omega
 
 theorem edge_count_le_deleteEdgesMeeting_add_degree_sum
     (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) :
@@ -2579,11 +2049,6 @@ def denseForcingConstant (k : ℕ) : ℕ :=
   4 * regularizationParts ^ 2 *
     (localEmbeddingScale k regularizationLoss + 1)
 
-theorem denseForcingConstant_pos {k : ℕ} :
-    0 < denseForcingConstant k := by
-  dsimp [denseForcingConstant, regularizationLoss, regularizationParts]
-  positivity
-
 omit [Fintype V] in
 /-- The global finite form of Janzer's theorem.  The proof is the
 Erdős--Simonovits density regularization: either deleting the high-degree
@@ -2962,8 +2427,6 @@ theorem edge_card_le_janzer_power
   exact hfree (cliqueSubdivision_isContained_of_denseSupport hk G hedge hdense)
 
 end
-end FiniteHost
-
 /-! ## Extremal-number and asymptotic packaging -/
 
 theorem cliqueSubdivision_extremal_bound {k n : ℕ} (hk : 3 ≤ k) :
@@ -3001,12 +2464,6 @@ theorem cliqueSubdivision_extremal_upper {k : ℕ} (hk : 3 ≤ k) :
     positivity
   simpa [Real.norm_eq_abs, abs_of_nonneg hf, abs_of_nonneg hg] using
     cliqueSubdivision_extremal_bound (n := n) hk
-
-/-- The literal assertion asked in Erdős Problem 1021. -/
-def ErdosProblem1021 : Prop :=
-  ∀ k : ℕ, 3 ≤ k → ∃ c : ℝ, 0 < c ∧
-    extremalGrowth (cliqueSubdivision k) =O[atTop]
-      polynomialGrowth (3 / 2 - c)
 
 /-- **Resolution of Erdős Problem 1021 (Conlon--Lee; sharp exponent due to
 Janzer).**  One may take `c_k = 1 / (4k - 6)`. -/

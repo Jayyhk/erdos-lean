@@ -19,6 +19,8 @@ n)^2}{\log\log n}$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos804.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_804` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos804.lean` -/
 
@@ -60,8 +62,6 @@ prescribed induced-subgraph order is rounded down.
 -/
 
 open _root_.Filter _root_.Finset _root_.Real
-open scoped _root_.Topology
-
 noncomputable section
 
 section
@@ -94,17 +94,6 @@ theorem guaranteesIndependence_zero (n s t : ℕ) :
   intro G _
   exact Nat.zero_le _
 
-theorem guaranteesIndependence_mono {n s t q r : ℕ} (hrq : r ≤ q)
-    (hq : GuaranteesIndependence n s t q) :
-    GuaranteesIndependence n s t r := by
-  intro G hG
-  exact hrq.trans (hq G hG)
-
-theorem localIndependenceNumber_le_order (n s t : ℕ) :
-    localIndependenceNumber n s t ≤ n := by
-  classical
-  exact Nat.findGreatest_le n
-
 theorem localIndependenceNumber_is_guaranteed (n s t : ℕ) :
     GuaranteesIndependence n s t (localIndependenceNumber n s t) := by
   classical
@@ -121,45 +110,6 @@ theorem localIndependenceNumber_le_of_witness {n s t : ℕ}
     {G : SimpleGraph (Fin n)} (hG : HasLocalIndependence G s t) :
     localIndependenceNumber n s t ≤ G.indepNum :=
   localIndependenceNumber_is_guaranteed n s t G hG
-
-theorem indepNum_le_order {n : ℕ} (G : SimpleGraph (Fin n)) :
-    G.indepNum ≤ n := by
-  obtain ⟨I, hI⟩ := G.exists_isNIndepSet_indepNum
-  calc
-    G.indepNum = I.card := hI.card_eq.symm
-    _ ≤ (Finset.univ : Finset (Fin n)).card :=
-      Finset.card_le_card (Finset.subset_univ I)
-    _ = n := Fintype.card_fin n
-
-theorem localIndependenceNumber_eq_minimum {n s t : ℕ}
-    (hts : t ≤ s) (_hsn : s ≤ n) :
-    ∃ G : SimpleGraph (Fin n),
-      HasLocalIndependence G s t ∧
-      G.indepNum = localIndependenceNumber n s t := by
-  classical
-  let goodGraphs : Finset (SimpleGraph (Fin n)) :=
-    Finset.univ.filter fun G ↦ HasLocalIndependence G s t
-  have hbot : (⊥ : SimpleGraph (Fin n)) ∈ goodGraphs := by
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    intro S hS
-    obtain ⟨I, hIS, hIcard⟩ :=
-      Finset.exists_subset_card_eq (show t ≤ S.card by omega)
-    refine ⟨I, hIS, ?_⟩
-    refine ⟨?_, hIcard⟩
-    rw [SimpleGraph.isIndepSet_iff]
-    intro v _hv w _hw _hvw
-    simp
-  obtain ⟨G, hGmem, hGmin⟩ :=
-    Finset.exists_min_image goodGraphs SimpleGraph.indepNum ⟨_, hbot⟩
-  have hGlocal : HasLocalIndependence G s t :=
-    (Finset.mem_filter.mp hGmem).2
-  refine ⟨G, hGlocal, le_antisymm ?_ ?_⟩
-  · apply le_localIndependenceNumber_of_guaranteed
-    · exact indepNum_le_order G
-    · intro H hHlocal
-      exact hGmin H (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hHlocal⟩)
-  · exact localIndependenceNumber_le_of_witness hGlocal
 
 /-! ## Rounded logarithmic parameters -/
 
@@ -499,27 +449,6 @@ theorem card_extension_filter_le_choose_remainder
     _ ≤ #(R.powersetCard h) := Finset.card_le_card himage
     _ = Nat.choose R.card h := Finset.card_powersetCard _ _
 
-/-- The popular-set double count controls the cardinality of the
-anticomplete remainder. -/
-theorem choose_card_sub_half_le_remainder
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (W : Finset V) (s h : ℕ) (hh : 0 < h)
-    (hu : 2 * h ≤ s) (hsW : s ≤ W.card)
-    (hlocal : ∀ S ∈ W.powersetCard s,
-      ∃ I : Finset V, I ⊆ S ∧ I.card = 2 * h ∧
-        G.IsIndepSet (I : Set V)) :
-    ∃ X ∈ W.powersetCard h,
-      Nat.choose (W.card - h) h ≤
-        Nat.choose (extensionRemainder G W X (2 * h)).card h *
-          Nat.choose s (2 * h) := by
-  classical
-  obtain ⟨X, hX, hbound⟩ :=
-    exists_popular_subset_choose_bound G W s h hh hu hsW hlocal
-  refine ⟨X, hX, hbound.trans ?_⟩
-  exact Nat.mul_le_mul_right _
-    (card_extension_filter_le_choose_remainder G W X h
-      (Finset.mem_powersetCard.mp hX).2)
-
 /-- A binomial-coefficient comparison implies a concrete lower bound for the
 remainder size.  This deliberately coarse estimate is sufficient at every
 fixed polylogarithmic window. -/
@@ -752,11 +681,6 @@ def nonzeroColoringEquiv (d k : ℕ) :
   invFun f := ⟨fun i ↦ (f i).1, fun i hx ↦ (f i).2 hx⟩
   left_inv f := by cases f; rfl
   right_inv f := by funext i; rfl
-
-lemma card_fin_nonzero (d : ℕ) :
-    Fintype.card {x : Fin (d + 1) // x ≠ 0} = d := by
-  rw [Fintype.card_subtype_compl (fun x : Fin (d + 1) ↦ x = 0)]
-  simp
 
 lemma card_nonzeroColoring (d k : ℕ) :
     Fintype.card (NonzeroColoring d k) = d ^ k := by
@@ -1485,27 +1409,6 @@ theorem square_upper_bound_finite
   exact lt_of_le_of_lt (localIndependenceNumber_le_of_witness hlocal) hglobal
 
 /-! ## Greedy domination certificates for the cubic upper bound -/
-
-/-- Independence number cannot increase on passing to an induced subgraph. -/
-theorem indepNum_induce_le
-    {W : Type*} [Finite W]
-    (G : SimpleGraph W) (U : Finset W) :
-    (G.induce (↑U : Set W)).indepNum ≤ G.indepNum := by
-  classical
-  let H := G.induce (↑U : Set W)
-  obtain ⟨I, hI⟩ := H.exists_isNIndepSet_indepNum
-  have hI' : (G.induce (↑U : Set W)).IsNIndepSet H.indepNum I := by
-    simpa only [H] using hI
-  rw [SimpleGraph.induce_eq_coe_induce_top] at hI'
-  let j : {x // x ∈ (↑U : Set W)} ↪ W :=
-    ⟨Subtype.val, Subtype.val_injective⟩
-  have hambient : G.IsNIndepSet H.indepNum (I.map j) := by
-    simpa only [j] using
-      (SimpleGraph.isNIndepSet_induce (G := G) (F := (↑U : Set W))
-        (s := I) (n := H.indepNum)).mp hI'
-  have hle := hambient.isIndepSet.card_le_indepNum
-  rw [hambient.card_eq] at hle
-  simpa only [H] using hle
 
 /-- Monotonicity of the independence number for nested induced subgraphs. -/
 theorem indepNum_induce_mono

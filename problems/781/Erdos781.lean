@@ -16,42 +16,10 @@ $f(k) \leq 8k^3 + 1$ for $k \geq 2^{50}$, and that the quadratic formula $f(k) =
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos781.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_781` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos781.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 781.
-https://www.erdosproblems.com/forum/thread/781
-
-Informal authors:
-- Noga Alon
-- Joel Spencer
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos781.md
--/
-/-
-Copyright 2026 The Formal Conjectures Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
 
 /-!
 # Erdős Problem 781
@@ -60,10 +28,6 @@ Alon and Spencer proved that the two-colour Ramsey number of descending
 waves has cubic order of growth.  The detailed mathematical proof and the
 map from its lemmas to this development are in `tex/781.tex`.
 -/
-
-section
-
-open scoped BigOperators
 
 /-- An increasing finite sequence whose successive gaps are nonincreasing.
 
@@ -99,14 +63,6 @@ def ForcesAscending (k n : ℕ) : Prop :=
 /-- Reverse both the positions and values of a sequence in a finite interval. -/
 def reverseWave {k n : ℕ} (x : Fin k → Fin n) : Fin k → Fin n :=
   fun i ↦ (x i.rev).rev
-
-@[simp] lemma reverseWave_apply {k n : ℕ} (x : Fin k → Fin n) (i : Fin k) :
-    reverseWave x i = (x i.rev).rev := rfl
-
-@[simp] lemma reverseWave_reverseWave {k n : ℕ} (x : Fin k → Fin n) :
-    reverseWave (reverseWave x) = x := by
-  funext i
-  simp [reverseWave]
 
 lemma strictMono_reverseWave {k n : ℕ} {x : Fin k → Fin n}
     (hx : StrictMono x) : StrictMono (reverseWave x) := by
@@ -198,8 +154,6 @@ theorem forcesDescending_iff_forcesAscending (k n : ℕ) :
     simpa [Monochromatic, reverseWave] using
       (monochromatic_reverseWave (c := fun j ↦ c j.rev) hmono)
 
-section BlockColoring
-
 /-- Three independent bits are a convenient coordinate system for the eight
 odd-parity colourings of a group of four blocks. -/
 abbrev Pattern := Fin 3 → Bool
@@ -258,11 +212,6 @@ def blockCoord {groups : ℕ} (j : Fin (4 * groups)) : Fin 4 :=
 /-- Colour of a block under a seed. -/
 def blockColour {groups : ℕ} (ω : Seed groups) (j : Fin (4 * groups)) : Bool :=
   patternColor (ω (blockGroup j)) (blockCoord j)
-
-lemma blockGroup_eq_of_div_eq {groups : ℕ} {i j : Fin (4 * groups)}
-    (h : i.val / 4 = j.val / 4) : blockGroup i = blockGroup j := by
-  apply Fin.ext
-  exact h
 
 lemma blockCoord_ne_of_ne {groups : ℕ} {i j : Fin (4 * groups)}
     (hg : blockGroup i = blockGroup j) (hij : i ≠ j) : blockCoord i ≠ blockCoord j := by
@@ -524,10 +473,6 @@ lemma card_monochromaticSeedSet_le {groups r : ℕ}
       rw [card_seedCylinder _ _ hj, card_seedCylinder _ _ hj]
       omega
 
-end BlockColoring
-
-section WaveGaps
-
 /-- The natural-number gap following index `i`. -/
 def waveGap {k n : ℕ} (x : Fin k → Fin n) (i : ℕ) (hi : i + 1 < k) : ℕ :=
   (x ⟨i + 1, hi⟩).val - (x ⟨i, by omega⟩).val
@@ -620,10 +565,6 @@ lemma blockGroups_injective_of_large_first_gap {k b groups : ℕ}
     have hb4 := pointBlock_add_le hb (d := 4) hlarge
     exact False.elim ((div_four_ne_of_add_four_le hb4) (congrArg Fin.val hgroup).symm)
 
-end WaveGaps
-
-section ProfileUnionBound
-
 /-- Block-index profiles of a finite family of sequences. -/
 def sequenceProfiles {k b groups : ℕ} (hb : 0 < b)
     (S : Finset (Fin k → Fin (b * (4 * groups)))) :
@@ -678,10 +619,6 @@ lemma card_badSeedsFor_le {k b groups : ℕ} (hb : 0 < b)
     _ = (sequenceProfiles hb S).card *
         (2 * (4 ^ k * 8 ^ (groups - k))) := by
       simp [mul_comm]
-
-end ProfileUnionBound
-
-section FloorProfileEncoding
 
 /-!
 The paper bounds floor profiles by rounding the real gaps very finely.  For
@@ -804,17 +741,6 @@ lemma pointMod_step_of_carry_zero {k n b : ℕ} (hb : 0 < b)
   have hmod := Nat.add_mod_of_add_mod_lt hlt
   rw [add_waveGap_eq hx i hi] at hmod
   exact hmod
-
-lemma gap_eq_coarse_mul_add_mod {k n b : ℕ} (x : Fin k → Fin n)
-    (i : ℕ) (hi : i + 1 < k) :
-    waveGap x i hi = coarseGap (b := b) x i hi * b + waveGap x i hi % b := by
-  simp only [coarseGap]
-  simpa [mul_comm] using (Nat.div_add_mod (waveGap x i hi) b).symm
-
-lemma point_eq_div_mul_add_mod {k n b : ℕ} (x : Fin k → Fin n)
-    (i : Fin k) :
-    (x i).val = (x i).val / b * b + (x i).val % b := by
-  simpa [mul_comm] using (Nat.div_add_mod (x i).val b).symm
 
 /-- Five equal coarse gaps cannot have carries `1,1,1,0,0`. -/
 lemma carries_ne_11100 {k n b : ℕ} (hb : 0 < b)
@@ -1120,15 +1046,6 @@ def carrySegment5Allowed {k n b : ℕ} (hb : 0 < b)
     ¬ (blockCarry (b := b) x hx.1 (i + 3) (by omega)).val = 0 ∨
     ¬ (blockCarry (b := b) x hx.1 (i + 4) (by omega)).val = 0
   tauto
-
-@[simp] lemma carrySegment5Allowed_val {k n b : ℕ} (hb : 0 < b)
-    {x : Fin k → Fin n} (hx : IsAscendingWave x)
-    (i : ℕ) (hi : i + 5 < k)
-    (heq : ∀ (j : ℕ) (hj : j < 5),
-      coarseGap (b := b) x (i + j) (by omega) =
-        coarseGap (b := b) x i (by omega)) :
-    (carrySegment5Allowed hb hx i hi heq).val =
-      carrySegment5 (b := b) x hx.1 i hi := rfl
 
 def carrySegment5AllowedWord {k n b : ℕ} (hb : 0 < b)
     {x : Fin k → Fin n} (hx : IsAscendingWave x)
@@ -1726,10 +1643,6 @@ lemma choose_div_4096 (l : ℕ) :
     _ ≤ 2 ^ (14 * (t + 1)) := choose_4097_mul_le (t + 1)
     _ = 2 ^ (14 * (l / 4096 + 1)) := by rfl
 
-end FloorProfileEncoding
-
-section GoodProgressions
-
 /-- A progression long enough to retain `q` terms five spacings apart, plus
 one further term which keeps every following block inside the interval. -/
 abbrev APCandidate (b groups q : ℕ) :=
@@ -1866,11 +1779,6 @@ def pairStateColors (colour : Bool) (s : Fin 3) (u : Fin 2) : Bool :=
   if s.val = 0 then (if u.val = 0 then !colour else colour)
   else if s.val = 1 then (if u.val = 0 then colour else !colour)
   else !colour
-
-lemma pairStateColors_not_both (colour : Bool) (s : Fin 3) :
-    ¬(pairStateColors colour s 0 = colour ∧
-      pairStateColors colour s 1 = colour) := by
-  fin_cases colour <;> fin_cases s <;> decide
 
 lemma exists_pairStateColors (colour a b : Bool)
     (h : ¬(a = colour ∧ b = colour)) :
@@ -2531,8 +2439,6 @@ lemma intervalSize_param (s : ℕ) (hs : 50 ≤ s) :
   congr 1
   omega
 
-lemma Rparam_sub_one (s : ℕ) : Rparam s - 1 = Lparam s := rfl
-
 lemma card_badProgressionSeeds_param {s : ℕ} (hs : 50 ≤ s) :
     (badProgressionSeeds (groups := Gparam s) (q := Qparam s)
       (param_pos (s := s)).1).card ≤
@@ -2924,7 +2830,7 @@ theorem cubic_lower_bound_descending (k : ℕ) (hk : 2 ^ 50 ≤ k) :
     ∃ n : ℕ, k ^ 3 ≤ 2 ^ 48 * n ∧ ¬ ForcesDescending k n := by
   obtain ⟨n, hn, hnot⟩ := cubic_lower_bound_ascending k hk
   refine ⟨n, hn, ?_⟩
-  rwa [forcesDescending_iff_forcesAscending] 
+  rwa [forcesDescending_iff_forcesAscending]
 
 /-! ### A deterministic cubic upper bound -/
 
@@ -3234,12 +3140,6 @@ theorem erdos_781 :
         2 ^ 48 * ((2 ^ 50) ^ 2 - 2 ^ 50 + 1) < (2 ^ 50) ^ 3 := by
       norm_num
     omega
-
-end GoodProgressions
-
-end
-
-end
 
 #print axioms erdos_781
 -- 'Erdos781.erdos_781' depends on axioms: [propext, Classical.choice, Quot.sound]

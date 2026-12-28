@@ -21,11 +21,12 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos440.lean`), wit
 Sol as formal authors; the 5 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_440` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos440/Liminf.lean` -/
 
 section
-open scoped BigOperators _root_.Topology
 open _root_.Filter _root_.Finset
 
 namespace Erdos440Liminf
@@ -126,8 +127,6 @@ lemma sum_nestedSelection_lower (D : SelectionSystem α) (p : ℕ)
 
 end Selection
 
-section Lcm
-
 structure IncreasingPositiveSequence where
   val : ℕ → ℕ
   pos : ∀ i, 0 < val i
@@ -176,12 +175,6 @@ lemma sum_range_drop (u : ℕ → ℚ) (N : ℕ) :
   | succ N ih =>
       rw [Finset.sum_range_succ, ih]
       ring
-
-lemma inv_sq_ge_inv_mul_succ (n : ℕ) (hn : 0 < n) :
-    (1 : ℚ) / (n * (n + 1)) ≤ 1 / n ^ 2 := by
-  have hnq : (0 : ℚ) < n := by exact_mod_cast hn
-  field_simp
-  nlinarith
 
 lemma sum_shifted_inv_sq_lower (m R : ℕ) :
     (1 : ℚ) / (m + 1) - 1 / (m + R + 1) ≤
@@ -494,8 +487,6 @@ theorem liminf_normalizedCount_le_one (A : IncreasingPositiveSequence) :
     linarith
   exact (not_lt_of_ge hlim) hrat
 
-end Lcm
-
 end Erdos440Liminf
 
 end
@@ -503,7 +494,6 @@ end
 /-! ### Upstream module `ErdosProblems/Erdos440/SharpUpper.lean` -/
 
 section
-open scoped BigOperators
 open _root_.Filter
 
 namespace Erdos440SharpUpper
@@ -990,7 +980,6 @@ This file isolates the convergent series
 The indexing below is shifted by one, so that the `n`-th term has `d = n + 1`.
 -/
 
-open scoped BigOperators _root_.Topology
 open _root_.Filter _root_.Finset
 
 namespace Erdos440Constant
@@ -1035,10 +1024,6 @@ private lemma three_halves_rpow (n : ℕ) :
     Real.rpow_add hpos]
   simp only [Real.rpow_one, ← Real.sqrt_eq_rpow]
 
-theorem sharpTerm_nonneg (n : ℕ) : 0 ≤ sharpTerm n := by
-  unfold sharpTerm
-  positivity
-
 theorem summable_sharpTerm : Summable sharpTerm := by
   have hp : Summable (fun n : ℕ ↦ 1 / |(n : ℝ) + 1| ^ (3 / 2 : ℝ)) :=
     (Real.summable_one_div_nat_add_rpow 1 (3 / 2)).2 (by norm_num)
@@ -1074,12 +1059,6 @@ theorem sharpConstant_eq_unshifted_tsum :
       rw [unshiftedSharpTerm_succ]
     _ = ∑' d : ℕ, unshiftedSharpTerm d := by
       simpa only [sum_range_one, unshiftedSharpTerm_zero, zero_add] using htail
-
-theorem sharpPartialSum_le_constant (N : ℕ) :
-    sharpPartialSum N ≤ sharpConstant := by
-  unfold sharpPartialSum sharpConstant
-  exact summable_sharpTerm.sum_le_tsum (Finset.range N)
-    (fun n _ ↦ sharpTerm_nonneg n)
 
 theorem sharpPartialSum_tendsto :
     Tendsto sharpPartialSum atTop (nhds sharpConstant) := by
@@ -1147,58 +1126,14 @@ theorem incrementPartialSum_tendsto :
   simpa only [add_zero] using h.congr'
     (Eventually.of_forall fun N ↦ (incrementPartialSum_eq N).symm)
 
-/-- The logarithmic/harmonic loss occurring in the finite sharp bound. -/
-noncomputable def harmonicError (x : ℕ) : ℝ :=
-  (2 + Real.log x) / Real.sqrt x
-
-theorem harmonicError_tendsto :
-    Tendsto harmonicError atTop (nhds 0) := by
-  have hcast : Tendsto (fun x : ℕ ↦ (x : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop
-  have hsqrt : Tendsto (fun x : ℕ ↦ Real.sqrt x) atTop atTop :=
-    Real.tendsto_sqrt_atTop.comp hcast
-  have hconst : Tendsto (fun x : ℕ ↦ (2 : ℝ) / Real.sqrt x) atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop hsqrt
-  have hlogReal :
-      Tendsto (fun y : ℝ ↦ Real.log y / Real.sqrt y) atTop (nhds 0) := by
-    simpa only [Real.sqrt_eq_rpow] using
-      (isLittleO_log_rpow_atTop
-        (show (0 : ℝ) < 1 / 2 by norm_num)).tendsto_div_nhds_zero
-  have hlog : Tendsto (fun x : ℕ ↦ Real.log x / Real.sqrt x) atTop (nhds 0) :=
-    hlogReal.comp hcast
-  unfold harmonicError
-  convert hconst.add hlog using 1
-  · funext x
-    ring_nf
-  · norm_num
-
-/-- An abstract bridge from the standard finite sharp estimate to its
-eventual `c + ε` consequence.  It can be applied directly to the counting
-function once its finite estimate has been established. -/
-theorem eventually_normalized_le_of_finite_bound
-    (F : ℕ → ℝ)
-    (hfinite : ∀ x : ℕ, 0 < x →
-      F x / Real.sqrt x ≤ sharpConstant + harmonicError x)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ x : ℕ in atTop,
-      F x / Real.sqrt x ≤ sharpConstant + ε := by
-  have herr : ∀ᶠ x : ℕ in atTop, harmonicError x < ε :=
-    (tendsto_order.1 harmonicError_tendsto).2 ε hε
-  filter_upwards [herr, eventually_gt_atTop 0] with x hxerr hxpos
-  exact (hfinite x hxpos).trans (by linarith)
-
 end Erdos440Constant
 
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos440/SharpConstruction.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 namespace Erdos440SharpConstruction
 
-open scoped BigOperators
 open _root_.Filter
 
 set_option autoImplicit false
@@ -1225,20 +1160,10 @@ def blockStop (X d : ℕ) : ℕ := Nat.sqrt (X / d)
 def block (X d : ℕ) : List ℕ :=
   (List.Ico (blockStart X d) (blockStop X d)).map (d * ·)
 
-@[simp] theorem length_block (X d : ℕ) :
-    (block X d).length = blockStop X d - blockStart X d := by
-  simp [block]
-
 @[simp] theorem mem_block {X d a : ℕ} :
     a ∈ block X d ↔ ∃ m, blockStart X d ≤ m ∧ m < blockStop X d ∧ a = d * m := by
   simp [block]
   aesop
-
-/-- Every block is strictly increasing when its gap parameter is positive. -/
-theorem block_pairwise_lt {X d : ℕ} (hd : 0 < d) :
-    (block X d).Pairwise (· < ·) := by
-  rw [block, List.pairwise_map]
-  exact (List.Ico.pairwise_lt _ _).imp (Nat.mul_lt_mul_left hd).2
 
 /-- Scaling two consecutive coprime integers by `d` scales their lcm by `d`. -/
 theorem lcm_consecutive_multiples (d m : ℕ) :
@@ -1259,15 +1184,6 @@ theorem lcm_consecutive_multiples_le {X d m : ℕ}
   have hmul : d * (m * (m + 1)) ≤ d * (X / d) :=
     Nat.mul_le_mul_left d (hmm.trans hsquare)
   exact hmul.trans (Nat.mul_div_le X d)
-
-/-- Every adjacent pair inside a block has lcm at most `X`. -/
-theorem block_isChain_lcm_le {X d : ℕ} :
-    (block X d).IsChain fun a b ↦ Nat.lcm a b ≤ X := by
-  rw [block, List.isChain_map]
-  exact (List.Ico.isChain_succ _ _).imp_of_mem_imp fun m n _ hn hnstep ↦ by
-    subst n
-    apply lcm_consecutive_multiples_le
-    exact Nat.le_of_lt (List.Ico.mem.mp hn).2
 
 /-- Every term of the `d`-th block lies at or below the upper quadratic
 boundary `d*X`. -/
@@ -1310,72 +1226,6 @@ theorem lt_of_mem_blocks {X d e a b : ℕ} (hd : 0 < d) (hde : d < e)
     mul_lt_sq_of_mem_block (lt_trans hd hde) hb
   exact Nat.mul_self_lt_mul_self_iff.mp (ha2.trans_lt (hmid.trans_lt hb2))
 
-/-- Concatenation of the first `J` positive blocks. -/
-def initialBlocks (X J : ℕ) : List ℕ :=
-  (List.Ico 1 (J + 1)).flatMap (block X)
-
-/-- The finite block construction, including all blocks with parameters
-`1,...,J`, is a strictly increasing list. -/
-theorem initialBlocks_pairwise_lt (X J : ℕ) :
-    (initialBlocks X J).Pairwise (· < ·) := by
-  rw [initialBlocks, List.pairwise_flatMap]
-  constructor
-  · intro d hd
-    exact block_pairwise_lt (List.Ico.mem.mp hd).1
-  · exact (List.Ico.pairwise_lt 1 (J + 1)).imp_of_mem
-      (fun hd _ hde ↦ fun a ha b hb ↦
-        lt_of_mem_blocks (List.Ico.mem.mp hd).1 hde ha hb)
-
-/-- The exact length of a block yields a convenient rounding-error estimate:
-the expected difference of the two integer square-root cutoffs exceeds the
-actual length by at most one. -/
-theorem blockStop_le_length_add_start (X d : ℕ) :
-    blockStop X d ≤ (block X d).length + blockStart X d := by
-  simp only [length_block]
-  omega
-
-/-- Expanded exact cardinal formula for the `d`-th block. -/
-theorem length_block_eq_sqrt_cutoffs (X d : ℕ) :
-    (block X d).length =
-      Nat.sqrt (X / d) - Nat.sqrt ((d - 1) * X) / d - 1 := by
-  simp only [length_block, blockStop, blockStart]
-  omega
-
-/-- The length of the concatenated finite construction is the sum of its
-block lengths; this is the finite sum whose normalized limit gives the
-partial sums of the Erdős--Szemerédi constant. -/
-theorem length_initialBlocks (X J : ℕ) :
-    (initialBlocks X J).length =
-      ((List.Ico 1 (J + 1)).map fun d ↦ (block X d).length).sum := by
-  simp [initialBlocks]
-
-/-- Indices of adjacent pairs in a finite list whose lcm is at most `X`.
-The `getD` defaults are never used on the range in question. -/
-def goodInternalEdgeIndices (X : ℕ) (l : List ℕ) : Finset ℕ :=
-  (Finset.range (l.length - 1)).filter fun i ↦
-    Nat.lcm (l.getD i 0) (l.getD (i + 1) 0) ≤ X
-
-/-- A chain all of whose adjacent lcms are at most `X` contributes exactly
-`length-1` good internal edges. -/
-theorem card_goodInternalEdgeIndices_eq {X : ℕ} {l : List ℕ}
-    (hl : l.IsChain fun a b ↦ Nat.lcm a b ≤ X) :
-    (goodInternalEdgeIndices X l).card = l.length - 1 := by
-  unfold goodInternalEdgeIndices
-  rw [Finset.filter_eq_self.2]
-  · simp
-  · intro i hi
-    have hi' : i + 1 < l.length := by
-      have hirange := Finset.mem_range.mp hi
-      omega
-    rw [List.getD_eq_getElem l 0 (by omega), List.getD_eq_getElem l 0 hi']
-    exact List.isChain_iff_getElem.mp hl i hi'
-
-/-- Consequently the exact good-edge count supplied by one finite block is
-its length minus one. -/
-theorem card_goodInternalEdgeIndices_block (X d : ℕ) :
-    (goodInternalEdgeIndices X (block X d)).card = (block X d).length - 1 :=
-  card_goodInternalEdgeIndices_eq block_isChain_lcm_le
-
 /-! ## Cutoff-truncated stages for the diagonal construction -/
 
 /-- First multiplier after also imposing the absolute cutoff `C`. -/
@@ -1396,21 +1246,6 @@ def truncatedBlock (C X d : ℕ) : List ℕ :=
       ∃ m, truncatedBlockStart C X d ≤ m ∧ m < blockStop X d ∧ a = d * m := by
   simp [truncatedBlock]
   aesop
-
-/-- Truncation preserves strict increase inside a block. -/
-theorem truncatedBlock_pairwise_lt {C X d : ℕ} (hd : 0 < d) :
-    (truncatedBlock C X d).Pairwise (· < ·) := by
-  rw [truncatedBlock, List.pairwise_map]
-  exact (List.Ico.pairwise_lt _ _).imp (Nat.mul_lt_mul_left hd).2
-
-/-- Truncation preserves the internal lcm bound. -/
-theorem truncatedBlock_isChain_lcm_le {C X d : ℕ} :
-    (truncatedBlock C X d).IsChain fun a b ↦ Nat.lcm a b ≤ X := by
-  rw [truncatedBlock, List.isChain_map]
-  exact (List.Ico.isChain_succ _ _).imp_of_mem_imp fun m n _ hn hnstep ↦ by
-    subst n
-    apply lcm_consecutive_multiples_le
-    exact Nat.le_of_lt (List.Ico.mem.mp hn).2
 
 /-- Every entry surviving the cutoff is strictly larger than the cutoff. -/
 theorem cutoff_lt_of_mem_truncatedBlock {C X d a : ℕ} (hd : 0 < d)
@@ -1433,30 +1268,11 @@ theorem mem_block_of_mem_truncatedBlock {C X d a : ℕ}
 def truncatedStage (C X J : ℕ) : List ℕ :=
   (List.Ico 1 (J + 1)).flatMap (truncatedBlock C X)
 
-/-- A truncated stage is strictly increasing. -/
-theorem truncatedStage_pairwise_lt (C X J : ℕ) :
-    (truncatedStage C X J).Pairwise (· < ·) := by
-  rw [truncatedStage, List.pairwise_flatMap]
-  constructor
-  · intro d hd
-    exact truncatedBlock_pairwise_lt (List.Ico.mem.mp hd).1
-  · exact (List.Ico.pairwise_lt 1 (J + 1)).imp_of_mem
-      (fun hd _ hde ↦ fun a ha b hb ↦
-        lt_of_mem_blocks (List.Ico.mem.mp hd).1 hde
-          (mem_block_of_mem_truncatedBlock ha)
-          (mem_block_of_mem_truncatedBlock hb))
-
 /-- Every term in a truncated stage lies above the old maximum `C`. -/
 theorem cutoff_lt_of_mem_truncatedStage {C X J a : ℕ}
     (ha : a ∈ truncatedStage C X J) : C < a := by
   obtain ⟨d, hd, had⟩ := List.mem_flatMap.mp ha
   exact cutoff_lt_of_mem_truncatedBlock (List.Ico.mem.mp hd).1 had
-
-/-- The exact good internal-edge count for a truncated block. -/
-theorem card_goodInternalEdgeIndices_truncatedBlock (C X d : ℕ) :
-    (goodInternalEdgeIndices X (truncatedBlock C X d)).card =
-      (truncatedBlock C X d).length - 1 :=
-  card_goodInternalEdgeIndices_eq truncatedBlock_isChain_lcm_le
 
 /-! ## A concrete infinite diagonal scaffold -/
 
@@ -2202,9 +2018,6 @@ noncomputable def sharpIncreasingSequence :
   positive := sharpSequence_pos
   strictMono := sharpSequence_strictMono
 
-@[simp] theorem sharpIncreasingSequence_val (i : ℕ) :
-    sharpIncreasingSequence.val i = sharpSequence i := rfl
-
 /-- Our directly defined finite good-index set agrees definitionally with
 the counting-function API used in the upper-bound file. -/
 theorem sharpGoodIndices_eq_goodIndices (X : ℕ) :
@@ -2300,8 +2113,6 @@ theorem universalSharpConstant_le_limsup_sharpNormalizedCount :
 
 end Erdos440SharpConstruction
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos440.lean` -/
 
 section
@@ -2342,8 +2153,6 @@ References:
 open scoped BigOperators _root_.NNReal _root_.Topology
 open _root_.Filter _root_.Finset
 
-section
-
 /-- The data of an infinite increasing sequence of positive integers. -/
 structure IncreasingSequence where
   value : ℕ → ℕ
@@ -2374,146 +2183,6 @@ def count (A : IncreasingSequence) (x : ℕ) : ℕ :=
 /-- The normalized counting function.  At x = 0 this is zero. -/
 noncomputable def ratio (A : IncreasingSequence) (x : ℕ) : ℝ :=
   (count A x : ℝ) / Real.sqrt x
-
-lemma index_succ_le (A : IncreasingSequence) (i : ℕ) : i + 1 ≤ A i := by
-  induction i with
-  | zero =>
-      exact Nat.one_le_iff_ne_zero.mpr (Nat.ne_of_gt (A.positive 0))
-  | succ i ih =>
-      have hstep : A i < A (i + 1) := A.strictMono (Nat.lt_succ_self i)
-      omega
-
-lemma index_add_two_le (A : IncreasingSequence) (i : ℕ) : i + 2 ≤ A (i + 1) := by
-  simpa [Nat.add_assoc] using A.index_succ_le (i + 1)
-
-lemma value_dvd_edgeLcm_left (A : IncreasingSequence) (i : ℕ) :
-    A i ∣ A.edgeLcm i :=
-  Nat.dvd_lcm_left _ _
-
-lemma value_dvd_edgeLcm_right (A : IncreasingSequence) (i : ℕ) :
-    A (i + 1) ∣ A.edgeLcm i :=
-  Nat.dvd_lcm_right _ _
-
-lemma value_le_edgeLcm_left (A : IncreasingSequence) (i : ℕ) :
-    A i ≤ A.edgeLcm i := by
-  exact Nat.le_of_dvd (Nat.lcm_pos (A.positive i) (A.positive (i + 1)))
-    (A.value_dvd_edgeLcm_left i)
-
-lemma value_le_edgeLcm_right (A : IncreasingSequence) (i : ℕ) :
-    A (i + 1) ≤ A.edgeLcm i := by
-  exact Nat.le_of_dvd (Nat.lcm_pos (A.positive i) (A.positive (i + 1)))
-    (A.value_dvd_edgeLcm_right i)
-
-lemma index_add_two_le_edgeLcm (A : IncreasingSequence) (i : ℕ) :
-    i + 2 ≤ A.edgeLcm i :=
-  (A.index_add_two_le i).trans (A.value_le_edgeLcm_right i)
-
-lemma edge_lt_threshold {A : IncreasingSequence} {i x : ℕ}
-    (hi : A.edgeLcm i ≤ x) : i < x := by
-  have := A.index_add_two_le_edgeLcm i
-  omega
-
-lemma mem_goodEdges_iff {A : IncreasingSequence} {i x : ℕ} :
-    i ∈ A.goodEdges x ↔ A.edgeLcm i ≤ x := by
-  simp only [goodEdges, Finset.mem_filter, Finset.mem_range]
-  constructor
-  · exact And.right
-  · intro hi
-    exact ⟨edge_lt_threshold hi, hi⟩
-
-lemma count_eq_card_filter_range (A : IncreasingSequence) (x N : ℕ) (hxN : x ≤ N) :
-    A.count x = ((Finset.range N).filter fun i => A.edgeLcm i ≤ x).card := by
-  have heq :
-      (Finset.range N).filter (fun i => A.edgeLcm i ≤ x) = A.goodEdges x := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_range, mem_goodEdges_iff]
-    constructor
-    · exact fun h => h.2
-    · intro h
-      exact ⟨(edge_lt_threshold h).trans_le hxN, h⟩
-  rw [count, heq]
-
-lemma count_eq_ncard (A : IncreasingSequence) (x : ℕ) :
-    A.count x = {i : ℕ | A.edgeLcm i ≤ x}.ncard := by
-  let hfinite : Set.Finite {i : ℕ | A.edgeLcm i ≤ x} :=
-    Set.Finite.subset (Set.finite_Iio x) fun i hi => edge_lt_threshold hi
-  rw [count, Set.ncard_eq_toFinset_card _ hfinite]
-  congr 1
-  ext i
-  simp [mem_goodEdges_iff]
-
-/-- The gcd of two consecutive entries is at most their positive gap. -/
-lemma gcd_le_gap (A : IncreasingSequence) (i : ℕ) :
-    Nat.gcd (A i) (A (i + 1)) ≤ A (i + 1) - A i := by
-  have hlt : A i < A (i + 1) := A.strictMono (Nat.lt_succ_self i)
-  apply Nat.le_of_dvd (Nat.sub_pos_of_lt hlt)
-  exact Nat.dvd_sub (Nat.gcd_dvd_right _ _) (Nat.gcd_dvd_left _ _)
-
-/-- The reciprocal of an edge lcm is at most the reciprocal drop of its
-endpoints. -/
-lemma reciprocal_edgeLcm_le_drop (A : IncreasingSequence) (i : ℕ) :
-    (1 : ℝ) / A.edgeLcm i ≤ (1 : ℝ) / A i - (1 : ℝ) / A (i + 1) := by
-  have hai : 0 < (A i : ℝ) := by
-    exact_mod_cast A.positive i
-  have haj : 0 < (A (i + 1) : ℝ) := by
-    exact_mod_cast A.positive (i + 1)
-  have hlcm : 0 < (A.edgeLcm i : ℝ) := by
-    exact_mod_cast Nat.lcm_pos (A.positive i) (A.positive (i + 1))
-  have hgap :
-      (Nat.gcd (A i) (A (i + 1)) : ℝ) ≤ (A (i + 1) : ℝ) - (A i : ℝ) := by
-    rw [← Nat.cast_sub (Nat.le_of_lt (A.strictMono (Nat.lt_succ_self i)))]
-    exact_mod_cast A.gcd_le_gap i
-  calc
-    (1 : ℝ) / A.edgeLcm i =
-        (Nat.gcd (A i) (A (i + 1)) : ℝ) / ((A i : ℝ) * A (i + 1)) := by
-      field_simp
-      unfold edgeLcm
-      exact_mod_cast (by
-        calc
-          A i * A (i + 1) = Nat.gcd (A i) (A (i + 1)) * Nat.lcm (A i) (A (i + 1)) :=
-            (Nat.gcd_mul_lcm (A i) (A (i + 1))).symm
-          _ = Nat.lcm (A i) (A (i + 1)) * Nat.gcd (A i) (A (i + 1)) :=
-            Nat.mul_comm _ _)
-    _ ≤ ((A (i + 1) : ℝ) - A i) / ((A i : ℝ) * A (i + 1)) := by
-      exact div_le_div_of_nonneg_right hgap (mul_nonneg hai.le haj.le)
-    _ = (1 : ℝ) / A i - (1 : ℝ) / A (i + 1) := by
-      field_simp
-
-/-- A finite subset of consecutive reciprocal drops is bounded by the full
-telescoping interval. -/
-lemma sum_subset_drops_le (A : IncreasingSequence) {k N : ℕ} (s : Finset ℕ)
-    (hkN : k ≤ N) (hs : ∀ i ∈ s, k ≤ i ∧ i < N) :
-    ∑ i ∈ s, ((1 : ℝ) / A i - (1 : ℝ) / A (i + 1)) ≤
-      (1 : ℝ) / A k - (1 : ℝ) / A N := by
-  classical
-  have hsubset : s ⊆ Finset.Ico k N := by
-    intro i hi
-    exact Finset.mem_Ico.mpr (hs i hi)
-  calc
-    ∑ i ∈ s, ((1 : ℝ) / A i - (1 : ℝ) / A (i + 1)) ≤
-        ∑ i ∈ Finset.Ico k N, ((1 : ℝ) / A i - (1 : ℝ) / A (i + 1)) := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg hsubset
-      intro i hi _
-      have hmono : A i ≤ A (i + 1) :=
-        Nat.le_of_lt (A.strictMono (Nat.lt_succ_self i))
-      have hpos : 0 < (A i : ℝ) := by
-        exact_mod_cast A.positive i
-      exact sub_nonneg.mpr (one_div_le_one_div_of_le hpos (by exact_mod_cast hmono))
-    _ = (1 : ℝ) / A k - (1 : ℝ) / A N := by
-      rw [Finset.sum_Ico_eq_sub _ hkN, Finset.sum_range_sub', Finset.sum_range_sub']
-      ring
-
-/-- The reciprocal mass of any finite family of edges in an index interval
-is at most the reciprocal of the first sequence element. -/
-lemma sum_subset_edgeLcm_le (A : IncreasingSequence) {k N : ℕ} (s : Finset ℕ)
-    (hkN : k ≤ N) (hs : ∀ i ∈ s, k ≤ i ∧ i < N) :
-    ∑ i ∈ s, (1 : ℝ) / A.edgeLcm i ≤ (1 : ℝ) / A k := by
-  calc
-    ∑ i ∈ s, (1 : ℝ) / A.edgeLcm i ≤
-        ∑ i ∈ s, ((1 : ℝ) / A i - (1 : ℝ) / A (i + 1)) := by
-      exact Finset.sum_le_sum fun i _ => A.reciprocal_edgeLcm_le_drop i
-    _ ≤ (1 : ℝ) / A k - (1 : ℝ) / A N := A.sum_subset_drops_le s hkN hs
-    _ ≤ (1 : ℝ) / A k := sub_le_self _ (by positivity)
 
 private lemma reciprocal_drop_rat {m n : ℕ} (hm : 0 < m) (h : m < n) :
     (1 : ℚ) / Nat.lcm m n ≤ 1 / m - 1 / n := by
@@ -2682,11 +2351,6 @@ theorem count_isBigO_sqrt (A : IncreasingSequence) :
 
 end IncreasingSequence
 
-/-- The summand in the sharp Erdős--Szemerédi constant.  Its value at zero is
-zero in Lean, so summing over all naturals is the same as summing from one. -/
-noncomputable abbrev sharpKernel : ℕ → ℝ :=
-  Erdos440SharpUpper.IncreasingSequence.sharpKernel
-
 /-- The sharp universal coefficient given by the sum from d = 1 to infinity
 of 1 / (sqrt d * (d + 1)). -/
 noncomputable abbrev sharpConstant : ℝ :=
@@ -2700,15 +2364,6 @@ private def toSharpUpper (A : IncreasingSequence) :
 
 private lemma toSharpUpper_count (A : IncreasingSequence) (x : ℕ) :
     (toSharpUpper A).countingFunction x = A.count x := rfl
-
-/-- Finite form of the sharp Erdős--Szemerédi upper estimate. -/
-theorem count_le_sharp_partial (A : IncreasingSequence) (x : ℕ) (hx : 0 < x) :
-    (A.count x : ℝ) ≤ 1 +
-      Real.sqrt x * (∑ j ∈ Finset.Ico 1 x, sharpKernel j) +
-      ∑ j ∈ Finset.Ico 1 x, (1 : ℝ) / (j + 1 : ℕ) := by
-  simpa only [toSharpUpper_count,
-    Erdos440SharpUpper.IncreasingSequence.harmonicKernel] using
-    (toSharpUpper A).countingFunction_le_sharp_partial x hx
 
 /-- Epsilon form of the sharp asymptotic universal bound. -/
 theorem eventually_ratio_le_sharpConstant (A : IncreasingSequence)
@@ -2751,8 +2406,6 @@ def positiveNaturals : IncreasingSequence where
   value := Nat.succ
   positive := Nat.succ_pos
   strictMono := fun _ _ hij => Nat.succ_lt_succ hij
-
-@[simp] lemma positiveNaturals_apply (i : ℕ) : positiveNaturals i = i + 1 := rfl
 
 /-- Adjacent positive integers are coprime, so their lcm is their product. -/
 theorem positiveNaturals_edgeLcm (i : ℕ) :
@@ -2873,9 +2526,6 @@ noncomputable def sharpSequenceWitness : IncreasingSequence where
   positive := Erdos440SharpConstruction.sharpSequence_pos
   strictMono := Erdos440SharpConstruction.sharpSequence_strictMono
 
-@[simp] theorem sharpSequenceWitness_apply (i : ℕ) :
-    sharpSequenceWitness i = Erdos440SharpConstruction.sharpSequence i := rfl
-
 /-- The public normalized counting function agrees with the one used in the
 construction module. -/
 theorem sharpSequenceWitness_ratio (x : ℕ) :
@@ -2912,8 +2562,6 @@ theorem erdos_440 :
   exact ⟨IncreasingSequence.count_isBigO_sqrt, limsup_ratio_le_sharpConstant,
     ⟨sharpSequenceWitness, sharpSequenceWitness_limsup_eq_sharpConstant⟩,
     liminf_ratio_le_one, ⟨positiveNaturals, positiveNaturals_liminf_eq_one⟩⟩
-
-end
 
 end
 

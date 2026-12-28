@@ -16,11 +16,10 @@ $c$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos491.lean`); the 18 modules forming
 its import closure are flattened here in dependency order, with the upstream trust-base print lines
 and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_491` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos491/Mate.lean` -/
-
-section
-open scoped BigOperators
 
 namespace Erdos491MateScratch
 
@@ -373,8 +372,6 @@ lemma mate3
 
 end Erdos491MateScratch
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/Limit.lean` -/
 
 section
@@ -383,36 +380,6 @@ section
 open _root_.Filter _root_.Topology
 
 namespace Erdos491LimitScratch
-
-/-- A quantitative one-sided Cauchy estimate gives a limit, with the same
-pointwise tail estimate.  This is the abstract limit step in Máté's
-construction, with `C = 4 * M`. -/
-theorem tendsto_of_ge_bound (A : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C)
-    (hA : ∀ k l : ℕ, k ≤ l → |A l - A k| ≤ C / (2 : ℝ) ^ k) :
-    ∃ g : ℝ, Tendsto A atTop (𝓝 g) ∧
-      ∀ k : ℕ, |A k - g| ≤ C / (2 : ℝ) ^ k := by
-  have hzero : Tendsto (fun k : ℕ => C / (2 : ℝ) ^ k) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop
-      (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 2))
-  have hCauchy : CauchySeq A := by
-    rw [Metric.cauchySeq_iff]
-    intro ε hε
-    rcases Metric.tendsto_atTop.mp hzero ε hε with ⟨N, hN⟩
-    refine ⟨N, fun m hm n hn => ?_⟩
-    rcases le_total m n with hmn | hnm
-    · rw [Real.dist_eq, abs_sub_comm]
-      exact (hA m n hmn).trans_lt (by
-        simpa [Real.dist_eq, abs_of_nonneg hC] using hN m hm)
-    · rw [Real.dist_eq]
-      exact (hA n m hnm).trans_lt (by
-        simpa [Real.dist_eq, abs_of_nonneg hC] using hN n hn)
-  rcases cauchySeq_tendsto_of_complete hCauchy with ⟨g, hg⟩
-  refine ⟨g, hg, fun k => ?_⟩
-  have hlim : Tendsto (fun l : ℕ => |A l - A k|) atTop (𝓝 |g - A k|) :=
-    (hg.sub tendsto_const_nhds).abs
-  rw [abs_sub_comm]
-  exact le_of_tendsto hlim <|
-    Filter.eventually_atTop.2 ⟨k, fun l hl => hA k l hl⟩
 
 /-- Abstract form of the passage from the sparse exponent grids to all
 exponents.  At scale `k`, `v k t` is the nearby admissible grid exponent.
@@ -568,8 +535,6 @@ The detailed mathematical proof and source discussion are in `tex/491.tex`.
 open _root_.Filter _root_.Asymptotics
 open scoped BigOperators _root_.Topology
 
-section
-
 noncomputable section
 
 /-- Arithmetic additivity on coprime natural numbers. -/
@@ -582,22 +547,11 @@ function to vanish. -/
 def PosCompletelyAdditive (f : ℕ → ℝ) : Prop :=
   ∀ ⦃a b : ℕ⦄, 0 < a → 0 < b → f (a * b) = f a + f b
 
-/-- The strict bounded-forward-difference hypothesis printed in Problem 491. -/
-def HasBoundedForwardDifference (f : ℕ → ℝ) : Prop :=
-  ∃ C : ℝ, ∀ n : ℕ, |f (n + 1) - f n| < C
-
 /-- The literal `c * log n + O(1)` conclusion of Problem 491. -/
 def HasLogarithmicMainTerm (f : ℕ → ℝ) : Prop :=
   ∃ c : ℝ,
     (fun n : ℕ ↦ f n - c * Real.log (n : ℝ)) =O[atTop]
       (fun _ : ℕ ↦ (1 : ℝ))
-
-/-- The exact yes/no assertion posed in Problem 491. -/
-def ProblemStatement : Prop :=
-  ∀ f : ℕ → ℝ,
-    CoprimeAdditive f →
-    HasBoundedForwardDifference f →
-    HasLogarithmicMainTerm f
 
 lemma CoprimeAdditive.one_eq_zero {f : ℕ → ℝ} (hf : CoprimeAdditive f) :
     f 1 = 0 := by
@@ -608,26 +562,6 @@ lemma PosCompletelyAdditive.one_eq_zero {f : ℕ → ℝ}
     (hf : PosCompletelyAdditive f) : f 1 = 0 := by
   have h := hf (a := 1) (b := 1) (by simp) (by simp)
   simpa using h
-
-/-- A uniform adjacent-difference bound telescopes across any finite interval. -/
-lemma abs_sub_le_mul_of_adjacent
-    {f : ℕ → ℝ} {M : ℝ} (_hM : 0 ≤ M)
-    (hgap : ∀ n : ℕ, |f (n + 1) - f n| ≤ M) (a d : ℕ) :
-    |f (a + d) - f a| ≤ (d : ℝ) * M := by
-  induction d with
-  | zero => simp
-  | succ d ih =>
-      calc
-        |f (a + (d + 1)) - f a|
-            = |(f (a + d + 1) - f (a + d)) + (f (a + d) - f a)| := by
-                congr 1
-                ring_nf
-        _ ≤ |f (a + d + 1) - f (a + d)| + |f (a + d) - f a| :=
-              abs_add_le _ _
-        _ ≤ M + (d : ℝ) * M := add_le_add (hgap (a + d)) ih
-        _ = ((d + 1 : ℕ) : ℝ) * M := by
-              push_cast
-              ring
 
 /-- The strict hypothesis printed in the problem supplies a nonnegative weak
 bound suitable for the quantitative argument. -/
@@ -686,12 +620,6 @@ lemma hasLogarithmicMainTerm_of_explicit_bound {f : ℕ → ℝ}
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
   simpa only [Real.norm_eq_abs, norm_one, mul_one] using hbound n (by omega)
 
-lemma posCompletelyAdditive_log :
-    PosCompletelyAdditive (fun n : ℕ ↦ Real.log (n : ℝ)) := by
-  intro a b ha hb
-  dsimp
-  rw [Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
-
 lemma PosCompletelyAdditive.sub_const_mul_log
     {f : ℕ → ℝ} (hf : PosCompletelyAdditive f) (c : ℝ) :
     PosCompletelyAdditive
@@ -712,24 +640,6 @@ lemma PosCompletelyAdditive.pow
       rw [pow_succ, hf (pow_pos hn k) hn, ih]
       push_cast
       ring
-
-/-- A bounded completely additive real function is identically zero on the
-positive natural numbers. -/
-lemma PosCompletelyAdditive.eq_zero_of_bounded
-    {f : ℕ → ℝ} (hf : PosCompletelyAdditive f) {B : ℝ}
-    (hB : ∀ n : ℕ, 0 < n → |f n| ≤ B) :
-    ∀ n : ℕ, 0 < n → f n = 0 := by
-  intro n hn
-  by_contra hne
-  have habs : 0 < |f n| := abs_pos.mpr hne
-  obtain ⟨k : ℕ, hk⟩ := exists_nat_gt (B / |f n|)
-  have hkreal : B / |f n| < (k : ℝ) := by exact_mod_cast hk
-  have hkpos : 0 ≤ (k : ℝ) := by positivity
-  have hmul : B < (k : ℝ) * |f n| := by
-    exact (div_lt_iff₀ habs).mp hkreal
-  have hpow := hB (n ^ k) (pow_pos hn k)
-  rw [hf.pow hn k, abs_mul, abs_of_nonneg hkpos] at hpow
-  exact (not_lt_of_ge hpow) hmul
 
 /-- A completely additive function that vanishes at every prime vanishes at
 every positive integer. -/
@@ -1205,171 +1115,6 @@ theorem mate_decomposition
   have h0 := htail n hn 0
   simpa [dyadicValue] using h0
 
-/-- A finite, scale-uniform version of Elliott's logarithmic approximation
-theorem.  The constant `B` is independent of the cutoff `X`; the approximating
-slope may depend on `X`. -/
-def UniformFiniteLogApprox (g : ℕ → ℝ) (B : ℝ) : Prop :=
-  ∀ X : ℕ, 2 ≤ X →
-    ∃ c : ℝ, ∀ n : ℕ, 1 ≤ n → n ≤ X →
-      |g n - c * Real.log (n : ℝ)| ≤ B
-
-/-- The genuinely needed quantitative input is weaker than a uniform
-Elliott bound.  For each fixed positive `n`, it is enough to approximate the
-two powers `n^r` and `2^r` by one logarithmic slope with an error `E r` such
-that `E r / r → 0`. -/
-def PowerSublinearLogApprox (g : ℕ → ℝ) : Prop :=
-  ∀ n : ℕ, 0 < n →
-    ∃ E : ℕ → ℝ,
-      (∀ r : ℕ, 0 ≤ E r) ∧
-      Tendsto (fun r : ℕ ↦ E r / (r : ℝ)) atTop (𝓝 0) ∧
-      ∀ r : ℕ, 0 < r →
-        ∃ c : ℝ,
-          |g (n ^ r) - c * Real.log ((n ^ r : ℕ) : ℝ)| ≤ E r ∧
-          |g (2 ^ r) - c * Real.log ((2 ^ r : ℕ) : ℝ)| ≤ E r
-
-/-- A power-sublinear finite logarithmic approximation already kills every
-normalized completely additive function.  This is the exact endpoint needed
-from the analytic part of Wirsing's argument. -/
-lemma PosCompletelyAdditive.eq_zero_of_powerSublinearLogApprox
-    {g : ℕ → ℝ} (hg : PosCompletelyAdditive g) (hg2 : g 2 = 0)
-    (happrox : PowerSublinearLogApprox g) :
-    ∀ n : ℕ, 0 < n → g n = 0 := by
-  intro n hn
-  obtain ⟨E, hE, hE0, happ⟩ := happrox n hn
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
-  have hlogn : 0 ≤ Real.log (n : ℝ) :=
-    Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
-  let A : ℝ := 1 + Real.log (n : ℝ) / Real.log 2
-  have hA : 0 ≤ A := by
-    dsimp [A]
-    positivity
-  have hbound : ∀ᶠ r : ℕ in atTop,
-      |g n| ≤ A * (E r / (r : ℝ)) := by
-    filter_upwards [eventually_ge_atTop (1 : ℕ)] with r hr
-    have hrpos : 0 < r := by omega
-    obtain ⟨c, hnr, h2r⟩ := happ r hrpos
-    rw [hg.pow hn r, Nat.cast_pow, Real.log_pow] at hnr
-    rw [hg.pow (by omega : 0 < (2 : ℕ)) r, hg2, mul_zero,
-      Nat.cast_pow, Real.log_pow] at h2r
-    simp only [zero_sub, abs_neg] at h2r
-    have hrR : (0 : ℝ) < (r : ℝ) := by exact_mod_cast hrpos
-    have hratio : 0 ≤ Real.log (n : ℝ) / Real.log 2 :=
-      div_nonneg hlogn hlog2.le
-    have hid :
-        (r : ℝ) * g n =
-          ((r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))) +
-            (Real.log (n : ℝ) / Real.log 2) *
-              (c * ((r : ℝ) * Real.log 2)) := by
-      field_simp [hlog2.ne']
-      ring
-    have hscaled : (r : ℝ) * |g n| ≤ A * E r := by
-      calc
-        (r : ℝ) * |g n| = |(r : ℝ) * g n| := by
-          rw [abs_mul, abs_of_pos hrR]
-        _ = |((r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))) +
-              (Real.log (n : ℝ) / Real.log 2) *
-                (c * ((r : ℝ) * Real.log 2))| := congrArg abs hid
-        _ ≤ |(r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))| +
-              |(Real.log (n : ℝ) / Real.log 2) *
-                (c * ((r : ℝ) * Real.log 2))| := abs_add_le _ _
-        _ = |(r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))| +
-              (Real.log (n : ℝ) / Real.log 2) *
-                |c * ((r : ℝ) * Real.log 2)| := by
-          rw [abs_mul, abs_of_nonneg hratio]
-        _ ≤ E r + (Real.log (n : ℝ) / Real.log 2) * E r := by
-          exact add_le_add hnr (mul_le_mul_of_nonneg_left h2r hratio)
-        _ = A * E r := by dsimp [A]; ring
-    calc
-      |g n| = ((r : ℝ) * |g n|) / (r : ℝ) := by field_simp
-      _ ≤ (A * E r) / (r : ℝ) :=
-        div_le_div_of_nonneg_right hscaled hrR.le
-      _ = A * (E r / (r : ℝ)) := by ring
-  have htend : Tendsto (fun r : ℕ ↦ A * (E r / (r : ℝ)))
-      atTop (𝓝 0) := by simpa using hE0.const_mul A
-  have hzero : |g n| ≤ 0 := ge_of_tendsto htend hbound
-  exact abs_eq_zero.mp (le_antisymm hzero (abs_nonneg _))
-
-/-- The elementary compactness-free payoff from Elliott's uniform finite
-approximation.  Simultaneously testing `n^r` and `2^r` makes the varying
-slope `O(1/r)`; complete additivity then forces a function normalized by
-`g 2 = 0` to vanish. -/
-lemma PosCompletelyAdditive.eq_zero_of_uniformFiniteLogApprox
-    {g : ℕ → ℝ} (hg : PosCompletelyAdditive g) (hg2 : g 2 = 0)
-    {B : ℝ} (hB : 0 ≤ B) (happrox : UniformFiniteLogApprox g B) :
-    ∀ n : ℕ, 0 < n → g n = 0 := by
-  intro n hn
-  by_cases hn1 : n = 1
-  · subst n
-    exact hg.one_eq_zero
-  have hn2 : 2 ≤ n := by omega
-  have hlogn : 0 ≤ Real.log (n : ℝ) :=
-    Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega))
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
-  let C : ℝ := B + (Real.log (n : ℝ) / Real.log 2) * B
-  have hC : 0 ≤ C := by
-    dsimp [C]
-    positivity
-  have hpowBound : ∀ r : ℕ, 0 < r → (r : ℝ) * |g n| ≤ C := by
-    intro r hr
-    let X := max (n ^ r) (2 ^ r)
-    have hX2 : 2 ≤ X := by
-      exact le_trans (show 2 ≤ 2 ^ r by
-        have : 1 ≤ r := by omega
-        exact Nat.le_pow this) (Nat.le_max_right _ _)
-    obtain ⟨c, hc⟩ := happrox X hX2
-    have hnr : 1 ≤ n ^ r := by
-      have := pow_pos hn r
-      omega
-    have h2r : 1 ≤ 2 ^ r := by
-      have : 0 < 2 ^ r := pow_pos (by omega) r
-      omega
-    have hnX : n ^ r ≤ X := Nat.le_max_left _ _
-    have h2X : 2 ^ r ≤ X := Nat.le_max_right _ _
-    have hnApprox := hc (n ^ r) hnr hnX
-    have h2Approx := hc (2 ^ r) h2r h2X
-    rw [hg.pow hn r, Nat.cast_pow, Real.log_pow] at hnApprox
-    rw [hg.pow (by omega : 0 < (2 : ℕ)) r, hg2, mul_zero,
-      Nat.cast_pow, Real.log_pow] at h2Approx
-    simp only [zero_sub, abs_neg] at h2Approx
-    have hrR : 0 ≤ (r : ℝ) := by positivity
-    have hratio : 0 ≤ Real.log (n : ℝ) / Real.log 2 :=
-      div_nonneg hlogn hlog2.le
-    have hid :
-        (r : ℝ) * g n =
-          ((r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))) +
-            (Real.log (n : ℝ) / Real.log 2) *
-              (c * ((r : ℝ) * Real.log 2)) := by
-      field_simp [hlog2.ne']
-      ring
-    calc
-      (r : ℝ) * |g n| = |(r : ℝ) * g n| := by
-        rw [abs_mul, abs_of_nonneg hrR]
-      _ = |((r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))) +
-            (Real.log (n : ℝ) / Real.log 2) *
-              (c * ((r : ℝ) * Real.log 2))| := congrArg abs hid
-      _ ≤ |(r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))| +
-            |(Real.log (n : ℝ) / Real.log 2) *
-              (c * ((r : ℝ) * Real.log 2))| := abs_add_le _ _
-      _ = |(r : ℝ) * g n - c * ((r : ℝ) * Real.log (n : ℝ))| +
-            (Real.log (n : ℝ) / Real.log 2) *
-              |c * ((r : ℝ) * Real.log 2)| := by
-        rw [abs_mul, abs_of_nonneg hratio]
-      _ ≤ B + (Real.log (n : ℝ) / Real.log 2) * B := by
-        apply add_le_add hnApprox
-        apply mul_le_mul_of_nonneg_left _ hratio
-        simpa using h2Approx
-      _ = C := rfl
-  by_contra hne
-  have habs : 0 < |g n| := abs_pos.mpr hne
-  obtain ⟨r : ℕ, hr⟩ := exists_nat_gt (C / |g n|)
-  have hrpos : 0 < r := by
-    have hquot : 0 ≤ C / |g n| := div_nonneg hC habs.le
-    exact_mod_cast (lt_of_le_of_lt hquot hr)
-  have hrreal : C / |g n| < (r : ℝ) := by exact_mod_cast hr
-  have hstrict : C < (r : ℝ) * |g n| :=
-    (div_lt_iff₀ habs).mp hrreal
-  exact (not_lt_of_ge (hpowBound r hrpos)) hstrict
-
 /-- The exact completely-additive rigidity statement needed after Máté's
 decomposition.  Wirsing proved the stronger result with only a one-sided
 bound on the adjacent differences. -/
@@ -1378,157 +1123,6 @@ def CompletelyAdditiveBoundedGapRigidity : Prop :=
     PosCompletelyAdditive g → 0 ≤ K →
     (∀ n : ℕ, 0 < n → |g (n + 1) - g n| ≤ K) →
     ∃ c : ℝ, ∀ n : ℕ, 0 < n → g n = c * Real.log (n : ℝ)
-
-/-- The elementary outer reduction of Problem 491 to Wirsing's rigidity
-theorem. -/
-theorem problemStatement_of_completelyAdditiveBoundedGapRigidity
-    (hW : CompletelyAdditiveBoundedGapRigidity) : ProblemStatement := by
-  intro f hf hstrict
-  obtain ⟨M, hM, hgap⟩ := exists_nonneg_adjacent_bound_of_strict hstrict
-  obtain ⟨g, hgcomplete, hfg⟩ := mate_decomposition hf hM hgap
-  have hgapg : ∀ n : ℕ, 0 < n → |g (n + 1) - g n| ≤ 9 * M := by
-    intro n hn
-    calc
-      |g (n + 1) - g n| =
-          |(g (n + 1) - f (n + 1)) + (f (n + 1) - f n) +
-            (f n - g n)| := by
-              congr 1
-              ring
-      _ ≤ |g (n + 1) - f (n + 1)| + |f (n + 1) - f n| +
-          |f n - g n| := by
-            calc
-              _ ≤ |(g (n + 1) - f (n + 1)) + (f (n + 1) - f n)| +
-                  |f n - g n| := abs_add_le _ _
-              _ ≤ (|g (n + 1) - f (n + 1)| + |f (n + 1) - f n|) +
-                  |f n - g n| := add_le_add (abs_add_le _ _) le_rfl
-      _ ≤ 4 * M + M + 4 * M := by
-        gcongr
-        · simpa [abs_sub_comm] using hfg (n + 1) (by omega)
-        · exact hgap n
-        · exact hfg n hn
-      _ = 9 * M := by ring
-  obtain ⟨c, hc⟩ :=
-    hW g (9 * M) hgcomplete (mul_nonneg (by norm_num) hM) hgapg
-  apply hasLogarithmicMainTerm_of_explicit_bound
-  exact ⟨c, 4 * M, mul_nonneg (by norm_num) hM,
-    fun n hn ↦ by simpa [hc n hn] using hfg n hn⟩
-
-/-- Sparse approximation grids whose errors tend to zero determine the full
-limit.  The local-oscillation estimate is kept as a separate interface. -/
-lemma tendsto_of_approximation_grids (F : ℕ → ℝ) (g : ℝ)
-    (v : ℕ → ℕ → ℕ) (e : ℕ → ℝ)
-    (he0 : Tendsto e atTop (𝓝 0)) (he : ∀ k, 0 ≤ e k)
-    (hlocal : ∀ k, Tendsto (fun t => |F t - F (v k t)|) atTop (𝓝 0))
-    (hgrid : ∀ k t, |F (v k t) - g| ≤ e k) :
-    Tendsto F atTop (𝓝 g) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  rcases Metric.tendsto_atTop.mp he0 (ε / 2) (by positivity) with ⟨K, hK⟩
-  have heK : e K < ε / 2 := by
-    simpa [Real.dist_eq, abs_of_nonneg (he K)] using hK K le_rfl
-  rcases Metric.tendsto_atTop.mp (hlocal K) (ε / 2) (by positivity) with ⟨N, hN⟩
-  refine ⟨N, fun t ht => ?_⟩
-  rw [Real.dist_eq]
-  calc
-    |F t - g| ≤ |F t - F (v K t)| + |F (v K t) - g| := abs_sub_le _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add (by
-      simpa [Real.dist_eq] using hN t ht) ((hgrid K t).trans_lt heK)
-    _ = ε := by ring
-
-/-- Pointwise dyadic limits preserve coprime additivity on positive inputs. -/
-lemma coprimeAdditive_of_dyadic_limits (f g : ℕ → ℝ)
-    (hf : CoprimeAdditive f)
-    (hg : ∀ n : ℕ, 0 < n →
-      Tendsto (fun k : ℕ => f (n ^ (2 ^ k)) / (2 : ℝ) ^ k) atTop (𝓝 (g n))) :
-    ∀ ⦃a b : ℕ⦄, 0 < a → 0 < b → a.Coprime b →
-      g (a * b) = g a + g b := by
-  intro a b ha hb hab
-  have hseq : ∀ k : ℕ,
-      f ((a * b) ^ (2 ^ k)) / (2 : ℝ) ^ k =
-        f (a ^ (2 ^ k)) / (2 : ℝ) ^ k +
-          f (b ^ (2 ^ k)) / (2 : ℝ) ^ k := by
-    intro k
-    rw [mul_pow, hf (hab.pow _ _)]
-    ring
-  have hsum : Tendsto
-      (fun k : ℕ => f (a ^ (2 ^ k)) / (2 : ℝ) ^ k +
-        f (b ^ (2 ^ k)) / (2 : ℝ) ^ k) atTop (𝓝 (g a + g b)) :=
-    (hg a ha).add (hg b hb)
-  exact tendsto_nhds_unique (hg (a * b) (mul_pos ha hb))
-    (hsum.congr' (Filter.Eventually.of_forall fun k => (hseq k).symm))
-
-/-- If normalized values along all positive exponents converge, their limit
-is homogeneous under positive natural powers. -/
-lemma power_homogeneous_of_all_exponent_limits (f g : ℕ → ℝ)
-    (hg : ∀ n : ℕ, 0 < n →
-      Tendsto (fun t : ℕ => f (n ^ t) / (t : ℝ)) atTop (𝓝 (g n))) :
-    ∀ n r : ℕ, 0 < n → 0 < r → g (n ^ r) = (r : ℝ) * g n := by
-  intro n r hn hr
-  have hmul : Tendsto (fun t : ℕ => r * t) atTop atTop := by
-    rw [Filter.tendsto_atTop_atTop]
-    intro b
-    refine ⟨b, fun a ha => ha.trans ?_⟩
-    simpa only [one_mul] using
-      Nat.mul_le_mul_right a (Nat.one_le_iff_ne_zero.2 hr.ne')
-  have hsub : Tendsto
-      (fun t : ℕ => f (n ^ (r * t)) / ((r * t : ℕ) : ℝ)) atTop (𝓝 (g n)) := by
-    change Tendsto
-      ((fun s : ℕ => f (n ^ s) / (s : ℝ)) ∘ (fun t : ℕ => r * t))
-      atTop (𝓝 (g n))
-    exact (hg n hn).comp hmul
-  have hscaled : Tendsto
-      (fun t : ℕ => (r : ℝ) * (f (n ^ (r * t)) / ((r * t : ℕ) : ℝ)))
-      atTop (𝓝 ((r : ℝ) * g n)) := tendsto_const_nhds.mul hsub
-  have heq : ∀ᶠ t : ℕ in atTop,
-      f ((n ^ r) ^ t) / (t : ℝ) =
-        (r : ℝ) * (f (n ^ (r * t)) / ((r * t : ℕ) : ℝ)) := by
-    filter_upwards [Filter.eventually_atTop.2 ⟨1, fun t ht => ht⟩] with t ht
-    rw [pow_mul]
-    push_cast
-    field_simp [Nat.ne_of_gt ht, hr.ne']
-  have heq' :
-      (fun t : ℕ => (r : ℝ) * (f (n ^ (r * t)) / ((r * t : ℕ) : ℝ))) =ᶠ[atTop]
-        (fun t : ℕ => f ((n ^ r) ^ t) / (t : ℝ)) := by
-    filter_upwards [heq] with t ht
-    exact ht.symm
-  exact tendsto_nhds_unique (hg (n ^ r) (pow_pos hn r))
-    (hscaled.congr' heq')
-
-/-- A bounded perturbation of a function with bounded adjacent differences
-again has bounded adjacent differences. -/
-lemma adjacent_bound_of_uniform_approximation
-    {f g : ℕ → ℝ} {M B : ℝ}
-    (hgap : ∀ n : ℕ, |f (n + 1) - f n| ≤ M)
-    (happrox : ∀ n : ℕ, |f n - g n| ≤ B) (n : ℕ) :
-    |g (n + 1) - g n| ≤ M + 2 * B := by
-  calc
-    |g (n + 1) - g n| =
-        |(g (n + 1) - f (n + 1)) + (f (n + 1) - f n) +
-          (f n - g n)| := by
-            congr 1
-            ring
-    _ ≤ |(g (n + 1) - f (n + 1)) + (f (n + 1) - f n)| +
-          |f n - g n| := abs_add_le _ _
-    _ ≤ (|g (n + 1) - f (n + 1)| + |f (n + 1) - f n|) +
-          |f n - g n| :=
-            add_le_add (abs_add_le _ _) le_rfl
-    _ ≤ B + M + B := by
-          gcongr
-          · simpa [abs_sub_comm] using happrox (n + 1)
-          · exact hgap n
-          · exact happrox n
-    _ = M + 2 * B := by ring
-
-/-- Transfer an exact logarithmic description across a uniform approximation. -/
-lemma log_bound_of_uniform_approximation
-    {f g : ℕ → ℝ} {c B : ℝ}
-    (happrox : ∀ n : ℕ, 0 < n → |f n - g n| ≤ B)
-    (hg : ∀ n : ℕ, 0 < n → g n = c * Real.log (n : ℝ)) :
-    ∀ n : ℕ, 0 < n → |f n - c * Real.log (n : ℝ)| ≤ B := by
-  intro n hn
-  simpa [hg n hn] using happrox n hn
-
-end
 
 end
 
@@ -1546,8 +1140,6 @@ the existing completely additive approximation from `4M` to `2M`.
 
 open _root_.Filter
 open scoped _root_.Topology
-
-section
 
 lemma geometric_power_error
     {f : ℕ → ℝ} {M : ℝ} (hf : CoprimeAdditive f) (hM : 0 ≤ M)
@@ -1710,14 +1302,9 @@ theorem homogenization
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/Growth.lean` -/
 
-section
 /-! # Logarithmic growth and positivity for completely additive functions -/
-
-section
 
 lemma PosCompletelyAdditive.exists_log_bound
     {g : ℕ → ℝ} (hg : PosCompletelyAdditive g) {K : ℝ} (hK : 0 ≤ K)
@@ -1799,18 +1386,9 @@ lemma sub_log_forward_difference_bound
       exact add_le_add (hgap n hn)
         (mul_le_mul_of_nonneg_left (log_forward_difference_bound n hn) (abs_nonneg c))
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/AffineValuations.lean` -/
 
-section
 /-! # Finite affine valuation counts -/
-
-open scoped BigOperators
-
-section
 
 noncomputable section
 
@@ -1892,12 +1470,6 @@ lemma coprime_affine (a m : ℕ) : a.Coprime (a * m + 1) := by
   rw [mul_comm a m, add_comm]
   simp
 
-lemma affineCount_eq_zero (a d N : ℕ) (h : ¬ a.Coprime d) :
-    affineCount a d N = 0 := by
-  rw [affineCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro m _ hdvd
-  exact h ((coprime_affine a m).coprime_dvd_right hdvd)
-
 lemma factorization_sum_layers {p n Y : ℕ} (hp : p.Prime)
     (hn : 0 < n) (hnY : n ≤ Y) :
     (n.factorization p : ℝ) =
@@ -1973,20 +1545,12 @@ lemma sum_affine_factorization_sub_bound {a p N Y : ℕ} (hp : p.Prime)
 
 end
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/SmallPrimes.lean` -/
 
 section
 /-! # Uniform control of the small-prime part of an affine average -/
 
 open _root_.Filter
-open scoped BigOperators _root_.Topology
-
-section
-
 noncomputable def primePart (u : ℕ → ℝ) (S : Finset ℕ) (n : ℕ) : ℝ :=
   ∑ p ∈ S, u p * (n.factorization p : ℝ)
 
@@ -2023,11 +1587,6 @@ lemma PosCompletelyAdditive.eq_primePart {u : ℕ → ℝ}
   · intro p _ hp
     have hz : n.factorization p = 0 := Finsupp.notMem_support_iff.mp hp
     simp [hz]
-
-lemma primePart_union (u : ℕ → ℝ) (S U : Finset ℕ) (hdis : Disjoint S U) (n : ℕ) :
-    primePart u (S ∪ U) n = primePart u S n + primePart u U n := by
-  classical
-  exact Finset.sum_union hdis
 
 lemma primePart_sum_difference (u : ℕ → ℝ) (S : Finset ℕ) (a N : ℕ) :
     (∑ m ∈ Finset.Icc 1 N, (primePart u S (a * m + 1) - primePart u S m)) =
@@ -2109,16 +1668,9 @@ lemma eventually_prime_count_log_bound :
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/LargePrimes.lean` -/
 
-section
 /-! # Large primes in a short affine progression -/
-
-open scoped BigOperators
-
-section
 
 lemma PosCompletelyAdditive.sub_primePart {u : ℕ → ℝ}
     (hu : PosCompletelyAdditive u) {n N Y : ℕ} (hn : 0 < n)
@@ -2209,20 +1761,12 @@ theorem large_prime_affine_sum_le (u : ℕ → ℝ) {C : ℝ} (hC : 0 ≤ C)
       · exact mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt huq) hnonneg
     _ = _ := by rw [← Finset.sum_filter]; simp only [Finset.sum_const, nsmul_eq_mul]
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/PrimeDensity.lean` -/
 
 section
 /-! # A positive prime coefficient forces positive prime density -/
 
 open _root_.Filter
-open scoped BigOperators
-
-section
-
 noncomputable def positivePrimesBetween (u : ℕ → ℝ) (N Y : ℕ) : Finset ℕ :=
   (Nat.primesLE Y \ Nat.primesLE N).filter (fun q ↦ 0 < u q)
 
@@ -2359,21 +1903,14 @@ theorem positive_prime_density {u : ℕ → ℝ} (hu : PosCompletelyAdditive u)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/PeriodicSieve.lean` -/
 
-section
 /-!
 # Finite periodic second moments
 
 Only complete-period cancellation, the Chinese remainder theorem, and
 bounding the final incomplete period are used here.
 -/
-
-open scoped BigOperators
-
-section
 
 lemma sum_range_periodic_mul (f : ℕ → ℝ) (q k : ℕ)
     (hf : Function.Periodic f q) :
@@ -2542,18 +2079,9 @@ lemma centeredResidue_diagonal {q : ℕ} [NeZero q]
       mul_nonneg (by linarith : 0 ≤ 1 - centeredResidue A n)
         (by linarith : 0 ≤ 1 + centeredResidue A n)]
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/ResidueSieve.lean` -/
 
-section
 /-! # A finite bound for integers avoiding prescribed residue classes -/
-
-open scoped BigOperators
-
-section
 
 lemma finite_gram_upper {ι κ : Type*}
     (S : Finset ι) (J : Finset κ) (phi : κ → ι → ℝ) (diag weight : κ → ℝ)
@@ -2649,18 +2177,9 @@ theorem residue_avoidance_bound {ι : Type*}
       Finset.sum_le_sum_of_subset_of_nonneg hP (fun _ _ _ ↦ sq_nonneg _)
     _ ≤ _ := residue_second_moment Q q A T hcop
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/AffineSieve.lean` -/
 
-section
 /-! # Residues excluded by small affine cofactors -/
-
-open scoped BigOperators
-
-section
 
 noncomputable def inverseResidues (q H : ℕ) : Finset (ZMod q) :=
   (Finset.Icc 1 H).image (fun u : ℕ ↦ -(u : ZMod q)⁻¹)
@@ -2737,18 +2256,9 @@ theorem affine_avoidance_second_moment (Q P : Finset ℕ) (H T : ℕ)
       ∑ q ∈ Q, (H : ℝ) / q := Finset.sum_attach Q (fun q : ℕ ↦ (H : ℝ) / q)
   simpa only [hcard, q, hsum, Finset.sum_attach] using h
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/SieveBounds.lean` -/
 
-section
 /-! # Numerical consequences of the finite affine sieve -/
-
-open scoped BigOperators
-
-section
 
 lemma affine_density_positive (Q : Finset ℕ) {H : ℕ}
     (hQ : Q.Nonempty) (hprime : ∀ q ∈ Q, q.Prime) (hH : 0 < H) :
@@ -2820,10 +2330,6 @@ theorem affine_avoidance_card_bound (Q P : Finset ℕ) {H T : ℕ} {R : ℝ}
       _ = _ := by ring
   · exact affine_avoidance_second_moment Q P H T hprime hHq hP havoid
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/DensityContradiction.lean` -/
 
 section
@@ -2831,8 +2337,6 @@ section
 
 open _root_.Filter
 open scoped BigOperators _root_.Topology
-
-section
 
 lemma sieve_density_comparison {P Q T μ x X l A L dP dQ : ℝ}
     (hx : 0 < x) (hX : 0 < X) (hl : 0 ≤ l) (hμ : 0 < μ)
@@ -2936,14 +2440,9 @@ theorem not_dense_affine_avoidance (k L₁ L₂ : ℕ) {dP dQ : ℝ}
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/Normalization.lean` -/
 
-section
 /-! # Normalization by the infimum of prime slopes -/
-
-section
 
 lemma PosCompletelyAdditive.neg {g : ℕ → ℝ} (hg : PosCompletelyAdditive g) :
     PosCompletelyAdditive (fun n ↦ -g n) := by
@@ -3003,16 +2502,9 @@ theorem exists_prime_slope_normalization {g : ℕ → ℝ}
   have hmul := (div_lt_iff₀ hlog).mp hlt
   nlinarith
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/Exclusion.lean` -/
 
-section
 /-! # Low-slope primes exclude high-slope affine divisors -/
-
-section
 
 theorem exclude_affine_divisor {h : ℕ → ℝ} (hh : PosCompletelyAdditive h)
     (hnonneg : ∀ n : ℕ, 0 < n → 0 ≤ h n)
@@ -3059,20 +2551,12 @@ theorem exclude_affine_divisor {h : ℕ → ℝ} (hh : PosCompletelyAdditive h)
   have hdiv := hh.le_of_dvd hnonneg hq (by omega : 0 < p * u + 1) hdvd
   linarith
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491/Rigidity.lean` -/
 
 section
 /-! # Unconditional logarithmic rigidity -/
 
 open _root_.Filter
-open scoped BigOperators _root_.Topology
-
-section
-
 theorem normalized_completely_additive_eq_zero {h : ℕ → ℝ}
     (hh : PosCompletelyAdditive h) {K : ℝ} (hK : 0 ≤ K)
     (hgap : ∀ n : ℕ, 0 < n → |h (n + 1) - h n| ≤ K)
@@ -3203,8 +2687,6 @@ theorem completely_additive_bounded_gap_rigidity :
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos491.lean` -/
 
 section
@@ -3220,8 +2702,6 @@ additive on coprime arguments, and the residual bound is uniform in `n`.
 
 open _root_.Filter _root_.Asymptotics
 
-section
-
 /-- A quantitative form of the conclusion, including every positive integer
 and allowing arbitrary values at prime powers in the original function. -/
 theorem logarithmic_uniform_bound {f : ℕ → ℝ} {M : ℝ}
@@ -3233,8 +2713,6 @@ theorem logarithmic_uniform_bound {f : ℕ → ℝ} {M : ℝ}
     (by positivity) hggap
   refine ⟨c, fun n hn ↦ ?_⟩
   simpa only [hc n hn] using happrox n hn
-
-end
 
 /-- Erdős Problem 491: bounded consecutive differences force a logarithmic
 main term with a bounded residual. No rigidity or approximation assumption
