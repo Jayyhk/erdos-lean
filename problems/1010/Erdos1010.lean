@@ -14,261 +14,15 @@ Khadzhiivanov: `erdos_1010` proves it for every finite graph.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1010.lean`); the 23 modules forming
 its import closure are flattened here in dependency order, with the upstream trust-base print lines
 and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_1010` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1010/Counting.lean` -/
 
-section
 /-!
 Elementary incidence-counting helpers reused from `ErdosProblems.Erdos905`.
 They are kept independent of that module's book theorem and its resource options.
 -/
-
-open _root_.SimpleGraph
-
-namespace Counting
-
-variable {V : Type*} [Fintype V]
-
-noncomputable def triangleDegree
-    (G : SimpleGraph V) [DecidableRel G.Adj] (e : Sym2 V) : ℕ :=
-  Sym2.lift
-    ⟨fun u v => Fintype.card (G.commonNeighbors u v),
-     fun u v => by simp [G.commonNeighbors_symm]⟩ e
-
-/-- Evaluates `triangleDegree` at a concrete pair. -/
-theorem triangleDegree_mk
-    (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) :
-    triangleDegree G s(u, v) =
-      Fintype.card (G.commonNeighbors u v) := by
-  simp [triangleDegree, Sym2.lift_mk]
-lemma degree_add_degree_le_card_add_commonNeighbors
-    (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) :
-    G.degree u + G.degree v ≤
-      Fintype.card V + Fintype.card (G.commonNeighbors u v) := by
-  classical
-  calc
-    G.degree u + G.degree v
-        = (G.neighborFinset u ∪ G.neighborFinset v).card +
-            (G.neighborFinset u ∩ G.neighborFinset v).card := by
-          change (G.neighborFinset u).card + (G.neighborFinset v).card =
-            (G.neighborFinset u ∪ G.neighborFinset v).card +
-              (G.neighborFinset u ∩ G.neighborFinset v).card
-          exact (Finset.card_union_add_card_inter
-            (G.neighborFinset u) (G.neighborFinset v)).symm
-    _ ≤ Fintype.card V + (G.neighborFinset u ∩ G.neighborFinset v).card := by
-          exact Nat.add_le_add_right (Finset.card_le_univ _) _
-    _ = Fintype.card V + Fintype.card (G.commonNeighbors u v) := by
-          congr 1
-          exact (Fintype.card_of_finset'
-            (G.neighborFinset u ∩ G.neighborFinset v)
-            (fun x ↦ by
-              simp only [Finset.mem_inter, SimpleGraph.mem_neighborFinset,
-                SimpleGraph.commonNeighbors, Set.mem_inter_iff,
-                SimpleGraph.mem_neighborSet])).symm
-lemma sum_triangleDegree_eq_three_mul_cliqueFinset [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    ∑ e ∈ G.edgeFinset, triangleDegree G e = 3 * (G.cliqueFinset 3).card := by
-  -- Count incidences `(edge of a triangle)` in two ways:
-  -- once by summing the number of common neighbors of each edge,
-  -- and once by observing that every triangle contributes exactly three edges.
-  unfold triangleDegree
-  rw [show G.cliqueFinset 3 =
-    Finset.filter (fun T => G.IsNClique 3 T) Finset.univ by rfl]
-  simp +decide only [Fintype.card_ofFinset]
-  convert Finset.sum_congr rfl fun e he => ?_
-  rotate_left
-  · use fun e =>
-      ∑ T ∈ Finset.filter (fun T => G.IsNClique 3 T) Finset.univ,
-        if e ∈ Finset.image (fun p : V × V => s(p.1, p.2)) (Finset.offDiag T) then 1 else 0
-  · rcases e with ⟨u, v⟩
-    simp +decide only [commonNeighbors, Set.mem_inter_iff, mem_neighborSet, Sym2.lift_mk,
-      Finset.mem_image, Finset.mem_offDiag, ne_eq, Sym2.eq, Prod.mk.eta, Sym2.rel_iff',
-      Prod.swap_prod_mk, Prod.exists, Prod.mk.injEq, Finset.sum_boole, Nat.cast_id]
-    refine Finset.card_bij (fun w _hw => {u, v, (w : V)}) ?_ ?_ ?_
-    · intro a ha
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha ⊢
-      have ha' : a ∈ G.neighborSet u ∩ G.neighborSet v :=
-        (Finset.mem_filter.mp ha).2
-      have hua : G.Adj u a :=
-        (SimpleGraph.mem_neighborSet G u a).mp ha'.1
-      have hva : G.Adj v a :=
-        (SimpleGraph.mem_neighborSet G v a).mp ha'.2
-      have huv : G.Adj u v := by
-        simpa only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] using he
-      have huv_ne : u ≠ v := G.ne_of_adj huv
-      have hua_ne : u ≠ a := G.ne_of_adj hua
-      have hva_ne : v ≠ a := G.ne_of_adj hva
-      have hnc : G.IsNClique 3 {u, v, a} := by
-        refine ⟨?_, Finset.card_eq_three.mpr ⟨u, v, a, huv_ne, hua_ne, hva_ne, rfl⟩⟩
-        rw [SimpleGraph.isClique_iff]
-        intro x hx y hy hxy
-        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-          Set.mem_singleton_iff] at hx hy
-        rcases hx with (rfl | rfl | rfl) <;> rcases hy with (rfl | rfl | rfl)
-        · exact (hxy rfl).elim
-        · exact huv
-        · exact hua
-        · simpa only [SimpleGraph.adj_comm] using huv
-        · exact (hxy rfl).elim
-        · exact hva
-        · simpa only [SimpleGraph.adj_comm] using hua
-        · simpa only [SimpleGraph.adj_comm] using hva
-        · exact (hxy rfl).elim
-      refine ⟨hnc, u, v, ?_, Or.inl ⟨rfl, rfl⟩⟩
-      exact ⟨by simp, by simp, huv_ne⟩
-    · intro a₁ ha₁ a₂ ha₂ h
-      have ha₁' : a₁ ∈ G.neighborSet u ∩ G.neighborSet v :=
-        (Finset.mem_filter.mp ha₁).2
-      have hua₁ : G.Adj u a₁ :=
-        (SimpleGraph.mem_neighborSet G u a₁).mp ha₁'.1
-      have hva₁ : G.Adj v a₁ :=
-        (SimpleGraph.mem_neighborSet G v a₁).mp ha₁'.2
-      have hmem : a₁ ∈ ({u, v, a₂} : Finset V) := by
-        rw [← h]
-        simp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-      rcases hmem with hmem | hmem | hmem
-      · exact (G.ne_of_adj hua₁ hmem.symm).elim
-      · exact (G.ne_of_adj hva₁ hmem.symm).elim
-      · exact hmem
-    · intro b hb
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
-      rcases hb with ⟨hb, p, q, ⟨hp, hq, hpq⟩, hpq_uv⟩
-      obtain ⟨hu, hv, huv⟩ : u ∈ b ∧ v ∈ b ∧ u ≠ v := by
-        rcases hpq_uv with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-        · exact ⟨hp, hq, hpq⟩
-        · exact ⟨hq, hp, Ne.symm hpq⟩
-      have hv_erase : v ∈ b.erase u := Finset.mem_erase.mpr ⟨huv.symm, hv⟩
-      have hcard_rem : ((b.erase u).erase v).card = 1 := by
-        rw [Finset.card_erase_of_mem hv_erase, Finset.card_erase_of_mem hu, hb.card_eq]
-      have hrem_nonempty : ((b.erase u).erase v).Nonempty :=
-        Finset.card_pos.mp (by rw [hcard_rem]; decide)
-      obtain ⟨a, ha_rem⟩ := hrem_nonempty
-      have ha_v : a ≠ v := (Finset.mem_erase.mp ha_rem).1
-      have ha_erase_u : a ∈ b.erase u := (Finset.mem_erase.mp ha_rem).2
-      have ha_u : a ≠ u := (Finset.mem_erase.mp ha_erase_u).1
-      have ha : a ∈ b := (Finset.mem_erase.mp ha_erase_u).2
-      have hua : G.Adj u a := hb.isClique hu ha ha_u.symm
-      have hva : G.Adj v a := hb.isClique hv ha ha_v.symm
-      have ha_domain :
-          a ∈ Finset.filter (Membership.mem (G.neighborSet u ∩ G.neighborSet v))
-            Finset.univ := by
-        rw [Finset.mem_filter]
-        exact ⟨Finset.mem_univ a,
-          Set.mem_inter ((SimpleGraph.mem_neighborSet G u a).mpr hua)
-            ((SimpleGraph.mem_neighborSet G v a).mpr hva)⟩
-      have hcard_triple : ({u, v, a} : Finset V).card = 3 :=
-        Finset.card_eq_three.mpr ⟨u, v, a, huv, ha_u.symm, ha_v.symm, rfl⟩
-      have hsubset : ({u, v, a} : Finset V) ⊆ b := by
-        intro x hx
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-        rcases hx with rfl | rfl | rfl
-        · exact hu
-        · exact hv
-        · exact ha
-      refine ⟨a, ha_domain, Finset.eq_of_subset_of_card_le hsubset ?_⟩
-      rw [hb.card_eq, hcard_triple]
-  · rw [Finset.sum_comm, Finset.sum_congr rfl]
-    all_goals try rw [Finset.sum_const, smul_eq_mul, mul_comm]
-    simp +decide only [isNClique_iff, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_image, Finset.mem_offDiag, ne_eq, Prod.exists, Finset.sum_boole, Nat.cast_id,
-      and_imp]
-    intro x hx hx'
-    rw [Finset.card_eq_three] at hx'
-    obtain ⟨a, b, c, hab, hbc, hac⟩ := hx'
-    simp_all +decide only [Finset.coe_insert, Finset.coe_singleton, isClique_iff,
-      isClique_insert, Set.pairwise_singleton, Set.mem_singleton_iff, ne_eq,
-      not_false_eq_true, forall_const, forall_eq, true_and, Set.mem_insert_iff,
-      forall_eq_or_imp, Finset.mem_insert, Finset.mem_singleton]
-    rw [Finset.card_eq_three]
-    use s(a, b), s(a, c), s(b, c)
-    simp +decide only [ne_eq, Sym2.eq, Sym2.rel_iff', Prod.mk.injEq, and_false,
-      Prod.swap_prod_mk, false_and, or_self, not_false_eq_true, and_self, and_true,
-      Finset.ext_iff, Finset.mem_filter, mem_edgeFinset, Finset.mem_insert,
-      Finset.mem_singleton, true_and, hac, hbc, hab]
-    intro e
-    constructor <;> intro he <;> rcases e with ⟨u, v⟩ <;>
-      simp_all +decide only [mem_edgeSet, Sym2.eq, Sym2.rel_iff', Prod.mk.injEq,
-        Prod.swap_prod_mk]
-    · grind
-    · rcases he with
-      ((⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;>
-        simp_all +decide only [adj_comm, true_and]
-      exacts [⟨u, v, by aesop⟩, ⟨u, v, by aesop⟩, ⟨u, v, by aesop⟩,
-        ⟨u, v, by aesop⟩, ⟨u, v, by aesop⟩, ⟨u, v, by aesop⟩]
-lemma commonNeighbors_card_eq_triangleDegree_edge
-    (G : SimpleGraph V) [DecidableRel G.Adj] (e : Sym2 V) :
-    (Finset.filter (fun y => y ∈ G.commonNeighbors e.out.1 e.out.2)
-      (Finset.univ : Finset V)).card = triangleDegree G e := by
-  classical
-  convert triangleDegree_mk G (Quot.out e).1 (Quot.out e).2 using 1
-  · convert rfl
-    convert triangleDegree_mk G (Quot.out e).1 (Quot.out e).2 using 1
-    rw [Fintype.card_of_subtype]
-    aesop
-  · exact congr_arg _ (by exact Eq.symm (Quot.out_eq e))
-lemma edge_endpoint_degree_sum_eq_indicator_sum
-    (G : SimpleGraph V) [DecidableRel G.Adj] [DecidableEq V] :
-    ∑ e ∈ G.edgeFinset, (G.degree e.out.1 + G.degree e.out.2) =
-      ∑ v : V, ∑ e ∈ G.edgeFinset, (if v ∈ e then G.degree v else 0) := by
-  classical
-  rw [Finset.sum_comm, Finset.sum_congr rfl]
-  intro e he
-  have h_edge_repr : e = s(e.out.1, e.out.2) := by
-    exact Eq.symm (Quot.out_eq e)
-  rw [h_edge_repr, Finset.sum_ite]
-  rw [Finset.sum_eq_add (Quot.out e |>.1) (Quot.out e |>.2)] <;>
-    simp +decide only [Sym2.mem_iff, not_or, Finset.sum_const_zero, add_zero, ne_eq]
-  · rw [← h_edge_repr]
-  · intro h
-    rw [h_edge_repr] at he
-    simp +decide [h] at he
-  · rintro c hc ⟨hca, hcb⟩
-    have hc' : c = (Quot.out e).1 ∨ c = (Quot.out e).2 := by
-      simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using hc
-    rcases hc' with rfl | rfl
-    · exact (hca rfl).elim
-    · exact (hcb rfl).elim
-  · intro ha
-    exact (ha (by simp only [Finset.mem_filter, Finset.mem_univ, true_and, true_or])).elim
-  · intro hb
-    exact (hb (by simp only [Finset.mem_filter, Finset.mem_univ, true_and, or_true])).elim
-
-lemma edge_endpoint_degree_sum_eq_neighbor_sum
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    ∑ e ∈ G.edgeFinset, (G.degree e.out.1 + G.degree e.out.2) =
-      ∑ v : V, ∑ _ ∈ G.neighborFinset v, G.degree v := by
-  classical
-  rw [edge_endpoint_degree_sum_eq_indicator_sum]
-  refine Finset.sum_congr rfl ?_
-  intro v hv
-  calc
-    (∑ e ∈ G.edgeFinset, if v ∈ e then G.degree v else 0)
-        = ∑ e ∈ G.edgeFinset.filter (fun e => v ∈ e), G.degree v := by
-            rw [Finset.sum_filter]
-    _ = ∑ e ∈ G.incidenceFinset v, G.degree v := by
-          rw [SimpleGraph.incidenceFinset_eq_filter]
-    _ = G.degree v * G.degree v := by
-          rw [Finset.sum_const_nat (m := G.degree v) (f := fun _ => G.degree v)]
-          · rw [SimpleGraph.card_incidenceFinset_eq_degree, mul_comm]
-          · intro x hx
-            rfl
-    _ = ∑ u ∈ G.neighborFinset v, G.degree v := by
-          rw [Finset.sum_const_nat (m := G.degree v) (f := fun _ => G.degree v)]
-          · rw [SimpleGraph.degree, mul_comm]
-          · intro x hx
-            rfl
-
-lemma edge_endpoint_degree_sum_eq_sum_sq
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    ∑ e ∈ G.edgeFinset, (G.degree e.out.1 + G.degree e.out.2) =
-      ∑ v : V, G.degree v ^ 2 := by
-  classical
-  simp +decide [edge_endpoint_degree_sum_eq_neighbor_sum, pow_two]
-
-end Counting
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos1010/WeightedPairs.lean` -/
 
@@ -289,10 +43,6 @@ variable {V : Type*}
 /-- Total positive excess of unordered pairs over the threshold `k`. -/
 def pairExcess (s : Finset V) (w : V → ℤ) (k : ℤ) : ℤ :=
   ∑ p ∈ s.powersetCard 2, max ((∑ v ∈ p, w v) - k) 0
-
-lemma pairExcess_nonneg (s : Finset V) (w : V → ℤ) (k : ℤ) :
-    0 ≤ pairExcess s w k := by
-  exact sum_nonneg fun _ _ ↦ le_max_right _ _
 
 lemma pairExcess_threshold_antitone (s : Finset V) (w : V → ℤ)
     {k l : ℤ} (hkl : k ≤ l) : pairExcess s w l ≤ pairExcess s w k := by
@@ -352,19 +102,6 @@ lemma mul_pair_excess_le {x y k : ℤ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     exact mul_nonneg hx hy
   · rw [max_eq_left (by omega)]
     nlinarith [mul_nonneg (sub_nonneg.mpr hxk) (sub_nonneg.mpr hyk)]
-
-/-- Positive pairs intersect when the total weight is at most `2*k+1`. -/
-lemma positive_pairs_not_disjoint (s : Finset V) (w : V → ℤ) (k : ℤ)
-    (hw : ∀ v ∈ s, 0 ≤ w v) (hs : ∑ v ∈ s, w v ≤ 2 * k + 1)
-    {p q : Finset V} (hp : p ⊆ s) (hq : q ⊆ s)
-    (hpw : k < ∑ v ∈ p, w v) (hqw : k < ∑ v ∈ q, w v) :
-    ¬Disjoint p q := by
-  classical
-  intro hd
-  have hsub : p ∪ q ⊆ s := union_subset hp hq
-  have hsum := sum_le_sum_of_subset_of_nonneg hsub (fun v hv _ ↦ hw v hv)
-  rw [sum_union hd] at hsum
-  omega
 
 lemma star_excess_bound (s : Finset V) (w : V → ℤ) (x k e : ℤ)
     (hk : 0 ≤ k) (he : 0 ≤ e) (hx : x ≤ k)
@@ -528,23 +265,6 @@ lemma pairExcess_quadratic_bound (s : Finset V) (w : V → ℤ) (k : ℤ)
         hwa.2 (hws v hv).2
     rw [pairExcess_insert s w k ha, sum_insert ha, sum_insert ha]
     nlinarith
-
-lemma pairExcess_two_sides_quadratic (A B : Finset V) (w : V → ℤ) (k D : ℤ)
-    (hA : ∀ v ∈ A, 0 ≤ w v ∧ w v ≤ k)
-    (hB : ∀ v ∈ B, 0 ≤ w v ∧ w v ≤ k)
-    (hsA : ∑ v ∈ A, w v = D) (hsB : ∑ v ∈ B, w v = D) :
-    k * (pairExcess A w k + pairExcess B w k) ≤ D * (D - 1) := by
-  have hqa := pairExcess_quadratic_bound A w k hA
-  have hqb := pairExcess_quadratic_bound B w k hB
-  have hsqa : D ≤ ∑ v ∈ A, (w v) ^ 2 := by
-    rw [← hsA]
-    exact sum_le_sum fun v _ ↦ Int.le_self_sq (w v)
-  have hsqb : D ≤ ∑ v ∈ B, (w v) ^ 2 := by
-    rw [← hsB]
-    exact sum_le_sum fun v _ ↦ Int.le_self_sq (w v)
-  rw [hsA] at hqa
-  rw [hsB] at hqb
-  nlinarith
 
 /-- If the hub has the threshold weight and all remaining weight fits below
 the threshold, exactly the hub pairs contribute. -/
@@ -838,9 +558,6 @@ def pairDegree (H : Finset (Finset V)) (v : V) : ℕ :=
 /-- Sum of endpoint weights over a family of unordered pairs. -/
 def pairCharge (H : Finset (Finset V)) (w : V → ℤ) : ℤ :=
   ∑ p ∈ H, ∑ v ∈ p, w v
-
-lemma pairDegree_le_card (H : Finset (Finset V)) (v : V) :
-    pairDegree H v ≤ H.card := card_le_card (filter_subset _ _)
 
 lemma pairCharge_eq_sum_degree (s : Finset V) (H : Finset (Finset V))
     (w : V → ℤ) (hH : ∀ p ∈ H, p ⊆ s) :
@@ -1572,11 +1289,6 @@ lemma leftDegree_add_card_eraseLeft (M : Finset (A × B)) (a : A) :
   card_filter_add_card_filter_not _
 
 omit [DecidableEq B] in
-lemma leftDegree_eraseLeft_self (M : Finset (A × B)) (a : A) :
-    leftDegree (eraseLeft M a) a = 0 := by
-  simp [leftDegree, eraseLeft, filter_filter]
-
-omit [DecidableEq B] in
 lemma leftDegree_eraseLeft_of_ne (M : Finset (A × B)) {a u : A} (h : a ≠ u) :
     leftDegree (eraseLeft M u) a = leftDegree M a := by
   unfold leftDegree eraseLeft
@@ -1713,10 +1425,6 @@ lemma exists_max_degree [Finite A] [Finite B] (M : Finset (A × B)) (hM : M.None
   cases u with
   | inl a => exact Or.inl ⟨a, rfl⟩
   | inr b => exact Or.inr ⟨b, rfl⟩
-
-omit [DecidableEq B] in
-lemma leftDegree_pos_of_mem (M : Finset (A × B)) {a : A} {b : B} (hab : (a, b) ∈ M) :
-    0 < leftDegree M a := card_pos.mpr ⟨(a, b), mem_filter.mpr ⟨hab, rfl⟩⟩
 
 omit [DecidableEq A] in
 lemma rightDegree_pos_of_mem (M : Finset (A × B)) {a : A} {b : B} (hab : (a, b) ∈ M) :
@@ -1974,7 +1682,6 @@ end
 
 /-! ### Upstream module `ErdosProblems/Erdos1010/ChargeArithmetic.lean` -/
 
-section
 /-! # Integer comparisons used in the sparse-cut estimates
 
 Each lemma takes the raw combinatorial charge estimate explicitly. The
@@ -2049,8 +1756,6 @@ lemma balanced_star_large {r D q p C : ℤ} (hD : 4 ≤ D)
   nlinarith
 
 end ChargeArithmetic
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos1010/SparseCharge.lean` -/
 
@@ -2614,7 +2319,6 @@ end
 
 /-! ### Upstream module `ErdosProblems/Erdos1010/UnbalancedArithmetic.lean` -/
 
-section
 /-! # Polynomial comparisons for unbalanced sparse cuts -/
 
 namespace ChargeArithmetic
@@ -2940,8 +2644,6 @@ lemma unbalanced_double_s1 {r k q pA pB W : ℤ} (hk : 4 ≤ k) (hr : 2 * k + 2 
   nlinarith
 
 end ChargeArithmetic
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos1010/UnbalancedCharge.lean` -/
 
@@ -3919,8 +3621,6 @@ section
 
 open _root_.Finset
 
-section
-
 theorem exists_distinct_leaf_supports {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmin : ∀ v, 1 ≤ G.degree v) (hedge : G.edgeFinset.card + 2 ≤ Fintype.card V) :
@@ -3984,8 +3684,6 @@ lemma adj_iff_eq_of_degree_one {V : Type*} [Fintype V]
     exact (huniq v huv).trans hwz.symm
   · rintro rfl
     exact huw
-
-end
 
 end
 
@@ -4175,8 +3873,6 @@ section
 
 open _root_.Finset
 
-section
-
 theorem exists_sparse_antineighborhood {V : Type*} [Fintype V] [DecidableEq V]
     (F : SimpleGraph V) [DecidableRel F.Adj] (D : ℕ)
     (hn : Fintype.card V = 2 * D + 3) (hcap : ∀ x, F.degree x ≤ D)
@@ -4245,16 +3941,12 @@ theorem exists_sparse_antineighborhood {V : Type*} [Fintype V] [DecidableEq V]
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1010/DenseOdd.lean` -/
 
 section
 /-! # A useful vertex in a dense odd-order graph -/
 
 open _root_.Finset
-
-section
 
 theorem dense_odd_vertex {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {r t : ℕ}
@@ -4328,8 +4020,6 @@ theorem dense_odd_vertex {V : Type*} [Fintype V] [DecidableEq V]
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1010/Deletion.lean` -/
 
 section
@@ -4340,8 +4030,6 @@ original main file. The exact triangle partition strengthens that work.
 -/
 
 open _root_.Finset
-
-section
 
 lemma card_compl_singleton_subtype {V : Type*} [Fintype V] [DecidableEq V]
     (v : V) : Fintype.card {x : V // x ∈ ({v}ᶜ : Set V)} = Fintype.card V - 1 := by
@@ -4435,16 +4123,12 @@ lemma exists_subgraph_card_edges {V : Type*} [Fintype V]
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1010/Odd.lean` -/
 
 section
 /-! # The exact triangle supersaturation theorem for every odd order -/
 
 open _root_.Finset
-
-section
 
 theorem odd_triangles {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {r t : ℕ}
@@ -4511,12 +4195,7 @@ theorem odd_triangles {V : Type*} [Fintype V] [DecidableEq V]
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1010.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős Problem 1010
@@ -4529,590 +4208,13 @@ from the earlier development are preserved below; the invalid Goodman-based
 lower-bound inference is not used.
 -/
 
-open _root_.Finset
-
-section
-
 noncomputable section
 
 /-! ## Finite-sum and vertex-deletion infrastructure -/
 
-lemma int_sq_sum_le_card_mul_sum_sq {ι : Type*} [Fintype ι] (z : ι → ℤ) :
-    (∑ i, z i) ^ 2 ≤ Fintype.card ι * ∑ i, (z i) ^ 2 := by
-  simpa using (sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset ι)) (f := z))
-
 /-! ## Goodman's three-vertex double count -/
 
-/-- A mixed wedge consists of a centre, a neighbor in `G`, and a neighbor
-of the centre in the complementary graph. -/
-def mixedWedges {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Σ _ : V, V × V) :=
-  Finset.univ.sigma fun v ↦ G.neighborFinset v ×ˢ Gᶜ.neighborFinset v
-
-/-- The unordered three-set supporting a mixed wedge. -/
-def wedgeSupport {V : Type*} [DecidableEq V] (w : Σ _ : V, V × V) : Finset V :=
-  insert w.1 (insert w.2.1 {w.2.2})
-
-lemma card_mixedWedges {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (mixedWedges G).card =
-      ∑ v : V, G.degree v * (Fintype.card V - 1 - G.degree v) := by
-  classical
-  simp [mixedWedges, SimpleGraph.card_neighborFinset_eq_degree,
-    SimpleGraph.degree_compl]
-
-lemma wedgeSupport_card {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {w : Σ _ : V, V × V}
-    (hw : w ∈ mixedWedges G) : (wedgeSupport w).card = 3 := by
-  rcases w with ⟨v, u, z⟩
-  simp only [mixedWedges, Finset.mem_sigma, Finset.mem_univ, true_and,
-    Finset.mem_product, SimpleGraph.mem_neighborFinset] at hw
-  have hwz : ¬G.Adj v z := (show v ≠ z ∧ ¬G.Adj v z by simpa using hw.2).2
-  have hvu : v ≠ u := hw.1.ne
-  have hvz : v ≠ z := hw.2.ne
-  have huz : u ≠ z := by
-    intro h
-    subst z
-    exact hwz hw.1
-  simp [wedgeSupport, hvu, hvz, huz]
-
-/-- The three-sets which are triangles in neither `G` nor its complement. -/
-def mixedTriples {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] : Finset (Finset V) :=
-  Finset.univ.powersetCard 3 \ (G.cliqueFinset 3 ∪ Gᶜ.cliqueFinset 3)
-
-lemma wedgeSupport_mem_mixedTriples {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {w : Σ _ : V, V × V}
-    (hw : w ∈ mixedWedges G) : wedgeSupport w ∈ mixedTriples G := by
-  have hcard := wedgeSupport_card G hw
-  rcases w with ⟨v, u, z⟩
-  simp only [mixedWedges, Finset.mem_sigma, Finset.mem_univ, true_and,
-    Finset.mem_product, SimpleGraph.mem_neighborFinset] at hw
-  have hwz : ¬G.Adj v z := (show v ≠ z ∧ ¬G.Adj v z by simpa using hw.2).2
-  rw [mixedTriples, Finset.mem_sdiff]
-  constructor
-  · simpa [Finset.mem_powersetCard] using hcard
-  rw [Finset.mem_union, not_or]
-  constructor
-  · intro hcl
-    have h := (SimpleGraph.mem_cliqueFinset_iff.mp hcl).isClique
-    exact hwz (h (by simp [wedgeSupport]) (by simp [wedgeSupport]) (by
-      exact hw.2.ne))
-  · intro hcl
-    have h := (SimpleGraph.mem_cliqueFinset_iff.mp hcl).isClique
-    have hc := h (by simp [wedgeSupport]) (by simp [wedgeSupport]) hw.1.ne
-    have hn : ¬G.Adj v u := (show v ≠ u ∧ ¬G.Adj v u by simpa using hc).2
-    exact hn hw.1
-
-def wedgesOver {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (s : Finset V) :
-    Finset (Σ _ : V, V × V) :=
-  (mixedWedges G).filter fun w ↦ wedgeSupport w = s
-
-private lemma support_eq_triple_iff {V : Type*} [DecidableEq V]
-    {v u z a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    wedgeSupport ⟨v, u, z⟩ = {a, b, c} ↔
-      (v = a ∧ u = b ∧ z = c) ∨ (v = a ∧ u = c ∧ z = b) ∨
-      (v = b ∧ u = a ∧ z = c) ∨ (v = b ∧ u = c ∧ z = a) ∨
-      (v = c ∧ u = a ∧ z = b) ∨ (v = c ∧ u = b ∧ z = a) := by
-  constructor
-  · intro h
-    have hv : v = a ∨ v = b ∨ v = c := by
-      have : v ∈ ({a, b, c} : Finset V) := by rw [← h]; simp [wedgeSupport]
-      simpa using this
-    have hu : u = a ∨ u = b ∨ u = c := by
-      have : u ∈ ({a, b, c} : Finset V) := by rw [← h]; simp [wedgeSupport]
-      simpa using this
-    have hz : z = a ∨ z = b ∨ z = c := by
-      have : z ∈ ({a, b, c} : Finset V) := by rw [← h]; simp [wedgeSupport]
-      simpa using this
-    have hcard : ({v, u, z} : Finset V).card = 3 := by
-      change (wedgeSupport ⟨v, u, z⟩).card = 3
-      rw [h]
-      simp [hab, hac, hbc]
-    have hvu : v ≠ u := by
-      intro hvu
-      subst u
-      have hle : ({v, v, z} : Finset V).card ≤ 2 := by
-        simpa using Finset.card_le_two (a := v) (b := z)
-      omega
-    have hvz : v ≠ z := by
-      intro hvz
-      subst z
-      have hle : ({v, u, v} : Finset V).card ≤ 2 := by
-        simpa using Finset.card_le_two (a := u) (b := v)
-      omega
-    have huz : u ≠ z := by
-      intro huz
-      subst z
-      have hle : ({v, u, u} : Finset V).card ≤ 2 := by
-        simpa using Finset.card_le_two (a := v) (b := u)
-      omega
-    rcases hv with rfl | rfl | rfl <;>
-      rcases hu with rfl | rfl | rfl <;>
-      rcases hz with rfl | rfl | rfl <;>
-      simp_all [wedgeSupport]
-  · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;>
-      ext x <;> simp [wedgeSupport] <;> aesop
-
-lemma card_wedgesOver_of_mem_mixedTriples {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {s : Finset V}
-    (hs : s ∈ mixedTriples G) : (wedgesOver G s).card = 2 := by
-  have hscard : s.card = 3 := by
-    have hs' := hs
-    rw [mixedTriples, Finset.mem_sdiff] at hs'
-    simpa [Finset.mem_powersetCard] using hs'.1
-  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hscard
-  have hba : b ≠ a := Ne.symm hab
-  have hca : c ≠ a := Ne.symm hac
-  have hcb : c ≠ b := Ne.symm hbc
-  by_cases eab : G.Adj a b <;> by_cases eac : G.Adj a c <;>
-      by_cases ebc : G.Adj b c
-  · exfalso
-    have hs' := hs
-    rw [mixedTriples, Finset.mem_sdiff, Finset.mem_union, not_or] at hs'
-    exact hs'.2.1 (by
-      rw [SimpleGraph.mem_cliqueFinset_iff, SimpleGraph.is3Clique_triple_iff]
-      exact ⟨eab, eac, ebc⟩)
-  · have heq : wedgesOver G {a, b, c} = {⟨b, a, c⟩, ⟨c, a, b⟩} := by
-      apply Finset.ext
-      rintro ⟨v, u, z⟩
-      simp only [wedgesOver, Finset.mem_filter, mixedWedges, Finset.mem_sigma,
-        Finset.mem_univ, true_and, Finset.mem_product, SimpleGraph.mem_neighborFinset,
-        Finset.mem_insert, Finset.mem_singleton, Sigma.mk.injEq]
-      rw [support_eq_triple_iff hab hac hbc]
-      constructor
-      · rintro ⟨⟨hvu, hvz, hvnz⟩, hp⟩
-        rcases hp with (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
-          ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;>
-          simp_all [SimpleGraph.adj_comm]
-      · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;>
-          simp_all [SimpleGraph.adj_comm]
-    rw [heq]
-    simp [hbc]
-  · have heq : wedgesOver G {a, b, c} = {⟨a, b, c⟩, ⟨c, b, a⟩} := by
-      apply Finset.ext
-      rintro ⟨v, u, z⟩
-      simp only [wedgesOver, Finset.mem_filter, mixedWedges, Finset.mem_sigma,
-        Finset.mem_univ, true_and, Finset.mem_product, SimpleGraph.mem_neighborFinset,
-        Finset.mem_insert, Finset.mem_singleton, Sigma.mk.injEq]
-      rw [support_eq_triple_iff hab hac hbc]
-      aesop (add simp [eab, eac, ebc, SimpleGraph.adj_comm])
-    rw [heq]
-    simp [hac]
-  · have heq : wedgesOver G {a, b, c} = {⟨a, b, c⟩, ⟨b, a, c⟩} := by
-      apply Finset.ext
-      rintro ⟨v, u, z⟩
-      simp only [wedgesOver, Finset.mem_filter, mixedWedges, Finset.mem_sigma,
-        Finset.mem_univ, true_and, Finset.mem_product, SimpleGraph.mem_neighborFinset,
-        Finset.mem_insert, Finset.mem_singleton, Sigma.mk.injEq]
-      rw [support_eq_triple_iff hab hac hbc]
-      aesop (add simp [eab, eac, ebc, SimpleGraph.adj_comm])
-    rw [heq]
-    simp [hab]
-  · have heq : wedgesOver G {a, b, c} = {⟨a, c, b⟩, ⟨b, c, a⟩} := by
-      apply Finset.ext
-      rintro ⟨v, u, z⟩
-      simp only [wedgesOver, Finset.mem_filter, mixedWedges, Finset.mem_sigma,
-        Finset.mem_univ, true_and, Finset.mem_product, SimpleGraph.mem_neighborFinset,
-        Finset.mem_insert, Finset.mem_singleton, Sigma.mk.injEq]
-      rw [support_eq_triple_iff hab hac hbc]
-      aesop (add simp [eab, eac, ebc, SimpleGraph.adj_comm])
-    rw [heq]
-    simp [hab]
-  · have heq : wedgesOver G {a, b, c} = {⟨a, c, b⟩, ⟨c, a, b⟩} := by
-      apply Finset.ext
-      rintro ⟨v, u, z⟩
-      simp only [wedgesOver, Finset.mem_filter, mixedWedges, Finset.mem_sigma,
-        Finset.mem_univ, true_and, Finset.mem_product, SimpleGraph.mem_neighborFinset,
-        Finset.mem_insert, Finset.mem_singleton, Sigma.mk.injEq]
-      rw [support_eq_triple_iff hab hac hbc]
-      aesop (add simp [eab, eac, ebc, SimpleGraph.adj_comm])
-    rw [heq]
-    simp [hac]
-  · have heq : wedgesOver G {a, b, c} = {⟨b, c, a⟩, ⟨c, b, a⟩} := by
-      apply Finset.ext
-      rintro ⟨v, u, z⟩
-      simp only [wedgesOver, Finset.mem_filter, mixedWedges, Finset.mem_sigma,
-        Finset.mem_univ, true_and, Finset.mem_product, SimpleGraph.mem_neighborFinset,
-        Finset.mem_insert, Finset.mem_singleton, Sigma.mk.injEq]
-      rw [support_eq_triple_iff hab hac hbc]
-      aesop (add simp [eab, eac, ebc, SimpleGraph.adj_comm])
-    rw [heq]
-    simp [hbc]
-  · exfalso
-    have hs' := hs
-    rw [mixedTriples, Finset.mem_sdiff, Finset.mem_union, not_or] at hs'
-    exact hs'.2.2 (by
-      rw [SimpleGraph.mem_cliqueFinset_iff, SimpleGraph.is3Clique_triple_iff]
-      simp [eab, eac, ebc, hab, hac, hbc])
-
-lemma card_mixedWedges_eq_two_mul_mixedTriples {V : Type*} [Fintype V]
-    [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (mixedWedges G).card = 2 * (mixedTriples G).card := by
-  classical
-  have hfiber : (mixedWedges G).card =
-      ∑ s : Finset V, (wedgesOver G s).card := by
-    simpa [wedgesOver] using
-      (Finset.sum_fiberwise (mixedWedges G) wedgeSupport (fun _ ↦ (1 : ℕ))).symm
-  rw [hfiber]
-  calc
-    ∑ s : Finset V, (wedgesOver G s).card =
-        ∑ s : Finset V, if s ∈ mixedTriples G then 2 else 0 := by
-          apply Finset.sum_congr rfl
-          intro s hs
-          by_cases hsm : s ∈ mixedTriples G
-          · simp [hsm, card_wedgesOver_of_mem_mixedTriples G hsm]
-          · have hz : wedgesOver G s = ∅ := by
-              apply Finset.eq_empty_iff_forall_notMem.mpr
-              intro w hw
-              rw [wedgesOver, Finset.mem_filter] at hw
-              exact hsm (hw.2 ▸ wedgeSupport_mem_mixedTriples G hw.1)
-            simp [hsm, hz]
-    _ = 2 * (mixedTriples G).card := by simp [mul_comm]
-
-lemma cliqueFinset_disjoint_compl {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    Disjoint (G.cliqueFinset 3) (Gᶜ.cliqueFinset 3) := by
-  rw [Finset.disjoint_left]
-  intro s hsG hsC
-  have hcard := (SimpleGraph.mem_cliqueFinset_iff.mp hsG).card_eq
-  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hcard
-  have hG := (SimpleGraph.mem_cliqueFinset_iff.mp hsG).isClique
-  have hC := (SimpleGraph.mem_cliqueFinset_iff.mp hsC).isClique
-  have eG : G.Adj a b := hG (by simp) (by simp) hab
-  have eC : Gᶜ.Adj a b := hC (by simp) (by simp) hab
-  exact ((SimpleGraph.compl_adj G a b).mp eC).2 eG
-
-lemma card_mixedTriples_add_triangles {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (mixedTriples G).card + (G.cliqueFinset 3).card + (Gᶜ.cliqueFinset 3).card =
-      (Fintype.card V).choose 3 := by
-  classical
-  let U := (Finset.univ : Finset V).powersetCard 3
-  let C := G.cliqueFinset 3 ∪ Gᶜ.cliqueFinset 3
-  have hsub : C ⊆ U := by
-    intro s hs
-    simp only [C, Finset.mem_union] at hs
-    simp only [U, Finset.mem_powersetCard]
-    rcases hs with hs | hs
-    · simpa using (SimpleGraph.mem_cliqueFinset_iff.mp hs).card_eq
-    · simpa using (SimpleGraph.mem_cliqueFinset_iff.mp hs).card_eq
-  have hsplit := Finset.card_sdiff_add_card_eq_card hsub
-  have hC : C.card = (G.cliqueFinset 3).card + (Gᶜ.cliqueFinset 3).card := by
-    simp only [C]
-    rw [Finset.card_union_of_disjoint (cliqueFinset_disjoint_compl G)]
-  simp only [U, Finset.card_powersetCard] at hsplit
-  simpa [mixedTriples, U, C, hC, add_assoc] using hsplit
-
-lemma goodman_identity_nat {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    (∑ v : V, G.degree v * (Fintype.card V - 1 - G.degree v)) +
-        2 * (G.cliqueFinset 3).card + 2 * (Gᶜ.cliqueFinset 3).card =
-      2 * (Fintype.card V).choose 3 := by
-  have hw := card_mixedWedges_eq_two_mul_mixedTriples G
-  rw [card_mixedWedges G] at hw
-  have ht := card_mixedTriples_add_triangles G
-  omega
-
-lemma six_mul_choose_three (n : ℕ) : 6 * n.choose 3 = n * (n - 1) * (n - 2) := by
-  have h := Nat.descFactorial_eq_factorial_mul_choose n 3
-  simpa [Nat.descFactorial, Nat.factorial, mul_comm, mul_left_comm, mul_assoc] using h.symm
-
-lemma degree_square_triangle_bound {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    ∑ v : V, G.degree v ^ 2 ≤
-      Fintype.card V * G.edgeFinset.card + 3 * (G.cliqueFinset 3).card := by
-  classical
-  calc
-    ∑ v : V, G.degree v ^ 2 =
-        ∑ e ∈ G.edgeFinset, (G.degree e.out.1 + G.degree e.out.2) :=
-      (Counting.edge_endpoint_degree_sum_eq_sum_sq G).symm
-    _ ≤ ∑ e ∈ G.edgeFinset,
-        (Fintype.card V + Counting.triangleDegree G e) := by
-      apply Finset.sum_le_sum
-      intro e he
-      have h := Counting.degree_add_degree_le_card_add_commonNeighbors
-        G e.out.1 e.out.2
-      have hc : Fintype.card (G.commonNeighbors e.out.1 e.out.2) =
-          Counting.triangleDegree G e := by
-        rw [← Counting.commonNeighbors_card_eq_triangleDegree_edge G e]
-        exact Fintype.card_of_finset'
-          (Finset.filter (fun y ↦ y ∈ G.commonNeighbors e.out.1 e.out.2)
-            (Finset.univ : Finset V)) (by simp)
-      omega
-    _ = Fintype.card V * G.edgeFinset.card +
-        3 * (G.cliqueFinset 3).card := by
-      rw [Finset.sum_add_distrib,
-        Counting.sum_triangleDegree_eq_three_mul_cliqueFinset]
-      simp [mul_comm]
-
-lemma even_gap_triangles {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {r t : ℕ}
-    (hr : 2 ≤ r) (ht : 1 ≤ t) (htr : t < r)
-    (hn : Fintype.card V = 2 * r) (hm : G.edgeFinset.card = r ^ 2 + t)
-    (hgap : ∀ v, G.degree v ≤ t + 1 ∨ r + t ≤ G.degree v) :
-    r * t ≤ (G.cliqueFinset 3).card := by
-  let y : V → ℤ := fun v ↦ (G.degree v : ℤ) - r
-  let Q : ℤ := ∑ v : V, (y v) ^ 2
-  let k : ℤ := r - t - 1
-  have hsumdeg := G.sum_degrees_eq_twice_card_edges
-  have hsumdegZ := congrArg (fun x : ℕ ↦ (x : ℤ)) hsumdeg
-  push_cast at hsumdegZ
-  have hsumy : ∑ v : V, y v = 2 * t := by
-    simp only [y, Finset.sum_sub_distrib]
-    simp [hn, hm] at hsumdegZ ⊢
-    nlinarith
-  have hpoint (v : V) : (t - k) * y v + k * t ≤ (y v) ^ 2 := by
-    have hg := hgap v
-    have hk : 0 ≤ k := by dsimp [k]; omega
-    rcases hg with hlo | hhi
-    · have hloZ : (G.degree v : ℤ) ≤ t + 1 := by exact_mod_cast hlo
-      have h1 : y v + k ≤ 0 := by dsimp [y, k]; omega
-      have h2 : y v - t ≤ 0 := by dsimp [y]; omega
-      have hp : 0 ≤ (y v + k) * (y v - t) := mul_nonneg_of_nonpos_of_nonpos h1 h2
-      nlinarith
-    · have hhiZ : (r : ℤ) + t ≤ G.degree v := by exact_mod_cast hhi
-      have h1 : 0 ≤ y v + k := by dsimp [y, k]; omega
-      have h2 : 0 ≤ y v - t := by dsimp [y]; omega
-      have hp : 0 ≤ (y v + k) * (y v - t) := mul_nonneg h1 h2
-      nlinarith
-  have hQraw := Finset.sum_le_sum (s := (Finset.univ : Finset V))
-    (fun v _ ↦ hpoint v)
-  simp only [Finset.sum_add_distrib] at hQraw
-  rw [← Finset.mul_sum, hsumy] at hQraw
-  have hQ : (r : ℤ) * t ≤ Q := by
-    have hQraw : (t - k) * (2 * t) + (2 * r : ℤ) * (k * t) ≤ Q := by
-      simpa [hn] using hQraw
-    have hk : k = r - t - 1 := rfl
-    have hfac1 : 0 ≤ (t : ℤ) := by positivity
-    have hfac2 : 0 ≤ (r : ℤ) - 2 := by omega
-    have hfac3 : 0 ≤ 2 * (r : ℤ) - 2 * t - 1 := by omega
-    have hp : 0 ≤ (t : ℤ) * (r - 2) * (2 * r - 2 * t - 1) :=
-      mul_nonneg (mul_nonneg hfac1 hfac2) hfac3
-    nlinarith
-  have hb := degree_square_triangle_bound G
-  have hbZ : (∑ v : V, ((G.degree v : ℤ) ^ 2)) ≤
-      (Fintype.card V : ℤ) * G.edgeFinset.card +
-        3 * (G.cliqueFinset 3).card := by exact_mod_cast hb
-  have hexpand : (∑ v : V, (G.degree v : ℤ) ^ 2) =
-      Q + 2 * r * (∑ v : V, y v) + (2 * r : ℤ) * r ^ 2 := by
-    calc
-      _ = ∑ v : V, (y v ^ 2 + 2 * r * y v + r ^ 2) := by
-        apply Finset.sum_congr rfl
-        intro v hv
-        dsimp [y]
-        ring
-      _ = _ := by simp [Q, hn, Finset.sum_add_distrib, Finset.mul_sum]
-  rw [hexpand, hsumy, hn, hm] at hbZ
-  push_cast at hbZ
-  have hgoalZ : (r : ℤ) * t ≤ ((G.cliqueFinset 3).card : ℤ) := by
-    ring_nf at hbZ hQ ⊢
-    linarith
-  exact_mod_cast hgoalZ
-
-lemma odd_gap_triangles {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {r t : ℕ}
-    (hr : 2 ≤ r) (ht : 1 ≤ t) (htr : t < r)
-    (hn : Fintype.card V = 2 * r + 1)
-    (hm : G.edgeFinset.card = r * (r + 1) + t)
-    (hgap : ∀ v, G.degree v ≤ t ∨ r + t ≤ G.degree v) :
-    r * t ≤ (G.cliqueFinset 3).card := by
-  let y : V → ℤ := fun v ↦ (G.degree v : ℤ) - r
-  let Q : ℤ := ∑ v : V, (y v) ^ 2
-  let k : ℤ := r - t
-  have hsumdeg := G.sum_degrees_eq_twice_card_edges
-  have hsumdegZ := congrArg (fun x : ℕ ↦ (x : ℤ)) hsumdeg
-  push_cast at hsumdegZ
-  have hsumy : ∑ v : V, y v = r + 2 * t := by
-    simp only [y, Finset.sum_sub_distrib]
-    simp [hn, hm] at hsumdegZ ⊢
-    nlinarith
-  have hpoint (v : V) : (t - k) * y v + k * t ≤ (y v) ^ 2 := by
-    have hg := hgap v
-    rcases hg with hlo | hhi
-    · have hloZ : (G.degree v : ℤ) ≤ t := by exact_mod_cast hlo
-      have h1 : y v + k ≤ 0 := by dsimp [y, k]; omega
-      have h2 : y v - t ≤ 0 := by dsimp [y]; omega
-      have hp : 0 ≤ (y v + k) * (y v - t) := mul_nonneg_of_nonpos_of_nonpos h1 h2
-      nlinarith
-    · have hhiZ : (r : ℤ) + t ≤ G.degree v := by exact_mod_cast hhi
-      have h1 : 0 ≤ y v + k := by dsimp [y, k]; omega
-      have h2 : 0 ≤ y v - t := by dsimp [y]; omega
-      have hp : 0 ≤ (y v + k) * (y v - t) := mul_nonneg h1 h2
-      nlinarith
-  have hQraw := Finset.sum_le_sum (s := (Finset.univ : Finset V))
-    (fun v _ ↦ hpoint v)
-  simp only [Finset.sum_add_distrib] at hQraw
-  rw [← Finset.mul_sum, hsumy] at hQraw
-  have hQ : (r : ℤ) * t + t + r ≤ Q := by
-    have hQraw : (t - k) * (r + 2 * t) + (2 * r + 1 : ℤ) * (k * t) ≤ Q := by
-      simpa [hn] using hQraw
-    have hk : k = r - t := rfl
-    let a : ℤ := r - t - 1
-    have ha : 0 ≤ a := by dsimp [a]; omega
-    have hf1 : 0 ≤ 2 * (t : ℤ) - 1 := by omega
-    have hf2 : 0 ≤ 2 * (t : ℤ) ^ 2 + 2 * t - 3 := by
-      nlinarith [sq_nonneg ((t : ℤ) - 1)]
-    have hf3 : 0 ≤ 4 * (t : ℤ) ^ 2 - 2 * t - 2 := by
-      nlinarith [sq_nonneg ((t : ℤ) - 1)]
-    have hp1 : 0 ≤ a ^ 2 * (2 * (t : ℤ) - 1) := mul_nonneg (sq_nonneg a) hf1
-    have hp2 : 0 ≤ a * (2 * (t : ℤ) ^ 2 + 2 * t - 3) := mul_nonneg ha hf2
-    have hpoly : 0 ≤ a ^ 2 * (2 * (t : ℤ) - 1) +
-        a * (2 * (t : ℤ) ^ 2 + 2 * t - 3) +
-        (4 * (t : ℤ) ^ 2 - 2 * t - 2) := by linarith
-    have haeq : (r : ℤ) = t + 1 + a := by dsimp [a]; ring
-    have hlower : (r : ℤ) * t + t + r ≤
-        (t - k) * (r + 2 * t) + (2 * r + 1) * (k * t) := by
-      rw [hk]
-      calc
-        (r : ℤ) * t + t + r ≤
-            (r : ℤ) * t + t + r +
-              (a ^ 2 * (2 * (t : ℤ) - 1) +
-                a * (2 * (t : ℤ) ^ 2 + 2 * t - 3) +
-                (4 * (t : ℤ) ^ 2 - 2 * t - 2)) := by linarith
-        _ = (t - (r - t)) * (r + 2 * t) + (2 * r + 1) * ((r - t) * t) := by
-          rw [haeq]
-          ring
-    exact hlower.trans hQraw
-  have hb := degree_square_triangle_bound G
-  have hbZ : (∑ v : V, ((G.degree v : ℤ) ^ 2)) ≤
-      (Fintype.card V : ℤ) * G.edgeFinset.card +
-        3 * (G.cliqueFinset 3).card := by exact_mod_cast hb
-  have hexpand : (∑ v : V, (G.degree v : ℤ) ^ 2) =
-      Q + 2 * r * (∑ v : V, y v) + (2 * r + 1 : ℤ) * r ^ 2 := by
-    calc
-      _ = ∑ v : V, (y v ^ 2 + 2 * r * y v + r ^ 2) := by
-        apply Finset.sum_congr rfl
-        intro v hv
-        dsimp [y]
-        ring
-      _ = _ := by simp [Q, hn, Finset.sum_add_distrib, Finset.mul_sum]
-  rw [hexpand, hsumy, hn, hm] at hbZ
-  push_cast at hbZ
-  have hgoalZ : (r : ℤ) * t ≤ ((G.cliqueFinset 3).card : ℤ) := by
-    ring_nf at hbZ hQ ⊢
-    linarith
-  exact_mod_cast hgoalZ
-
 /-! ## Pure arithmetic used by the four degree-gap cases -/
-
-private lemma base_even_high_pos (b : ℤ) (hb : 0 ≤ b) :
-    0 < 2 * b ^ 4 + 4 * b ^ 3 - 2 * b ^ 2 - 4 * b + 6 := by
-  by_cases h0 : b = 0
-  · subst b
-    norm_num
-  have hb1 : 1 ≤ b := by omega
-  have hs : 0 ≤ b ^ 2 - 1 := by nlinarith [sq_nonneg b]
-  have hprod : 0 ≤ (b ^ 2 + 2 * b) * (b ^ 2 - 1) :=
-    mul_nonneg (by nlinarith [sq_nonneg b]) hs
-  nlinarith
-
-private lemma base_even_low_pos (b : ℤ) (hb : 0 ≤ b) :
-    0 < 4 * b ^ 4 + 6 * b ^ 3 - 4 * b ^ 2 + 12 := by
-  by_cases h0 : b = 0
-  · subst b
-    norm_num
-  have hb1 : 1 ≤ b := by omega
-  have hs : 0 ≤ b ^ 2 - 1 := by nlinarith [sq_nonneg b]
-  have hprod : 0 ≤ 2 * b ^ 2 * (b ^ 2 - 1) :=
-    mul_nonneg (mul_nonneg (by norm_num) (sq_nonneg b)) hs
-  have hcub : 0 ≤ b ^ 3 := by positivity
-  nlinarith
-
-lemma even_high_arithmetic {r t Q : ℤ} (hr : 2 ≤ r) (_ : 1 ≤ t)
-    (htr : t < r) (hQ : 4 * t ^ 2 ≤ 2 * r * Q) :
-    6 * r * t - 6 < 3 * Q + 2 * r ^ 3 - 6 * r ^ 2 + 4 * r + 6 * t := by
-  let a := r - 1 - t
-  let b := r - 2
-  have ha : 0 ≤ a := by dsimp [a]; omega
-  have hb : 0 ≤ b := by dsimp [b]; omega
-  have hbase := base_even_high_pos b hb
-  have hmul : 0 ≤ r := by omega
-  have hscaled : 0 <
-      r * (3 * Q + 2 * r ^ 3 - 6 * r ^ 2 + 4 * r + 6 * t -
-        (6 * r * t - 6)) := by
-    have hvar : 0 ≤ 2 * r * Q - 4 * t ^ 2 := by omega
-    have haa : 0 ≤ a ^ 2 := sq_nonneg a
-    have hab2 : 0 ≤ a * b ^ 2 := mul_nonneg ha (sq_nonneg b)
-    have hab : 0 ≤ a * b := mul_nonneg ha hb
-    dsimp [a, b] at hbase ⊢
-    nlinarith
-  nlinarith
-
-lemma even_low_arithmetic {r t Q : ℤ} (hr : 2 ≤ r) (_ : 1 ≤ t)
-    (htr : t < r)
-    (hQ : (2 * r - 1) * (r - t - 1) ^ 2 + (r + t - 1) ^ 2 ≤
-      (2 * r - 1) * Q) :
-    6 * r * t - 6 < 3 * Q + 2 * r ^ 3 - 6 * r ^ 2 + 4 * r + 6 * t := by
-  let a := r - 1 - t
-  let b := r - 2
-  have ha : 0 ≤ a := by dsimp [a]; omega
-  have hb : 0 ≤ b := by dsimp [b]; omega
-  have hbase := base_even_low_pos b hb
-  have hden : 0 < 2 * r - 1 := by omega
-  have hscaled : 0 <
-      (2 * r - 1) * (3 * Q + 2 * r ^ 3 - 6 * r ^ 2 + 4 * r + 6 * t -
-        (6 * r * t - 6)) := by
-    have hvar : 0 ≤ (2 * r - 1) * Q -
-        ((2 * r - 1) * (r - t - 1) ^ 2 + (r + t - 1) ^ 2) := by omega
-    have haa : 0 ≤ a ^ 2 := sq_nonneg a
-    have haab : 0 ≤ a ^ 2 * b := mul_nonneg haa hb
-    have hab2 : 0 ≤ a * b ^ 2 := mul_nonneg ha (sq_nonneg b)
-    have hab : 0 ≤ a * b := mul_nonneg ha hb
-    dsimp [a, b] at hbase ⊢
-    nlinarith
-  nlinarith
-
-lemma odd_high_arithmetic {r t Q : ℤ} (hr : 2 ≤ r) (_ : 1 ≤ t)
-    (htr : t < r) (hQ : (r + 2 * t) ^ 2 ≤ (2 * r + 1) * Q) :
-    6 * r * t - 6 < 3 * Q + 2 * r ^ 3 - 3 * r ^ 2 - 2 * r := by
-  let a := r - 1 - t
-  let b := r - 2
-  have ha : 0 ≤ a := by dsimp [a]; omega
-  have hb : 0 ≤ b := by dsimp [b]; omega
-  have hden : 0 < 2 * r + 1 := by omega
-  have hscaled : 0 <
-      (2 * r + 1) * (3 * Q + 2 * r ^ 3 - 3 * r ^ 2 - 2 * r -
-        (6 * r * t - 6)) := by
-    have hvar : 0 ≤ (2 * r + 1) * Q - (r + 2 * t) ^ 2 := by omega
-    have haa : 0 ≤ a ^ 2 := sq_nonneg a
-    have hab2 : 0 ≤ a * b ^ 2 := mul_nonneg ha (sq_nonneg b)
-    have hab : 0 ≤ a * b := mul_nonneg ha hb
-    have hb2 : 0 ≤ b ^ 2 := sq_nonneg b
-    have hb3 : 0 ≤ b ^ 3 := by positivity
-    have hb4 : 0 ≤ b ^ 4 := by positivity
-    dsimp [a, b] at *
-    nlinarith
-  nlinarith
-
-lemma odd_low_arithmetic {r t Q : ℤ} (hr : 2 ≤ r) (_ : 1 ≤ t)
-    (htr : t < r)
-    (hQ : 2 * r * (r - t) ^ 2 + (2 * r + t) ^ 2 ≤ 2 * r * Q) :
-    6 * r * t - 6 < 3 * Q + 2 * r ^ 3 - 3 * r ^ 2 - 2 * r := by
-  let a := r - 1 - t
-  let b := r - 2
-  have ha : 0 ≤ a := by dsimp [a]; omega
-  have hb : 0 ≤ b := by dsimp [b]; omega
-  have hden : 0 < 2 * r := by omega
-  have hscaled : 0 <
-      2 * r * (3 * Q + 2 * r ^ 3 - 3 * r ^ 2 - 2 * r -
-        (6 * r * t - 6)) := by
-    have hvar : 0 ≤ 2 * r * Q -
-        (2 * r * (r - t) ^ 2 + (2 * r + t) ^ 2) := by omega
-    have haa : 0 ≤ a ^ 2 := sq_nonneg a
-    have haab : 0 ≤ a ^ 2 * b := mul_nonneg haa hb
-    have hab2 : 0 ≤ a * b ^ 2 := mul_nonneg ha (sq_nonneg b)
-    have hab : 0 ≤ a * b := mul_nonneg ha hb
-    have hb2 : 0 ≤ b ^ 2 := sq_nonneg b
-    have hb3 : 0 ≤ b ^ 3 := by positivity
-    have hb4 : 0 ≤ b ^ 4 := by positivity
-    dsimp [a, b] at *
-    nlinarith
-  nlinarith
-
-end
 
 end
 
@@ -5140,8 +4242,6 @@ theorem erdos_1010 {V : Type*} [Fintype V] [DecidableEq V]
     have hm : G.edgeFinset.card = r * (r + 1) + t := by rwa [hbase] at hE
     have h := Erdos1010.odd_triangles G hn htr hm
     simpa [r, Nat.mul_comm] using h
-
-end
 
 #print axioms erdos_1010
 -- 'Erdos1010.erdos_1010' depends on axioms: [propext, Classical.choice, Quot.sound]
