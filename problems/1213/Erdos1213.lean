@@ -17,31 +17,10 @@ proof, a sliding-window pigeonhole argument, takes $f(a,K) = 4^K a + 2K \cdot 16
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1213.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_1213` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1213.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 1213.
-https://www.erdosproblems.com/forum/thread/1213
-
-Informal authors:
-- Norbert Hegyvári
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos1213.md
--/
-/-
-Copyright (c) 2026.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Erdős Problem 1213
@@ -56,8 +35,6 @@ The proof is the sliding-window pigeonhole argument documented in
 `tex/1213.tex`.
 -/
 
-section
-
 /-- The sum of the entries of `A` on the half-open interval `[u, v)`. -/
 def intervalSum (A : ℕ → ℕ) (u v : ℕ) : ℕ :=
   ∑ i ∈ Finset.Ico u v, A i
@@ -71,44 +48,6 @@ def HasEqualIntervalSums (A : ℕ → ℕ) (s : ℕ) : Prop :=
 /-- An explicit Hegyvári-type threshold. -/
 def explicitBound (a K : ℕ) : ℕ :=
   4 ^ K * a + 2 * K * (4 ^ K) ^ 2
-
-lemma self_le_two_pow (n : ℕ) : n ≤ 2 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      have hp : 0 < 2 ^ n := by positivity
-      rw [pow_succ]
-      omega
-
-/-- The explicit threshold has the advertised `a * exp(O(K))` shape. -/
-lemma explicitBound_le (a K : ℕ) (ha : 1 ≤ a) :
-    explicitBound a K ≤ 3 * a * 32 ^ K := by
-  have hfour : 4 ^ K ≤ 32 ^ K := Nat.pow_le_pow_left (by omega) K
-  have hfirst : 4 ^ K * a ≤ a * 32 ^ K := by
-    simpa [Nat.mul_comm] using Nat.mul_le_mul_right a hfour
-  have hK : K ≤ a * 2 ^ K := by
-    exact (self_le_two_pow K).trans <| by
-      simpa [Nat.mul_comm] using Nat.mul_le_mul_right (2 ^ K) ha
-  have hsecond0 : K * 16 ^ K ≤ a * 32 ^ K := by
-    calc
-      K * 16 ^ K ≤ (a * 2 ^ K) * 16 ^ K := Nat.mul_le_mul_right (16 ^ K) hK
-      _ = a * (2 ^ K * 16 ^ K) := by ring
-      _ = a * (2 * 16) ^ K := by rw [mul_pow]
-      _ = a * 32 ^ K := by norm_num
-  have hsecond : 2 * K * (4 ^ K) ^ 2 ≤ 2 * (a * 32 ^ K) := by
-    have hsq : (4 ^ K) ^ 2 = 16 ^ K := by
-      calc
-        (4 ^ K) ^ 2 = 4 ^ (K * 2) := (pow_mul 4 K 2).symm
-        _ = 4 ^ (2 * K) := by congr 1; omega
-        _ = (4 ^ 2) ^ K := pow_mul 4 2 K
-        _ = 16 ^ K := by norm_num
-    rw [hsq, show 2 * K * 16 ^ K = 2 * (K * 16 ^ K) by ring]
-    exact Nat.mul_le_mul_left 2 hsecond0
-  unfold explicitBound
-  calc
-    4 ^ K * a + 2 * K * (4 ^ K) ^ 2 ≤ a * 32 ^ K + 2 * (a * 32 ^ K) :=
-      Nat.add_le_add hfirst hsecond
-    _ = 3 * a * 32 ^ K := by ring
 
 lemma iterate_gap_bound {A : ℕ → ℕ} {K s i n : ℕ}
     (hgap : ∀ ⦃j : ℕ⦄, j + 1 < s → A (j + 1) ≤ A j + K)
@@ -358,16 +297,6 @@ lemma slot_length_bin_injective {K : ℕ} (_hK : 0 < K) :
     subst t'
     rfl
 
-/-- The exact affirmative assertion in Erdős Problem 1213, in zero-based notation. -/
-def HasUniformEqualIntervalSumBound : Prop :=
-  ∀ a K : ℕ, 1 ≤ a → 1 ≤ K → ∃ f : ℕ, ∀ (s : ℕ) (A : ℕ → ℕ),
-    0 < s →
-    A 0 = a →
-    (∀ ⦃i j : ℕ⦄, i < j → j < s → A i < A j) →
-    (∀ ⦃i : ℕ⦄, i + 1 < s → A (i + 1) - A i ≤ K) →
-    f < A (s - 1) →
-    HasEqualIntervalSums A s
-
 /-- The explicit form of Hegyvári's resolution: the concrete threshold
 `explicitBound a K` forces two distinct intervals with equal sums. -/
 theorem equal_interval_sums_of_last_gt_explicitBound
@@ -520,10 +449,6 @@ theorem erdos_1213 : (∀ a K : ℕ, 1 ≤ a → 1 ≤ K → ∃ f : ℕ, ∀ (s
   intro s A hs hA0 hmono hgap hlast
   exact equal_interval_sums_of_last_gt_explicitBound
     a K ha hK s A hs hA0 hmono hgap hlast
-
-end
-
-end
 
 #print axioms erdos_1213
 -- 'Erdos1213.erdos_1213' depends on axioms: [propext, Classical.choice, Quot.sound]

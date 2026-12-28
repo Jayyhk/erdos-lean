@@ -17,26 +17,10 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos915.lean`, a si
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed, and with the final theorem named
 `erdos_915` (upstream `not_erdos_915`). No mathematical content is changed.
+
+Declarations that `erdos_915` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos915.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 915.
-https://www.erdosproblems.com/forum/thread/915
-
-Informal authors:
-- Bo Sørensen
-- Carsten Thomassen
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos915.md
--/
 
 /-!
 # Erdős Problem 915
@@ -52,8 +36,6 @@ is in `tex/915.tex`.
 
 section
 
-open scoped _root_.Sym2
-
 variable {V : Type*} {G : SimpleGraph V} {u v : V}
 
 /-- The vertices of a path other than its two endpoints. -/
@@ -67,15 +49,6 @@ def HasMInternallyVertexDisjointPaths (G : SimpleGraph V) (m : ℕ) : Prop :=
   ∃ u v : V, u ≠ v ∧ ∃ paths : Fin m → G.Path u v,
     Function.Injective paths ∧
       Set.PairwiseDisjoint Set.univ (fun i ↦ internalVertices (paths i))
-
-/-- The internally vertex-disjoint reading of Problem 915, quantified over every finite
-simple graph with the stated vertex and edge counts. -/
-def Erdos915VertexClaim : Prop :=
-  ∀ (m n : ℕ), 2 ≤ m → 1 ≤ n →
-    ∀ (V : Type) [Fintype V] (G : SimpleGraph V),
-      Fintype.card V = 1 + n * (m - 1) →
-        G.edgeSet.ncard = 1 + n * Nat.choose m 2 →
-          HasMInternallyVertexDisjointPaths G m
 
 private lemma card_le_degree_of_disjoint_paths [Fintype V] [DecidableRel G.Adj]
     {m : ℕ} (huv : u ≠ v)
@@ -388,8 +361,6 @@ theorem erdos_915 : ¬ (∀ (m n : ℕ), 2 ≤ m → 1 ≤ n →
   exact hclaim 5 4 (by omega) (by omega) (Fin 17) counterexample (by decide) (by
       rw [counterexample_edge_count]
       decide)
-
-end
 
 end
 

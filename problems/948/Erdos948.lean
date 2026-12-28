@@ -17,28 +17,10 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos948.lean`, a si
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed, and with the final theorem named
 `erdos_948` (upstream `not_erdos_948`). No mathematical content is changed.
+
+Declarations that `erdos_948` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos948.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 948.
-https://www.erdosproblems.com/forum/thread/948
-
-Informal authors:
-- Lisa Price
-- GPT-5.5 Pro
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos948.md
--/
-
-open scoped BigOperators
 
 /-!
 # A Negative Answer to an Erdős–Galvin Problem
@@ -92,12 +74,6 @@ lemma Fenv_ge_self (f : ℕ → ℕ) (n : ℕ) : f n ≤ Fenv f n := by
   exact le_max_of_le_right
     (Finset.le_sup (f := f) (Finset.mem_range.mpr (Nat.lt_succ_self _)))
 
-lemma Fenv_ge_two (f : ℕ → ℕ) (n : ℕ) : 2 ≤ Fenv f n := by
-  -- The first term in the maximum defining `Fenv` is two.
-  simp [Fenv]
-
-lemma Fenv_pos (f : ℕ → ℕ) (n : ℕ) : 0 < Fenv f n := lt_of_lt_of_le (by norm_num) (Fenv_ge_two f n)
-
 lemma Fenv_mono (f : ℕ → ℕ) : Monotone (Fenv f) := by
   refine fun n m hnm => max_le_max le_rfl ?_
   exact Finset.sup_mono ( Finset.range_mono ( Nat.succ_le_succ hnm ) )
@@ -106,12 +82,6 @@ lemma Gfun_mono (f : ℕ → ℕ) : Monotone (Gfun f) := by
   intro L L' hLL';
   exact Nat.add_le_add ( by linarith ) ( Finset.sup_mono ( Finset.range_mono ( by linarith ) ) )
 
-lemma Gfun_self_lt (f : ℕ → ℕ) (L : ℕ) : L < Gfun f L := by
-  exact lt_add_of_lt_of_nonneg ( lt_add_of_pos_right _ zero_lt_one ) ( Nat.zero_le _ )
-
-/-
-The key growth inequality `2^L · F(2^{L+3}) < 2^{G(L)}`.
--/
 lemma Gfun_growth (f : ℕ → ℕ) (L : ℕ) :
     2 ^ L * Fenv f (2 ^ (L + 3)) < 2 ^ (Gfun f L) := by
       rw [ Gfun ];
@@ -456,20 +426,6 @@ theorem countable (f : ℕ → ℕ) :
 **Corollary.** For every `f` and every `k ≥ 2` there is a `k`-colouring with the same
 property; hence no pair `(f, k)` has the property asked for by Erdős and Galvin.
 -/
-theorem finite_int (f : ℕ → ℕ) (k : ℕ) (hk : 2 ≤ k) :
-    ∃ c : ℤ → ZMod k, ∀ a : ℕ → ℤ, StrictMono a →
-      {n | a n < (f n : ℤ)}.Infinite →
-      ∀ col : ZMod k, ∃ I : Finset ℕ, I.Nonempty ∧ c (∑ i ∈ I, a i) = col := by
-  obtain ⟨ χ, hχ ⟩ := countable f;
-  use fun x => (χ x : ZMod k);
-  intro a ha hinf col;
-  obtain ⟨I, hI⟩ := hχ a ha hinf (col.val);
-  cases k <;> aesop
-
-/-
-The exact finite-colour consequence, with colours represented by `Fin k`.  Unlike
-`finite_int`, this includes the harmless one-colour case and only assumes `0 < k`.
--/
 theorem finite (f : ℕ → ℕ) (k : ℕ) (hk : 0 < k) :
     ∃ c : ℤ → Fin k, ∀ a : ℕ → ℤ, StrictMono a →
       {n | a n < (f n : ℤ)}.Infinite →
@@ -486,49 +442,6 @@ theorem finite (f : ℕ → ℕ) (k : ℕ) (hk : 0 < k) :
 Restriction of the integer colouring to natural numbers, giving the companion
 natural-number formulation.
 -/
-theorem finite_nat (f : ℕ → ℕ) (k : ℕ) (hk : 0 < k) :
-    ∃ c : ℕ → Fin k, ∀ a : ℕ → ℕ, StrictMono a →
-      {n | a n < f n}.Infinite →
-      ∀ col : Fin k, ∃ I : Finset ℕ, I.Nonempty ∧ c (∑ i ∈ I, a i) = col := by
-  obtain ⟨c, hc⟩ := finite f k hk
-  refine ⟨fun n ↦ c (n : ℤ), ?_⟩
-  intro a ha hinf col
-  have ha' : StrictMono (fun n ↦ (a n : ℤ)) := by
-    intro m n hmn
-    exact Int.ofNat_lt.mpr (ha hmn)
-  have hinf' : {n | (a n : ℤ) < (f n : ℤ)}.Infinite := by
-    simpa only [Int.ofNat_lt] using hinf
-  obtain ⟨I, hI, hcol⟩ := hc (fun n ↦ (a n : ℤ)) ha' hinf' col
-  refine ⟨I, hI, ?_⟩
-  convert hcol using 1
-  norm_cast
-
-/-- The positive assertion asked in Problem 948, restricted to natural-number colourings. -/
-def Erdos948NatStatement : Prop :=
-  ∃ (f : ℕ → ℕ) (k : ℕ), 0 < k ∧
-    ∀ colouring : ℕ → Fin k,
-      ∃ a : ℕ → ℕ, StrictMono a ∧
-        {n | a n < f n}.Infinite ∧
-        ∃ omitted : Fin k, ∀ I : Finset ℕ,
-          colouring (∑ i ∈ I, a i) ≠ omitted
-
-/-- The positive assertion asked in Problem 948, with colourings and sequences on the integers. -/
-def Erdos948Statement : Prop :=
-  ∃ (f : ℕ → ℕ) (k : ℕ), 0 < k ∧
-    ∀ colouring : ℤ → Fin k,
-      ∃ a : ℕ → ℤ, StrictMono a ∧
-        {n | a n < (f n : ℤ)}.Infinite ∧
-        ∃ omitted : Fin k, ∀ I : Finset ℕ,
-          colouring (∑ i ∈ I, a i) ≠ omitted
-
-/-- The natural-number version of Erdős Problem 948 has a negative answer. -/
-theorem erdos_948_nat : ¬ Erdos948NatStatement := by
-  rintro ⟨f, k, hk, hclaimed⟩
-  obtain ⟨colouring, hcolouring⟩ := finite_nat f k hk
-  obtain ⟨a, ha, hinf, omitted, homitted⟩ := hclaimed colouring
-  obtain ⟨I, _hI, hhit⟩ := hcolouring a ha hinf omitted
-  exact homitted I hhit
-
 /-- Erdős Problem 948 has a negative answer, verbatim for integer colourings and sequences. -/
 theorem erdos_948 : ¬ (∃ (f : ℕ → ℕ) (k : ℕ), 0 < k ∧
   ∀ colouring : ℤ → Fin k,
@@ -541,8 +454,6 @@ theorem erdos_948 : ¬ (∃ (f : ℕ → ℕ) (k : ℕ), 0 < k ∧
   obtain ⟨a, ha, hinf, omitted, homitted⟩ := hclaimed colouring
   obtain ⟨I, _hI, hhit⟩ := hcolouring a ha hinf omitted
   exact homitted I hhit
-
-end
 
 end
 

@@ -19,6 +19,8 @@ is **no**: `erdos_133` proves $\sqrt{n} - 1 \leq f(n) \leq 4\sqrt{n}$ for $n \ge
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos133.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_133` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos133.lean` -/
 
@@ -52,10 +54,6 @@ involution, followed by a controlled vertex duplication.
 -/
 
 attribute [local instance] Classical.propDecidable
-
-open _root_.Filter
-
-section
 
 /-- The combinatorial form of having diameter at most two. -/
 def HasDiameterTwo {V : Type*} (G : SimpleGraph V) : Prop :=
@@ -152,14 +150,6 @@ abbrev Block (k : ℕ) := Bool × Fin k
 def flip {k : ℕ} : Block k → Block k
   | (b, i) => (!b, i)
 
-@[simp] lemma flip_fst {k : ℕ} (x : Block k) : (flip x).1 = !x.1 := by
-  cases x
-  rfl
-
-@[simp] lemma flip_snd {k : ℕ} (x : Block k) : (flip x).2 = x.2 := by
-  cases x
-  rfl
-
 @[simp] lemma flip_flip {k : ℕ} (x : Block k) : flip (flip x) = x := by
   cases x with
   | mk b i => cases b <;> rfl
@@ -167,9 +157,6 @@ def flip {k : ℕ} : Block k → Block k
 @[simp] lemma flip_ne {k : ℕ} (x : Block k) : flip x ≠ x := by
   cases x with
   | mk b i => cases b <;> simp [flip]
-
-@[simp] lemma ne_flip {k : ℕ} (x : Block k) : x ≠ flip x := by
-  exact (flip_ne x).symm
 
 lemma flip_injective {k : ℕ} : Function.Injective (@flip k) := by
   intro x y h
@@ -220,12 +207,6 @@ lemma baseGraph_no_triangle {k : ℕ} {x y z : Block k × Block k}
       rcases hxz with hxz | hxz
   all_goals simp_all
   all_goals exact hxy.2 (flip_injective hyz.1.symm)
-
-theorem baseGraph_triangleFree (k : ℕ) : (baseGraph k).CliqueFree 3 := by
-  intro s hs
-  rw [SimpleGraph.is3Clique_iff] at hs
-  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := hs
-  exact baseGraph_no_triangle hxy hyz hxz
 
 /-- A different index, available once `Fin k` has at least two elements. -/
 def otherIndex {k : ℕ} (hk : 2 ≤ k) (i : Fin k) : Fin k :=
@@ -626,8 +607,6 @@ theorem erdos_133 :
       Filter.atTop Filter.atTop := by
   exact ⟨erdos133_two_sided, erdos133_isTheta,
     erdos133_ratio_not_tendsto_atTop⟩
-
-end
 
 end
 

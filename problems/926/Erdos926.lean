@@ -16,6 +16,8 @@ $k \geq 4$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos926.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_926` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos926.lean` -/
 
@@ -51,8 +53,6 @@ The detailed mathematical proof and declaration map are in `tex/926.tex`.
 open _root_.Finset Fintype _root_.Filter _root_.Asymptotics
 open scoped _root_.SimpleGraph
 
-section
-
 noncomputable section
 
 /-! ## The forbidden graph -/
@@ -64,15 +64,6 @@ def PairIndex (k : ℕ) := {p : Fin k × Fin k // p.1 < p.2}
 /-- The vertices of `Hₖ`: center, branches, and pair-subdivision vertices. -/
 abbrev HVertex (k : ℕ) := Unit ⊕ (Fin k ⊕ PairIndex k)
 
-/-- The center vertex of `Hₖ`. -/
-def center (k : ℕ) : HVertex k := Sum.inl ()
-
-/-- Branch vertex `i` of `Hₖ`. -/
-def branch {k : ℕ} (i : Fin k) : HVertex k := Sum.inr (Sum.inl i)
-
-/-- The subdivision vertex belonging to pair `p`. -/
-def subdiv {k : ℕ} (p : PairIndex k) : HVertex k := Sum.inr (Sum.inr p)
-
 /-- Adjacency in the graph from Problem 926. -/
 def HAdj {k : ℕ} : HVertex k → HVertex k → Prop
   | Sum.inl _, Sum.inr (Sum.inl _) => True
@@ -80,10 +71,6 @@ def HAdj {k : ℕ} : HVertex k → HVertex k → Prop
   | Sum.inr (Sum.inl i), Sum.inr (Sum.inr p) => i = p.1.1 ∨ i = p.1.2
   | Sum.inr (Sum.inr p), Sum.inr (Sum.inl i) => i = p.1.1 ∨ i = p.1.2
   | _, _ => False
-
-instance {k : ℕ} : DecidableRel (@HAdj k) := fun a b => by
-  classical
-  exact inferInstance
 
 /-- The graph `Hₖ` in Erdős Problem 926. -/
 def Hk (k : ℕ) : SimpleGraph (HVertex k) where
@@ -93,43 +80,11 @@ def Hk (k : ℕ) : SimpleGraph (HVertex k) where
   loopless := ⟨by
     rintro (_ | (_ | _)) <;> simp [HAdj]⟩
 
-instance (k : ℕ) : DecidableRel (Hk k).Adj := by
-  classical
-  exact inferInstance
-
-@[simp] lemma Hk_center_branch {k : ℕ} (i : Fin k) :
-    (Hk k).Adj (center k) (branch i) := by trivial
-
-@[simp] lemma Hk_branch_center {k : ℕ} (i : Fin k) :
-    (Hk k).Adj (branch i) (center k) := by trivial
-
-@[simp] lemma Hk_branch_subdiv_iff {k : ℕ} (i : Fin k) (p : PairIndex k) :
-    (Hk k).Adj (branch i) (subdiv p) ↔ i = p.1.1 ∨ i = p.1.2 := by
-  rfl
-
-@[simp] lemma Hk_subdiv_branch_iff {k : ℕ} (p : PairIndex k) (i : Fin k) :
-    (Hk k).Adj (subdiv p) (branch i) ↔ i = p.1.1 ∨ i = p.1.2 := by
-  rfl
-
 /-- Number of pair-subdivision vertices. -/
 abbrev pairCount (k : ℕ) : ℕ := Fintype.card (PairIndex k)
 
 /-- Richness threshold: the number of vertices of `Hₖ`. -/
 abbrev threshold (k : ℕ) : ℕ := 1 + k + pairCount k
-
-lemma card_HVertex (k : ℕ) : Fintype.card (HVertex k) = threshold k := by
-  simp [HVertex, threshold, pairCount]
-  omega
-
-lemma pairIndex_card (k : ℕ) : pairCount k = Nat.choose k 2 := by
-  classical
-  change Fintype.card {p : Fin k × Fin k // p.1 < p.2} = Nat.choose k 2
-  rw [Fintype.card_subtype]
-  simpa using (Finset.card_product_filter_lt (s := (Finset.univ : Finset (Fin k))))
-
-lemma threshold_eq (k : ℕ) : threshold k = 1 + k + Nat.choose k 2 := by
-  change 1 + k + pairCount k = 1 + k + Nat.choose k 2
-  rw [pairIndex_card]
 
 /-! ## Common degrees and rich pairs -/
 
@@ -151,11 +106,6 @@ def richGraph (G : SimpleGraph V) [DecidableRel G.Adj] (q : ℕ) : SimpleGraph V
     rintro u v ⟨huv, hq⟩
     exact ⟨huv.symm, by simpa [commonDegree_comm] using hq⟩⟩
   loopless := ⟨by simp⟩
-
-instance (G : SimpleGraph V) [DecidableRel G.Adj] (q : ℕ) :
-    DecidableRel (richGraph G q).Adj := by
-  classical
-  exact inferInstance
 
 @[simp] lemma richGraph_adj_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (q : ℕ) (u v : V) :
@@ -571,43 +521,6 @@ lemma natCast_rpow_three_halves_sq (n : ℕ) :
   rw [hrpow, mul_pow, Real.sq_sqrt (by positivity : (0 : ℝ) ≤ n)]
   ring
 
-/-- A uniform all-`n` bound, with a deliberately simple (non-optimal) constant. -/
-theorem card_edgeFinset_le_rpow (hk : 2 ≤ k) (hfree : (Hk k).Free G) :
-    (#G.edgeFinset : ℝ) ≤
-      (((k - 1) * threshold k : ℕ) : ℝ) *
-        (Fintype.card V : ℝ) ^ (3 / 2 : ℝ) := by
-  let m := #G.edgeFinset
-  let n := Fintype.card V
-  let A := (k - 1) * threshold k
-  let t : ℝ := (n : ℝ) ^ (3 / 2 : ℝ)
-  have hnat : 4 * m ^ 2 ≤ A * n ^ 3 := by
-    simpa [m, n, A] using four_mul_card_edges_sq_le hk hfree
-  have hreal : (4 : ℝ) * (m : ℝ) ^ 2 ≤ (A : ℝ) * (n : ℝ) ^ 3 := by
-    exact_mod_cast hnat
-  have hq : 1 ≤ threshold k := by
-    change 1 ≤ 1 + k + pairCount k
-    omega
-  have hA_nat : 1 ≤ A := by
-    dsimp only [A]
-    apply Nat.one_le_iff_ne_zero.mpr
-    exact mul_ne_zero (by omega) (by omega)
-  have hA : (1 : ℝ) ≤ (A : ℝ) := by exact_mod_cast hA_nat
-  have ht0 : 0 ≤ t := by
-    dsimp only [t]
-    positivity
-  have hm0 : 0 ≤ (m : ℝ) := by positivity
-  have hAt0 : 0 ≤ (A : ℝ) * t := mul_nonneg (by positivity) ht0
-  change (m : ℝ) ≤ (A : ℝ) * t
-  rw [← sq_le_sq₀ hm0 hAt0]
-  calc
-    (m : ℝ) ^ 2 ≤ 4 * (m : ℝ) ^ 2 := by nlinarith [sq_nonneg (m : ℝ)]
-    _ ≤ (A : ℝ) * (n : ℝ) ^ 3 := hreal
-    _ = (A : ℝ) * t ^ 2 := by rw [natCast_rpow_three_halves_sq n]
-    _ ≤ (A : ℝ) ^ 2 * t ^ 2 := by
-      gcongr
-      nlinarith [sq_nonneg ((A : ℝ) - 1)]
-    _ = ((A : ℝ) * t) ^ 2 := by ring
-
 /-- The sharper constant obtained by taking the square root of the natural core estimate. -/
 theorem card_edgeFinset_le_sharp (hk : 2 ≤ k) (hfree : (Hk k).Free G) :
     (#G.edgeFinset : ℝ) ≤
@@ -672,8 +585,6 @@ theorem erdos_926 :
     exact extremalNumber_isBigO k (by omega)
   · intro _
     trivial
-
-end
 
 end
 
