@@ -12,6 +12,8 @@ The formalisation is by plby (github.com/plby/lean-proofs),
 `Mathlib`. It is reproduced here with the file-level comment header, the upstream trust-base
 print lines and the trailing `alias` removed, wrapped once in `namespace Erdos277`, and with the
 final theorem named `erdos_277`. No mathematical content is changed.
+
+Declarations that `erdos_277` does not depend on have been removed.
 -/
 
 /-!
@@ -59,10 +61,6 @@ attribute [local instance] Classical.propDecidable
 def residual {Ω ι : Type*} (s : Finset ι) (E : ι → Set Ω) : Set Ω :=
   (⋃ i ∈ s, E i)ᶜ
 
-@[simp]
-lemma residual_empty {Ω ι : Type*} (E : ι → Set Ω) : residual (∅ : Finset ι) E = Set.univ := by
-  simp [residual]
-
 lemma residual_insert {Ω ι : Type*} [DecidableEq ι] (a : ι) (s : Finset ι)
     (E : ι → Set Ω) :
     residual (insert a s) E = residual s E \ E a := by
@@ -73,19 +71,6 @@ lemma residual_insert {Ω ι : Type*} [DecidableEq ι] (a : ι) (s : Finset ι)
 structure CylinderFamily (Ω κ ι : Type*) where
   event : ι → Set Ω
   support : ι → Finset κ
-
-/-- The sum of products of probabilities over dependent unordered pairs. -/
-def dependencyError {Ω κ ι : Type*} [MeasurableSpace Ω] [DecidableEq ι] [DecidableEq κ]
-    (C : CylinderFamily Ω κ ι) (μ : Measure Ω) (s : Finset ι) : ℝ :=
-  ∑ t ∈ s.powersetCard 2,
-    if ∃ i ∈ t, ∃ j ∈ t, i ≠ j ∧ ¬Disjoint (C.support i) (C.support j) then
-      ∏ i ∈ t, μ.real (C.event i)
-    else 0
-
-/-- Product of the individual residual probabilities. -/
-def independentResidual {Ω κ ι : Type*} [MeasurableSpace Ω] [DecidableEq ι]
-    (C : CylinderFamily Ω κ ι) (μ : Measure Ω) (s : Finset ι) : ℝ :=
-  ∏ i ∈ s, (1 - μ.real (C.event i))
 
 /-- Recursive version of the dependency error, convenient for induction. -/
 def dependencyErrorList {Ω κ ι : Type*} [MeasurableSpace Ω]
@@ -292,11 +277,6 @@ lemma disjoint_cylinderUnionSupport {P : Finset ℕ} {ι : Type*} [DecidableEq �
 /-- Restriction of a point to a finite coordinate set. -/
 def restrictCoordinates {P : Finset ℕ} (s : Finset P) (x : PrimeSpace P) :
     (p : s) → ZMod (p : ℕ) := fun p => x p
-
-lemma measurable_restrictCoordinates {P : Finset ℕ} (s : Finset P) :
-    Measurable (restrictCoordinates s : PrimeSpace P → ((p : s) → ZMod (p : ℕ))) := by
-  unfold restrictCoordinates
-  exact measurable_pi_lambda _ fun p : s => measurable_pi_apply (p : P)
 
 /-- Predicate on restricted coordinates describing a residual event. -/
 def residualCoordinateSet {P : Finset ℕ} {ι : Type*} [DecidableEq ι]

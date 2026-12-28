@@ -17,42 +17,10 @@ $c > 0$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos772.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_772` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos772.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 772.
-https://www.erdosproblems.com/forum/thread/772
-
-Informal authors:
-- Noga Alon
-- Paul Erdős
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos772.md
--/
-/-
-Copyright 2026 The Formal Conjectures Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
 
 /-!
 # Erdős Problem 772
@@ -68,10 +36,7 @@ counted separately from the four-point supports.
 
 section
 
-open scoped BigOperators
 open _root_.Filter _root_.Asymptotics
-
-section Definitions
 
 /-- The number of ordered representations of `t` as a sum of two labels. -/
 def representationCount {α : Type*} [Fintype α] (a : α → ℕ) (t : ℕ) : ℕ :=
@@ -112,8 +77,6 @@ The explicit cutoff `r ≤ n` gives the natural value `n` when no admissible
 set exists (for example, for ordered convolution with `k = 1` and `n ≥ 2`). -/
 noncomputable def H (k n : ℕ) : ℕ :=
   (guaranteedSizes k n).max' (guaranteedSizes_nonempty k n)
-
-end Definitions
 
 section Counting
 
@@ -634,8 +597,6 @@ lemma exists_large_edgeFree (q : ℕ) (hq : 0 < q)
 
 end Averaging
 
-section Scale
-
 private lemma le_succ_cube (n : ℕ) : n ≤ (n + 1) ^ 3 := by
   calc
     n ≤ n + 1 := by omega
@@ -677,8 +638,6 @@ lemma cubeCeil_cube_le (n : ℕ) (hn : 0 < n) : cubeCeil n ^ 3 ≤ 8 * n := by
     have hrle : Nat.find hex ≤ 2 * (Nat.find hex - 1) := by omega
     have hcub := Nat.pow_le_pow_left hrle 3
     nlinarith
-
-end Scale
 
 section FiniteBound
 
@@ -813,8 +772,6 @@ theorem exists_sidon_cubic (a : α → ℕ) (hinj : Function.Injective a) (k : �
 
 end FiniteBound
 
-section FinsetTransfer
-
 /-- Passing from a finset to its subtype does not change its ordered
 representation counts. -/
 lemma representationCount_subtype (A : Finset ℕ) (t : ℕ) :
@@ -875,10 +832,6 @@ theorem exists_sidon_finset_cubic (A : Finset ℕ) (k : ℕ)
     simpa [emb] using hmapped
   · simpa [emb] using hcubic
 
-end FinsetTransfer
-
-section ExtremalFunction
-
 private lemma threshold_at_self (k n : ℕ) :
     n ^ 2 ≤ 4096 * (k + 1) ^ 3 * n ^ 3 := by
   by_cases hn : n = 0
@@ -912,22 +865,6 @@ lemma sidonThreshold_min (k n r : ℕ)
 
 lemma sidonThreshold_le (k n : ℕ) : sidonThreshold k n ≤ n :=
   sidonThreshold_min k n n (threshold_at_self k n)
-
-lemma H_guarantees (k n : ℕ) : Guarantees k n (H k n) := by
-  classical
-  have hmem : H k n ∈ guaranteedSizes k n := by
-    exact Finset.max'_mem (guaranteedSizes k n) (guaranteedSizes_nonempty k n)
-  have hparts : H k n ≤ n ∧ Guarantees k n (H k n) := by
-    simpa [guaranteedSizes] using hmem
-  exact hparts.2
-
-lemma H_le (k n : ℕ) : H k n ≤ n := by
-  classical
-  have hmem : H k n ∈ guaranteedSizes k n := by
-    exact Finset.max'_mem (guaranteedSizes k n) (guaranteedSizes_nonempty k n)
-  have hparts : H k n ≤ n ∧ Guarantees k n (H k n) := by
-    simpa [guaranteedSizes] using hmem
-  exact hparts.1
 
 lemma le_H (k n r : ℕ) (hrn : r ≤ n) (hr : Guarantees k n r) : r ≤ H k n := by
   classical
@@ -1065,10 +1002,6 @@ theorem erdos_772 (k : ℕ) (_hk : 1 ≤ k) :
       ∀ᶠ n : ℕ in atTop,
         (n : ℝ) ^ ((1 : ℝ) / 2 + c) < H k n :=
   ⟨erdos772_ratio_tendsto_atTop k, erdos772_eventually_power_improvement k⟩
-
-end ExtremalFunction
-
-end
 
 end
 

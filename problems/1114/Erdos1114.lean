@@ -18,6 +18,8 @@ both ends, and are symmetric about the middle.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1114.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_1114` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1114.lean` -/
 
@@ -427,13 +429,6 @@ lemma phaseKernel_le_base {N m : ℕ} {u : ℝ}
   rcases phase_parameters_of_mem_Icc hu with ⟨hp, hq⟩
   exact kernel_mono (by norm_num) (by norm_num) hp hq m
 
-lemma summable_kernel_one_pow_two : Summable fun m : ℕ ↦ kernel 1 1 m ^ 2 := by
-  refine Summable.of_nonneg_of_le (fun m ↦ sq_nonneg (kernel 1 1 m))
-    (fun m ↦ ?_) (summable_kernel (p := (1 : ℝ)) (q := 1) (by norm_num) (by norm_num))
-  have h₀ := kernel_nonneg (p := (1 : ℝ)) (q := 1) (by norm_num) (by norm_num) m
-  have h₁ := kernel_le_one (p := (1 : ℝ)) (q := 1) (by norm_num) (by norm_num) m
-  nlinarith [mul_nonneg h₀ (sub_nonneg.mpr h₁)]
-
 lemma summable_phaseKernel_zero (N : ℕ) : Summable fun m ↦ phaseKernel N m 0 := by
   have hs : 1 ≤ shift N := by
     unfold shift radius
@@ -566,23 +561,6 @@ lemma moment_one_continuousOn (N : ℕ) :
       exact phaseKernel_le_base (m := m) hu)
   unfold moment
   simpa only [pow_one] using hsum
-
-lemma moment_two_continuousOn (N : ℕ) :
-    ContinuousOn (moment 2 N) (Set.Icc (-radius N) (radius N)) := by
-  have hcont : ∀ m : ℕ, ContinuousOn ((phaseKernel N m) ^ 2)
-      (Set.Icc (-radius N) (radius N)) := by
-    intro m u hu
-    apply ((phaseKernel_hasDerivAt (N := N) (m := m) ?_).continuousAt.pow 2).continuousWithinAt
-    have habs : |u| ≤ radius N := (abs_le).2 hu
-    unfold shift
-    nlinarith [show (0 : ℝ) ≤ (m : ℝ) by positivity]
-  have hsum := continuousOn_tsum hcont
-    (summable_kernel (p := (1 : ℝ)) (q := 1) (by norm_num) (by norm_num))
-    (fun m u hu ↦ by
-      rw [Pi.pow_apply, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (phaseKernel N m u))]
-      exact phaseKernel_pow_two_le_base (m := m) hu)
-  unfold moment
-  simpa only [Pi.pow_apply] using hsum
 
 noncomputable def phaseRemainderDeriv (N : ℕ) (u : ℝ) : ℝ :=
   2 * (moment 1 N u + 2 * u ^ 2 * moment 2 N u)
@@ -1612,18 +1590,6 @@ theorem erdos_1114_full {N : ℕ} (hN : 0 < N) {a d c : ℝ}
     have hd0 : d ≠ 0 := hd.ne'
     field_simp [hd0] at hβgaps
     linarith
-
-/-- Erdős Problem 1114: consecutive derivative gaps, read from the midpoint
-towards the right endpoint, are nondecreasing.  Reflection (the second
-component of `erdos_1114_full`) gives the identical assertion on the left. -/
-theorem erdos_1114_of_factorization {N : ℕ} (hN : 0 < N) {a d c : ℝ}
-    (hd : 0 < d) (hc : c ≠ 0) {f : ℝ[X]} {b : ℕ → ℝ}
-    (hf : f = C c * arithmeticProgressionPolynomial N a d)
-    (hb : ∀ k, k < N →
-      b k ∈ Set.Ioo (a + d * k) (a + d * (k + 1)))
-    (hderiv : ∀ k, k < N → eval (b k) f.derivative = 0) :
-    RightGapMonotone N b :=
-  (erdos_1114_full hN hd hc hf hb hderiv).1
 
 /-- Erdős Problem 1114 in the literal roots-and-degree formulation. -/
 theorem erdos_1114 {N : ℕ} (hN : 0 < N) {a d : ℝ}

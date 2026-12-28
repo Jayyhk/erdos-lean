@@ -23,45 +23,10 @@ the negative answer to the second are due to Alon and Frankl.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos777.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_777` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos777.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 777.
-https://www.erdosproblems.com/forum/thread/777
-
-Informal authors:
-- Noga Alon
-- Péter Frankl
-- Shagnik Das
-- Roman Glebov
-- Benny Sudakov
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos777.md
--/
-/-
-Copyright 2026 The Lean-Proofs Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
 
 /-!
 # Erdős Problem 777
@@ -76,10 +41,6 @@ on comparable pairs in a family of subsets of `[n]`.
 The mathematical proof and the detailed map to the declarations below are in
 `tex/777.tex`.
 -/
-
-open scoped BigOperators _root_.NNReal
-
-section
 
 noncomputable section
 
@@ -1513,9 +1474,6 @@ lemma clique_pow_twelve_le {n : ℕ} (𝓕 : Finset (Finset (Fin n))) :
     _ = 2 * (𝓕.card ^ 24 * (2 ^ n * (2 ^ (n / 3)) ^ 12)) +
         𝓕.card ^ 35 * 2 ^ (n / 3) := by ring
 
-/-- The exact yes/no resolution of all three questions. -/
-def Resolution : Prop := FirstQuestion ∧ ¬ SecondQuestion ∧ ThirdQuestion
-
 /-- The `k = 2` sparse-clique statement of Alon--Das--Glebov--Sudakov,
 in exactly the quantitative form needed for the first question. -/
 def ComparableTrianglesVanish : Prop :=
@@ -1799,10 +1757,6 @@ theorem erdos_777 : ((∀ ε : ℝ, 0 < ε →
     (𝓕.card : ℝ) ^ (2 - δ) < Erdos777.comparableEdges 𝓕 →
     (𝓕.card : ℝ) < (2 + ε) ^ ((n : ℝ) / 2))) :=
   ⟨firstQuestion_true, secondQuestion_false, thirdQuestion_true⟩
-
-end
-
-end
 
 end
 

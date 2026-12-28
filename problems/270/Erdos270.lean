@@ -24,6 +24,8 @@ Indices below are zero-based, so the term of `erdos_270`'s series at `n` is the 
 one-based term at `n + 1`: `productTerm n k = ((n + 2).ascFactorial k)⁻¹`, which is
 `1 / ((n + 2) ⋯ (n + 1 + k))`. The counterexample function is required to be positive
 everywhere, which makes the negation stated here stronger than the page demands.
+
+Declarations that `erdos_270` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos270.lean` -/
@@ -66,22 +68,12 @@ The detailed mathematical proof and the Leanization map are in `tex/270.tex`.
 -/
 
 open Filter Finset
-open scoped BigOperators Topology
-
-
-
 noncomputable section
 
 /-- The zero-based version of the summand in Erdős Problem 270.  Thus
 `productTerm n k = 1 / ((n+2) * ... * (n+k+1))`. -/
 def productTerm (n k : ℕ) : ℝ :=
   ((n + 2).ascFactorial k : ℝ)⁻¹
-
-lemma productTerm_eq_prod (n k : ℕ) :
-    productTerm n k =
-      (∏ i ∈ range k, (((n + 2 + i : ℕ) : ℝ)))⁻¹ := by
-  rw [productTerm, Nat.ascFactorial_eq_prod_range]
-  norm_cast
 
 lemma productTerm_pos (n k : ℕ) : 0 < productTerm n k := by
   rw [productTerm]
@@ -135,9 +127,6 @@ lemma exists_large_length_small (n L : ℕ) {ε : ℝ} (hε : 0 < ε) :
 def tailSum (a : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑' k, a (n + k)
 
-lemma tailSum_zero (a : ℕ → ℝ) : tailSum a 0 = ∑' k, a k := by
-  simp [tailSum]
-
 lemma tailSum_succ {a : ℕ → ℝ} (ha : Summable a) (n : ℕ) :
     tailSum a n = a n + tailSum a (n + 1) := by
   have hs : Summable (fun k => a (n + k)) := by
@@ -145,10 +134,6 @@ lemma tailSum_succ {a : ℕ → ℝ} (ha : Summable a) (n : ℕ) :
   have h := hs.sum_add_tsum_nat_add 1
   simpa only [tailSum, sum_range_one, Nat.zero_add, Nat.add_zero, Nat.add_assoc,
     Nat.add_comm, Nat.add_left_comm] using h.symm
-
-lemma tailSum_nonneg {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (n : ℕ) :
-    0 ≤ tailSum a n := by
-  exact tsum_nonneg fun k => ha (n + k)
 
 lemma tendsto_tailSum_zero {a : ℕ → ℝ} (ha : Summable a) :
     Tendsto (tailSum a) atTop (nhds 0) := by
@@ -463,8 +448,8 @@ lemma inv_current_le_block_mass (j k : ℕ) (hk : (5 * 2 ^ j + j + 1) ^ (j + 1) 
         _ ≤ (k : ℝ) := (div_le_iff₀ hY).2 hreal
     _ = (k : ℝ) * (1 / (((C * k : ℕ) : ℝ) ^ p)) := by
       rw [div_eq_mul_inv, one_div]
-  
-  
+
+
 
 /-- The fixed-length row satisfies Kakeya's tail-domination condition from an
 explicit (deliberately coarse) threshold onward. -/

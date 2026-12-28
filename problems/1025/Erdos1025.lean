@@ -18,6 +18,8 @@ Conlon--Fox--Sudakov square-grid construction. The proof runs through the Park--
 plby's `ErdosProblems/Erdos202.lean` is vendored below ahead of the problem file; its internal
 internal soundness checks and its root-level `alias` are dropped, since only one such check belongs
 in a single-file entry and the alias would name a namespace outside this file.
+
+Declarations that `erdos_1025` does not depend on have been removed.
 -/
 
 /-! =============================================================
@@ -40,8 +42,6 @@ namespace Erdos202
 namespace ParkPham
 
 open Finset
-open scoped BigOperators
-
 variable {α : Type*}
 
 section
@@ -77,9 +77,6 @@ threshold theorem and the random-partition argument downstream.
 
 namespace Erdos202
 namespace ParkPham
-
-open Finset
-open scoped BigOperators
 
 variable {α : Type*}
 
@@ -423,15 +420,6 @@ Consequences of the Park–Pham threshold theorem for spread families:
 namespace Erdos202
 namespace ParkPham
 
-open Finset
-open scoped BigOperators
-
-variable {α : Type*}
-
-section
-
-variable [DecidableEq α]
-
 /-! ## Main consequence: muP ≥ 1/2 at partition density
 
 The chain is:
@@ -445,8 +433,6 @@ The chain is:
 The bookkeeping in step 4 is purely algebraic (log inequalities and a few
 positivity arguments). It is isolated behind the named Park--Pham threshold
 target for a focused subpass. -/
-
-end
 
 end ParkPham
 end Erdos202
@@ -501,11 +487,6 @@ the descending chain needs.
 -/
 
 namespace Erdos202
-
-open Finset
-open scoped BigOperators
-
-universe u
 
 /-! ## Spread-disjointness (discharged via Park–Pham layer)
 
@@ -585,9 +566,6 @@ BFV/Hardy-Ramanujan analytic input.  The Euler-product estimate is proved in
 -/
 
 namespace Erdos202
-
-open Filter Finset
-open scoped BigOperators
 
 /-! ## Rankin's inequality for omega tails
 
@@ -805,8 +783,6 @@ upper-bound argument.
 
 namespace Erdos202
 
-open Filter Finset
-
 /-!
 The pruning proof uses the following BFV-local inputs:
 
@@ -865,9 +841,6 @@ The check at the foot of this file audits the public path.
 
 namespace Erdos202
 
-open Filter
-open scoped BigOperators
-
 /-! ## Dependency audit
 
 The block below audits the public theorem path.  The expected output is only
@@ -914,8 +887,6 @@ The lower bound is the three-uniform case of Spencer's deletion argument.  The
 upper bound is the square-grid construction of Conlon--Fox--Sudakov, specialized
 to maps from pairs to points.
 -/
-
-open scoped BigOperators
 
 open Filter Finset Function
 open Asymptotics

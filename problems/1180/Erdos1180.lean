@@ -18,6 +18,8 @@ with $1 \leq n \leq p^\epsilon$. Shparlinski first answered the question, with $
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1180.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_1180` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1180.lean` -/
 
@@ -58,8 +60,6 @@ the declarations below.
 open scoped BigOperators Pointwise Combinatorics.Additive
 open _root_.Finset
 
-section
-
 /-- A positive integer whose residue modulo `p` is invertible and whose real
 size is at most `p ^ ε`. -/
 def AdmissibleDenom (ε : ℝ) (p n : ℕ) : Prop :=
@@ -70,13 +70,6 @@ their modular inverses. -/
 def Represents (ε : ℝ) (p : ℕ) (a : ZMod p) (xs : List ℕ) : Prop :=
   (∀ n ∈ xs, AdmissibleDenom ε p n) ∧
     (List.map (fun n : ℕ ↦ ((n : ZMod p)⁻¹)) xs).sum = a
-
-/-- The exact affirmative formulation of Erdős Problem 1180. -/
-def Erdos1180Claim : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ C : ℕ, ∀ p : ℕ, p.Prime → ∀ a : ZMod p,
-    ∃ xs : List ℕ, xs.length ≤ C ∧ Represents ε p a xs
-
-section Elementary
 
 lemma int_eq_zero_of_dvd_of_abs_lt {p : ℕ} {z : ℤ} (hp : 0 < p)
     (hdvd : (p : ℤ) ∣ z) (habs : |z| < p) : z = 0 := by
@@ -89,8 +82,6 @@ lemma int_eq_zero_of_dvd_of_abs_lt {p : ℕ} {z : ℤ} (hp : 0 < p)
     have := (abs_lt.mp this)
     omega
   simp [ht]
-
-end Elementary
 
 section Glibichuk
 
@@ -1195,8 +1186,6 @@ lemma choose_parameters {ε : ℝ} (hε : 0 < ε) :
 
 end AsymptoticEstimates
 
-section Assembly
-
 lemma one_admissible {ε : ℝ} {p : ℕ} (hε : 0 < ε) (hp : p.Prime) :
     AdmissibleDenom ε p 1 := by
   refine ⟨by norm_num, ?_, by simp⟩
@@ -1286,10 +1275,6 @@ theorem erdos_1180 : (∀ ε : ℝ, 0 < ε → ∃ C : ℕ, ∀ p : ℕ, p.Prime
       xs.length = a.val := by simp [xs]
       _ ≤ P₀ := Nat.le_of_lt (a.val_lt.trans hpP₀)
       _ ≤ max (8 * k ^ 2) P₀ := le_max_right _ _
-
-end Assembly
-
-end
 
 end
 
