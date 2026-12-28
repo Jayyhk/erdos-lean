@@ -17,31 +17,10 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1185.lean`, a s
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed, and with the final theorem named
 `erdos_1185` (upstream `not_erdos_1185`). No mathematical content is changed.
+
+Declarations that `erdos_1185` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1185.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 1185.
-https://www.erdosproblems.com/forum/thread/1185
-
-Informal authors:
-- Hillel Furstenberg
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos1185.md
--/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Erdős Problem 1185
@@ -52,25 +31,12 @@ skew-shift counterexample.  The detailed mathematical proof and the
 Leanization map are in `tex/1185.tex`.
 -/
 
-section
-
-open scoped BigOperators
-
 /-- `A` contains a nonconstant `k`-term arithmetic progression whose
 positive common difference is a difference of two elements of `B`. -/
 def HasAPWithStepInDiff (k : ℕ) (A B : Finset ℕ) : Prop :=
   ∃ a d : ℕ, 0 < d ∧
     (∀ j : ℕ, j < k → a + j * d ∈ A) ∧
     ∃ b₁ ∈ B, ∃ b₂ ∈ B, d = b₁ - b₂
-
-/-- The literal universal affirmative assertion in Erdős Problem 1185. -/
-def Erdos1185Statement : Prop :=
-  ∀ δ : ℝ, 0 < δ → ∀ k : ℕ, 3 ≤ k →
-    ∃ m : ℕ, 1 ≤ m ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-      ∀ A B : Finset ℕ,
-        A ⊆ Finset.Icc 1 N → B ⊆ Finset.Icc 1 N →
-        δ * (N : ℝ) ≤ (A.card : ℝ) → m ≤ B.card →
-        HasAPWithStepInDiff k A B
 
 /-! ## The rapidly divisible sequence -/
 
@@ -564,8 +530,6 @@ def shearEquiv (c : R) (hc : c ^ 2 = 0) : R ≃ R where
 
 end Shear
 
-section ZModShear
-
 /-- The modulus used for the finite skew shift. -/
 abbrev phasePeriod (Q : ℕ) : ℕ := Q ^ 2
 
@@ -606,17 +570,12 @@ def phaseEquiv (Q p : ℕ) : ZMod (phasePeriod Q) ≃ ZMod (phasePeriod Q) :=
 @[simp] lemma phaseEquiv_apply (Q p : ℕ) (x : ZMod (phasePeriod Q)) :
     phaseEquiv Q p x = shear (phaseCoeff Q p) x := rfl
 
-@[simp] lemma phaseEquiv_symm_apply (Q p : ℕ) (x : ZMod (phasePeriod Q)) :
-    (phaseEquiv Q p).symm x = unshear (phaseCoeff Q p) x := rfl
-
 lemma phaseEquiv_secondDifference (Q p : ℕ) (hQ : Odd Q)
     (x d : ZMod (phasePeriod Q)) :
     phaseEquiv Q p (x + 2 * d) - 2 * phaseEquiv Q p (x + d) +
         phaseEquiv Q p x = (Q * p : ℕ) * d ^ 2 := by
   rw [phaseEquiv_apply, phaseEquiv_apply, phaseEquiv_apply,
     shear_secondDifference, two_mul_phaseCoeff Q p hQ]
-
-end ZModShear
 
 /-! ## Dense finite blocks selected by a permutation -/
 
@@ -953,10 +912,6 @@ theorem erdos_1185 : ¬ (∀ δ : ℝ, 0 < δ → ∀ k : ℕ, 3 ≤ k →
     obtain ⟨N, A, B, hN, hA, hB, hcardA, hcardB, hno⟩ :=
       finite_counterexample m N₀ hm
     exact hno (hall N hN A B hA hB hcardA hcardB)
-
-end
-
-end
 
 #print axioms erdos_1185
 -- 'Erdos1185.erdos_1185' depends on axioms: [propext, Classical.choice, Quot.sound]

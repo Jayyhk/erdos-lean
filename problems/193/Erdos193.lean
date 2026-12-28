@@ -14,11 +14,11 @@ bounded steps containing no three collinear points.
 
 The construction and the no-three-in-line argument below are vendored from the Lean formalisation
 accompanying that paper, `ekalvi/erdos-193`, flattened into a single file.
+
+Declarations that `erdos_193` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `Hilbert193/GaussianValuation.lean` -/
-
-section
 
 /-! Two-adic squared-norm lemmas for the Gaussian-lattice construction. -/
 
@@ -33,10 +33,6 @@ def normSq (u : Vec2) : ℕ := Int.natAbs (u.1 * u.1 + u.2 * u.2)
 
 def pairVal (u : Vec2) : ℕ := padicValNat 2 (normSq u)
 
-@[simp] theorem normSq_zero : normSq (0, 0) = 0 := by simp [normSq]
-
-@[simp] theorem pairVal_zero : pairVal (0, 0) = 0 := by simp [pairVal]
-
 @[simp] theorem normSq_ne_zero {u : Vec2} (hu : u ≠ (0, 0)) : normSq u ≠ 0 := by
   rcases u with ⟨x, y⟩
   intro h
@@ -44,12 +40,6 @@ def pairVal (u : Vec2) : ℕ := padicValNat 2 (normSq u)
   have hx : x = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
   have hy : y = 0 := by nlinarith [sq_nonneg x, sq_nonneg y]
   exact hu (by simp [hx, hy])
-
-@[simp] theorem normSq_neg (u : Vec2) : normSq (-u.1, -u.2) = normSq u := by
-  simp [normSq]
-
-@[simp] theorem pairVal_neg (u : Vec2) : pairVal (-u.1, -u.2) = pairVal u := by
-  simp [pairVal]
 
 private theorem normSq_nsmul (k : ℕ) (u : Vec2) :
     normSq ((k : ℤ) * u.1, (k : ℤ) * u.2) = k * k * normSq u := by
@@ -159,11 +149,7 @@ theorem pairVal_odd_odd {x y : ℤ}
     ring_nf at hk
     omega
 
-end
-
 /-! ### Upstream module `Hilbert193/Gaussian.lean` -/
-
-section
 
 /-! Binary recursion and the same-state chord law for the Gaussian walk. -/
 
@@ -205,16 +191,11 @@ def tag : Direction → Vec2
 @[simp] theorem label_le_three (d : Direction) : label d ≤ 3 := by
   cases d <;> decide
 
-@[simp] theorem vec_ne_zero (d : Direction) : vec d ≠ (0, 0) := by
-  cases d <;> decide
-
 @[simp] theorem vec_rotate (d : Direction) : vec (rotate d) = (- (vec d).2, (vec d).1) := by
   cases d <;> decide
 
 end Direction
 
-
-@[simp] theorem mulOnePlusI_zero : mulOnePlusI (0, 0) = (0, 0) := rfl
 
 @[simp] theorem mulOnePlusI_add (p q : Vec2) :
     mulOnePlusI (addVec p q) = addVec (mulOnePlusI p) (mulOnePlusI q) := by
@@ -434,11 +415,7 @@ theorem gaussianPlanar_ne_of_same_state {m n : ℕ} (hmn : m < n)
   apply (gaussian_same_state_pair_law_aux hmn hstate).2
   simp [subVec, h]
 
-end
-
 /-! ### Upstream module `Hilbert193/Construction.lean` -/
-
-section
 
 /-! Matching planar and height tags and the no-collinearity obstruction. -/
 
@@ -701,11 +678,7 @@ theorem taggedLift_no_three {i j k : ℕ} (hij : i < j) (hjk : j < k) :
   have hsumEq : padicValNat 2 (A + B) = padicValNat 2 B := by omega
   exact unequal_sum_valuation hA hB hAB hsumEq
 
-end
-
 /-! ### Upstream module `Hilbert193/Continuity.lean` -/
-
-section
 
 /-! The sixteen-state-pair step menu and final Erdős Problem 193 theorem. -/
 
@@ -745,13 +718,6 @@ def finiteStepMenu : Set Point3 :=
 
 theorem finiteStepMenu_finite : finiteStepMenu.Finite := Set.finite_range _
 
-theorem gaussianStepVector_bounds (p q : Direction) :
-    -2 ≤ (gaussianStepVector p q).x ∧ (gaussianStepVector p q).x ≤ 2 ∧
-    -2 ≤ (gaussianStepVector p q).y ∧ (gaussianStepVector p q).y ≤ 2 ∧
-    1 ≤ (gaussianStepVector p q).z ∧ (gaussianStepVector p q).z ≤ 7 := by
-  cases p <;> cases q <;>
-    norm_num [gaussianStepVector, Direction.vec, Direction.tag, Direction.label]
-
 /-- Each successive displacement is one of the sixteen state-pair vectors. -/
 theorem taggedLift_step_mem (n : ℕ) :
     displacement (taggedLift n) (taggedLift (n + 1)) ∈ finiteStepMenu := by
@@ -765,18 +731,6 @@ theorem taggedLift_step_mem (n : ℕ) :
     ring
   · simp [displacement, taggedLift, taggedHeight, gaussianStepVector]
     ring
-
-/-- Unconditional finite-step, no-three-in-line walk in `ℤ³`. -/
-theorem erdos193_unconditional :
-    ∃ (S : Set Point3) (P : ℕ → Point3),
-      S.Finite ∧
-      (∀ n, displacement (P n) (P (n + 1)) ∈ S) ∧
-      (∀ ⦃i j k⦄, i < j → j < k → ¬ OrderedCollinear (P i) (P j) (P k)) := by
-  refine ⟨finiteStepMenu, taggedLift, finiteStepMenu_finite, taggedLift_step_mem, ?_⟩
-  intro i j k hij hjk
-  exact taggedLift_no_three hij hjk
-
-end
 
 /-! ### Bridge to the statement of the problem -/
 

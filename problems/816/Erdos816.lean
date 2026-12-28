@@ -15,46 +15,14 @@ $n = 1$ the triangle has the right order and size but no such path.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos816.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_816` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos816.lean` -/
 
 section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 816.
-https://www.erdosproblems.com/forum/thread/816
-
-Informal authors:
-- Kaizhe Chen
-- Jie Ma
-- Zhen Liu
-- Qinghou Zeng
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos816.md
--/
-/-
-This is a Lean formalization of the resolution of Erdős Problem 816.
-
-Informal authors:
-- Kaizhe Chen
-- Jie Ma
-- Zhen Liu
-- Qinghou Zeng
-
-The theorem below covers the complete valid range `n ≥ 2`.  The restriction is
-necessary: `K₃` is a counterexample for `n = 1` when path means a simple path.
--/
-
-section
 
 open _root_.Finset
-open scoped BigOperators
-
 /-! ### Three-edge paths -/
 
 /-- Four distinct vertices, in the displayed order, forming a three-edge path. -/
@@ -68,62 +36,7 @@ lemma joinedByPathThree_of_adj {V : Type*} {G : SimpleGraph V} {u v x y : V}
     (hxv : x ≠ v) (hyv' : y ≠ v) : JoinedByPathThree G u v := by
   exact ⟨x, y, hux', huy, huv, hxy', hxv, hyv', hux, hxy, hyv⟩
 
-lemma JoinedByPathThree.symm {V : Type*} {G : SimpleGraph V} {u v : V}
-    (h : JoinedByPathThree G u v) : JoinedByPathThree G v u := by
-  rcases h with ⟨x, y, hux, huy, huv, hxy, hxv, hyv, h₁, h₂, h₃⟩
-  exact ⟨y, x, hyv.symm, hxv.symm, huv.symm, hxy.symm, huy.symm, hux.symm,
-    h₃.symm, h₂.symm, h₁.symm⟩
-
 /-! ### A sharp finite sum bound -/
-
-/-- Distinct natural labels bounded by `m` have at most the sum of the largest
-`s.card` possible values.  The integer form avoids truncated subtraction. -/
-lemma sum_injective_nat_le_top_values_int {α : Type*}
-    (s : Finset α) (f : α → ℕ) (m : ℕ)
-    (hinj : Set.InjOn f (↑s : Set α))
-    (hbound : ∀ x ∈ s, f x ≤ m) :
-    ((∑ x ∈ s, f x : ℕ) : ℤ) ≤
-      ∑ i ∈ Finset.range s.card, ((m : ℤ) - (i : ℤ)) := by
-  classical
-  let t : Finset ℤ := s.image fun x ↦ (f x : ℤ)
-  have ht_bound : ∀ z ∈ t, z ≤ (m : ℤ) := by
-    intro z hz
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hz
-    exact_mod_cast hbound x hx
-  have ht_card : t.card = s.card := by
-    apply Finset.card_image_of_injOn
-    intro x hx y hy hxy
-    apply hinj hx hy
-    exact Int.ofNat_inj.mp hxy
-  have ht_sum : (∑ z ∈ t, z) = ((∑ x ∈ s, f x : ℕ) : ℤ) := by
-    calc
-      ∑ z ∈ t, z = ∑ x ∈ s, (f x : ℤ) := by
-        dsimp [t]
-        rw [Finset.sum_image]
-        intro x hx y hy hxy
-        apply hinj hx hy
-        exact Int.ofNat_inj.mp hxy
-      _ = ((∑ x ∈ s, f x : ℕ) : ℤ) := by norm_cast
-  have hsharp := Finset.sum_le_sum_range (s := t) (c := (m : ℤ)) ht_bound
-  rw [ht_sum, ht_card] at hsharp
-  exact hsharp
-
-/-- An injective natural-valued labelling bounded by `m` has at most `m + 1`
-elements. -/
-lemma card_le_succ_of_injective_nat_le {α : Type*}
-    (s : Finset α) (f : α → ℕ) (m : ℕ)
-    (hinj : Set.InjOn f (↑s : Set α))
-    (hbound : ∀ x ∈ s, f x ≤ m) : s.card ≤ m + 1 := by
-  classical
-  have himage : (s.image f).card = s.card := by
-    apply Finset.card_image_of_injOn
-    exact hinj
-  have hsub : s.image f ⊆ Finset.range (m + 1) := by
-    intro y hy
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (hbound x hx))
-  rw [← himage]
-  simpa using Finset.card_le_card hsub
 
 /-- Bounding every summand bounds the sum by cardinality times the bound. -/
 lemma sum_le_card_mul {α : Type*}
@@ -961,8 +874,6 @@ theorem erdos_816
   classical
   apply erdos_816_of_at_least G n hn hcard
   omega
-
-end
 
 end
 

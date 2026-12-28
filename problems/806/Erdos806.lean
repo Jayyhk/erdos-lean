@@ -15,6 +15,8 @@ $A \subseteq B + B$ for some $B \subset \mathbb{Z}$ with $\lvert B\rvert \leq \e
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos806.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_806` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos806.lean` -/
 
@@ -57,10 +59,7 @@ using a universal residue set of size at most \(kq^{k-1}\).  Choosing
 large threshold, gives the exact uniform little-o statement.
 -/
 
-open _root_.Finset
 open scoped Pointwise
-
-section
 
 noncomputable section
 
@@ -223,11 +222,6 @@ lemma correctingShift_all_digits_zero (q : ℕ) (x : ℕ → ℕ) (hq : 1 < q)
 def enumerate (T : Finset ℕ) (i : ℕ) : ℕ :=
   if hi : i < T.card then (T.equivFin.symm ⟨i, hi⟩ : T).1 else 0
 
-lemma enumerate_mem (T : Finset ℕ) (i : ℕ) (hi : i < T.card) :
-    enumerate T i ∈ T := by
-  simp only [enumerate, dif_pos hi]
-  exact (T.equivFin.symm ⟨i, hi⟩).2
-
 lemma exists_enumerate_eq (T : Finset ℕ) (t : ℕ) (ht : t ∈ T) :
     ∃ i < T.card, enumerate T i = t := by
   let z : T := ⟨t, ht⟩
@@ -260,39 +254,6 @@ lemma universal_chunk_residues (q k : ℕ) (hq : 1 < q)
     exact hzero
   exact mem_universalSet_of_digit_eq_zero q k i ((g + t) % q ^ k)
     (by omega) hik (mod_lt_pow q k _ (by omega)) hzero'
-
-lemma universal_chunk_cover (q k : ℕ) (hq : 1 < q)
-    (T : Finset ℕ) (hTcard : T.card ≤ k) (hTlt : ∀ t ∈ T, t < q ^ k) :
-    ∃ g < q ^ k, ∀ t ∈ T, ∃ u ∈ universalSet q k,
-      (t : ℤ) = (u : ℤ) + -(g : ℤ) ∨
-      (t : ℤ) = (u : ℤ) + ((q ^ k : ℕ) : ℤ) - (g : ℤ) := by
-  let g := correctingShift q (enumerate T) k
-  have hres := universal_chunk_residues q k hq T hTcard
-  change g < q ^ k ∧ ∀ t ∈ T, (g + t) % q ^ k ∈ universalSet q k at hres
-  refine ⟨g, hres.1, ?_⟩
-  intro t ht
-  let u := (g + t) % q ^ k
-  refine ⟨u, hres.2 t ht, ?_⟩
-  have hMpos : 0 < q ^ k := Nat.pow_pos (by omega)
-  have hsum_lt : g + t < 2 * q ^ k := by
-    have hg := hres.1
-    have ht' := hTlt t ht
-    omega
-  have hquot : (g + t) / q ^ k ≤ 1 := by
-    apply (Nat.div_le_iff_le_mul hMpos).mpr
-    omega
-  have hdecomp := Nat.mod_add_div (g + t) (q ^ k)
-  change u + q ^ k * ((g + t) / q ^ k) = g + t at hdecomp
-  interval_cases hcase : (g + t) / q ^ k
-  · left
-    norm_num [hcase] at hdecomp
-    have hc : (u : ℤ) = (g : ℤ) + (t : ℤ) := by exact_mod_cast hdecomp
-    omega
-  · right
-    norm_num [hcase] at hdecomp
-    have hc : (u : ℤ) + (q ^ k : ℕ) = (g : ℤ) + (t : ℤ) := by
-      exact_mod_cast hdecomp
-    omega
 
 lemma exists_chunking {α : Type*} (S : Finset α) (k : ℕ)
     (hk : 0 < k) :
@@ -735,16 +696,6 @@ lemma coarse_bound_to_real (ε : ℝ) (hε : 0 < ε)
   norm_num only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hbR
   nlinarith [mul_nonneg hε.le hs]
 
-/-- The uniform little-o formulation of Erdős Problem 806. -/
-def Erdos806Statement : Prop :=
-  ∀ ε : ℝ, 0 < ε →
-    ∀ᶠ n : ℕ in Filter.atTop,
-      ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 n →
-        (A.card : ℝ) ≤ Real.sqrt n →
-        ∃ B : Finset ℤ,
-          A.map (Nat.castEmbedding : ℕ ↪ ℤ) ⊆ B + B ∧
-          (B.card : ℝ) ≤ ε * Real.sqrt n
-
 /-- The affirmative resolution of Erdős Problem 806. -/
 theorem erdos_806 : (∀ ε : ℝ, 0 < ε →
   ∀ᶠ n : ℕ in Filter.atTop,
@@ -809,8 +760,6 @@ theorem erdos_806 : (∀ ε : ℝ, 0 < ε →
   · simpa only [C] using hBcard
 
 end
-end
-
 end
 
 #print axioms erdos_806

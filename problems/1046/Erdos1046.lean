@@ -17,6 +17,8 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1046.lean`), wi
 Sol as formal authors; the 2 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_1046` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1046/Erdos1046Jensen.lean` -/
 
@@ -44,9 +46,6 @@ lemma norm_unitLift {t : ℝ} (ht : |t| ≤ 1) : ‖unitLift t‖ = 1 := by
   rw [Complex.normSq_eq_norm_sq] at hs
   change ‖unitLift t‖ ^ 2 = 1 at hs
   nlinarith [norm_nonneg (unitLift t)]
-
-lemma conj_mem_unitSphere {z : ℂ} (hz : z ∈ sphere 0 1) : conj z ∈ sphere 0 1 := by
-  simpa [mem_sphere_iff_norm] using hz
 
 lemma re_sq_add_im_sq_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) :
     z.re ^ 2 + z.im ^ 2 = 1 := by
@@ -607,13 +606,8 @@ polynomial is contained in a disk of radius `2`.
 open _root_.Filter _root_.MeasureTheory Metric _root_.Polynomial _root_.Real _root_.Set _root_.Topology
 open scoped BigOperators ComplexConjugate
 
-section
-
 /-- The open unit lemniscate of a complex polynomial. -/
 def lemniscate (f : ℂ[X]) : Set ℂ := {z | ‖f.eval z‖ < 1}
-
-/-- The corresponding closed unit lemniscate. -/
-def closedLemniscate (f : ℂ[X]) : Set ℂ := {z | ‖f.eval z‖ ≤ 1}
 
 /-- The centroid of the roots, counted with multiplicity. -/
 noncomputable def rootCentroid (f : ℂ[X]) : ℂ :=
@@ -641,15 +635,6 @@ lemma natDegree_pos_of_isConnected_lemniscate (f : ℂ[X]) (hf : f.Monic)
 
 lemma card_roots_eq_natDegree (f : ℂ[X]) : f.roots.card = f.natDegree := by
   exact (IsAlgClosed.splits f).natDegree_eq_card_roots.symm
-
-lemma eval_eq_prod_roots_of_monic (f : ℂ[X]) (hf : f.Monic) (z : ℂ) :
-    f.eval z = (f.roots.map fun a => z - a).prod := by
-  exact (IsAlgClosed.splits f).eval_eq_prod_roots_of_monic hf z
-
-lemma rootCentroid_eq_neg_nextCoeff_div_natDegree (f : ℂ[X]) (hf : f.Monic) :
-    rootCentroid f = -f.nextCoeff / (f.natDegree : ℂ) := by
-  rw [rootCentroid, (IsAlgClosed.splits f).nextCoeff_eq_neg_sum_roots_of_monic hf]
-  simp
 
 lemma sum_projected_roots (f : ℂ[X]) (u : ℂ) :
     (f.roots.map fun z => (z * star u).re).sum = (f.roots.sum * star u).re := by
@@ -906,8 +891,6 @@ theorem erdos_1046 (f : ℂ[X]) (hf : f.Monic)
     (hE : IsConnected (lemniscate f)) :
     ∃ c : ℂ, lemniscate f ⊆ Metric.ball c 2 :=
   ⟨rootCentroid f, pommerenke_centroid_bound f hf hE⟩
-
-end
 
 end
 

@@ -12,6 +12,8 @@ The formalisation is by plby (github.com/plby/lean-proofs),
 `Mathlib`. It is reproduced here with the file-level comment header, the upstream trust-base
 print lines and the trailing `alias` removed, wrapped once in `namespace Erdos899`, and with the
 final theorem named `erdos_899`. No mathematical content is changed.
+
+Declarations that `erdos_899` does not depend on have been removed.
 -/
 
 /-!
@@ -306,59 +308,6 @@ lemma exists_pos_refinement_small_prefix_difference
   exact (Nat.mul_le_mul_left 3 hsub).trans_lt hx
 
 /-! ## Finite escape lemmas -/
-
-lemma Finset.exists_mem_not_mem_three
-    {α : Type*}
-    (X E₀ E₁ E₂ : Finset α)
-    (h₀ : 3 * E₀.card < X.card)
-    (h₁ : 3 * E₁.card < X.card)
-    (h₂ : 3 * E₂.card < X.card) :
-    ∃ x ∈ X, x ∉ E₀ ∧ x ∉ E₁ ∧ x ∉ E₂ := by
-  classical
-  by_contra! h
-  have hsub : X ⊆ (E₀ ∪ E₁) ∪ E₂ := by
-    intro x hx
-    by_contra hxU
-    simp only [Finset.mem_union, not_or] at hxU
-    exact hxU.2 (h x hx hxU.1.1 hxU.1.2)
-  have hcard_sub : X.card ≤ ((E₀ ∪ E₁) ∪ E₂).card := Finset.card_le_card hsub
-  have hcard_union : ((E₀ ∪ E₁) ∪ E₂).card ≤ E₀.card + E₁.card + E₂.card := by
-    calc
-      ((E₀ ∪ E₁) ∪ E₂).card ≤ (E₀ ∪ E₁).card + E₂.card :=
-        Finset.card_union_le (E₀ ∪ E₁) E₂
-      _ ≤ (E₀.card + E₁.card) + E₂.card :=
-        Nat.add_le_add_right (Finset.card_union_le E₀ E₁) _
-  omega
-
-lemma Set.exists_mem_not_mem_three
-    {α : Type*}
-    (X E₀ E₁ E₂ : Set α)
-    (hX : X.Finite) (hE₀ : E₀.Finite) (hE₁ : E₁.Finite) (hE₂ : E₂.Finite)
-    (h₀ : 3 * E₀.ncard < X.ncard)
-    (h₁ : 3 * E₁.ncard < X.ncard)
-    (h₂ : 3 * E₂.ncard < X.ncard) :
-    ∃ x ∈ X, x ∉ E₀ ∧ x ∉ E₁ ∧ x ∉ E₂ := by
-  classical
-  rw [Set.ncard_eq_toFinset_card X hX, Set.ncard_eq_toFinset_card E₀ hE₀] at h₀
-  rw [Set.ncard_eq_toFinset_card X hX, Set.ncard_eq_toFinset_card E₁ hE₁] at h₁
-  rw [Set.ncard_eq_toFinset_card X hX, Set.ncard_eq_toFinset_card E₂ hE₂] at h₂
-  obtain ⟨x, hx, hx₀, hx₁, hx₂⟩ :=
-    Finset.exists_mem_not_mem_three hX.toFinset hE₀.toFinset hE₁.toFinset hE₂.toFinset
-      h₀ h₁ h₂
-  refine ⟨x, hX.mem_toFinset.mp hx, ?_, ?_, ?_⟩
-  · exact fun hx' ↦ hx₀ (hE₀.mem_toFinset.mpr hx')
-  · exact fun hx' ↦ hx₁ (hE₁.mem_toFinset.mpr hx')
-  · exact fun hx' ↦ hx₂ (hE₂.mem_toFinset.mpr hx')
-
-lemma Set.ncard_le_of_sub_maps
-    (S T : Set ℕ) (a : ℕ)
-    (hmap : ∀ x ∈ S, x - a ∈ T)
-    (ha : ∀ x ∈ S, a ≤ x)
-    (hT : T.Finite) :
-    S.ncard ≤ T.ncard := by
-  apply Set.ncard_le_ncard_of_injOn (fun x : ℕ ↦ x - a) hmap _ hT
-  intro x hx y hy hxy
-  exact (tsub_left_inj (ha x hx) (ha y hy)).mp hxy
 
 /-! ## Two absorbing anchor blocks -/
 

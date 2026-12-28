@@ -17,6 +17,8 @@ $1/(n-1)!$: `erdos_1089` proves both statements for every $n \geq 2$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1089.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_1089` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1089.lean` -/
 
@@ -53,8 +55,6 @@ The detailed mathematical proof and Leanization plan are in `tex/1089.tex`.
 
 open _root_.Asymptotics _root_.Filter Metric _root_.Set
 open scoped BigOperators _root_.Topology RealInnerProductSpace
-
-section
 
 abbrev Point (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
@@ -451,9 +451,6 @@ noncomputable def g (d n : ℕ) : ℕ :=
 theorem g_spec (d n : ℕ) : ForcesDistances d n (g d n) :=
   csInf_mem (exists_forcesDistances d n)
 
-theorem g_minimal {d n m : ℕ} (hm : m < g d n) : ¬ForcesDistances d n m :=
-  fun h ↦ (not_le_of_gt hm) (csInf_le' h)
-
 theorem g_le_of_forcesDistances {d n m : ℕ} (hm : ForcesDistances d n m) :
     g d n ≤ m :=
   csInf_le' hm
@@ -461,19 +458,6 @@ theorem g_le_of_forcesDistances {d n m : ℕ} (hm : ForcesDistances d n m) :
 theorem g_upper_bound (d n : ℕ) :
     g d n ≤ (d + n - 1).choose (n - 1) + 1 :=
   g_le_of_forcesDistances (forcesDistances_upper d n)
-
-theorem g_one (d : ℕ) : g d 1 = 2 := by
-  have hu : g d 1 ≤ 2 := by
-    simpa using g_upper_bound d 1
-  have hne0 : g d 1 ≠ 0 := by
-    intro hzero
-    have hforce := g_spec d 1 (∅ : Finset (Point d)) (by simp [hzero])
-    simp [distanceCount, distanceFinset] at hforce
-  have hne1 : g d 1 ≠ 1 := by
-    intro hone
-    have hforce := g_spec d 1 ({0} : Finset (Point d)) (by simp [hone])
-    simp [distanceCount, distanceFinset] at hforce
-  omega
 
 /-! ## The constant-weight lower construction -/
 
@@ -577,11 +561,6 @@ lemma card_constantWeightConfiguration (d s : ℕ) :
   classical
   rw [constantWeightConfiguration, Finset.card_image_of_injective _
     (constantWeightPoint_injective d s)]
-  simp
-
-private lemma indicator_sum {d : ℕ} (I : Finset (Fin (d + 1))) :
-    ∑ i : Fin (d + 1), (if i ∈ I then (1 : ℝ) else 0) = I.card := by
-  classical
   simp
 
 private lemma indicator_diff_sq_sum {d : ℕ} (I J : Finset (Fin (d + 1))) :
@@ -781,8 +760,6 @@ theorem erdos_1089 (n : ℕ) (hn : 2 ≤ n) :
     Tendsto (fun d : ℕ => (g d n : ℝ) / (d : ℝ) ^ (n - 1))
       atTop (𝓝 ((1 : ℝ) / (n - 1).factorial)) :=
   ⟨g_bounds n hn, g_limit n hn⟩
-
-end
 
 end
 
