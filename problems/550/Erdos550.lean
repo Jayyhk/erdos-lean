@@ -32,6 +32,8 @@ Each was replaced by an explicit proof, or given the lemma it needed (`grind [..
 only lemmas the development already proves -- `pred_unique`, `seedDeleted_adj_iff`,
 `shrubF_card_eq_resAux`, `shrubF_rank_le`, `mem_componentSeeds_iff`,
 `seedComponent_eq_of_seedDeleted_adj`. No statement was weakened and no new result added.
+
+Declarations that `erdos_550` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `Basic.lean` -/
@@ -2201,22 +2203,6 @@ quantitative richness the paper verifies in each of the three applications
 ("the next reservoir contains at least `δn − o(n)` candidates red-adjacent to
 all previously selected vertices and to every vertex of `S`, which exceeds the
 required class size").
--/
-
-open SimpleGraph Finset
-
-variable {V : Type*}
-
-/-
-**Greedy red-`F` from a distinguished first class.**  Let `F = K_{m₀,…,m_q}`.
-Given a first class `S` with `|S| = m₀`, pairwise-disjoint reservoirs
-`W₀,…,W_{q-1}` disjoint from `S`, and the richness condition `hrich` — for each
-reservoir `W j` and every already-chosen set `U` of at most `∑ m` vertices, at
-least `m_{j+1}` vertices of `W j` are red-adjacent both to all of `S` and to all
-of `U` — the graph `Gr` contains a copy of `F`.
-
-This is the single combinatorial engine behind the paper's reservoir
-`H`-freeness claim and the `a`-set–separation and obstruction-blocking lemmas.
 -/
 
 end
@@ -5461,9 +5447,6 @@ the ground set can be coloured by `[q]` after deleting at most `a-1` vertices, s
 that no `D_i`-edge is monochromatic in colour `i`.
 -/
 
-open MeasureTheory Finset
-open scoped ENNReal
-
 end
 
 /-! ### Upstream module `CubeEncoding.lean` -/
@@ -5503,8 +5486,6 @@ is `ρ_i(x) = (μ i (A i x)).toReal ∈ [0,1]`.
 -/
 
 open MeasureTheory Finset
-open scoped ENNReal
-
 /-- The real-valued density `ρ_i(x) = μ_i(A_i(x))`. -/
 noncomputable def dens {q : ℕ} {X : Type*} {Ω : Fin q → Type*}
     [∀ i, MeasurableSpace (Ω i)] (μ : ∀ i, Measure (Ω i))
@@ -6785,8 +6766,6 @@ hypergraph / finite-transfer machinery lives in `RequestProject.Shadow`.
 -/
 
 open MeasureTheory Finset
-open scoped ENNReal
-
 open Filter Topology in
 /-- **Null-blocker compactness, normal form.**  The same statement as
 `null_blocker_compactness`, but specialised to systems already living on the
@@ -7056,14 +7035,6 @@ uses this corollary directly, never touching measures.
 -/
 
 open MeasureTheory Finset
-open scoped ENNReal
-
-/-
-**Density identity.**  For a nonempty reservoir `W` with the uniform
-probability measure on the subtype `{w // w ∈ W}`, the measure of the event
-"`w` is red-adjacent to every vertex of `T`" equals the finset density
-`|commonRedNbhd Gr T W| / |W|`.
--/
 theorem dens_uniform_commonRedNbhd {V : Type} [DecidableEq V]
     (Gr : SimpleGraph V) [DecidableRel Gr.Adj] (W : Finset V) (hW : W.Nonempty)
     (T : Finset V) :
@@ -7736,8 +7707,6 @@ These estimates are independent of every tree-embedding theorem and are kept
 in their own module for use in the direct off--Turán argument.
 -/
 
-open SimpleGraph Finset
-
 /-- The number of edges of the Turán graph is at most its quadratic main term
 plus a harmless constant depending only on the number of parts. -/
 lemma turanEdges_le (q N : ℕ) (hq : 1 ≤ q) :
@@ -8033,8 +8002,6 @@ packedness.  Whole matching-edge weights are the sums of their two endpoint
 weights.
 -/
 
-open Finset SimpleGraph
-
 noncomputable def hpHeadEndpointWeight
     {V ι : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -8129,8 +8096,6 @@ retained toward the head.  Subtracting two `ε`-fractions from every raw weight
 and truncating at zero produces a nonnegative packedness threshold which lies
 below the common retained cap.  The total loss is explicit and additive.
 -/
-
-open Finset
 
 noncomputable def hpTrimmedThreshold
     (weight ε size : ℝ) : ℝ :=
@@ -9064,8 +9029,6 @@ The principal definitions and results are:
 * `Erdos550.exists_matching_family` — the packaged `cL/cR` form.
 -/
 
-open Finset SimpleGraph
-
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- A matching packaged as a finite set of ordered pairs (directed edges) of `H`
@@ -9338,8 +9301,6 @@ small independent unmatched set.  These elementary cardinality consequences are
 the exact input to the paper's head-degree estimate.
 -/
 
-open Finset
-
 /-- If `U` is exactly the set of non-head vertices outside the two endpoint
 images, then the number of vertices outside those images is at most `|U|+2`. -/
 lemma card_compl_matching_endpoints_le
@@ -9403,8 +9364,6 @@ most `(B+2)s`.  This is the combinatorial content of the paper's passage to
 `D_X,D_Y`.
 -/
 
-open Finset
-
 /-- Removing a set of at most `B` indices loses at most `B*s` from a
 nonnegative sum whose summands are bounded by `s`. -/
 lemma sum_on_large_subset_lower
@@ -9456,8 +9415,6 @@ The off--Turán proof uses the normalized number of cleaned edges incident with
 a cluster, not the combinatorial degree of the reduced graph.  These lemmas
 record the exact double-counting identities for a finite partition.
 -/
-
-open SimpleGraph Finset Finpartition
 
 /-- Normalized edge contribution from part `i` to part `j`. -/
 noncomputable def clusterContribution
@@ -9937,18 +9894,6 @@ The cornerstone is the classical *greedy tree-embedding lemma*
 `|T| - 1` contains every tree `T`.
 -/
 
-open SimpleGraph Finset Function
-
-/-
-**Average-degree tree embedding (factor-2 / `c ≥ 1` regime).**
-
-If a finite graph `G` on a nonempty vertex set has average degree at least
-`2·(|T| − 1)` (equivalently `2·e(G) ≥ 2·(|T|−1)·|G|`), then it contains every
-tree `T` on `V`.  This is the elementary consequence of extracting a dense
-subgraph of minimum degree `≥ |T| − 1` (`exists_dense_subset`) and then embedding
-greedily (`tree_embeds_of_minDegree`).
--/
-
 end
 
 /-! ### Upstream module `RegularPairTools.lean` -/
@@ -10190,8 +10135,6 @@ The two analytic ingredients are proved in
   extension step (a good, unused *neighbour* of an already-placed good vertex).
 -/
 
-open SimpleGraph Finset
-
 end
 
 /-! ### Upstream module `RegularClusterEmbedding.lean` -/
@@ -10225,43 +10168,6 @@ set `J` (a union bound over `J` of the per-pair "few low-degree vertices" fact
 `Erdos550.isUniform_few_low_degree`).
 -/
 
-open SimpleGraph Finset
-
-/-
-**Multi-cluster candidate-set extension step.**
-
-Let `C : ι → Finset V` be clusters and `i : ι`, `p : V` with `p` *good toward*
-`C i` (at least `(d−ε)·|C i|` neighbours in `C i`).  Let `J : Finset ι` be a set
-of clusters, each of which forms an `ε`-uniform pair `(C i, C j)` of density
-`≥ d` with `C i`.  If the used set `U` is small enough that
-`|U| + |J|·ε·|C i| < (d−ε)·|C i|`, then there is a vertex `w ∈ C i` adjacent to
-`p`, avoiding `U`, that is itself good toward every cluster `C j` (`j ∈ J`).
--/
-
-/-
-**Multi-cluster root-placement step.**
-
-A good, unused vertex of cluster `C i` that is good toward every cluster in `J`.
--/
-
-/-
-**Multi-cluster rooted-forest embedding (candidate-set engine).**
-
-Let `C : ι → Finset V` be pairwise-disjoint nonempty clusters and `R` a graph on
-`ι` such that every `R`-edge `(i,j)` is an `ε`-uniform pair `(C i, C j)` of
-density `≥ d`.  Let a rooted forest on `α` be given by `parent`/`rank` together
-with a cluster-assignment `clu : α → ι` that is a homomorphism into `R` along
-parent links.  Let `BB` bound the number of distinct child-clusters of any single
-forest vertex.  If for every cluster `i` the load `#{a : clu a = i}` plus the
-slack `BB·ε·|C i|` is `< (d−ε)·|C i|`, then there is an injective `f : α → V`
-sending each vertex into its cluster and every forest edge to an edge of `G`.
-
-This is the multi-cluster generalisation of `regularPair_forest_embedding`: it is
-the local embedding engine of the tree "Key Lemma" of the regularity proof of the
-Erdős–Sós theorem, embedding a rooted forest across the regular pairs of a reduced
-graph via a load-balanced homomorphism.
--/
-
 end
 
 /-! ### Upstream module `WeightedClusterEmbedding.lean` -/
@@ -10286,8 +10192,6 @@ forms of the regular-pair candidate-set helpers.  These results are used by the
 stateful off--Turán embedding to place rooted forest blocks while respecting
 cluster-specific capacities.
 -/
-
-open SimpleGraph Finset
 
 end
 
@@ -10316,8 +10220,6 @@ skeleton images are typical toward every matching cluster — exactly the
 `Erdos550.combined_skeleton_shrub_embedding`.
 -/
 
-open SimpleGraph Finset
-
 end
 
 /-! ### Upstream module `SkeletonLowBad.lean` -/
@@ -10341,8 +10243,6 @@ has size at most
 `(∑_{m∈Tset} |atyp i m|)/thr`, which the capacity absorbs.  The surviving images
 are then atypical toward at most `thr` clusters — exactly a small `Bad`.
 -/
-
-open SimpleGraph Finset
 
 open Classical in
 /-- The number of `Tset`-clusters toward which a vertex `v` is atypical (sees fewer
@@ -10372,8 +10272,6 @@ one such endpoint.  Since all matching endpoints are distinct, charging each
 deleted edge to one bad endpoint is injective; hence the number of deleted
 whole edges is at most the vertex's `badCount`.
 -/
-
-open Finset SimpleGraph
 
 noncomputable def hpEndpointBad
     {V ι : Type*} [Fintype V] [DecidableEq V]
@@ -10719,8 +10617,6 @@ one reserve per allocated edge, and one bounded loss per deleted edge still
 supplies the exact aggregate surplus required by the local matching selector.
 -/
 
-open Finset
-
 /-- Static version used before the embedding state exists: the allocated
 family contains the full route demand, a deletion charge, and one reserve per
 allocated edge.  After deleting the anchor's bad edges, the full route demand
@@ -11062,8 +10958,6 @@ parent of a vertex in that block is either internal to the block or already
 processed.  The analytic caller only has to supply an embedding of that one
 block away from the old image.
 -/
-
-open SimpleGraph Finset
 
 /-- A set is a union of complete blocks. -/
 def IsBlockClosed
@@ -11886,10 +11780,6 @@ instantiation.  It also gives vertex-indexed forms of the component and
 attachment estimates, avoiding quotient bookkeeping downstream.
 -/
 
-open SimpleGraph Finset
-
-variable {α : Type} [Fintype α] [DecidableEq α]
-
 end
 
 /-! ### Upstream module `TauFineComponentIndexing.lean` -/
@@ -12117,8 +12007,6 @@ block.  A rooted component has one upper boundary vertex; all other component
 vertices have their parent inside the component.  Hence a ready source vertex
 always exposes an entire block whose external predecessor is already embedded.
 -/
-
-open SimpleGraph Finset
 
 /-- The block containing a tree vertex: a singleton for a seed and the whole
 deleted component for a nonseed. -/
@@ -12508,8 +12396,6 @@ seed; the parent of that top vertex is suppressed locally, while every other
 parent remains the global tree parent.
 -/
 
-open SimpleGraph Finset
-
 variable {A : Type} [Fintype A] [DecidableEq A]
 
 abbrev RootedComponentVertex
@@ -12653,8 +12539,6 @@ are properties of the entire partial embedding.  This maximal-extension
 principle keeps an arbitrary predicate `Good S f`, while exposing a ready
 source vertex whose predecessor has already been processed.
 -/
-
-open Finset
 
 /-- If every proper good partial state can be extended by the full block of a
 ready vertex, then there is a good state on every source vertex. -/
@@ -12865,8 +12749,6 @@ loads of the selected regular pair exactly.  These lemmas record that a fresh
 block contributes its image-cardinality additively to every host region.
 -/
 
-open Finset
-
 /-- Replace `f` by `g` on a newly embedded block. -/
 def glueOnBlock
     {A V : Type*} [DecidableEq A]
@@ -12968,8 +12850,6 @@ component.  Stateful block induction expects a total map on the source type.
 This file provides that harmless lift and, importantly, keeps exact image
 accounting available for the packedness update.
 -/
-
-open Finset
 
 variable {A : Type} {V : Type*} [Fintype A] [DecidableEq A]
   [Fintype V] [DecidableEq V] [Nonempty V]
@@ -13183,8 +13063,6 @@ This is the gluing adapter between a local rooted-pair embedding and the
 stateful τ-fine induction.  Readiness identifies the exposed source vertex
 with the component root; all other predecessor edges are internal.
 -/
-
-open Finset
 
 theorem component_fresh_block_extension
     {A : Type} {V : Type*} [Fintype A] [DecidableEq A]
@@ -13447,8 +13325,6 @@ set.  Consequently it remembers no arbitrary routing choices: the disjoint
 matching clusters determine every load from the partial embedding itself.
 -/
 
-open Finset
-
 noncomputable def matchingSideLoad
     {A V : Type*} [DecidableEq V]
     (S : Finset A) (f : A → V) (C : Finset V) : ℝ :=
@@ -13574,8 +13450,6 @@ retained in a set typical back to the correct head, processed nonseeds remain
 inside the matching region, and every matching edge satisfies the
 Hladký--Piguet packedness dichotomy.
 -/
-
-open Finset
 
 def HPDirectInvariant
     {A V κ : Type*} [DecidableEq A] [DecidableEq V]
@@ -13742,8 +13616,6 @@ vertex from a seed pool.  This lemma turns the cardinality estimate for that
 pool into the exact block-extension interface used by the global induction.
 -/
 
-open Finset
-
 theorem seed_singleton_fresh_extension
     {A V : Type*} [Finite A] [DecidableEq A]
     [Finite V] [DecidableEq V] [Nonempty V]
@@ -13834,8 +13706,6 @@ the disjoint regular-matching region.  Consequently the number of already
 used vertices in a seed pool is bounded by the separator size, independently
 of how many shrub vertices have already been embedded.
 -/
-
-open Finset
 
 /-- Head-core vertices adjacent to the already embedded parent of `a`.  For a
 root seed (whose parent is `none`) this is the whole head core. -/
@@ -14270,8 +14140,6 @@ inside the union of that family.  Colour-assigned support then bounds this by
 the corresponding source-side demand.
 -/
 
-open Finset
-
 noncomputable def hpMatchingRegion
     {κ V : Type*} [DecidableEq κ] [DecidableEq V]
     (K : Finset κ) (left right : κ → Finset V) : Finset V :=
@@ -14538,8 +14406,6 @@ condition.  The lemmas below charge these two losses exactly and convert the
 result into the free-side and root-pool inequalities required by the
 matching-wide component extension.
 -/
-
-open Finset SimpleGraph
 
 noncomputable def hpFreeEndpoint
     {V : Type*} [DecidableEq V]
@@ -15250,8 +15116,6 @@ cluster.  This adapter chooses equal fixed reservoirs inside those dynamic
 free pools and exposes the conclusion in the form needed for block gluing.
 -/
 
-open SimpleGraph Finset
-
 /-- Embed one small rooted component with its root prescribed on the left.
 All images lie in the supplied free pools. -/
 theorem hp_restricted_pair_step_left
@@ -15449,8 +15313,6 @@ This file begins with the finite counting part of that refinement.  In
 particular, the promoted tops are charged injectively to their lower boundary
 seeds, so the separator grows by at most a factor two.
 -/
-
-open SimpleGraph Finset
 
 variable {A : Type} [Fintype A] [DecidableEq A]
 
@@ -16512,10 +16374,6 @@ set_option backward.isDefEq.respectTransparency false
 The strengthened tree separator used by the direct route has small nonseed
 components, each with at most two seed attachments.
 -/
-
-open SimpleGraph Finset
-
-variable {α : Type} [Fintype α] [DecidableEq α]
 
 end
 
@@ -17740,8 +17598,6 @@ of a deferred boundary seed has that same local colour, hence also lands in
 the retained root-side pool.
 -/
 
-open SimpleGraph Finset
-
 variable {A : Type} [Fintype A] [DecidableEq A]
 
 theorem hp_component_block_step
@@ -17849,10 +17705,6 @@ bounded by the number of shrubs times the separator bound, and every attachment
 is an actual seed with an adjacent witness inside its shrub.
 -/
 
-open SimpleGraph Finset
-
-variable {α : Type} [Fintype α] [DecidableEq α]
-
 end
 
 /-! ### Upstream module `TauFineComponentRooting.lean` -/
@@ -17872,10 +17724,6 @@ supplies the parent/rank data required by the routed forest embedding engine,
 while retaining the canonical inclusion of every component vertex into the
 original tree.
 -/
-
-open SimpleGraph Finset
-
-variable {α : Type} [Fintype α] [DecidableEq α]
 
 end
 
@@ -17899,10 +17747,6 @@ data componentwise and transports all internal shrub edges to those parent
 links.
 -/
 
-open SimpleGraph Finset
-
-variable {α : Type} [Fintype α] [DecidableEq α]
-
 end
 
 /-! ### Upstream module `ComponentColourLoads.lean` -/
@@ -17920,8 +17764,6 @@ The packedness invariant is updated by the two colour-class cardinalities of
 the newly embedded component.  These lemmas turn the placement conclusion of
 the rooted-pair step into those exact image cardinalities.
 -/
-
-open Finset
 
 variable {A : Type} {V : Type*} [Fintype A] [DecidableEq A]
   [Fintype V] [DecidableEq V]
@@ -18061,8 +17903,6 @@ The local component embedding occupies exactly one matching edge.  This lemma
 identifies its two image cardinalities with the component colour loads and
 feeds them to the matching-wide packedness update.
 -/
-
-open Finset
 
 theorem hpMatchingPacked_glue_component
     {A : Type} {V κ : Type*} [Fintype A] [DecidableEq A]
@@ -18590,8 +18430,6 @@ loss are the only deletions.  It therefore removes the auxiliary pool choices
 from the component-extension interface used in the final off--Turán assembly.
 -/
 
-open Finset SimpleGraph
-
 set_option maxHeartbeats 1000000 in
 -- The dynamic extension maintains the matching state across all component updates.
 theorem hp_matching_dynamic_component_extension
@@ -18843,8 +18681,6 @@ sets over those edges.  Membership therefore carries both matching support and
 the fixed degree back into the corresponding head core.
 -/
 
-open Finset SimpleGraph
-
 noncomputable def hpRetainedRegion
     {κ V : Type*} [DecidableEq κ] [DecidableEq V]
     (K : Finset κ) (retainedL retainedR : κ → Finset V) : Finset V :=
@@ -18909,8 +18745,6 @@ After parity refinement, a component is routed according to the colour of its
 upper seed.  These definitions record the two total demands and their exact
 sum.
 -/
-
-open Finset
 
 variable {A : Type} [Fintype A] [DecidableEq A]
 
@@ -19347,8 +19181,6 @@ their simp lemmas remove all owner/head case splits from the final embedding
 assembly.
 -/
 
-open Finset
-
 noncomputable def offTuranBoolHead
     {ι : Type*} (X Y : ι) (b : Bool) : ι :=
   if b then Y else X
@@ -19566,8 +19398,6 @@ vertices, while regularity bounds the bad set of every neighbour by the usual
 `ε`-fraction.  Summing gives the bad-count mass used to form low-bad head
 cores.
 -/
-
-open Finset SimpleGraph
 
 noncomputable def hpHeadDensityCap
     {V ι : Type*} [Fintype V] [DecidableEq V]
@@ -20022,8 +19852,6 @@ This module contains the elementary averaging lemma used in the direct
 off--Turán proof.
 -/
 
-open Finset
-
 lemma theta_counting {ι : Type*}
     (S 𝒜 : Finset ι) (D : ι → ℝ)
     (hsub : 𝒜 ⊆ S) (Nn base η : ℝ) (hNn : 0 < Nn)
@@ -20078,8 +19906,6 @@ explicitly at threshold `base + 80ηN`.  It also records the `77ηN` head-supply
 transfer used after deleting all clusters not covered by the chosen matching.
 -/
 
-open Finset
-
 /-- Clusters whose cleaned degree reaches the Run-A2 heavy threshold. -/
 noncomputable def heavyClusterFamily {ι : Type*} [DecidableEq ι]
     (S : Finset ι) (D : ι → ℝ) (base η N : ℝ) : Finset ι :=
@@ -20130,8 +19956,6 @@ maximum matching.  On each endpoint its cleaned contribution is at most the
 actual density-times-target-size weight.  Injectivity of the matching endpoints
 then identifies the endpoint-union sum with the sum of whole-edge weights.
 -/
-
-open Finset SimpleGraph Finpartition
 
 /-- Summing over the disjoint endpoint images of an indexed matching is the
 same as summing the two endpoint contributions edge by edge. -/
@@ -20271,12 +20095,6 @@ the number of reduced vertices is at most the host order, and the cardinality of
 a union of selected clusters is the sum of their cardinalities.
 -/
 
-open Finset
-
-/-
-The union of any selected pairwise-disjoint clusters has cardinality equal
-to the sum of their cardinalities.
--/
 lemma card_biUnion_clusters
     {V ι : Type*} [DecidableEq V]
     (C : ι → Finset V)
@@ -20303,8 +20121,6 @@ at most the host order.  Consequently replacing raw head weights by the two
 endpoint-wise trimmed thresholds costs at most `2 ε N` on either allocated
 edge family.
 -/
-
-open Finset SimpleGraph Finpartition
 
 lemma partition_subfamily_card_sum_le_univ
     {V : Type*} [Fintype V] [DecidableEq V]
@@ -20461,8 +20277,6 @@ whose matching bad-count is below a threshold.  The lemmas below give the exact
 Markov loss and the degree loss caused by that deletion.
 -/
 
-open Finset
-
 noncomputable def hpLowBadCore
     {V ι : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -20616,8 +20430,6 @@ combined loss and the two consequences needed by the stateful embedding:
 enough vertices for every seed, and enough cross-head neighbours for the next
 seed.
 -/
-
-open Finset SimpleGraph
 
 /-- Vertices of `source` having the density-threshold degree into `target`. -/
 noncomputable def hpPairTypicalCore
@@ -20936,8 +20748,6 @@ Injectivity of the two endpoint maps makes all matching parts pairwise
 disjoint.  Heads chosen outside the endpoint images are disjoint from every
 matching region as well.
 -/
-
-open Finset Finpartition
 
 lemma partition_matching_left_right_disjoint
     {V κ : Type*} [Fintype V] [DecidableEq V]
@@ -22273,8 +22083,6 @@ wrapper converts them directly into the two lower bounds used by the
 off--Turán allocation.
 -/
 
-open Finset
-
 theorem exists_whole_matching_split_lower
     {κ : Type*} [Fintype κ] [DecidableEq κ]
     (p : NNReal) (hp : p ≤ 1)
@@ -22314,8 +22122,6 @@ The two head demands determine a feasible Bernoulli parameter.  The existing
 second-moment theorem then assigns every matching edge wholly to one head and
 simultaneously meets both requested weighted lower bounds.
 -/
-
-open Finset
 
 /-- If the two error-inflated demands occupy strictly less than the two total
 supplies in ratio, a complete-edge split meeting both demands exists. -/
@@ -23071,8 +22877,6 @@ The heavy-family counting estimate first supplies a dense edge inside the heavy
 family; a maximum matching is then chosen away from its endpoints, with the
 exact uncovered-cluster estimate needed downstream.
 -/
-
-open Finset SimpleGraph
 
 /-- **Complete finite selection.**  An independence bound at scale `B`,
 together with the cleaned average-degree estimate and the numerical fact that
@@ -24472,8 +24276,6 @@ The off--Turán step follows from exact Szemerédi regularity, the red
 multipartite blow-up lemma, a maximal reduced matching, whole-edge allocation,
 and the stateful Hladký--Piguet parity embedding.
 -/
-
-open SimpleGraph
 
 /-- The substantial case `k ≥ 3` (equivalently `q = k-1 ≥ 2`) of Erdős 550. -/
 theorem erdos_550_large (k : ℕ) (hk : 3 ≤ k) (m : Fin k → ℕ)
