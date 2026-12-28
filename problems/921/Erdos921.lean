@@ -16,6 +16,8 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos921.lean`), wit
 Sol as formal authors; the 9 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_921` does not depend on have been removed.
 -/
 universe u v
 
@@ -25,8 +27,6 @@ section
 /- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 open _root_.Function _root_.Set _root_.SimpleGraph
-open scoped ENat
-
 namespace KST
 
 noncomputable section
@@ -115,18 +115,9 @@ lemma colorableOn_union_of_le [DecidableEq V] {G : SimpleGraph V} {W S T : Finse
     ColorableOn G W (a + b) :=
   colorableOn_mono hW (colorableOn_union hS hT)
 
-lemma colorableOn_of_colorable {G : SimpleGraph V} (S : Finset V) {c : ℕ}
-    (h : G.Colorable c) : ColorableOn G S c := by
-  obtain ⟨color, hcolor⟩ := h
-  exact ⟨color, fun _ _ _ _ hadj ↦ hcolor hadj⟩
-
 /-- The color class with color `i`. -/
 def colorClass (H : Finset V) {c : ℕ} (color : V → Fin c) (i : Fin c) : Finset V :=
   H.filter fun v ↦ color v = i
-
-lemma colorClass_subset (H : Finset V) {c : ℕ} (color : V → Fin c) (i : Fin c) :
-    colorClass H color i ⊆ H :=
-  Finset.filter_subset _ _
 
 lemma colorClass_independent {G : SimpleGraph V} {H : Finset V} {c : ℕ}
     {color : V → Fin c}
@@ -181,11 +172,6 @@ not lie in the displayed vertex set; this is KST's "radius in `G`". -/
 def RadiusAtMost (G : SimpleGraph V) (S : Finset V) (R : ℕ) : Prop :=
   ∃ z : V, ∀ v ∈ S, G.edist z v ≤ R
 
-lemma radiusAtMost_mono {G : SimpleGraph V} {S T : Finset V} {R : ℕ}
-    (hST : S ⊆ T) (h : RadiusAtMost G T R) : RadiusAtMost G S R := by
-  obtain ⟨z, hz⟩ := h
-  exact ⟨z, fun v hv ↦ hz v (hST hv)⟩
-
 lemma radiusAtMost_mono_bound {G : SimpleGraph V} {S : Finset V} {R R' : ℕ}
     (hRR' : R ≤ R') (h : RadiusAtMost G S R) : RadiusAtMost G S R' := by
   obtain ⟨z, hz⟩ := h
@@ -224,11 +210,6 @@ lemma eDistTo_adj_le_add_one (G : SimpleGraph V) (P : Finset V)
     _ ≤ G.edist p v + G.edist v w := SimpleGraph.edist_triangle
     _ = eDistTo G P hP v + 1 := by rw [hpv, G.edist_eq_one_iff_adj.mpr hvw]
 
-lemma eDistTo_adj_le_add_one' (G : SimpleGraph V) (P : Finset V)
-    (hP : P.Nonempty) {v w : V} (hvw : G.Adj v w) :
-    eDistTo G P hP v ≤ eDistTo G P hP w + 1 :=
-  eDistTo_adj_le_add_one G P hP hvw.symm
-
 /-- The vertices of `H` at ambient distance exactly `j` from `P`. -/
 def layer (G : SimpleGraph V) (H P : Finset V) (hP : P.Nonempty) (j : ℕ) : Finset V :=
   H.filter fun v ↦ eDistTo G P hP v = j
@@ -242,14 +223,6 @@ lemma mem_layer {G : SimpleGraph V} {H P : Finset V} {hP : P.Nonempty}
 lemma layer_subset (G : SimpleGraph V) (H P : Finset V) (hP : P.Nonempty) (j : ℕ) :
     layer G H P hP j ⊆ H :=
   Finset.filter_subset _ _
-
-lemma disjoint_layers {G : SimpleGraph V} {H P : Finset V} (hP : P.Nonempty)
-    {i j : ℕ} (hij : i ≠ j) :
-    Disjoint (layer G H P hP i) (layer G H P hP j) := by
-  rw [Finset.disjoint_left]
-  intro v hvi hvj
-  apply hij
-  exact_mod_cast (mem_layer.mp hvi).2.symm.trans (mem_layer.mp hvj).2
 
 /-- The KST local hypothesis in its finite-set form. -/
 def LocallyColorable (G : SimpleGraph V) (R c : ℕ) : Prop :=
@@ -627,10 +600,6 @@ section
 /- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 open _root_.Function _root_.Set _root_.SimpleGraph
-open scoped ENat _root_.Sym2
-
-section
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -640,12 +609,6 @@ variable {V : Type u}
 /-- The bounded odd-cycle predicate used in Problem 921. -/
 def HasOddCycleAtMost (G : SimpleGraph V) (L : ℕ) : Prop :=
   ∃ (v : V) (w : G.Walk v v), w.IsCycle ∧ Odd w.length ∧ w.length ≤ L
-
-/-- A simple cycle cannot use more vertices than the ambient finite graph. -/
-lemma cycle_length_le_card [Fintype V] {G : SimpleGraph V} {v : V} {w : G.Walk v v}
-    (hw : w.IsCycle) : w.length ≤ Fintype.card V := by
-  have h := hw.support_nodup.length_le_card
-  simpa [Walk.length_support] using h
 
 lemma length_takeUntil_lt_of_mem_dropUntil [DecidableEq V] {G : SimpleGraph V} {a b w x : V}
     (p : G.Walk a b) (hp : p.IsPath) (hw : w ∈ p.support)
@@ -859,39 +822,11 @@ theorem colorable_of_no_short_odd_cycle [Fintype V] {G : SimpleGraph V} [Nonempt
   simpa using
     (KST.colorable_of_locallyColorable (a := a) (c := 2) (d := d) ha (by omega) hcard hlocal)
 
-/-- Every finite graph of chromatic number at least four has an odd cycle whose
-length is at most its number of vertices. -/
-theorem hasOddCycleAtMost_card_of_four_le_chromaticNumber [Fintype V] {G : SimpleGraph V}
-    (hχ : (4 : ℕ∞) ≤ G.chromaticNumber) :
-    HasOddCycleAtMost G (Fintype.card V) := by
-  have hχcard := hχ.trans G.chromaticNumber_le_card
-  have hcard4 : 4 ≤ Fintype.card V := by
-    exact_mod_cast hχcard
-  let : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  have hex : HasOddCycleAtMost G (4 * 1 * Fintype.card V + 1) := by
-    by_contra hno
-    have hcol : G.Colorable 2 := by
-      simpa using colorable_of_no_short_odd_cycle (G := G)
-        (a := Fintype.card V) (d := 1) (by omega) (by simp) hno
-    have hbad : (4 : ℕ∞) ≤ (2 : ℕ∞) := hχ.trans hcol.chromaticNumber_le
-    norm_num at hbad
-  obtain ⟨v, w, hwc, hwo, _⟩ := hex
-  exact ⟨v, w, hwc, hwo, cycle_length_le_card hwc⟩
-
-end
-
 end
 
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos921/Definitions.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
-open _root_.SimpleGraph
-
-section
 
 noncomputable section
 
@@ -907,66 +842,13 @@ non-bipartite finite graph has an odd cycle no longer than its vertex set. -/
 def f (k n : ℕ) : ℕ :=
   Nat.findGreatest (Admissible k n) n
 
-lemma f_le (k n : ℕ) : f k n ≤ n :=
-  Nat.findGreatest_le n
-
 lemma le_f_of_admissible {k n m : ℕ} (hmn : m ≤ n)
     (h : Admissible k n m) : m ≤ f k n :=
   Nat.le_findGreatest hmn h
 
-/-- For `k ≥ 4`, every admissible threshold is at most the number of
-vertices. Thus the cutoff in `f` does not change Erdős's extremal function. -/
-lemma admissible_le_vertices {k n m : ℕ} (hk : 4 ≤ k)
-    (h : Admissible k n m) : m ≤ n := by
-  obtain ⟨G, hχ, hodd⟩ := h
-  have hfour : (4 : ℕ∞) ≤ G.chromaticNumber := by
-    rw [hχ]
-    exact_mod_cast hk
-  obtain ⟨v, w, hwc, hwo, hwlen⟩ :=
-    hasOddCycleAtMost_card_of_four_le_chromaticNumber hfour
-  have hwlen' : w.length ≤ n := by simpa using hwlen
-  by_contra hmn
-  apply hodd
-  exact ⟨v, w, hwc, hwo, hwlen'.trans (by omega)⟩
-
-/-- The defining maximum dominates every genuine witness, without an extra
-cutoff hypothesis, in the range of Problem 921. -/
-lemma admissible_le_f {k n m : ℕ} (hk : 4 ≤ k)
-    (h : Admissible k n m) : m ≤ f k n :=
-  le_f_of_admissible (admissible_le_vertices hk h) h
-
-lemma admissible_f {k n : ℕ} (h : Admissible k n 0) :
-    Admissible k n (f k n) :=
-  Nat.findGreatest_spec (Nat.zero_le n) h
-
-lemma admissible_antitone {k n a b : ℕ} (hab : a ≤ b)
-    (h : Admissible k n b) : Admissible k n a := by
-  obtain ⟨G, hχ, hodd⟩ := h
-  refine ⟨G, hχ, ?_⟩
-  intro ha
-  exact hodd <| by
-    obtain ⟨v, w, hwc, hwo, hwa⟩ := ha
-    exact ⟨v, w, hwc, hwo, hwa.trans hab⟩
-
-/-- If the feasible set is nonempty, `f` is a feasible threshold and is
-greater than every feasible threshold: it is the exact maximum in Problem 921. -/
-theorem f_isGreatest_of_admissible {k n m : ℕ} (hk : 4 ≤ k)
-    (h : Admissible k n m) :
-    Admissible k n (f k n) ∧ ∀ t, Admissible k n t → t ≤ f k n := by
-  refine ⟨admissible_f (admissible_antitone (Nat.zero_le m) h), ?_⟩
-  intro t ht
-  exact admissible_le_f hk ht
-
-end
-
-end
-
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos921/Tucker.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The finite octahedral Tucker lemma
@@ -975,8 +857,6 @@ This file formalizes the signed-sequence, finite handshaking proof of
 Freund--Todd in the specialization recorded by Matoušek.  No topological
 principle is assumed.
 -/
-
-open _root_.Function _root_.Set
 
 namespace Tucker
 
@@ -1039,7 +919,6 @@ abbrev Atom (N : ℕ) := Fin N × Bool
 def Atom.negate {N : ℕ} (a : Atom N) : Atom N := (a.1, !a.2)
 
 @[simp] lemma Atom.negate_fst {N : ℕ} (a : Atom N) : a.negate.1 = a.1 := rfl
-@[simp] lemma Atom.negate_snd {N : ℕ} (a : Atom N) : a.negate.2 = !a.2 := rfl
 @[simp] lemma Atom.negate_negate {N : ℕ} (a : Atom N) : a.negate.negate = a := by
   rcases a with ⟨i, b⟩
   cases b <;> rfl
@@ -1103,8 +982,6 @@ lemma stateOfList_perm {N : ℕ} {l r : List (Atom N)} (h : l.Perm r) :
 
 def negateList {N : ℕ} (l : List (Atom N)) : List (Atom N) := l.map Atom.negate
 
-@[simp] lemma negateList_nil {N : ℕ} : negateList ([] : List (Atom N)) = [] := rfl
-
 @[simp] lemma negateList_negateList {N : ℕ} (l : List (Atom N)) :
     negateList (negateList l) = l := by
   change (l.map Atom.negate).map Atom.negate = l
@@ -1144,8 +1021,6 @@ lemma stateOfList_negateList {N : ℕ} (l : List (Atom N)) :
 def SignedSequence (N : ℕ) :=
   {l : List (Atom N) // (l.map Prod.fst).Nodup}
 
-instance (N : ℕ) : DecidableEq (SignedSequence N) := Classical.decEq _
-
 instance (N : ℕ) : Fintype (SignedSequence N) := by
   let e : SignedSequence N → {l : List (Atom N) // l.Nodup} := fun l ↦
     ⟨l.1, l.2.of_map Prod.fst⟩
@@ -1174,14 +1049,6 @@ def SignedSequence.negate {N : ℕ} (s : SignedSequence N) : SignedSequence N :=
   apply Subtype.ext
   exact negateList_negateList s.1
 
-@[simp] lemma SignedSequence.length_negate {N : ℕ} (s : SignedSequence N) :
-    s.negate.1.length = s.1.length := by
-  simp [SignedSequence.negate, negateList]
-
-lemma SignedSequence.length_le {N : ℕ} (s : SignedSequence N) : s.1.length ≤ N := by
-  have hcard := s.2.length_le_card
-  simpa using hcard
-
 /-- The state after the first `i` signed coordinates. -/
 def prefixState {N : ℕ} (s : SignedSequence N) (i : ℕ) : SignVector N :=
   stateOfList (s.1.take i)
@@ -1195,16 +1062,9 @@ lemma prefixState_consistent {N : ℕ} (s : SignedSequence N) (i : ℕ) :
 @[simp] lemma prefixState_zero {N : ℕ} (s : SignedSequence N) :
     prefixState s 0 = .zero N := by simp [prefixState]
 
-@[simp] lemma prefixState_length {N : ℕ} (s : SignedSequence N) :
-    prefixState s s.1.length = stateOfList s.1 := by simp [prefixState]
-
 def labelSequence {N : ℕ} (label : SignVector N → Atom N)
     (s : SignedSequence N) : List (Atom N) :=
   (List.range (s.1.length + 1)).map fun i ↦ label (prefixState s i)
-
-@[simp] lemma length_labelSequence {N : ℕ} (label : SignVector N → Atom N)
-    (s : SignedSequence N) : (labelSequence label s).length = s.1.length + 1 := by
-  simp [labelSequence]
 
 /-- Every term of the signed sequence occurs among its prefix labels. -/
 def Permissible {N : ℕ} (label : SignVector N → Atom N)
@@ -1279,22 +1139,6 @@ lemma label_eq_of_fst_eq_of_mem_labelSequence
           Atom.negate (label (prefixState s i)) := by
         rw [heq, Atom.negate_negate]
       exact (label_prefix_ne_negate hno s hji hneg).elim
-
-lemma labelSequence_nodup_fst_iff_nodup
-    {N : ℕ} {label : SignVector N → Atom N}
-    (hno : NoComplement label) (s : SignedSequence N) :
-    (labelSequence label s).Nodup ↔
-      ((labelSequence label s).map Prod.fst).Nodup := by
-  constructor
-  · intro h
-    exact h.map_on fun a ha b hb hab ↦
-      label_eq_of_fst_eq_of_mem_labelSequence hno s ha hb hab
-  · exact List.Nodup.of_map Prod.fst
-
-lemma atom_mem_labelSequence_of_permissible
-    {N : ℕ} {label : SignVector N → Atom N}
-    {s : SignedSequence N} (hs : Permissible label s) {a : Atom N}
-    (ha : a ∈ s.1) : a ∈ labelSequence label s := hs a ha
 
 abbrev LabelIndex {N : ℕ} (s : SignedSequence N) := Fin (s.1.length + 1)
 abbrev EntryIndex {N : ℕ} (s : SignedSequence N) := Fin s.1.length
@@ -1514,10 +1358,6 @@ def SignedSequence.dropLast {N : ℕ} (s : SignedSequence N) : SignedSequence N 
 @[simp] lemma SignedSequence.coe_dropLast {N : ℕ} (s : SignedSequence N) :
     s.dropLast.1 = s.1.dropLast := rfl
 
-@[simp] lemma SignedSequence.length_dropLast {N : ℕ} (s : SignedSequence N) :
-    s.dropLast.1.length = s.1.length - 1 := by
-  simp [SignedSequence.dropLast]
-
 /-- Exchange entries `i` and `i+1`. -/
 def swapAdjacentList {N : ℕ} (l : List (Atom N)) (i : ℕ)
     (hi : i + 1 < l.length) : List (Atom N) :=
@@ -1555,14 +1395,6 @@ def SignedSequence.swapAdjacent {N : ℕ} (s : SignedSequence N) (i : ℕ)
 @[simp] lemma length_swapAdjacentList {N : ℕ} (l : List (Atom N)) (i : ℕ)
     (hi : i + 1 < l.length) : (swapAdjacentList l i hi).length = l.length := by
   exact (swapAdjacentList_perm l i hi).length_eq
-
-@[simp] lemma SignedSequence.length_swapAdjacent {N : ℕ} (s : SignedSequence N)
-    (i : ℕ) (hi) : (s.swapAdjacent i hi).1.length = s.1.length := by
-  simp [SignedSequence.swapAdjacent]
-
-@[simp] lemma SignedSequence.length_appendAtom {N : ℕ} (s : SignedSequence N)
-    (a : Atom N) (ha) : (s.appendAtom a ha).1.length = s.1.length + 1 := by
-  simp [SignedSequence.appendAtom]
 
 lemma prefixState_appendAtom_of_le {N : ℕ} (s : SignedSequence N) (a : Atom N)
     (ha) {j : ℕ} (hj : j ≤ s.1.length) :
@@ -1926,12 +1758,6 @@ lemma exists_extra_dropLast_of_last_redundant
         omega
       · exact hu.trans hj
 
-lemma SignedSequence.append_lastAtom_dropLast {N : ℕ} (s : SignedSequence N)
-    (hne : s.1 ≠ []) (ha : (s.lastAtom hne).1 ∉ s.dropLast.1.map Prod.fst) :
-    s.dropLast.appendAtom (s.lastAtom hne) ha = s := by
-  apply Subtype.ext
-  exact List.dropLast_append_getLast hne
-
 lemma stateOfList_ne_zero_of_mem {N : ℕ} {l : List (Atom N)} {a : Atom N}
     (ha : a ∈ l) : stateOfList l ≠ .zero N := by
   rcases a with ⟨x, b⟩
@@ -2030,10 +1856,6 @@ instance {N : ℕ} (label : SignVector N → Atom N)
   unfold PortAt
   infer_instance
 
-instance {N : ℕ} (label : SignVector N → Atom N)
-    (s : PermissibleSequence label) : DecidableEq (PortAt label s) :=
-  Classical.decEq _
-
 def Ports {N : ℕ} (label : SignVector N → Atom N) :=
   Σ s : PermissibleSequence label, PortAt label s
 
@@ -2042,9 +1864,6 @@ instance {N : ℕ} (label : SignVector N → Atom N) : Fintype (Ports label) :=
     classical
     unfold Ports
     infer_instance
-
-instance {N : ℕ} (label : SignVector N → Atom N) : DecidableEq (Ports label) :=
-  Classical.decEq _
 
 def ExtraPorts {N : ℕ} (label : SignVector N → Atom N) :=
   Σ s : PermissibleSequence label,
@@ -2059,12 +1878,6 @@ instance {N : ℕ} (label : SignVector N → Atom N) : Fintype (ExtraPorts label
 
 instance {N : ℕ} (label : SignVector N → Atom N) : Fintype (BoundaryPorts label) := by
   classical unfold BoundaryPorts; infer_instance
-
-instance {N : ℕ} (label : SignVector N → Atom N) : DecidableEq (ExtraPorts label) :=
-  Classical.decEq _
-
-instance {N : ℕ} (label : SignVector N → Atom N) : DecidableEq (BoundaryPorts label) :=
-  Classical.decEq _
 
 def ZeroBoundaryPorts {N : ℕ} (label : SignVector N → Atom N) :=
   {p : BoundaryPorts label // (p.2.1 : ℕ) = 0}
@@ -2720,8 +2533,6 @@ end
 
 end Tucker
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos921/StableKneser.lean` -/
 
 section
@@ -2736,10 +2547,6 @@ Tucker theorem proved in `Tucker.lean`.
 -/
 
 open _root_.Function _root_.Set _root_.SimpleGraph
-open scoped ENat
-
-section
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -2756,9 +2563,6 @@ def StableSet (N r : ℕ) :=
 
 instance (N r : ℕ) : Fintype (StableSet N r) :=
   Fintype.ofInjective (fun S : StableSet N r ↦ S.1) Subtype.val_injective
-
-instance (N r : ℕ) : DecidableEq (StableSet N r) :=
-  Classical.decEq _
 
 /-- Schrijver's stable Kneser graph: two stable sets are adjacent exactly when
 they are disjoint. -/
@@ -2807,9 +2611,6 @@ lemma alternating_length_le {N : ℕ} {X : SignVector N} {l : List (Fin N)}
 /-- Maximum length of an alternating subsequence of the nonzero signs. -/
 def alternation {N : ℕ} (X : SignVector N) : ℕ :=
   Nat.findGreatest (HasAlternation X) N
-
-lemma alternation_le {N : ℕ} (X : SignVector N) : alternation X ≤ N :=
-  Nat.findGreatest_le _
 
 lemma hasAlternation_alternation {N : ℕ} (X : SignVector N) :
     HasAlternation X (alternation X) :=
@@ -3662,18 +3463,12 @@ end
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos921/Quantitative.lean` -/
 
 section
 /- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 open _root_.Function _root_.Set _root_.SimpleGraph
-open scoped ENat
-
-section
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -4009,18 +3804,12 @@ end
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos921/Padding.lean` -/
 
 section
 /- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 open _root_.Function _root_.Set _root_.SimpleGraph
-open scoped ENat
-
-section
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -4138,35 +3927,17 @@ end
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos921/Assembly.lean` -/
 
 section
 /- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 open _root_.Filter _root_.Function _root_.Set _root_.SimpleGraph
-open scoped ENat _root_.NNReal _root_.Topology
-
-section
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
 
 /-! ## Exact finite lower construction -/
-
-lemma stableKneser_chromaticNumber {r d : ℕ} (hr : 0 < r) :
-    (stableKneser (2 * r + d) r).chromaticNumber = ((d + 2 : ℕ) : ℕ∞) := by
-  have h := (chromaticNumber_eq_iff_colorable_not_colorable
-    (G := stableKneser (2 * r + d) r) (n := d + 1)).2
-      ⟨stableKneser_colorable hr, stableKneser_not_colorable hr⟩
-  calc
-    (stableKneser (2 * r + d) r).chromaticNumber =
-        ((d + 1 : ℕ) : ℕ∞) + 1 := h
-    _ = (((d + 1) + 1 : ℕ) : ℕ∞) := by
-      simp
-    _ = ((d + 2 : ℕ) : ℕ∞) := rfl
 
 lemma stableKneser_no_short_odd_cycle {r d : ℕ} (hr : 0 < r)
     (hd : 0 < d) :
@@ -4431,8 +4202,6 @@ end
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos921.lean` -/
 
 section
@@ -4468,8 +4237,6 @@ detailed mathematical proof and Leanization map are in `tex/921.tex`.
 
 open _root_.Filter
 
-section
-
 /-- Resolution of Erdős Problem 921. The function `f` is exactly the largest
 `m` for which an `n`-vertex graph of chromatic number `k` has no odd cycle of
 length at most `m`. -/
@@ -4481,8 +4248,6 @@ theorem erdos_921 (k : ℕ) (hk : 4 ≤ k) :
   simp only [one_div]
   change (fun n : ℕ ↦ (f k n : ℝ)) =Θ[atTop] rootScale (k - 2)
   simpa only [Nat.sub_add_cancel (by omega : 2 ≤ k)] using h
-
-end
 
 end
 

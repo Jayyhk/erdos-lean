@@ -24,6 +24,8 @@ Boolean sign cube.
 Erdős originally asked this with `√2` replaced by `1`, but Carnielli and Carolino observed
 that this is false — take `z₁ = 1` and `z_k = i` for `2 ≤ k ≤ n` with `n` even, so the sum
 always has modulus at least `√2`. The `1/n` rate is best possible.
+
+Declarations that `erdos_395` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos395.lean` -/
@@ -59,11 +61,6 @@ Mathematical source: X. He, T. Juškevičius, B. Narayanan, and S. Spiro,
 -/
 
 
-open scoped BigOperators
-
-
-
-open Finset
 open scoped Classical
 open ComplexConjugate
 
@@ -568,9 +565,6 @@ lemma shifted_smallBall_count {n : ℕ} (z : Fin n → ℂ) (w : ℂ)
 abbrev SignVec (m : ℕ) := Fin m → Bool
 abbrev SignPair (m : ℕ) := SignVec m × SignVec m
 abbrev SignTriple (m : ℕ) := SignVec m × SignVec m × SignVec m
-
-@[simp] lemma sign_not (b : Bool) : sign (!b) = -sign b := by
-  cases b <;> simp [sign]
 
 /-- The coordinatewise two-to-one map behind the pairing argument.  If `s`
 and `t` differ, it emits equal signs; if they agree, the auxiliary sign `h`
@@ -1514,53 +1508,6 @@ lemma chain_energy_le_of_three_gaps (x : ℕ → ℂ)
   dsimp [A, B, C] at hthree
   nlinarith
 
-/-- The total squared chord length of an argument-sorted unit chain contained
-in a semicircle is at most the squared chord between its endpoints. -/
-lemma chain_energy_le_endpoint : ∀ n (x : Fin (n + 1) → ℂ),
-    (∀ i, Complex.normSq (x i) = 1) →
-    Monotone (fun i ↦ (x i).arg) →
-    (x (Fin.last n)).arg - (x 0).arg ≤ Real.pi →
-    (∑ i : Fin n, Complex.normSq (x i.castSucc - x i.succ)) ≤
-      Complex.normSq (x 0 - x (Fin.last n)) := by
-  intro n
-  induction n with
-  | zero =>
-      intro x hx hmono hspan
-      simp
-  | succ n ih =>
-      intro x hx hmono hspan
-      let x' : Fin (n + 1) → ℂ := fun i ↦ x i.castSucc
-      have hx' : ∀ i, Complex.normSq (x' i) = 1 := fun i ↦ hx i.castSucc
-      have hmono' : Monotone (fun i ↦ (x' i).arg) := by
-        intro i j hij
-        exact hmono (by simpa using hij)
-      have hlast_le : (x' (Fin.last n)).arg ≤ (x (Fin.last (n + 1))).arg := by
-        apply hmono
-        exact (Fin.castSucc_lt_last (Fin.last n)).le
-      have hspan' : (x' (Fin.last n)).arg - (x' 0).arg ≤ Real.pi := by
-        dsimp [x'] at hlast_le ⊢
-        linarith
-      have hinit := ih x' hx' hmono' hspan'
-      have hlocal :
-          Complex.normSq (x 0 - x' (Fin.last n)) +
-              Complex.normSq (x' (Fin.last n) - x (Fin.last (n + 1))) ≤
-            Complex.normSq (x 0 - x (Fin.last (n + 1))) := by
-        apply chord_shortcut_of_arg (hx 0) (hx' (Fin.last n)) (hx (Fin.last (n + 1)))
-        · exact hmono (Fin.zero_le _)
-        · exact hlast_le
-        · exact hspan
-      rw [Fin.sum_univ_castSucc]
-      have hprefix :
-          (∑ i : Fin n,
-            Complex.normSq (x i.castSucc.castSucc - x i.castSucc.succ)) =
-            ∑ i : Fin n, Complex.normSq (x' i.castSucc - x' i.succ) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        congr 3 <;> apply Fin.ext <;> rfl
-      rw [hprefix]
-      dsimp [x'] at hinit ⊢
-      nlinarith
-
 /-- Choose the representative of a projective direction in the closed upper
 half-plane. -/
 noncomputable def upperRep (z : ℂ) : ℂ := if 0 ≤ z.im then z else -z
@@ -2312,76 +2259,6 @@ lemma anchoredRep_self {a : ℂ} (ha : Complex.normSq a = 1) :
     norm_cast
   simp [anchoredRep, hmul, upperRep]
 
-/-- After a common unit rotation, projective sign choices, and a permutation,
-the directions form an argument-sorted upper-semicircle sequence beginning at
-`1`. -/
-lemma exists_anchored_sorted {m : ℕ} (z : Fin (m + 1) → ℂ)
-    (hz : ∀ i, Complex.normSq (z i) = 1) :
-    ∃ e : Fin (m + 1) ≃ Fin (m + 1),
-      let x := fun i ↦ anchoredRep (z 0) (z (e i))
-      (∀ i, Complex.normSq (x i) = 1) ∧
-      Monotone (fun i ↦ (x i).arg) ∧
-      x 0 = 1 ∧
-      (x (Fin.last m)).arg ≤ Real.pi := by
-  let w : Fin (m + 1) → ℂ := fun i ↦ anchoredRep (z 0) (z i)
-  obtain ⟨e, hmono⟩ := exists_arg_sorted_equiv w
-  refine ⟨e, ?_⟩
-  let x : Fin (m + 1) → ℂ := fun i ↦ w (e i)
-  have hx : ∀ i, Complex.normSq (x i) = 1 := by
-    intro i
-    exact normSq_anchoredRep (hz 0) (hz (e i))
-  have hargnonneg : ∀ i, 0 ≤ (x i).arg := by
-    intro i
-    exact (upperRep_arg_mem (conj (z 0) * z (e i))).1
-  have hwzero : w 0 = 1 := anchoredRep_self (hz 0)
-  let j : Fin (m + 1) := e.symm 0
-  have hxj : x j = 1 := by simp [x, j, hwzero]
-  have hargj : (x j).arg = 0 := by simp [hxj]
-  have hargzero_le : (x 0).arg ≤ 0 := by
-    have h := hmono (Fin.zero_le j)
-    change (x 0).arg ≤ (x j).arg at h
-    simpa [hargj] using h
-  have hargzero : (x 0).arg = 0 := le_antisymm hargzero_le (hargnonneg 0)
-  have hxzero : x 0 = 1 := by
-    rw [unit_eq_exp_arg (hx 0), hargzero]
-    simp
-  refine ⟨hx, hmono, hxzero, ?_⟩
-  exact (upperRep_arg_mem (conj (z 0) * z (e (Fin.last m)))).2
-
-/-- Version of `exists_anchored_sorted` with an arbitrary chosen anchor. -/
-lemma exists_anchored_sorted_at {m : ℕ} (z : Fin (m + 1) → ℂ)
-    (hz : ∀ i, Complex.normSq (z i) = 1) (a : Fin (m + 1)) :
-    ∃ e : Fin (m + 1) ≃ Fin (m + 1),
-      let x := fun i ↦ anchoredRep (z a) (z (e i))
-      (∀ i, Complex.normSq (x i) = 1) ∧
-      Monotone (fun i ↦ (x i).arg) ∧
-      x 0 = 1 ∧
-      (x (Fin.last m)).arg ≤ Real.pi := by
-  let w : Fin (m + 1) → ℂ := fun i ↦ anchoredRep (z a) (z i)
-  obtain ⟨e, hmono⟩ := exists_arg_sorted_equiv w
-  refine ⟨e, ?_⟩
-  let x : Fin (m + 1) → ℂ := fun i ↦ w (e i)
-  have hx : ∀ i, Complex.normSq (x i) = 1 := by
-    intro i
-    exact normSq_anchoredRep (hz a) (hz (e i))
-  have hargnonneg : ∀ i, 0 ≤ (x i).arg := by
-    intro i
-    exact (upperRep_arg_mem (conj (z a) * z (e i))).1
-  have hwanchor : w a = 1 := anchoredRep_self (hz a)
-  let j : Fin (m + 1) := e.symm a
-  have hxj : x j = 1 := by simp [x, j, hwanchor]
-  have hargj : (x j).arg = 0 := by simp [hxj]
-  have hargzero_le : (x 0).arg ≤ 0 := by
-    have h := hmono (Fin.zero_le j)
-    change (x 0).arg ≤ (x j).arg at h
-    simpa [hargj] using h
-  have hargzero : (x 0).arg = 0 := le_antisymm hargzero_le (hargnonneg 0)
-  have hxzero : x 0 = 1 := by
-    rw [unit_eq_exp_arg (hx 0), hargzero]
-    simp
-  refine ⟨hx, hmono, hxzero, ?_⟩
-  exact (upperRep_arg_mem (conj (z a) * z (e (Fin.last m)))).2
-
 lemma exists_anchored_sorted_nonempty {N : ℕ} (hN : 0 < N)
     (z : Fin N → ℂ) (hz : ∀ i, Complex.normSq (z i) = 1) (a : Fin N) :
     ∃ e : Fin N ≃ Fin N,
@@ -2852,17 +2729,6 @@ noncomputable def indexedComplement {α : Type*} [Fintype α] [DecidableEq α]
     Fin (Finset.univ \ s).card → β :=
   fun i ↦ z (finsetComplementIndexEquiv s i)
 
-lemma append_indexed_partition {α : Type*} [Fintype α] [DecidableEq α]
-    {β : Type*} (z : α → β) (s : Finset α) :
-    Fin.append (indexedSubseq z s) (indexedComplement z s) =
-      fun i ↦ z (partitionIndexEquiv s i) := by
-  funext i
-  refine Fin.addCases ?_ ?_ i
-  · intro j
-    simp [indexedSubseq, partitionIndexEquiv, partitionSubtypeEquiv]
-  · intro j
-    simp [indexedComplement, partitionIndexEquiv, partitionSubtypeEquiv]
-
 /-- Exchange the middle two blocks in a four-block finite index set. -/
 def fourBlockSwapEquiv (A B C D : Type*) :
     (A ⊕ B) ⊕ (C ⊕ D) ≃ (A ⊕ C) ⊕ (B ⊕ D) where
@@ -3323,8 +3189,6 @@ lemma exists_pairing_of_odd_partition_with_extension {m k l : ℕ}
     fin_cases i <;> rfl
   rw [hzLvec] at hext
   exact hext.trans_eq hreindex
-
-def flipLast {N : ℕ} (i : Fin (N + 1)) : Bool := decide (i ≠ Fin.last N)
 
 def shiftFlip {N : ℕ} (i : Fin N) : Bool := decide (i.val + 1 < N)
 

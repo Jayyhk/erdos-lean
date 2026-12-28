@@ -15,23 +15,19 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos581.lean`), wit
 Sol as formal authors; the 13 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_581` does not depend on have been removed.
 -/
 universe u v
 
 /-! ### Upstream module `ErdosProblems/Erdos581/Basic.lean` -/
 
-section
 /-!
 # Erdős Problem 581: exact extremal definitions
 
 This file fixes the literal finite-graph meaning of the function in Problem 581
 and records the equivalence between bipartite subgraphs and cuts.
 -/
-
-open _root_.Finset _root_.Set
-open scoped _root_.ENNReal
-
-section
 
 /-- `Guarantees m k` says that every finite triangle-free simple graph with
 exactly `m` edges contains a bipartite subgraph with at least `k` edges. -/
@@ -87,9 +83,6 @@ lemma f_spec (m : ℕ) : Guarantees m (f m) := by
   unfold f
   exact Nat.findGreatest_spec (Nat.zero_le m) (guarantees_zero m)
 
-lemma f_le (m : ℕ) : f m ≤ m := by
-  exact guarantees_le_edges (f_spec m)
-
 /-- The spanning subgraph of `G` consisting of the edges crossing `s`. -/
 def cutGraph {V : Type*} (G : SimpleGraph V) (s : Set V) : SimpleGraph V :=
   G.between s sᶜ
@@ -128,37 +121,15 @@ lemma ncard_le_cutGraph_of_bipartite {V : Type*} [Finite V]
   obtain ⟨s, hs⟩ := bipartite_le_cutGraph hHG hH
   exact ⟨s, Set.ncard_le_ncard (SimpleGraph.edgeSet_mono hs)⟩
 
-/-- A real lower bound for the size of a cut gives the same lower bound for a
-bipartite subgraph. -/
-lemma exists_bipartite_of_exists_cut {V : Type*} [Finite V]
-    (G : SimpleGraph V) (x : ℝ)
-    (h : ∃ s : Set V, x ≤ ((cutGraph G s).edgeSet.ncard : ℝ)) :
-    ∃ H : SimpleGraph V,
-      H ≤ G ∧ H.IsBipartite ∧ x ≤ (H.edgeSet.ncard : ℝ) := by
-  obtain ⟨s, hs⟩ := h
-  exact ⟨cutGraph G s, cutGraph_le G s, cutGraph_isBipartite G s, hs⟩
-
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/StableNumerics.lean` -/
 
-section
 /-!
 # Numerical lemmas for the stable-vertex cut argument
 -/
 
-open _root_.Finset
-
-section
-
 /-- The mass of the middle layer of `2*r` independent fair bits. -/
 noncomputable def centralProb (r : ℕ) : ℝ :=
   (Nat.centralBinom r : ℝ) / (4 : ℝ) ^ r
-
-@[simp] lemma centralProb_zero : centralProb 0 = 1 := by
-  simp [centralProb, Nat.centralBinom_zero]
 
 lemma centralProb_pos (r : ℕ) : 0 < centralProb r := by
   unfold centralProb
@@ -285,10 +256,6 @@ lemma sqrt_degree_le_two_mul_degreeInfluence {d : ℕ} (hd : 1 ≤ d) :
       positivity
     nlinarith
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/StableCut.lean` -/
 
 section
@@ -301,8 +268,6 @@ asymptotic input in this file.
 
 open _root_.Finset _root_.Set
 open scoped BigOperators
-
-section
 
 section LocalProbabilities
 
@@ -391,14 +356,6 @@ private lemma pivotal_probability :
     rw [hchooseR]
     norm_num [pow_succ, pow_mul]
     ring
-
-private lemma differentStableProb_nonneg :
-    0 ≤ differentStableProb (α := α) := by
-  unfold differentStableProb
-  rw [Fintype.expect_eq_sum_div_card]
-  apply div_nonneg
-  · exact sum_nonneg fun A _ ↦ by split_ifs <;> norm_num
-  · positivity
 
 private lemma sameStableProb_nonneg :
     0 ≤ sameStableProb (α := α) := by
@@ -1632,8 +1589,6 @@ end LocalProbabilities
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/Peeling.lean` -/
 
 section
@@ -1648,10 +1603,6 @@ induction on the remaining finite vertex set.
 -/
 
 open _root_.Finset
-open scoped BigOperators
-
-section
-
 /-- Degree of a vertex into a finite set. -/
 def degreeIn {V : Type u} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (v : V) : ℕ :=
@@ -1819,12 +1770,9 @@ theorem core_or_sum_sqrt_degree
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos127/BalancedCut.lean` -/
 
 section
-open scoped _root_.Sym2
 open _root_.Finset
 
 section
@@ -1845,33 +1793,10 @@ def _root_.SimpleGraph.cutEdgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] (S
   simp [cutEdgeFinset]
 
 open _root_.SimpleGraph in
-lemma _root_.SimpleGraph.edgeFinset_between_compl_eq_cutEdgeFinset (G : SimpleGraph V) [DecidableRel G.Adj]
-    (S : Finset V) :
-    (G.between (S : Set V) (S : Set V)ᶜ).edgeFinset = G.cutEdgeFinset S := by
-  ext e
-  induction e using Sym2.inductionOn with
-  | _ u v =>
-      simp only [mem_edgeFinset, mem_edgeSet, between_adj, mem_coe, Set.mem_compl_iff,
-        mem_cutEdgeFinset_mk]
-      tauto
-
-open _root_.SimpleGraph in
-omit [Fintype V] [DecidableEq V] in
-lemma _root_.SimpleGraph.between_compl_isBipartite (G : SimpleGraph V) (S : Finset V) :
-    (G.between (S : Set V) (S : Set V)ᶜ).IsBipartite :=
-  G.between_isBipartite disjoint_compl_right
-
-open _root_.SimpleGraph in
 private def _root_.SimpleGraph.colorCrosses {q : ℕ} (c : V → Fin q) (A : Finset (Fin q))
     (e : Sym2 V) : Prop :=
   e ∈ Sym2.fromRel (r := fun u v : V ↦ (c u ∈ A) ≠ (c v ∈ A))
     ⟨fun _ _ ↦ ne_comm.mp⟩
-
-omit [Fintype V] [DecidableEq V] in
-@[simp] private lemma _root_.SimpleGraph.colorCrosses_mk {q : ℕ} (c : V → Fin q)
-    (A : Finset (Fin q)) (u v : V) :
-    colorCrosses c A s(u, v) ↔ ((c u ∈ A) ≠ (c v ∈ A)) := by
-  simp [colorCrosses]
 
 open _root_.SimpleGraph in
 private instance _root_.SimpleGraph.colorCrosses_decidablePred {q : ℕ} (c : V → Fin q)
@@ -1971,26 +1896,6 @@ private lemma _root_.SimpleGraph.central_choose_step (n : ℕ) (hn : 1 ≤ n) :
   omega
 
 open _root_.SimpleGraph in
-private lemma _root_.SimpleGraph.odd_middle_step_le (n : ℕ) (hn : 1 ≤ n) :
-    (2 * n - 1).choose (n - 1) ≤ 2 * (2 * n - 2).choose (n - 1) := by
-  by_cases hn1 : n = 1
-  · subst n
-    norm_num
-  have hn2 : 2 ≤ n := by omega
-  have hrec :
-      (2 * n - 1).choose (n - 1) =
-        (2 * n - 2).choose (n - 2) + (2 * n - 2).choose (n - 1) := by
-    have htop : 2 * n - 2 + 1 = 2 * n - 1 := by omega
-    have hidx : n - 2 + 1 = n - 1 := by omega
-    simpa only [htop, hidx] using Nat.choose_succ_succ' (2 * n - 2) (n - 2)
-  have hmono :
-      (2 * n - 2).choose (n - 2) ≤ (2 * n - 2).choose (n - 1) := by
-    have hlt : n - 2 < (2 * n - 2) / 2 := by omega
-    have h := Nat.choose_le_succ_of_lt_half_left hlt
-    simpa only [show n - 2 + 1 = n - 1 by omega] using h
-  omega
-
-open _root_.SimpleGraph in
 private lemma _root_.SimpleGraph.balanced_choose_ineq {q : ℕ} (hq : 2 ≤ q) :
     (q + 1) * q.choose (q / 2) ≤
       2 * q * (2 * (q - 2).choose (q / 2 - 1)) := by
@@ -2082,29 +1987,12 @@ theorem _root_.SimpleGraph.exists_cutEdgeFinset_mul_bound {G : SimpleGraph V} [D
   rw [hcut]
   exact hA
 
-open _root_.SimpleGraph in
-/-- Graph-valued form of `exists_cutEdgeFinset_mul_bound`: the selected edges are the
-standard bipartite `between S Sᶜ` subgraph of `G`. -/
-theorem _root_.SimpleGraph.exists_bipartite_cut_mul_bound {G : SimpleGraph V} [DecidableRel G.Adj]
-    {q : ℕ} (hq : 2 ≤ q) (c : G.Coloring (Fin q))
-    (hc : Function.Surjective c) :
-    ∃ S : Finset V,
-      G.between (S : Set V) (S : Set V)ᶜ ≤ G ∧
-      (G.between (S : Set V) (S : Set V)ᶜ).IsBipartite ∧
-      (q + 1) * #G.edgeFinset ≤
-        2 * q * #(G.between (S : Set V) (S : Set V)ᶜ).edgeFinset := by
-  obtain ⟨S, hS⟩ := exists_cutEdgeFinset_mul_bound hq c hc
-  refine ⟨S, G.between_le, G.between_compl_isBipartite S, ?_⟩
-  rw [edgeFinset_between_compl_eq_cutEdgeFinset]
-  exact hS
-
 end
 
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos581/DenseCore.lean` -/
 
-section
 /-!
 # Erdős 581: the dense minimum-degree core
 
@@ -2116,24 +2004,7 @@ proper color.  Balanced aggregation of those colors and the induced-cut
 extension theorem then produce a cut with a surplus proportional to `D^2`.
 -/
 
-open _root_.Finset _root_.Set
-open scoped BigOperators
-
-section
-
 /-! ## Counting functions with pointwise restrictions -/
-
-private def AllowedFunctions {alpha : Type u} {beta : alpha → Type v}
-    (allowed : ∀ x, Finset (beta x)) :=
-  {f : ∀ x, beta x // ∀ x, f x ∈ allowed x}
-
-private def allowedFunctionsEquiv {alpha : Type u} {beta : alpha → Type v}
-    (allowed : ∀ x, Finset (beta x)) :
-    AllowedFunctions allowed ≃ ∀ x, ↑(allowed x) where
-  toFun f x := ⟨f.1 x, f.2 x⟩
-  invFun f := ⟨fun x ↦ (f x).1, fun x ↦ (f x).2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
 
 private lemma card_filter_pointwise_mem {alpha : Type u} {beta : alpha → Type v}
     [Fintype alpha] [Fintype (∀ x, beta x)]
@@ -2575,10 +2446,6 @@ theorem exists_cut_denseCore {D : ℕ} (hD : 0 < D) (hW : Nonempty W)
 
 end Sampling
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/LowerBound.lean` -/
 
 section
@@ -2590,10 +2457,6 @@ dense-core sampler at the threshold `floor (m^(2/5))`.
 -/
 
 open _root_.Finset _root_.Set
-open scoped BigOperators
-
-section
-
 private lemma sqrt_rpow_two_fifths (m : ℕ) :
     Real.sqrt ((m : ℝ) ^ ((2 : ℝ) / 5)) =
       (m : ℝ) ^ ((1 : ℝ) / 5) := by
@@ -2775,11 +2638,8 @@ theorem lower_bound (m : ℕ) :
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/UpperBlock.lean` -/
 
-section
 /-!
 # Erdős 581: the finite-field block for the upper bound
 
@@ -2787,9 +2647,6 @@ This is Kopparty's characteristic-two Cayley graph.  The analytic Fourier
 estimate is developed separately; this file proves the exact cardinalities
 and triangle-freeness of the block.
 -/
-
-open _root_.Finset _root_.Set
-open scoped BigOperators _root_.Matrix
 
 namespace UpperBlock
 
@@ -3006,9 +2863,6 @@ def graph (t : ℕ) : SimpleGraph (V t) where
     refine ⟨fun u h ↦ zero_notMem_generators t ?_⟩
     simpa [show u + u = 0 by funext i; exact CharTwo.add_self_eq_zero (u i)] using h
 
-local instance graphAdjDecidable (t : ℕ) : DecidableRel (graph t).Adj :=
-  fun _ _ ↦ Finset.decidableMem _ _
-
 lemma graph_adj {t : ℕ} (u v : V t) :
     (graph t).Adj u v ↔ u + v ∈ generators t := Iff.rfl
 
@@ -3029,8 +2883,6 @@ end
 
 end UpperBlock
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/FourierCut.lean` -/
 
 section
@@ -3043,8 +2895,6 @@ directly from the orthogonal character basis of a finite abelian group.
 
 open _root_.Finset _root_.Set _root_.Function _root_.RCLike
 open scoped BigOperators ComplexConjugate ComplexOrder InnerProductSpace
-
-section
 
 noncomputable section
 
@@ -3280,17 +3130,11 @@ end
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/UpperSpectrum.lean` -/
 
-section
 /-!
 # Erdős 581: spectrum of the characteristic-two block
 -/
-
-open _root_.Finset _root_.Set
-open scoped BigOperators ComplexConjugate
 
 namespace UpperBlock
 
@@ -3298,8 +3142,6 @@ noncomputable section
 
 local instance (t : ℕ) : Fintype (F t) := Fintype.ofFinite _
 local instance (t : ℕ) : DecidableEq (F t) := Classical.decEq _
-
-lemma stdAddChar_two_zero : ZMod.stdAddChar (N := 2) 0 = (1 : ℂ) := by simp
 
 lemma stdAddChar_two_one : ZMod.stdAddChar (N := 2) 1 = (-1 : ℂ) := by
   rw [show (1 : ZMod 2) = ((1 : ℤ) : ZMod 2) by norm_num,
@@ -3746,19 +3588,11 @@ end
 
 end UpperBlock
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/UpperPadding.lean` -/
 
-section
 /-!
 # Erdős 581: exact-edge padding for the upper witness
 -/
-
-open _root_.Finset _root_.Set
-open scoped BigOperators
-
-section
 
 noncomputable section
 
@@ -4037,18 +3871,11 @@ theorem uniformUpperWitness (m : ℕ) :
 
 end
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581/UpperBound.lean` -/
 
-section
 /-!
 # Erdős 581: the uniform upper bound
 -/
-
-section
 
 /-- The upper half of the resolution of Erdős 581. -/
 theorem upper_bound (m : ℕ) :
@@ -4063,28 +3890,7 @@ theorem upper_bound (m : ℕ) :
       ((cutGraph G s).edgeSet.ncard : ℝ) := by exact_mod_cast hHcut
   exact hfHR.trans (hHcutR.trans (hcut s))
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos581.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 581.
-https://www.erdosproblems.com/forum/thread/581
-
-Informal authors:
-- Noga Alon
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos581.md
--/
 
 /-!
 # Erdős Problem 581
@@ -4094,8 +3900,6 @@ a bipartite subgraph of every finite triangle-free graph.  Alon's resolution
 is `f(m) = m/2 + Θ(m^(4/5))`.  The theorem below gives explicit absolute
 constants.
 -/
-
-section
 
 /-- Complete resolution of Erdős Problem 581, with explicit constants. -/
 theorem erdos_581 :
@@ -4108,10 +3912,6 @@ theorem erdos_581 :
   constructor
   · simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using lower_bound m
   · exact upper_bound m
-
-end
-
-end
 
 #print axioms erdos_581
 -- 'Erdos581.erdos_581' depends on axioms: [propext, Classical.choice, Quot.sound]

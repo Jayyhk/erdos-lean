@@ -25,11 +25,10 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos720.lean`), wit
 Sol as formal authors; the 23 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_720` does not depend on have been removed.
 -/
 /-! ### Upstream module `Util/Ramsey.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Finite Ramsey theory utilities
@@ -38,12 +37,7 @@ This file contains the finite two-color Ramsey definitions and elementary bounds
 multiple developments.
 -/
 
-open _root_.Finset
-
 noncomputable section
-
-section
-open _root_.SimpleGraph
 
 open _root_.SimpleGraph in
 theorem _root_.SimpleGraph.IndepSetFree.comap {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
@@ -52,35 +46,6 @@ theorem _root_.SimpleGraph.IndepSetFree.comap {α β : Type*} {G : SimpleGraph �
   rw [← cliqueFree_compl] at h ⊢
   exact CliqueFree.comap
     (((Embedding.complEquiv (G := H) (H := G)).toFun f).isContained) h
-
-open _root_.SimpleGraph in
-def _root_.SimpleGraph.Iso.compl {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β}
-    (e : G ≃g H) : Gᶜ ≃g Hᶜ where
-  toEquiv := e.toEquiv
-  map_rel_iff' := by
-    intro v w
-    by_cases hvw : v = w
-    · subst hvw
-      simp
-    · simpa [compl_adj, hvw, e.injective.ne_iff] using
-        not_congr (e.map_adj_iff (v := v) (w := w))
-
-open _root_.SimpleGraph in
-theorem _root_.SimpleGraph.Iso.cliqueFree_iff {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
-    (e : G ≃g H) : G.CliqueFree n ↔ H.CliqueFree n := by
-  constructor
-  · intro h
-    exact CliqueFree.comap e.symm.toEmbedding.isContained h
-  · intro h
-    exact CliqueFree.comap e.toEmbedding.isContained h
-
-open _root_.SimpleGraph in
-theorem _root_.SimpleGraph.Iso.indepSetFree_iff {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
-    (e : G ≃g H) : G.IndepSetFree n ↔ H.IndepSetFree n := by
-  simpa [indepSetFree_compl] using
-    (Iso.cliqueFree_iff (n := n) (e := Iso.compl e))
-
-end
 
 namespace Ramsey
 
@@ -208,182 +173,12 @@ lemma ramseyNumber_spec (k l : ℕ) : RamseyProperty k l (ramseyNumber k l) :=
     classical
     exact Nat.find_spec (ramseyProperty_exists k l)
 
-lemma ramseyProperty_one_left (l : ℕ) : RamseyProperty 1 l 1 := by
-  intro G hbad
-  simpa [SimpleGraph.cliqueFree_one] using hbad.1
-
-lemma ramseyProperty_mono_vertices {k l n m : ℕ} (hnm : n ≤ m) :
-    RamseyProperty k l n → RamseyProperty k l m := by
-  intro h G hbad
-  let f : Fin n ↪ Fin m := Fin.castLEEmb hnm
-  have hcf : (G.comap f).CliqueFree k :=
-    hbad.1.comap (SimpleGraph.Embedding.comap f G).isContained
-  have hif : (G.comap f).IndepSetFree l :=
-    SimpleGraph.IndepSetFree.comap (SimpleGraph.Embedding.comap f G) hbad.2
-  exact h (G.comap f) ⟨hcf, hif⟩
-
-lemma ramseyNumber_le_of_property {k l n : ℕ} (hn : RamseyProperty k l n) :
-    ramseyNumber k l ≤ n := by
-  classical
-  exact Nat.find_min' (ramseyProperty_exists k l) hn
-
-lemma ramseyProperty_of_ramseyNumber_le {k l n : ℕ} (hn : ramseyNumber k l ≤ n) :
-    RamseyProperty k l n :=
-  ramseyProperty_mono_vertices hn (ramseyNumber_spec k l)
-
-lemma ramseyProperty_zero_right (k : ℕ) : RamseyProperty k 0 0 := by
-  intro G hbad
-  have hnil : G.IsNIndepSet 0 (∅ : Finset (Fin 0)) := by
-    simp [SimpleGraph.isNIndepSet_iff]
-  exact hbad.2 _ hnil
-
-lemma ramseyNumber_zero_right (k : ℕ) : ramseyNumber k 0 = 0 := by
-  exact le_antisymm (ramseyNumber_le_of_property (ramseyProperty_zero_right k)) (Nat.zero_le _)
-
-lemma ramseyNumber_pos {u m : ℕ} (hu : 1 ≤ u) (hm : 1 ≤ m) : 0 < ramseyNumber u m := by
-  by_contra hpos
-  have hz : ramseyNumber u m = 0 := Nat.eq_zero_of_not_pos hpos
-  have hprop : RamseyProperty u m 0 := by
-    simpa [hz] using ramseyNumber_spec u m
-  let G : SimpleGraph (Fin 0) := ⊥
-  have hcf : G.CliqueFree u := by
-    have hcard : Fintype.card (Fin 0) < u := by
-      simpa [Fintype.card_fin] using (Nat.succ_le_iff.mp hu)
-    exact SimpleGraph.cliqueFree_of_card_lt (G := G) hcard
-  have hif : G.IndepSetFree m := by
-    rw [← SimpleGraph.cliqueFree_compl]
-    have hcard : Fintype.card (Fin 0) < m := by
-      simpa [Fintype.card_fin] using (Nat.succ_le_iff.mp hm)
-    exact SimpleGraph.cliqueFree_of_card_lt (G := Gᶜ) hcard
-  exact hprop G ⟨hcf, hif⟩
-
-lemma ramseyProperty_one_right (k : ℕ) : RamseyProperty k 1 1 := by
-  intro G hbad
-  have hs : G.IsNIndepSet 1 (Finset.univ : Finset (Fin 1)) := by
-    refine ⟨?_, by simp⟩
-    simp [SimpleGraph.isIndepSet_iff]
-  exact hbad.2 _ hs
-
-lemma ramseyProperty_succ_succ_of_sum {k l m n : ℕ}
-    (hm : RamseyProperty k (l + 1) m)
-    (hn : RamseyProperty (k + 1) l n)
-    (hpos : 0 < m + n) :
-    RamseyProperty (k + 1) (l + 1) (m + n) := by
-  intro G hbad
-  classical
-  let v : Fin (m + n) := ⟨0, hpos⟩
-  by_cases hdeg : m ≤ G.degree v
-  · let H : SimpleGraph (G.neighborSet v) := G.induce (G.neighborSet v)
-    have hprop : RamseyProperty k (l + 1) (G.degree v) := ramseyProperty_mono hdeg hm
-    have hcf : H.CliqueFree k := by
-      intro t ht
-      let t' : Finset (Fin (m + n)) := Finset.map ⟨Subtype.val, Subtype.val_injective⟩ t
-      have htInd :
-          (((⊤ : SimpleGraph.Subgraph G).induce (G.neighborSet v)).coe).IsNClique k t := by
-        rw [← SimpleGraph.induce_eq_coe_induce_top]
-        exact ht
-      have ht' : G.IsNClique k t' := by
-        simpa [H, t'] using
-          (SimpleGraph.IsNClique.of_induce
-            (S := (⊤ : SimpleGraph.Subgraph G)) (F := G.neighborSet v) (cc := htInd))
-      have hvt : ∀ b ∈ t', G.Adj v b := by
-        intro b hb
-        rcases Finset.mem_map.mp hb with ⟨x, hx, rfl⟩
-        exact x.property
-      exact hbad.1 _ (ht'.insert hvt)
-    have hif : H.IndepSetFree (l + 1) := by
-      exact SimpleGraph.IndepSetFree.comap
-        (SimpleGraph.Embedding.induce (G := G) (s := G.neighborSet v)) hbad.2
-    exact ramseyProperty_of_card (G.card_neighborSet_eq_degree v) hprop H ⟨hcf, hif⟩
-  · let H : SimpleGraph (Gᶜ.neighborSet v) := G.induce (Gᶜ.neighborSet v)
-    have hcompdeg : n ≤ Gᶜ.degree v := by
-      rw [G.degree_compl (v := v), Fintype.card_fin]
-      omega
-    have hprop : RamseyProperty (k + 1) l (Gᶜ.degree v) := ramseyProperty_mono hcompdeg hn
-    have hcf : H.CliqueFree (k + 1) := by
-      exact hbad.1.comap
-        (SimpleGraph.Embedding.induce (G := G) (s := Gᶜ.neighborSet v)).isContained
-    have hif : H.IndepSetFree l := by
-      intro t ht
-      let t' : Finset (Fin (m + n)) := Finset.map ⟨Subtype.val, Subtype.val_injective⟩ t
-      have htInd :
-          (((⊤ : SimpleGraph.Subgraph G).induce
-            (Gᶜ.neighborSet v)).coe).IsNIndepSet l t := by
-        rw [← SimpleGraph.induce_eq_coe_induce_top]
-        exact ht
-      have ht' : G.IsNIndepSet l t' := by
-        simpa [H, t'] using
-          (SimpleGraph.isNIndepSet_induce
-            (G := G) (F := Gᶜ.neighborSet v) (s := t) (n := l)).1 htInd
-      have ht'compl : Gᶜ.IsNClique l t' := by
-        simpa using ht'
-      have hvt : ∀ b ∈ t', Gᶜ.Adj v b := by
-        intro b hb
-        rcases Finset.mem_map.mp hb with ⟨x, hx, rfl⟩
-        exact x.property
-      have ht'' : G.IsNIndepSet (l + 1) (insert v t') := by
-        simpa using ht'compl.insert hvt
-      exact hbad.2 _ ht''
-    exact ramseyProperty_of_card (Gᶜ.card_neighborSet_eq_degree v) hprop H ⟨hcf, hif⟩
-
-lemma ramseyNumber_recurrence (u m : ℕ) (hu : 1 ≤ u) :
-    ramseyNumber (u + 1) (m + 1) ≤ ramseyNumber u (m + 1) + ramseyNumber (u + 1) m := by
-  apply ramseyNumber_le_of_property
-  have hpos : 0 < ramseyNumber u (m + 1) + ramseyNumber (u + 1) m := by
-    exact Nat.add_pos_left (ramseyNumber_pos hu (by omega)) _
-  exact ramseyProperty_succ_succ_of_sum
-    (ramseyNumber_spec u (m + 1))
-    (ramseyNumber_spec (u + 1) m)
-    hpos
-
-lemma ramseyNumber_le_choose (u : ℕ) :
-    ∀ m, ramseyNumber (u + 1) m ≤ Nat.choose (u + m - 1) u := by
-  induction u with
-  | zero =>
-      intro m
-      cases m with
-      | zero =>
-          simp [ramseyNumber_zero_right]
-      | succ m =>
-          have hle : ramseyNumber 1 (m + 1) ≤ 1 := by
-            exact ramseyNumber_le_of_property (ramseyProperty_one_left (m + 1))
-          simpa using hle
-  | succ u ihu =>
-      intro m
-      induction m with
-      | zero =>
-          rw [ramseyNumber_zero_right]
-          simp
-      | succ m ihm =>
-          have hrec : ramseyNumber (u + 2) (m + 1) ≤
-              ramseyNumber (u + 1) (m + 1) + ramseyNumber (u + 2) m := by
-            exact ramseyNumber_recurrence (u + 1) m (by omega)
-          have hleft : ramseyNumber (u + 1) (m + 1) ≤ Nat.choose (u + m) u := by
-            simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using ihu (m + 1)
-          have hright : ramseyNumber (u + 2) m ≤ Nat.choose (u + m) (u + 1) := by
-            simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using ihm
-          calc
-            ramseyNumber (u + 2) (m + 1)
-                ≤ ramseyNumber (u + 1) (m + 1) + ramseyNumber (u + 2) m := hrec
-            _ ≤ Nat.choose (u + m) u + Nat.choose (u + m) (u + 1) := by
-              exact Nat.add_le_add hleft hright
-            _ = Nat.choose (u + m + 1) (u + 1) := by
-              rw [Nat.choose_succ_succ' (u + m) u]
-            _ = Nat.choose (u + 1 + (m + 1) - 1) (u + 1) := by
-              simp [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-
 end Ramsey
 
 end
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Foundation.lean` -/
 
-section
 /-! Foundational size-Ramsey definitions for Erdős Problem 720. -/
-
-open _root_.Finset
-open scoped _root_.SimpleGraph
 
 noncomputable section
 
@@ -435,11 +230,6 @@ def sizeRamsey {W : Type*} [Fintype W] (F : SimpleGraph W) : ℕ :=
     classical
     exact Nat.find (exists_sizeRamseyWitness F)
 
-lemma sizeRamsey_spec {W : Type*} [Fintype W] (F : SimpleGraph W) :
-    IsSizeRamseyWitness F (sizeRamsey F) := by
-  classical
-  exact Nat.find_spec (exists_sizeRamseyWitness F)
-
 lemma sizeRamsey_le_of_witness {W : Type*} [Fintype W] {F : SimpleGraph W} {m : ℕ}
     (h : IsSizeRamseyWitness F m) : sizeRamsey F ≤ m := by
   classical
@@ -448,11 +238,8 @@ lemma sizeRamsey_le_of_witness {W : Type*} [Fintype W] {F : SimpleGraph W} {m : 
 end
 
 end
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Extend.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -549,13 +336,6 @@ def Critical (S : ExtendableState G d m) (X : Finset V) : Prop :=
 
 lemma critical_empty (S : ExtendableState G d m) : S.Critical ∅ := by
   simp [Critical, outsideNeighbors]
-
-lemma sum_deg_le (S : ExtendableState G d m) (X : Finset V) :
-    (∑ x ∈ X, S.deg x) ≤ d * X.card := by
-  calc
-    (∑ x ∈ X, S.deg x) ≤ ∑ _x ∈ X, d :=
-      Finset.sum_le_sum fun x _ => S.deg_le x
-    _ = d * X.card := by simp [Nat.mul_comm]
 
 lemma critical_card_le_of_large_expansion (S : ExtendableState G d m)
     (hlarge : ∀ X : Finset V, m < X.card → X.card ≤ 2 * m →
@@ -799,11 +579,8 @@ end ExtendableState
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Fan.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -1064,14 +841,6 @@ lemma exactPathIn_zero {support : Finset V} {root : V} (hr : root ∈ support) :
   simp only [List.mem_singleton]
   intro x hx
   simpa [hx] using hr
-
-omit [Fintype V] [DecidableEq V] in
-lemma ExactPathIn.mono {U W base : Finset V} {root last : V} {length : ℕ}
-    (h : ExactPathIn G U base root length last) (hUW : U ⊆ W) :
-    ExactPathIn G W base root length last := by
-  rcases h with ⟨l, hnd, hch, hlen, hhead, hlast, hsub, hfresh⟩
-  exact ⟨l, hnd, hch, hlen, hhead, hlast,
-    fun x hx => hUW (hsub x hx), hfresh⟩
 
 omit [Fintype V] [DecidableEq V] in
 lemma ExactPathIn.snoc {U W base : Finset V} {root last y : V} {length : ℕ}
@@ -1354,14 +1123,9 @@ end ExtendableState
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Connector.lean` -/
 
 section
-section
-
-open _root_.Finset _root_.SimpleGraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -1463,11 +1227,8 @@ lemma robust_connector (G : SimpleGraph V) (M height q : ℕ) (root : V)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Prune.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -1679,16 +1440,11 @@ lemma prune_bipartite_no_hole (G : SimpleGraph V) (X Y : Finset V) (m : ℕ)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Join.lean` -/
 
 section
-section
 
 open _root_.Finset _root_.SimpleGraph
-open ExtendableState
-
 variable {V : Type*}
 
 /-- A simple path represented by a vertex list, with specified endpoints and
@@ -1834,11 +1590,8 @@ lemma ExactSimplePath.cycleGraph_isContained {n : ℕ} (hn : 2 < n)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/CycleCore.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -2111,11 +1864,8 @@ lemma exists_common_external_vertex {V W : Type*}
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/OddCycle.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -2209,11 +1959,8 @@ lemma tripartite_connector_two_edge_closes (m height q : ℕ) (hm : 1 ≤ m)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Tripartite.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -2333,12 +2080,7 @@ lemma tripartite_cycle_or_hole (m height n : ℕ) (hm : 1 ≤ m)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/Arithmetic.lean` -/
-
-section
-section
 
 lemma linear_le_pow_two (C t : ℕ) (hC : 1 ≤ C) (ht : 16 * C ≤ t) :
     C * (4 * t + 3) ≤ 2 ^ t := by
@@ -2363,13 +2105,6 @@ lemma mul_le_two_pow_quarter {C n : ℕ} (hC : 1 ≤ C)
       omega
     _ ≤ 2 ^ (n / 4) := linear_le_pow_two C (n / 4) hC ht
 
-lemma clog_mul_le_quarter {c n : ℕ} (hc : c ≤ 258) (hn : 16512 ≤ n) :
-    Nat.clog 2 (c * n) ≤ n / 4 := by
-  apply Nat.clog_le_of_le_pow
-  calc
-    c * n ≤ 258 * n := Nat.mul_le_mul_right n hc
-    _ ≤ 2 ^ (n / 4) := mul_le_two_pow_quarter (C := 258) (by omega) (by omega)
-
 lemma pow_clog_two_bounds {m : ℕ} (hm : 2 ≤ m) :
     m ≤ 2 ^ Nat.clog 2 m ∧ 2 ^ Nat.clog 2 m ≤ 2 * m := by
   have hlo : m ≤ 2 ^ Nat.clog 2 m := Nat.le_pow_clog (by omega) m
@@ -2380,35 +2115,6 @@ lemma pow_clog_two_bounds {m : ℕ} (hm : 2 ≤ m) :
     simpa [Nat.succ_eq_add_one] using Nat.succ_pred_eq_of_pos hh
   refine ⟨hlo, ?_⟩
   rw [← hsucc, pow_succ]
-  omega
-
-lemma clog_height_data {c n : ℕ} (hcpos : 1 ≤ c) (hc : c ≤ 258)
-    (hn : 16512 ≤ n) :
-    let m := c * n
-    let height := Nat.clog 2 m
-    1 ≤ m ∧ n ≤ m ∧ 0 < height ∧
-      m ≤ 2 ^ height ∧ 2 ^ height ≤ 2 * m ∧ 2 * height + 2 < n := by
-  dsimp
-  have hm : 2 ≤ c * n := by nlinarith
-  have hb := pow_clog_two_bounds hm
-  have hheight := clog_mul_le_quarter hc hn
-  have hh : 0 < Nat.clog 2 (c * n) := Nat.clog_pos (by omega) (by nlinarith)
-  refine ⟨by omega, by nlinarith, hh, hb.1, hb.2, ?_⟩
-  omega
-
-lemma clog_height_data_between {m n : ℕ} (hn : 16512 ≤ n)
-    (hnm : n ≤ m) (hmn : m ≤ 258 * n) :
-    let height := Nat.clog 2 m
-    1 ≤ m ∧ n ≤ m ∧ 0 < height ∧
-      m ≤ 2 ^ height ∧ 2 ^ height ≤ 2 * m ∧ 2 * height + 2 < n := by
-  dsimp
-  have hm : 2 ≤ m := by omega
-  have hb := pow_clog_two_bounds hm
-  have hheight : Nat.clog 2 m ≤ n / 4 := by
-    apply Nat.clog_le_of_le_pow
-    exact hmn.trans (mul_le_two_pow_quarter (C := 258) (by omega) (by omega))
-  have hh : 0 < Nat.clog 2 m := Nat.clog_pos (by omega) (by omega)
-  refine ⟨by omega, hnm, hh, hb.1, hb.2, ?_⟩
   omega
 
 lemma clog_height_data_linear {C m n : ℕ} (hC : 1 ≤ C)
@@ -2426,13 +2132,8 @@ lemma clog_height_data_linear {C m n : ℕ} (hC : 1 ≤ C)
   refine ⟨by omega, hnm, hh, hb.1, hb.2, ?_⟩
   omega
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/OneCycle.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -2445,19 +2146,6 @@ abbrev TripType (m : ℕ) :=
     Fintype.card (TripType m) = 258 * m - 1 := by
   simp [TripType]
   omega
-
-/-- With the logarithmic height chosen canonically, every colouring on the
-tripartite template either contains the required cycle or has a prescribed
-empty bipartite hole. -/
-lemma one_cycle_or_hole {m n : ℕ} (hn : 16512 ≤ n)
-    (hnm : n ≤ m) (hmn : m ≤ 258 * n) (R : SimpleGraph (TripType m)) :
-    cycleGraph n ⊑ R ∨
-      ∃ X Y : Finset (TripType m),
-        Disjoint X Y ∧ X.card = m ∧ Y.card = m ∧
-          ∀ x ∈ X, ∀ y ∈ Y, ¬ R.Adj x y := by
-  have hd := clog_height_data_between hn hnm hmn
-  exact tripartite_cycle_or_hole m (Nat.clog 2 m) n hd.1 (by omega)
-    hd.2.1 hd.2.2.1 hd.2.2.2.1 hd.2.2.2.2.1 hd.2.2.2.2.2 R
 
 lemma one_cycle_or_hole_linear {C m n : ℕ} (hC : 1 ≤ C)
     (hn : 64 * C ≤ n) (hnm : n ≤ m) (hmn : m ≤ C * n)
@@ -2472,11 +2160,8 @@ lemma one_cycle_or_hole_linear {C m n : ℕ} (hC : 1 ≤ C)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/PartiteCycle.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -2543,14 +2228,7 @@ lemma tripartite_partite_cycle (m height n : ℕ) (hm : 1 ≤ m)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/TripEmbedding.lean` -/
-
-section
-section
-
-open _root_.Finset
 
 /-- Embed the canonical tripartite type into three pairwise disjoint finite
 vertex sets of the corresponding sizes. -/
@@ -2612,13 +2290,8 @@ def tripartiteEmbedding {V : Type*} {m : ℕ} {L M W : Finset V}
     (hLW : Disjoint L W) (hMW : Disjoint M W) (x : Fin (2 * m - 1)) :
     tripartiteEmbedding eL eM eW hLM hLW hMW (Sum.inr x) = (eW x).1 := rfl
 
-end
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/CycleRamsey.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -2749,14 +2422,10 @@ lemma cycleTemplate_arrows_of_noHole {n : ℕ} (hn : 2113536 ≤ n)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/DFS.lean` -/
 
 section
 open _root_.Finset
-open scoped _root_.SimpleGraph
-
 noncomputable section
 
 section
@@ -3002,8 +2671,6 @@ open scoped _root_.SimpleGraph _root_.Topology _root_.ENNReal
 noncomputable section
 
 section
-
-open _root_.SimpleGraph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -3291,13 +2958,10 @@ end
 /-! ### Upstream module `ErdosProblems/Erdos720/Analytic.lean` -/
 
 section
-open _root_.Filter _root_.Finset
 open _root_.MeasureTheory _root_.ProbabilityTheory unitInterval
 open scoped _root_.SimpleGraph _root_.Topology _root_.ENNReal
 
 noncomputable section
-
-section
 
 lemma markov_quarter {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {X : Ω → ℝ≥0∞} {N : ℝ≥0∞}
@@ -3565,22 +3229,15 @@ lemma exists_sparse_noHole_graph (k : ℕ) (hk : 16 ≤ k) :
     exact ⟨a, ha, b, hb, by simpa [H, SimpleGraph.fromEdgeSet_adj] using And.intro he hne⟩
 
 end
-
-end
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos720/GeneralAnalytic.lean` -/
 
 section
-open _root_.Filter _root_.Finset
 open _root_.MeasureTheory _root_.ProbabilityTheory unitInterval
 open scoped _root_.SimpleGraph _root_.Topology _root_.ENNReal
 
 noncomputable section
-
-section
-
-open _root_.SimpleGraph
 
 lemma hole_real_bound_linear (C N k : ℕ) (hC : 1 ≤ C)
     (hk : 2 * C + 2 ≤ k) (hN : N ≤ C * k) :
@@ -3778,13 +3435,10 @@ lemma exists_sparse_noHole_graph_linear (C N k : ℕ) (hC : 1 ≤ C)
     exact ⟨x, hx, y, hy, by simpa [H, SimpleGraph.fromEdgeSet_adj] using And.intro he hne⟩
 
 end
-
-end
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos720/CycleHost.lean` -/
 
-section
 section
 
 open _root_.Finset _root_.SimpleGraph
@@ -3853,14 +3507,10 @@ lemma exists_linear_cycle_ramsey_host (n : ℕ)
 
 end
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos720/PathHost.lean` -/
 
 section
 open _root_.Finset
-open scoped _root_.SimpleGraph
-
 noncomputable section
 
 section
@@ -4035,8 +3685,6 @@ end
 
 section
 open _root_.Filter _root_.Topology
-open scoped _root_.SimpleGraph
-
 noncomputable section
 
 section
@@ -4139,8 +3787,6 @@ URLs:
 -/
 
 open _root_.Filter _root_.Topology
-open scoped _root_.SimpleGraph
-
 noncomputable section
 
 section

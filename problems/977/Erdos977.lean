@@ -14,52 +14,20 @@ The answer is **yes**, by Stewart: `erdos_977` shows that $P(2^n-1)/n \to \infty
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos977.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_977` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos977.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 977.
-https://www.erdosproblems.com/forum/thread/977
-
-Informal authors:
-- C. L. Stewart
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos977.md
--/
-/-
-This file formalizes the exact statement of Erdős Problem 977 and proves it
-unconditionally through a cyclotomic reduction and a specialized p-adic
-interpolation determinant.
-
-Mathematical source:
-C. L. Stewart, "On divisors of Lucas and Lehmer numbers",
-Acta Math. 211 (2013), 291--314, formula (1.8), and
-Y. Yamada, "A note on the divisibility of Fermat quotients" (2006).
--/
 
 section
 
 open _root_.Filter _root_.Set _root_.Finset _root_.Function
 open scoped _root_.Topology fwdDiff _root_.Polynomial
-open scoped ArithmeticFunction.Moebius
-
 /-- The greatest prime divisor of a natural number, with value `1` when
 there is no prime divisor.  In particular the exceptional values at `0` and
 `1` agree with Stewart's convention. -/
 noncomputable def greatestPrimeFactor (m : ℕ) : ℕ :=
   if h : m.primeFactors.Nonempty then m.primeFactors.max' h else 1
-
-@[simp]
-theorem greatestPrimeFactor_eq_one_of_le_one {m : ℕ} (hm : m ≤ 1) :
-    greatestPrimeFactor m = 1 := by
-  simp [greatestPrimeFactor, Nat.nonempty_primeFactors, not_lt.mpr hm]
 
 theorem greatestPrimeFactor_eq_max' {m : ℕ} (hm : 1 < m) :
     greatestPrimeFactor m =
@@ -85,13 +53,6 @@ theorem prime_le_greatestPrimeFactor {m p : ℕ} (hm : 1 < m)
   apply Finset.le_max'
   exact hp.mem_primeFactors hpm (ne_of_gt (lt_trans Nat.zero_lt_one hm))
 
-theorem greatestPrimeFactor_mono_dvd {u v : ℕ} (hu : 1 < u) (hv0 : v ≠ 0)
-    (huv : u ∣ v) :
-    greatestPrimeFactor u ≤ greatestPrimeFactor v := by
-  have hv : 1 < v := lt_of_lt_of_le hu (Nat.le_of_dvd (Nat.pos_of_ne_zero hv0) huv)
-  exact prime_le_greatestPrimeFactor hv (greatestPrimeFactor_prime hu)
-    (dvd_trans (greatestPrimeFactor_dvd hu) huv)
-
 /-- The `n`th Mersenne number. -/
 def mersenne (n : ℕ) : ℕ := 2 ^ n - 1
 
@@ -116,10 +77,6 @@ polynomial at `2`.  The `natAbs` presentation interacts directly with
 Mathlib's integral cyclotomic API and is total also at `n = 0`. -/
 noncomputable def cyclotomicValue (n : ℕ) : ℕ :=
   ((Polynomial.cyclotomic n ℤ).eval 2).natAbs
-
-theorem cyclotomicValue_pos (n : ℕ) : 0 < cyclotomicValue n := by
-  rw [cyclotomicValue, Int.natAbs_pos]
-  exact ne_of_gt (Polynomial.cyclotomic_pos' n (by norm_num : (1 : ℤ) < 2))
 
 /-- The cyclotomic value `Φₙ(2)` is a divisor of the Mersenne number
 `2^n - 1`. -/
@@ -1237,66 +1194,6 @@ determinant.  The next two lemmas are the archimedean and divisibility sides
 of the basic determinant comparison.  They are stated separately because the
 matrix used below undergoes several integral row and column operations. -/
 
-/-- Leibniz's formula over an arbitrary finite index type. -/
-theorem int_natAbs_det_le_of_entries_fintype
-    {ι : Type*} [Fintype ι] [DecidableEq ι] {B : ℕ}
-    {A : Matrix ι ι ℤ} (hA : ∀ i j, (A i j).natAbs ≤ B) :
-    A.det.natAbs ≤ (Fintype.card ι).factorial * B ^ Fintype.card ι := by
-  rw [Matrix.det_apply']
-  calc
-    (∑ σ : Equiv.Perm ι,
-        (↑↑σ.sign : ℤ) * ∏ i, A (σ i) i).natAbs
-        ≤ ∑ σ : Equiv.Perm ι,
-            ((↑↑σ.sign : ℤ) * ∏ i, A (σ i) i).natAbs :=
-      Int.natAbs_sum_le _ _
-    _ ≤ ∑ _σ : Equiv.Perm ι, B ^ Fintype.card ι := by
-      apply Finset.sum_le_sum
-      intro σ _
-      rw [Int.natAbs_mul]
-      have hprod : (∏ i, A (σ i) i).natAbs ≤ B ^ Fintype.card ι := by
-        change Int.natAbsHom (∏ i, A (σ i) i) ≤ B ^ Fintype.card ι
-        rw [map_prod]
-        simpa [Finset.prod_const] using
-          (Finset.prod_le_prod' (s := Finset.univ) fun i _ => hA (σ i) i)
-      simpa using hprod
-    _ = (Fintype.card ι).factorial * B ^ Fintype.card ι := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-        nsmul_eq_mul, Nat.cast_id]
-
-/-- Leibniz's formula bounds the absolute value of an integral `N × N`
-determinant by `N! B^N` when every entry has absolute value at most `B`. -/
-theorem int_natAbs_det_le_of_entries {N B : ℕ}
-    {A : Matrix (Fin N) (Fin N) ℤ}
-    (hA : ∀ i j, (A i j).natAbs ≤ B) :
-    A.det.natAbs ≤ N.factorial * B ^ N := by
-  rw [Matrix.det_apply']
-  calc
-    (∑ σ : Equiv.Perm (Fin N),
-        (↑↑σ.sign : ℤ) * ∏ i, A (σ i) i).natAbs
-        ≤ ∑ σ : Equiv.Perm (Fin N),
-            ((↑↑σ.sign : ℤ) * ∏ i, A (σ i) i).natAbs :=
-      Int.natAbs_sum_le _ _
-    _ ≤ ∑ _σ : Equiv.Perm (Fin N), B ^ N := by
-      apply Finset.sum_le_sum
-      intro σ _
-      rw [Int.natAbs_mul]
-      have hprod : (∏ i, A (σ i) i).natAbs ≤ B ^ N := by
-        change Int.natAbsHom (∏ i, A (σ i) i) ≤ B ^ N
-        rw [map_prod]
-        simpa [Finset.prod_const, Fintype.card_fin] using
-          (Finset.prod_le_prod' (s := Finset.univ) fun i _ => hA (σ i) i)
-      simpa using hprod
-    _ = N.factorial * B ^ N := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-        Fintype.card_fin, nsmul_eq_mul, Nat.cast_id]
-
-/-- If a nonzero integer is divisible by `p^e`, its ordinary absolute value
-is at least `p^e`.  This is the lower half of every interpolation-determinant
-comparison used below. -/
-theorem nat_pow_le_natAbs_of_int_pow_dvd {p e : ℕ} {z : ℤ}
-    (hz : z ≠ 0) (hd : (p ^ e : ℤ) ∣ z) : p ^ e ≤ z.natAbs := by
-  exact_mod_cast Int.natAbs_le_of_dvd_ne_zero hd hz
-
 /-! ### Mahler coefficients for the interpolation determinant -/
 
 variable {R : Type*} [CommRing R]
@@ -1311,19 +1208,6 @@ def forwardDiffLinear : Module.End R (ℕ → R) where
   map_smul' r f := by
     ext x
     simp [fwdDiff, mul_sub]
-
-@[simp]
-theorem forwardDiffLinear_apply (f : ℕ → R) (x : ℕ) :
-    forwardDiffLinear f x = f (x + 1) - f x := rfl
-
-theorem forwardDiffLinear_pow_apply (f : ℕ → R) (n x : ℕ) :
-    (forwardDiffLinear ^ n) f x = (fwdDiff 1)^[n] f x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, Function.iterate_succ_apply']
-      simp only [forwardDiffLinear_apply, fwdDiff]
-      rw [ih, ih]
 
 /-- The difference operator obtained after factoring `v ^ x` out of the
 forward difference of `P x * v ^ x`. -/
@@ -1352,12 +1236,6 @@ theorem fwdDiff_iter_mul_pow (v : R) (P : ℕ → R) (n x : ℕ) :
           fun y => (twistedDiffLinear v ^ n) P y * v ^ y from
         funext fun y => ih P y]
       rw [fwdDiff_mul_pow, pow_succ', Module.End.mul_apply]
-
-theorem commute_forwardDiffLinear_smul_one (a : R) :
-    Commute (a • (1 : Module.End R (ℕ → R))) forwardDiffLinear := by
-  rw [commute_iff_eq]
-  ext f x
-  simp [forwardDiffLinear, fwdDiff, mul_sub]
 
 theorem twistedDiffLinear_pow (v : R) (n : ℕ) :
     twistedDiffLinear v ^ n =
@@ -1637,23 +1515,6 @@ theorem sum_range_card_le_sum (s : Finset ℕ) :
           _ = ∑ i ∈ s, i := by
             simpa [t] using Finset.sum_erase_add s (fun x => x) ha
 
-theorem sum_fin_val_le_sum_injective {N M : ℕ} (p : Fin N → Fin M)
-    (hp : Injective p) :
-    ∑ i ∈ range N, i ≤ ∑ i, (p i).val := by
-  classical
-  let s : Finset ℕ := Finset.univ.image (fun i : Fin N => (p i).val)
-  have hval : Injective (fun i : Fin N => (p i).val) :=
-    Fin.val_injective.comp hp
-  have hcard : s.card = N := by
-    simp [s, Finset.card_image_of_injective _ hval]
-  have hsum : ∑ x ∈ s, x = ∑ i : Fin N, (p i).val := by
-    dsimp [s]
-    rw [Finset.sum_image]
-    exact hval.injOn
-  have hbase := sum_range_card_le_sum s
-  rw [hcard, hsum] at hbase
-  exact hbase
-
 def newtonCoeffMatrix {N M : ℕ} (f : Fin N → ℕ → R) :
     Matrix (Fin N) (Fin M) R :=
   fun i a => (fwdDiff 1)^[(a : ℕ)] (f i) 0
@@ -1701,62 +1562,6 @@ theorem sum_tsub_le_sum_tsub {N : ℕ} (a b : Fin N → ℕ) :
       simp only [sum_insert hi]
       omega
 
-section DeterminantNorm
-
-variable {S : Type*} [NormedField S] [IsUltrametricDist S]
-
-theorem norm_det_evaluation_le {N M : ℕ}
-    (f : Fin N → ℕ → S) (x : Fin N → ℕ) (k : Fin N → ℕ)
-    (hx : ∀ j, x j < M) {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
-    (hcoeff : ∀ i (a : Fin M),
-      ‖(fwdDiff 1)^[(a : ℕ)] (f i) 0‖ ≤ q ^ ((a : ℕ) - k i)) :
-    ‖Matrix.det (fun i j => f i (x j))‖ ≤
-      q ^ ((∑ a ∈ range N, a) - ∑ i, k i) := by
-  rw [← newtonCoeffMatrix_mul_chooseMatrix (R := S) f x hx,
-    det_mul_rectangular]
-  refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
-    (pow_nonneg hq0 _) ?_
-  intro p hpfilter
-  have hp : Injective p := (mem_filter.mp hpfilter).2
-  refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg
-    (pow_nonneg hq0 _) ?_
-  intro σ hσ
-  have hpsum : (∑ a ∈ range N, a) ≤ ∑ i, ((p i).val) :=
-    sum_fin_val_le_sum_injective p hp
-  have hksigma : (∑ i, k (σ i)) = ∑ i, k i := by
-    simpa using Equiv.sum_comp σ k
-  have hexponent :
-      (∑ a ∈ range N, a) - ∑ i, k i ≤
-        ∑ i, ((p i).val - k (σ i)) := by
-    calc
-      (∑ a ∈ range N, a) - ∑ i, k i ≤
-          (∑ i, (p i).val) - ∑ i, k i :=
-        Nat.sub_le_sub_right hpsum _
-      _ = (∑ i, (p i).val) - ∑ i, k (σ i) := by rw [hksigma]
-      _ ≤ ∑ i, ((p i).val - k (σ i)) :=
-        sum_tsub_le_sum_tsub (fun i => (p i).val) (fun i => k (σ i))
-  rw [norm_mul, norm_prod]
-  calc
-    ‖(Equiv.Perm.sign σ : S)‖ *
-        ∏ i, ‖newtonCoeffMatrix f (σ i) (p i) *
-          newtonChooseMatrix x (p i) i‖ ≤
-        1 * ∏ i, q ^ ((p i).val - k (σ i)) := by
-      gcongr with i
-      · exact IsUltrametricDist.norm_intCast_le_one S _
-      · rw [norm_mul]
-        calc
-          ‖newtonCoeffMatrix f (σ i) (p i)‖ *
-              ‖newtonChooseMatrix x (p i) i‖ ≤
-              q ^ ((p i).val - k (σ i)) * 1 := by
-            gcongr
-            · exact hcoeff (σ i) (p i)
-            · exact IsUltrametricDist.norm_natCast_le_one S _
-          _ = q ^ ((p i).val - k (σ i)) := mul_one _
-    _ = q ^ (∑ i, ((p i).val - k (σ i))) := by
-      rw [one_mul, Finset.prod_pow_eq_pow_sum]
-    _ ≤ q ^ ((∑ a ∈ range N, a) - ∑ i, k i) :=
-      pow_le_pow_of_le_one hq0 hq1 hexponent
-
 /-- All forward differences of an ultrametrically bounded sequence satisfy
 the same bound. -/
 theorem norm_fwdDiff_iter_of_forall_norm_le
@@ -1798,57 +1603,6 @@ theorem norm_fwdDiff_iter_choose_mul_pow_le_all
         · exact IsUltrametricDist.norm_natCast_le_one T _
         · exact pow_le_one₀ (norm_nonneg v) hv
       _ = 1 := mul_one 1
-
-/-- A perturbation of every sampled value by `q^M` does not affect the
-Newton-determinant exponent, because all sampled nodes lie below `M`.
-This packages the high-valuation error rows in the interpolation argument. -/
-theorem norm_det_perturbed_evaluation_le
-    {T : Type*} [NormedField T] [IsUltrametricDist T]
-    {N M : ℕ} (A : Matrix (Fin N) (Fin N) T)
-    (f : Fin N → ℕ → T) (x : Fin N → ℕ) (k : Fin N → ℕ)
-    (hN : 0 < N) (hxM : ∀ j, x j < M) (hxinj : Injective x)
-    {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
-    (hcoeff : ∀ i (a : Fin M),
-      ‖(fwdDiff 1)^[(a : ℕ)] (f i) 0‖ ≤ q ^ ((a : ℕ) - k i))
-    (herr : ∀ i j, ‖A i j - f i (x j)‖ ≤ q ^ M) :
-    ‖Matrix.det A‖ ≤
-      q ^ ((∑ a ∈ range N, a) - ∑ i, k i) := by
-  let : Nonempty (Fin N) := Fin.pos_iff_nonempty.mp hN
-  let e : Fin N → ℕ → T := fun i n =>
-    if h : n ∈ Set.range x then
-      A i (Function.invFun x n) - f i n
-    else 0
-  let F : Fin N → ℕ → T := fun i n => f i n + e i n
-  have heval : ∀ i j, F i (x j) = A i j := by
-    intro i j
-    have hrange : x j ∈ Set.range x := ⟨j, rfl⟩
-    simp only [F, e, hrange, dif_pos]
-    rw [Function.leftInverse_invFun hxinj j]
-    ring
-  have enorm : ∀ i n, ‖e i n‖ ≤ q ^ M := by
-    intro i n
-    by_cases hn : n ∈ Set.range x
-    · obtain ⟨j, rfl⟩ := hn
-      simpa [e, Function.leftInverse_invFun hxinj j] using herr i j
-    · rw [show e i n = 0 by simp only [e, dif_neg hn]]
-      exact (norm_zero : ‖(0 : T)‖ = 0) ▸ pow_nonneg hq0 _
-  have ecoeff : ∀ i (a : Fin M),
-      ‖(fwdDiff 1)^[(a : ℕ)] (e i) 0‖ ≤ q ^ ((a : ℕ) - k i) := by
-    intro i a
-    have he := norm_fwdDiff_iter_of_forall_norm_le
-      (B := q ^ M) (pow_nonneg hq0 _) (enorm i) (a : ℕ) 0
-    exact he.trans (pow_le_pow_of_le_one hq0 hq1 (by omega))
-  have hAF : A = fun i j => F i (x j) := by
-    ext i j
-    exact (heval i j).symm
-  rw [hAF]
-  apply norm_det_evaluation_le F x k hxM hq0 hq1
-  intro i a
-  change ‖(fwdDiff 1)^[(a : ℕ)] (fun n => f i n + e i n) 0‖ ≤ _
-  rw [show (fun n => f i n + e i n) = f i + e i by rfl,
-    fwdDiff_iter_add]
-  exact (IsUltrametricDist.norm_add_le_max _ _).trans
-      (max_le (hcoeff i a) (ecoeff i a))
 
 /-- If the auxiliary columns carrying the error all have weight `E ≥ N`,
 then any injective choice of `N` Newton-or-error columns has total weight at
@@ -2018,114 +1772,6 @@ theorem norm_det_perturbed_evaluation_le_of_exponent
       rw [one_mul, Finset.prod_pow_eq_pow_sum]
     _ ≤ q ^ ((∑ a ∈ range N, a) - ∑ i, k i) :=
       pow_le_pow_of_le_one hq0 hq1 hexponent
-
-end DeterminantNorm
-
-/-- The interpolation row with index `j` has level `⌊j / K⌋`.
-For `N = K L`, every level from `0` through `L - 1` occurs `K` times. -/
-def interpolationLevel (K : ℕ) {N : ℕ} (j : Fin N) : ℕ := j.1 / K
-
-theorem interpolationLevel_le {K L N : ℕ} (hK : 0 < K)
-    (hN : N = K * L) (j : Fin N) :
-    interpolationLevel K j ≤ L - 1 := by
-  have hj : j.1 < L * K := by simpa [hN, Nat.mul_comm] using j.2
-  have hjdiv : j.1 / K < L := (Nat.div_lt_iff_lt_mul hK).2 hj
-  simpa [interpolationLevel] using Nat.le_sub_one_of_lt hjdiv
-
-/-- A coarse integral form of the balancing estimate for interpolation
-levels.  It is enough for the later determinant height bound and, unlike the
-sharper quarter-width version, needs no ordering hypothesis on the grid
-coordinates. -/
-theorem interpolation_weight_deviation_bounds {K L R N : ℕ}
-    (hK : 0 < K) (hN : N = K * L)
-    (r : Fin N → ℕ) (hr : ∀ j, r j < R) :
-    2 * (∑ j, interpolationLevel K j * r j) ≤
-        (L - 1) * (∑ j, r j) + N * (L - 1) * (R - 1) ∧
-      (L - 1) * (∑ j, r j) ≤
-        2 * (∑ j, interpolationLevel K j * r j) +
-          N * (L - 1) * (R - 1) := by
-  have hlevel : ∀ j : Fin N, interpolationLevel K j ≤ L - 1 :=
-    fun j => interpolationLevel_le hK hN j
-  constructor
-  · calc
-      2 * (∑ j, interpolationLevel K j * r j) =
-          ∑ j, 2 * (interpolationLevel K j * r j) := by
-        rw [Finset.mul_sum]
-      _ ≤ ∑ j, ((L - 1) * r j + (L - 1) * (R - 1)) := by
-        apply Finset.sum_le_sum
-        intro j _
-        have hjr : r j ≤ R - 1 := Nat.le_sub_one_of_lt (hr j)
-        nlinarith [hlevel j]
-      _ = (L - 1) * (∑ j, r j) + N * (L - 1) * (R - 1) := by
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum]
-        simp [Fintype.card_fin]
-        ring
-  · calc
-      (L - 1) * (∑ j, r j) = ∑ j, (L - 1) * r j := by
-        rw [Finset.mul_sum]
-      _ ≤ ∑ j, (2 * (interpolationLevel K j * r j) +
-          (L - 1) * (R - 1)) := by
-        apply Finset.sum_le_sum
-        intro j _
-        have hjr : r j ≤ R - 1 := Nat.le_sub_one_of_lt (hr j)
-        nlinarith
-      _ = 2 * (∑ j, interpolationLevel K j * r j) +
-          N * (L - 1) * (R - 1) := by
-        rw [Finset.sum_add_distrib, ← Finset.mul_sum]
-        simp [Fintype.card_fin]
-        ring
-
-/-- Replacing the monomial basis `1,t,…` by the integer-valued binomial
-basis multiplies the evaluation determinant by the product of the row
-factorials.  This is the exact denominator bookkeeping used in the
-interpolation determinant. -/
-theorem vandermonde_det_eq_factorials_mul_choose_det {N : ℕ}
-    (v : Fin N → ℕ) :
-    (Matrix.vandermonde fun i : Fin N => (v i : ℤ)).det =
-      (∏ k : Fin N, (Nat.factorial k : ℤ)) *
-        (Matrix.of fun i j : Fin N => (Nat.choose (v i) j : ℤ)).det := by
-  rw [Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde
-    (fun i : Fin N => (v i : ℤ))
-    (fun k => descPochhammer ℤ k)
-    (fun k => descPochhammer_natDegree ℤ k)
-    (fun k => monic_descPochhammer ℤ k)]
-  convert! Matrix.det_mul_row
-    (fun k : Fin N => (Nat.factorial k : ℤ))
-    (Matrix.of fun i j : Fin N => (Nat.choose (v i) j : ℤ))
-  · rw [Matrix.of_apply, descPochhammer_eval_eq_descFactorial]
-    congr
-    exact Nat.descFactorial_eq_factorial_mul_choose _ _
-
-/-- Translating all nonnegative interpolation nodes by the same amount does
-not change the determinant in the binomial basis.  This is the integral
-version of the row operation used to center Yamada's determinant. -/
-theorem choose_evaluation_det_sub_const {N q : ℕ} (v : Fin N → ℕ)
-    (hq : ∀ i, q ≤ v i) :
-    (Matrix.of fun i j : Fin N => (Nat.choose (v i - q) j : ℤ)).det =
-      (Matrix.of fun i j : Fin N => (Nat.choose (v i) j : ℤ)).det := by
-  let F : ℤ := ∏ k : Fin N, (Nat.factorial k : ℤ)
-  have hF : F ≠ 0 := by
-    dsimp [F]
-    exact Finset.prod_ne_zero_iff.mpr fun k _ => by
-      exact_mod_cast Nat.factorial_ne_zero k.1
-  apply mul_left_cancel₀ hF
-  have hsub := Matrix.det_vandermonde_sub
-    (R := ℤ) (fun i : Fin N => (v i : ℤ)) (q : ℤ)
-  rw [show F * (Matrix.of fun i j : Fin N =>
-        (Nat.choose (v i - q) j : ℤ)).det =
-      (Matrix.vandermonde fun i : Fin N => ((v i - q : ℕ) : ℤ)).det by
-        symm
-        exact vandermonde_det_eq_factorials_mul_choose_det
-          (fun i => v i - q),
-    show F * (Matrix.of fun i j : Fin N =>
-        (Nat.choose (v i) j : ℤ)).det =
-      (Matrix.vandermonde fun i : Fin N => (v i : ℤ)).det by
-        symm
-        exact vandermonde_det_eq_factorials_mul_choose_det v]
-  convert hsub using 2
-  funext i
-  ext j
-  simp [Matrix.vandermonde, Nat.cast_sub (hq i)]
 
 /-! ### Root-of-unity separation in the `p`-adic interpolation disk -/
 
@@ -2437,54 +2083,6 @@ theorem padic_principalUnit_two_high {p : ℕ} [Fact p.Prime]
   exact (Padic.norm_int_le_pow_iff_dvd
     (mersenne (p - 1) : ℤ) (padicValNat p (mersenne (p - 1)))).2 hdInt
 
-/-- The normalized determinant estimate underlying the specialized
-`p`-adic interpolation argument.  The factor involving `u₂` is treated as a
-uniform perturbation, while the functions involving `u₃` are expanded in the
-Mahler basis. -/
-theorem norm_yamadaNormalizedMatrix_le
-    {p N M b : ℕ} [Fact p.Prime]
-    (hN : 0 < N) (k l : Fin N → ℕ) (r s : Fin N → ℕ)
-    (x : Fin N → ℕ) (_hx : ∀ j, x j = r j + s j)
-    (hxM : ∀ j, x j < M) (hxinj : Injective x)
-    (u₂ u₃ : ℚ_[p]) (hu₂Norm : ‖u₂‖ = 1) (hu₃Norm : ‖u₃‖ = 1)
-    (hu₂ : ‖u₂ - 1‖ ≤ ((p : ℝ)⁻¹) ^ M)
-    (hu₃ : ‖u₃ - 1‖ ≤ (p : ℝ)⁻¹) :
-    ‖Matrix.det (fun i j : Fin N =>
-      (Nat.choose (b * x j) (k i) : ℚ_[p]) *
-        (u₃ ^ (l i)) ^ (x j) * u₂ ^ (l i * r j))‖ ≤
-      ((p : ℝ)⁻¹) ^ ((∑ a ∈ range N, a) - ∑ i, k i) := by
-  let q : ℝ := (p : ℝ)⁻¹
-  have hpR : (1 : ℝ) < p := by exact_mod_cast (Fact.out : p.Prime).one_lt
-  have hq0 : 0 ≤ q := by positivity
-  have hq1 : q ≤ 1 := (inv_lt_one_of_one_lt₀ hpR).le
-  let A : Matrix (Fin N) (Fin N) ℚ_[p] := fun i j =>
-    (Nat.choose (b * x j) (k i) : ℚ_[p]) *
-      (u₃ ^ (l i)) ^ (x j) * u₂ ^ (l i * r j)
-  let f : Fin N → ℕ → ℚ_[p] := fun i n =>
-    (Nat.choose (b * n) (k i) : ℚ_[p]) * (u₃ ^ (l i)) ^ n
-  apply norm_det_perturbed_evaluation_le A f x k hN hxM hxinj hq0 hq1
-  · intro i a
-    apply norm_fwdDiff_iter_choose_mul_pow_le_all hq0 hq1
-    · rw [norm_pow, hu₃Norm, one_pow]
-    · exact norm_pow_sub_one_le hq0 hu₃Norm.le hu₃ (l i)
-  · intro i j
-    have herrPow : ‖u₂ ^ (l i * r j) - 1‖ ≤ q ^ M :=
-      norm_pow_sub_one_le (pow_nonneg hq0 _) hu₂Norm.le hu₂ _
-    have hbase :
-        ‖(Nat.choose (b * x j) (k i) : ℚ_[p]) *
-          (u₃ ^ l i) ^ x j‖ ≤ 1 := by
-      rw [norm_mul, norm_pow, norm_pow, hu₃Norm, one_pow, one_pow]
-      simpa using IsUltrametricDist.norm_natCast_le_one ℚ_[p]
-        (Nat.choose (b * x j) (k i))
-    have heq : A i j - f i (x j) =
-        ((Nat.choose (b * x j) (k i) : ℚ_[p]) *
-          (u₃ ^ l i) ^ x j) * (u₂ ^ (l i * r j) - 1) := by
-      simp only [A, f]
-      ring
-    rw [heq, norm_mul]
-    exact (mul_le_mul hbase herrPow (norm_nonneg _) (by positivity)).trans
-      (one_mul (q ^ M)).le
-
 /-- The form used in the Fermat-quotient application: the nodes need only
 be bounded by `M`, while the high principal unit is `q^E`-close to one with
 `E ≥ N`. -/
@@ -2672,44 +2270,6 @@ theorem norm_yamada_evaluation_le
   exact norm_yamadaNormalizedMatrix_le_of_exponent
     k l r x hxM hE u₂ u₃ hu₂Norm hu₃Norm hu₂ hu₃
 
-/-- The integral interpolation matrix used for the specialization
-`(α₁, α₂) = (6,3)`.  Its row `(k,l)` is the function
-`(r,s) ↦ choose (b(r+s)) k · 6^(lr) · 3^(ls)`. -/
-def yamadaInterpolationMatrix (b K L : ℕ)
-    (z : (Fin K × Fin L) → ℕ × ℕ) :
-    Matrix (Fin K × Fin L) (Fin K × Fin L) ℤ :=
-  fun i j => ((Nat.choose (b * (z j).1 + b * (z j).2) i.1.1 *
-    6 ^ (i.2.1 * (z j).1) * 3 ^ (i.2.1 * (z j).2) : ℕ) : ℤ)
-
-/-- Uniform archimedean height bound for every entry of the specialized
-interpolation matrix on the rectangle `[0,R) × [0,S)`. -/
-theorem yamadaInterpolationMatrix_entry_natAbs_le
-    {b K L R S : ℕ} {z : (Fin K × Fin L) → ℕ × ℕ}
-    (hr : ∀ j, (z j).1 < R) (hs : ∀ j, (z j).2 < S)
-    (i j : Fin K × Fin L) :
-    (yamadaInterpolationMatrix b K L z i j).natAbs ≤
-      (b * (R + S) + 1) ^ K * 6 ^ (L * R) * 3 ^ (L * S) := by
-  let t := b * (z j).1 + b * (z j).2
-  let T := b * (R + S) + 1
-  have ht : t ≤ b * (R + S) := by
-    dsimp [t]
-    nlinarith [Nat.mul_le_mul_left b (Nat.add_le_add (Nat.le_of_lt (hr j))
-      (Nat.le_of_lt (hs j)))]
-  have hchoose : Nat.choose t i.1.1 ≤ T ^ K := by
-    calc
-      Nat.choose t i.1.1 ≤ t ^ i.1.1 := Nat.choose_le_pow _ _
-      _ ≤ T ^ i.1.1 := pow_le_pow_left' (by dsimp [T]; omega) _
-      _ ≤ T ^ K := pow_le_pow_right' (by dsimp [T]; omega) i.1.2.le
-  have hrpow : 6 ^ (i.2.1 * (z j).1) ≤ 6 ^ (L * R) := by
-    exact pow_le_pow_right' (by norm_num)
-      (Nat.mul_le_mul i.2.2.le (Nat.le_of_lt (hr j)))
-  have hspow : 3 ^ (i.2.1 * (z j).2) ≤ 3 ^ (L * S) := by
-    exact pow_le_pow_right' (by norm_num)
-      (Nat.mul_le_mul i.2.2.le (Nat.le_of_lt (hs j)))
-  change Nat.choose t i.1.1 * 6 ^ (i.2.1 * (z j).1) *
-      3 ^ (i.2.1 * (z j).2) ≤ _
-  exact Nat.mul_le_mul (Nat.mul_le_mul hchoose hrpow) hspow
-
 /-- The two integer bases used in Yamada's specialization are
 multiplicatively independent already on nonnegative exponents. -/
 theorem six_pow_mul_three_pow_injective :
@@ -2886,59 +2446,6 @@ theorem exists_large_yamadaGridValue_fiber_with_dichotomy
   exact ⟨c, hc,
     yamadaGridValue_fiber_sum_injective_or_order_lt hp hp2 hp3 c⟩
 
-/-- Yamada's explicit estimate (with the harmless floor removed) implies the
-uniform linear-logarithmic form used by the cyclotomic argument. -/
-theorem fermat_quotient_linear_log_bound_of_yamada
-    (hY : ∀ p : ℕ, p.Prime →
-      (padicValNat p (mersenne (p - 1)) : ℝ) ≤
-        283 * ((p - 1 : ℕ) : ℝ) * Real.log 3 * Real.log 6 /
-            (Real.log (p : ℝ) * Real.log (p : ℝ)) + 4) :
-    ∀ p : ℕ, p.Prime →
-      (padicValNat p (mersenne (p - 1)) : ℝ) * Real.log (p : ℝ) ≤
-        10000 * ((p : ℝ) / Real.log (p : ℝ) + Real.log (p : ℝ)) := by
-  intro p hp
-  have hpR : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have hlogp : 0 < Real.log (p : ℝ) := Real.log_pos hpR
-  have hlog3pos : 0 ≤ Real.log (3 : ℝ) := (Real.log_pos (by norm_num)).le
-  have hlog6pos : 0 ≤ Real.log (6 : ℝ) := (Real.log_pos (by norm_num)).le
-  have hlog3 : Real.log (3 : ℝ) ≤ 2 := by
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)]
-  have hlog6 : Real.log (6 : ℝ) ≤ 5 := by
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 6)]
-  have hlogs : Real.log (3 : ℝ) * Real.log (6 : ℝ) ≤ 10 :=
-    (mul_le_mul hlog3 hlog6 hlog6pos (by norm_num)).trans_eq (by norm_num)
-  have hpred : (((p - 1 : ℕ) : ℝ)) ≤ p := by exact_mod_cast Nat.sub_le p 1
-  have hnum :
-      283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 ≤
-        10000 * (p : ℝ) := by
-    have hnonneg : 0 ≤ 283 * (((p - 1 : ℕ) : ℝ)) := by positivity
-    calc
-      283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 =
-          (283 * (((p - 1 : ℕ) : ℝ))) * (Real.log 3 * Real.log 6) := by ring
-      _ ≤ (283 * (((p - 1 : ℕ) : ℝ))) * 10 :=
-        mul_le_mul_of_nonneg_left hlogs hnonneg
-      _ ≤ 10000 * (p : ℝ) := by nlinarith
-  have hmain := mul_le_mul_of_nonneg_right (hY p hp) hlogp.le
-  have hfirst :
-      (283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 /
-          (Real.log (p : ℝ) * Real.log (p : ℝ))) * Real.log (p : ℝ) ≤
-        10000 * ((p : ℝ) / Real.log (p : ℝ)) := by
-    rw [div_mul_eq_mul_div, mul_div_assoc]
-    field_simp [hlogp.ne']
-    nlinarith
-  calc
-    (padicValNat p (mersenne (p - 1)) : ℝ) * Real.log (p : ℝ) ≤
-        (283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 /
-          (Real.log (p : ℝ) * Real.log (p : ℝ)) + 4) *
-            Real.log (p : ℝ) := hmain
-    _ = (283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 /
-          (Real.log (p : ℝ) * Real.log (p : ℝ))) * Real.log (p : ℝ) +
-        4 * Real.log (p : ℝ) := by ring
-    _ ≤ 10000 * ((p : ℝ) / Real.log (p : ℝ)) +
-        10000 * Real.log (p : ℝ) := by
-      exact add_le_add hfirst (mul_le_mul_of_nonneg_right (by norm_num) hlogp.le)
-    _ = 10000 * ((p : ℝ) / Real.log (p : ℝ) + Real.log (p : ℝ)) := by ring
-
 /-- For an odd prime, passing from the multiplicative order of `2` modulo
 `p` to the exponent `p - 1` introduces no further `p`-adic valuation.  This
 is the LTE step used in the degenerate alternative of Yamada's interpolation
@@ -3016,50 +2523,6 @@ theorem fermat_quotient_orderOf_log_bound {p : ℕ} (hp : p.Prime)
   have hlog := Real.log_le_log hmR hmleR
   rw [Real.log_pow] at hlog
   exact hval.trans hlog
-
-/-- Yamada's numerical inequality in the range `p ≤ 2^283`, proved only
-from the trivial size estimate. -/
-theorem yamada_fermat_quotient_bound_small {p : ℕ} (hp : p.Prime)
-    (hpSmall : p ≤ 2 ^ 283) :
-    (padicValNat p (mersenne (p - 1)) : ℝ) ≤
-      283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 /
-          (Real.log (p : ℝ) * Real.log (p : ℝ)) + 4 := by
-  have hpR : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have hlogp : 0 < Real.log (p : ℝ) := Real.log_pos hpR
-  have hlog2 : 0 < Real.log (2 : ℝ) := Real.log_pos (by norm_num)
-  have hlog2_3 : Real.log (2 : ℝ) ≤ Real.log (3 : ℝ) :=
-    Real.log_le_log (by norm_num) (by norm_num)
-  have hlog2_6 : Real.log (2 : ℝ) ≤ Real.log (6 : ℝ) :=
-    Real.log_le_log (by norm_num) (by norm_num)
-  have hpSmallR : (p : ℝ) ≤ (2 : ℝ) ^ 283 := by exact_mod_cast hpSmall
-  have hlogp_le : Real.log (p : ℝ) ≤ 283 * Real.log 2 := by
-    have h := Real.log_le_log (by positivity : (0 : ℝ) < p) hpSmallR
-    simpa [Real.log_pow] using h
-  have hprod : Real.log 2 * Real.log (p : ℝ) ≤
-      283 * Real.log 3 * Real.log 6 := by
-    calc
-      Real.log 2 * Real.log (p : ℝ) ≤ Real.log 2 * (283 * Real.log 2) :=
-        mul_le_mul_of_nonneg_left hlogp_le hlog2.le
-      _ = 283 * (Real.log 2 * Real.log 2) := by ring
-      _ ≤ 283 * (Real.log 3 * Real.log 6) := by
-        apply mul_le_mul_of_nonneg_left _ (by norm_num)
-        exact mul_le_mul hlog2_3 hlog2_6 hlog2.le
-          (Real.log_pos (by norm_num : (1 : ℝ) < 3)).le
-      _ = 283 * Real.log 3 * Real.log 6 := by ring
-  have htrivial := fermat_quotient_trivial_log_bound hp
-  have hpred : 0 ≤ (((p - 1 : ℕ) : ℝ)) := by positivity
-  have htargetMul :
-      (((p - 1 : ℕ) : ℝ)) * Real.log 2 ≤
-        (283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 /
-          (Real.log (p : ℝ) * Real.log (p : ℝ))) * Real.log (p : ℝ) := by
-    field_simp [hlogp.ne']
-    nlinarith [mul_le_mul_of_nonneg_left hprod hpred]
-  have hmain : (padicValNat p (mersenne (p - 1)) : ℝ) ≤
-      283 * (((p - 1 : ℕ) : ℝ)) * Real.log 3 * Real.log 6 /
-        (Real.log (p : ℝ) * Real.log (p : ℝ)) := by
-    rw [← mul_le_mul_iff_of_pos_right hlogp]
-    exact htrivial.trans htargetMul
-  linarith
 
 theorem coeff_prod_of_natDegree_le_varying
     {ι R : Type*} [CommSemiring R]
@@ -4163,115 +3626,6 @@ theorem fermat_quotient_uniform_bound :
       have : 0 ≤ Real.log (p : ℝ) := hlogp.le
       nlinarith))
 
-/-- The factor by which Stewart's lower bound improves on the linear
-primitive-divisor bound. -/
-noncomputable def stewartFactor (n : ℕ) : ℝ :=
-  Real.exp
-    (Real.log (n : ℝ) /
-      (104 * Real.log (Real.log (n : ℝ))))
-
-/-- The slower factor obtained from Yamada's two-logarithm estimate.  Stewart
-records that an eventual lower bound by a positive constant times
-`n * yamadaFactor n` already gives an alternative proof of Problem 977. -/
-noncomputable def yamadaFactor (n : ℕ) : ℝ :=
-  Real.sqrt
-    (Real.log (n : ℝ) / Real.log (Real.log (n : ℝ)))
-
-/-- Formula (1.8) in Stewart's paper, specialized to `(a,b) = (2,1)` and
-expressed as an eventual proposition. -/
-def StewartMersenneEstimate : Prop :=
-  ∀ᶠ n : ℕ in atTop,
-    (n : ℝ) * stewartFactor n <
-      (greatestPrimeFactor (mersenne n) : ℝ)
-
-/-- The weaker published estimate that follows from Yamada's bound for two
-`p`-adic logarithms.  Unlike `StewartMersenneEstimate`, the multiplicative
-constant is not normalized to one. -/
-def YamadaMersenneEstimate : Prop :=
-  ∃ c : ℝ, 0 < c ∧
-    ∀ᶠ n : ℕ in atTop,
-      c * (n : ℝ) * yamadaFactor n <
-        (greatestPrimeFactor (mersenne n) : ℝ)
-
-/-- The real function `x / log x` diverges to positive infinity. -/
-theorem tendsto_id_div_log_atTop :
-    Tendsto (fun x : ℝ => x / Real.log x) atTop atTop := by
-  have hzero : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
-    simpa only [id_eq] using Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
-  have hpos : ∀ᶠ x : ℝ in atTop, Real.log x / x ∈ Ioi (0 : ℝ) := by
-    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
-    exact div_pos (Real.log_pos hx) (lt_trans zero_lt_one hx)
-  have hright : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝[>] 0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hzero hpos
-  have hinv := hright.inv_tendsto_nhdsGT_zero
-  refine hinv.congr' ?_
-  filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
-  exact (inv_div (Real.log x) x).trans (by simp only)
-
-/-- The common logarithmic quotient in both Stewart's and Yamada's bounds
-diverges to positive infinity along the natural numbers. -/
-theorem log_div_log_log_tendsto_atTop :
-    Tendsto
-      (fun n : ℕ =>
-        Real.log (n : ℝ) / Real.log (Real.log (n : ℝ)))
-      atTop atTop := by
-  simpa [Function.comp_def] using
-    tendsto_id_div_log_atTop.comp
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-
-/-- The exponent in Stewart's factor tends to positive infinity along the
-natural numbers. -/
-theorem stewartExponent_tendsto_atTop :
-    Tendsto
-      (fun n : ℕ =>
-        Real.log (n : ℝ) /
-          (104 * Real.log (Real.log (n : ℝ))))
-      atTop atTop := by
-  convert Tendsto.atTop_div_const (by norm_num : (0 : ℝ) < 104)
-    log_div_log_log_tendsto_atTop using 1
-  funext n
-  ring
-
-/-- Stewart's superlinear factor itself tends to positive infinity. -/
-theorem stewartFactor_tendsto_atTop :
-    Tendsto stewartFactor atTop atTop := by
-  exact Real.tendsto_exp_atTop.comp stewartExponent_tendsto_atTop
-
-/-- Yamada's square-root factor tends to positive infinity. -/
-theorem yamadaFactor_tendsto_atTop :
-    Tendsto yamadaFactor atTop atTop := by
-  exact Real.tendsto_sqrt_atTop.comp log_div_log_log_tendsto_atTop
-
-/-- Stewart's published eventual estimate implies exactly the limit asked in
-Problem 977.  This theorem contains the complete elementary/analytic transfer
-from the number-theoretic estimate to filter convergence. -/
-theorem erdos_977_of_stewart (hStewart : StewartMersenneEstimate) :
-    Erdos977Statement := by
-  rw [Erdos977Statement]
-  refine tendsto_atTop.mpr fun A => ?_
-  filter_upwards [hStewart, stewartFactor_tendsto_atTop.eventually_ge_atTop A,
-    eventually_gt_atTop (0 : ℕ)] with n hbound hfactor hn
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  exact hfactor.trans (le_of_lt ((lt_div_iff₀ hn').2 (by
-    simpa only [mul_comm] using hbound)))
-
-/-- The complete transfer from Yamada's weaker published estimate to the
-literal limit in Problem 977. -/
-theorem erdos_977_of_yamada (hYamada : YamadaMersenneEstimate) :
-    Erdos977Statement := by
-  obtain ⟨c, hc, hbound⟩ := hYamada
-  rw [Erdos977Statement]
-  refine tendsto_atTop.mpr fun A => ?_
-  filter_upwards [hbound,
-    yamadaFactor_tendsto_atTop.eventually_ge_atTop (A / c),
-    eventually_gt_atTop (0 : ℕ)] with n hnBound hnFactor hn
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hA : A ≤ c * yamadaFactor n := by
-    simpa only [mul_comm] using (div_le_iff₀ hc).mp hnFactor
-  apply hA.trans
-  exact le_of_lt ((lt_div_iff₀ hn').2 (by
-    simpa only [mul_assoc, mul_comm, mul_left_comm] using hnBound))
-
 /-- Erdős Problem 977 has an affirmative answer: the greatest prime
 factor of `2^n - 1`, divided by `n`, tends to positive infinity. -/
 theorem erdos_977 : (Filter.Tendsto
@@ -4279,8 +3633,6 @@ theorem erdos_977 : (Filter.Tendsto
   Filter.atTop Filter.atTop) := by
   exact erdos_977_of_fermat_quotient_bound
     1_000_000_000_000_000 (by positivity) fermat_quotient_uniform_bound
-
-end
 
 end
 
