@@ -19,6 +19,8 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos466.lean`, a si
 whose only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced
 here with the upstream trust-base print line and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_466` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos466.lean` -/
 
@@ -57,10 +59,6 @@ We formalize the elementary parabola construction
 -/
 
 open _root_.Filter Metric _root_.Set
-open scoped _root_.ENNReal _root_.NNReal _root_.Topology
-
-section
-
 noncomputable section
 
 /-- The Euclidean plane. -/
@@ -68,9 +66,6 @@ abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 /-- Distance of a real number to the nearest integer. -/
 def distToInt (x : ℝ) : ℝ := |x - (round x : ℝ)|
-
-lemma distToInt_nonneg (x : ℝ) : 0 ≤ distToInt x := by
-  exact abs_nonneg _
 
 /-- The chosen nearest integer is at least as close as every integer. -/
 lemma distToInt_le (x : ℝ) (z : ℤ) : distToInt x ≤ |x - (z : ℝ)| := by
@@ -221,18 +216,6 @@ def admissibleSizes (X δ : ℝ) : Set ℕ := {n | Realizable X δ n}
 for positive `δ` are proved below. -/
 def N (X δ : ℝ) : ℕ := sSup (admissibleSizes X δ)
 
-lemma zero_realizable (X δ : ℝ) : Realizable X δ 0 := by
-  refine ⟨0, (fun i ↦ i.elim0), ?_, ?_, ?_⟩
-  · intro i
-    exact i.elim0
-  · intro i
-    exact i.elim0
-  · intro i
-    exact i.elim0
-
-lemma admissibleSizes_nonempty (X δ : ℝ) : (admissibleSizes X δ).Nonempty := by
-  exact ⟨0, zero_realizable X δ⟩
-
 /-- Compactness gives a uniform finite bound on the size of an admissible
 configuration.  We translate its center to the origin and inject the points
 into a fixed finite `δ/3`-net of the closed disk. -/
@@ -276,11 +259,6 @@ lemma realizable_le_N {X δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : Realizable X �
     n ≤ N X δ := by
   exact le_csSup (admissibleSizes_bddAbove X hδ) hn
 
-/-- Thus the supremum defining `N` is attained: it really is the maximum
-number of points in the problem statement. -/
-lemma N_realizable (X : ℝ) {δ : ℝ} (hδ : 0 < δ) : Realizable X δ (N X δ) := by
-  exact Nat.sSup_mem (admissibleSizes_nonempty X δ) (admissibleSizes_bddAbove X hδ)
-
 lemma Realizable.mono_radius {X Y δ : ℝ} {n : ℕ} (h : Realizable X δ n) (hXY : X ≤ Y) :
     Realizable Y δ n := by
   rcases h with ⟨c, P, hPinj, hPmem, hsep⟩
@@ -302,10 +280,6 @@ lemma graham_realizable (n : ℕ) :
     · exact (grahamPoint_away hijv).le
     · simpa [dist_comm] using (grahamPoint_away hjiv).le
 
-lemma graham_lower_bound (n : ℕ) :
-    n ≤ N (2 * (4 : ℝ) ^ n) (1 / 10 : ℝ) := by
-  exact realizable_le_N (by norm_num) (graham_realizable n)
-
 lemma graham_lower_bound_of_radius {X : ℝ} (n : ℕ) (hX : 2 * (4 : ℝ) ^ n ≤ X) :
     n ≤ N X (1 / 10 : ℝ) := by
   exact realizable_le_N (by norm_num) ((graham_realizable n).mono_radius hX)
@@ -318,8 +292,6 @@ theorem erdos_466 :
   refine tendsto_atTop.2 fun n ↦ ?_
   filter_upwards [eventually_ge_atTop (2 * (4 : ℝ) ^ n)] with X hX
   exact graham_lower_bound_of_radius n hX
-
-end
 
 end
 
