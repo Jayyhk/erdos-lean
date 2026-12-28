@@ -35,6 +35,8 @@ here in dependency order, with their project-internal imports removed so that `M
 the only import, each module's contents kept in a `section` carrying its own `open` lines,
 and the whole wrapped once in `namespace Erdos937` with the upstream trust-base print line
 removed. No mathematical content is changed.
+
+Declarations that `erdos_937` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos937/Erdos937Elliptic.lean` -/
@@ -55,19 +57,12 @@ progressions of pairwise coprime powerful numbers.  The mathematical reconstruct
 formalization map are in `tex/937.tex`.
 -/
 
-section
-open Nat
-
 /-- A natural number is `k`-full when every prime factor occurs to exponent at least `k`.
 This is the definition used by `FormalConjecturesUtil`. -/
 def Full (k n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p ^ k ∣ n
 
 /-- Powerful (squarefull) natural numbers are the `2`-full numbers. -/
 abbrev Powerful : ℕ → Prop := Full 2
-
-end
-
-
 
 open Nat Set
 
@@ -113,20 +108,6 @@ lemma quartic_sub_apZ_sq (a b : ℤ) :
   simp only [quartic, apZ, apDelta]
   ring
 
-lemma quartic_parity_transform (a b : ℤ) (hs : 2 ∣ a + b) (hd : 2 ∣ a - b) :
-    4 * quartic ((a + b) / 2) ((a - b) / 2) = quartic a b := by
-  obtain ⟨u, hu⟩ := hs
-  obtain ⟨v, hv⟩ := hd
-  have ha : a = u + v := by omega
-  have hb : b = u - v := by omega
-  subst a
-  subst b
-  have hsum : (u + v + (u - v)) / 2 = u := by omega
-  have hdiff : (u + v - (u - v)) / 2 = v := by omega
-  rw [hsum, hdiff]
-  simp only [quartic]
-  ring
-
 /-! ## A fixed multiplication-by-five orbit
 
 For the infinitude argument it is enough to iterate one fixed rational map.  We use the integral
@@ -136,94 +117,8 @@ short Weierstrass model obtained from the BBC curve.
 abbrev shortA : ℚ := -478842624
 abbrev shortB : ℚ := 3011551764480
 
-private def shortCurve : WeierstrassCurve ℚ := ⟨0, 0, 0, shortA, shortB⟩
-
 def ShortOnCurve (P : ℚ × ℚ) : Prop :=
   P.2 ^ 2 = P.1 ^ 3 + shortA * P.1 + shortB
-
-/-- Affine doubling on the short model.  Our orbit never meets a point with `y = 0`. -/
-def shortDouble (P : ℚ × ℚ) : ℚ × ℚ :=
-  let m := (3 * P.1 ^ 2 + shortA) / (2 * P.2)
-  let x := m ^ 2 - 2 * P.1
-  (x, m * (P.1 - x) - P.2)
-
-/-- Affine addition when the two x-coordinates are distinct. -/
-def shortAdd (P Q : ℚ × ℚ) : ℚ × ℚ :=
-  let m := (Q.2 - P.2) / (Q.1 - P.1)
-  let x := m ^ 2 - P.1 - Q.1
-  (x, m * (P.1 - x) - P.2)
-
-/-- Multiplication by five, implemented as `P + 2(2P)`. -/
-def shortMulFive (P : ℚ × ℚ) : ℚ × ℚ :=
-  shortAdd P (shortDouble (shortDouble P))
-
-lemma shortCurve_equation_iff (P : ℚ × ℚ) :
-    shortCurve.toAffine.Equation P.1 P.2 ↔ ShortOnCurve P := by
-  rw [WeierstrassCurve.Affine.equation_iff]
-  simp [shortCurve, ShortOnCurve, shortA, shortB, WeierstrassCurve.toAffine]
-
-lemma shortDouble_onCurve {P : ℚ × ℚ} (hP : ShortOnCurve P) (hy : P.2 ≠ 0) :
-    ShortOnCurve (shortDouble P) := by
-  have he : shortCurve.toAffine.Equation P.1 P.2 :=
-    (shortCurve_equation_iff P).2 hP
-  have hneg : P.2 ≠ shortCurve.toAffine.negY P.1 P.2 := by
-    simp only [shortCurve, WeierstrassCurve.toAffine, WeierstrassCurve.Affine.negY]
-    intro h
-    apply hy
-    linarith
-  have hadd := shortCurve.toAffine.equation_add he he
-    (fun h => hneg h.2)
-  rw [shortCurve.toAffine.slope_of_Y_ne rfl hneg] at hadd
-  have hm : P.2 + P.2 = 2 * P.2 := by ring
-  apply (shortCurve_equation_iff (shortDouble P)).1
-  convert hadd using 1
-  case e'_2 => rfl
-  case e'_4 =>
-    simp [shortDouble, shortCurve, shortA, shortB, WeierstrassCurve.toAffine,
-      WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.addY,
-      WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.negY]
-    rw [hm]
-    ring
-  case e'_5 =>
-    simp [shortDouble, shortCurve, shortA, shortB, WeierstrassCurve.toAffine,
-      WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.addY,
-      WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.negY]
-    rw [hm]
-    ring
-
-lemma shortAdd_onCurve {P Q : ℚ × ℚ} (hP : ShortOnCurve P) (hQ : ShortOnCurve Q)
-    (hx : P.1 ≠ Q.1) : ShortOnCurve (shortAdd P Q) := by
-  have heP : shortCurve.toAffine.Equation P.1 P.2 :=
-    (shortCurve_equation_iff P).2 hP
-  have heQ : shortCurve.toAffine.Equation Q.1 Q.2 :=
-    (shortCurve_equation_iff Q).2 hQ
-  have hadd := shortCurve.toAffine.equation_add heP heQ (fun h => hx h.1)
-  rw [shortCurve.toAffine.slope_of_X_ne hx] at hadd
-  have hm : (Q.2 - P.2) / (Q.1 - P.1) = (P.2 - Q.2) / (P.1 - Q.1) := by
-    field_simp [sub_ne_zero.mpr hx, sub_ne_zero.mpr (Ne.symm hx)]
-    ring
-  apply (shortCurve_equation_iff (shortAdd P Q)).1
-  convert hadd using 1
-  case e'_2 => rfl
-  case e'_4 =>
-    simp [shortAdd, shortCurve, shortA, shortB, WeierstrassCurve.toAffine,
-      WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.addY,
-      WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.negY]
-    rw [hm]
-  case e'_5 =>
-    simp [shortAdd, shortCurve, shortA, shortB, WeierstrassCurve.toAffine,
-      WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.addY,
-      WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.negY]
-    rw [hm]
-    ring
-
-lemma shortMulFive_onCurve {P : ℚ × ℚ} (hP : ShortOnCurve P) (hy : P.2 ≠ 0)
-    (hy2 : (shortDouble P).2 ≠ 0)
-    (hx : P.1 ≠ (shortDouble (shortDouble P)).1) :
-    ShortOnCurve (shortMulFive P) := by
-  have h2 := shortDouble_onCurve hP hy
-  have h4 := shortDouble_onCurve h2 hy2
-  exact shortAdd_onCurve hP h4 hx
 
 /-! ## The local calculation at five -/
 
@@ -265,13 +160,6 @@ private lemma integral_add {q r : ℚ} (hq : 0 ≤ padicValRat 5 q)
   change r ∈ padicIntegral 5 at hr
   change q + r ∈ padicIntegral 5
   exact (padicIntegral 5).add_mem hq hr
-
-private lemma integral_sub {q r : ℚ} (hq : 0 ≤ padicValRat 5 q)
-    (hr : 0 ≤ padicValRat 5 r) : 0 ≤ padicValRat 5 (q - r) := by
-  change q ∈ padicIntegral 5 at hq
-  change r ∈ padicIntegral 5 at hr
-  change q - r ∈ padicIntegral 5
-  exact (padicIntegral 5).sub_mem hq hr
 
 private lemma integral_mul {q r : ℚ} (hq : 0 ≤ padicValRat 5 q)
     (hr : 0 ≤ padicValRat 5 r) : 0 ≤ padicValRat 5 (q * r) := by
@@ -734,28 +622,6 @@ lemma shortStart_fst_padicVal : padicValRat 5 shortStart.1 = -2 := by
         (by norm_num) (by norm_num)).2 h3
       norm_num at this
     · exact (pow_dvd_iff_le_padicValNat (p := 5) (k := 2) (n := 511225)
-        (by norm_num) (by norm_num)).1 (by norm_num)
-  omega
-
-lemma shortStart_snd_padicVal : padicValRat 5 shortStart.2 = -3 := by
-  simp only [shortStart, Prod.snd, padicValRat_def]
-  rw [Rat.divInt_eq_div]
-  rw [Rat.num_div_eq_of_coprime (by norm_num) (by norm_num)]
-  have hdenrat : (((-2752977651830784 : ℤ) : ℚ) /
-      ((365525875 : ℤ) : ℚ)).den = 365525875 := by
-    exact_mod_cast Rat.den_div_eq_of_coprime (a := -2752977651830784) (b := 365525875)
-      (by norm_num) (by norm_num)
-  rw [hdenrat]
-  have hn : padicValInt 5 (-2752977651830784) = 0 :=
-    padicValInt.eq_zero_of_not_dvd (by norm_num)
-  have hd : padicValNat 5 365525875 = 3 := by
-    apply le_antisymm
-    · by_contra h
-      have h4 : 4 ≤ padicValNat 5 365525875 := by omega
-      have := (pow_dvd_iff_le_padicValNat (p := 5) (k := 4) (n := 365525875)
-        (by norm_num) (by norm_num)).2 h4
-      norm_num at this
-    · exact (pow_dvd_iff_le_padicValNat (p := 5) (k := 3) (n := 365525875)
         (by norm_num) (by norm_num)).1 (by norm_num)
   omega
 

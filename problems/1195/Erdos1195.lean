@@ -17,39 +17,10 @@ large $x$ if and only if $\int_1^\infty F(x)/x^2 \,\mathrm{d}x < \infty$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1195.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_1195` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos1195.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 1195.
-https://www.erdosproblems.com/forum/thread/1195
-
-Informal authors:
-- Boon Suan Ho
-- GPT-5.4 Pro
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos1195.md
--/
-/-
-This is a Lean formalization of the resolution of Erdős Problem 1195.
-https://www.erdosproblems.com/1195
-
-Informal authors:
-- Boon Suan Ho
-- GPT-5.4 Pro
-
-Formal author:
-- OpenAI Codex
-
-The accompanying detailed proof and Leanization notes are in `tex/1195.tex`.
--/
 
 /-!
 # Erdős Problem 1195
@@ -88,15 +59,6 @@ def PositiveNatRatioFree (S : Set ℝ) : Prop :=
 lemma countingFunction_nonneg (S : Set ℝ) (x : ℝ) :
     0 ≤ countingFunction S x := by
   exact ENNReal.toReal_nonneg
-
-lemma countingFunction_mono (S : Set ℝ) : Monotone (countingFunction S) := by
-  intro x y hxy
-  unfold countingFunction
-  apply ENNReal.toReal_mono
-  · exact MeasureTheory.measure_ne_top_of_subset inter_subset_right <| by
-      rw [Real.volume_Ioo]
-      exact ENNReal.ofReal_ne_top
-  · exact measure_mono (inter_subset_inter_right _ (Ioo_subset_Ioo_right hxy))
 
 lemma integerRatioFree_iff_positiveNatRatioFree {S : Set ℝ} (hS : S ⊆ Ioi 0) :
     IntegerRatioFree S ↔ PositiveNatRatioFree S := by
@@ -496,11 +458,6 @@ noncomputable def centralLogCell (q k : ℕ) (a : ℝ) : Set ℝ :=
   Ioo (dyadicExp (((k : ℝ) + 1 / 2 - a) / q))
     (dyadicExp (((k : ℝ) + 1 / 2 + a) / q))
 
-lemma measurableSet_logCell (q k : ℕ) : MeasurableSet (logCell q k) := measurableSet_Ioo
-
-lemma measurableSet_centralLogCell (q k : ℕ) (a : ℝ) :
-    MeasurableSet (centralLogCell q k a) := measurableSet_Ioo
-
 lemma exp_mul_sub_exp_mul_upper {c u v : ℝ} (hc : 0 ≤ c) (huv : u ≤ v) :
     Real.exp (c * v) - Real.exp (c * u) ≤
       Real.exp (c * v) * (c * (v - u)) := by
@@ -599,13 +556,6 @@ noncomputable def logSegment (q m L : ℕ) : Set ℝ :=
 
 noncomputable def centralCells (q m L : ℕ) (a : ℝ) : Set ℝ :=
   ⋃ r : Fin L, centralLogCell q (m + r) a
-
-lemma measurableSet_logSegment (q m L : ℕ) : MeasurableSet (logSegment q m L) :=
-  measurableSet_Ioo
-
-lemma measurableSet_centralCells (q m L : ℕ) (a : ℝ) :
-    MeasurableSet (centralCells q m L a) := by
-  exact MeasurableSet.iUnion fun r => measurableSet_centralLogCell q (m + r) a
 
 lemma logSegment_inter_globalLogComb_subset {q m L : ℕ} {a : ℝ}
     (hq : 0 < q) (ha : a < 1 / 2) :
@@ -1965,8 +1915,6 @@ theorem erdos_1195
     exact integrable_of_summable_dyadicTerm F hF0 hmono
       (summable_dyadicTerm_of_witness F hPmeas hPpos hPfree hgrowthP hF0)
   · exact exists_witness_of_integrable F hF0 hmono hFtop
-
-end
 
 end
 

@@ -14,6 +14,8 @@ base $2$.
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos801.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
 the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+
+Declarations that `erdos_801` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos801.lean` -/
 
@@ -49,8 +51,6 @@ Random Structures & Algorithms 9 (1996), 271--278.
 -/
 
 open _root_.Finset
-open scoped _root_.Finset
-
 noncomputable section
 
 section
@@ -73,11 +73,6 @@ noncomputable def edgeCountInside (G : SimpleGraph V) (S : Finset V) : ℕ :=
 def trianglesInside (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
     Finset (Finset V) :=
   (G.cliqueFinset 3).filter (· ⊆ S)
-
-@[simp] theorem mem_edgesInside_iff {G : SimpleGraph V} [DecidableRel G.Adj]
-    {S : Finset V} {e : Sym2 V} :
-    e ∈ edgesInside G S ↔ e ∈ G.edgeSet ∧ e.toFinset ⊆ S := by
-  simp [edgesInside]
 
 @[simp] theorem mem_trianglesInside_iff {G : SimpleGraph V} [DecidableRel G.Adj]
     {S T : Finset V} : T ∈ trianglesInside G S ↔ G.IsNClique 3 T ∧ T ⊆ S := by
@@ -737,24 +732,6 @@ theorem sum_independentFinsets_sum_alonScore_le
 
 /-! ## The triangle-free logarithmic independence estimate -/
 
-/-- The half logarithm is small enough that its product with the corresponding
-power of two still lies below the original positive integer.  This is the
-numerical scale used in the entropy argument below. -/
-lemma half_log_mul_two_pow_half_log_le {D : ℕ} (hD : D ≠ 0) :
-    Nat.log 2 D / 2 * 2 ^ (Nat.log 2 D / 2) ≤ D := by
-  let k := Nat.log 2 D
-  let L := k / 2
-  have hLpow : L ≤ 2 ^ L := (Nat.lt_two_pow_self).le
-  have hdouble : L + L ≤ k := by
-    dsimp [L]
-    omega
-  calc
-    Nat.log 2 D / 2 * 2 ^ (Nat.log 2 D / 2) = L * 2 ^ L := by rfl
-    _ ≤ 2 ^ L * 2 ^ L := Nat.mul_le_mul_right _ hLpow
-    _ = 2 ^ (L + L) := by rw [pow_add]
-    _ ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) hdouble
-    _ ≤ D := Nat.pow_log_le_self 2 hD
-
 omit [Fintype V] [DecidableEq V] in
 /-- The sum of the cardinalities of all subsets of a finite set. -/
 lemma sum_card_powerset (A : Finset V) :
@@ -1297,15 +1274,6 @@ theorem triangleFree_card_mul_scale_le
           (sum_independentFinsets_sum_alonScore_le G D hdeg)
       _ = F.card * (8 * D * G.indepNum) := by ring
   exact Nat.le_of_mul_le_mul_left hprod hFpos
-
-omit [DecidableEq V] in
-/-- The convenient half-logarithmic specialization. -/
-theorem triangleFree_card_mul_half_log_le
-    {G : SimpleGraph V} [DecidableRel G.Adj] (htriangle : G.CliqueFree 3)
-    {D : ℕ} (hD : D ≠ 0) (hdeg : ∀ v, G.degree v ≤ D) :
-    Fintype.card V * (Nat.log 2 D / 2) ≤ 8 * D * G.indepNum := by
-  exact triangleFree_card_mul_scale_le htriangle D (Nat.log 2 D / 2) hdeg
-    (half_log_mul_two_pow_half_log_le hD)
 
 /-! ## The finite outer argument -/
 

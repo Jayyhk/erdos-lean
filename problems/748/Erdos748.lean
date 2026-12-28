@@ -17,28 +17,16 @@ Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos748.lean`), wit
 Sol as formal authors; the 2 modules forming its import closure are flattened here in dependency
 order, with the upstream trust-base print lines and trailing `alias` removed. No mathematical
 content is changed.
+
+Declarations that `erdos_748` does not depend on have been removed.
 -/
 /-! ### Upstream module `ErdosProblems/Erdos748/GraphContainer.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-A self-contained deterministic graph-container lemma and the elementary
-binomial-tail estimate used in the proof of Erdős Problem 748.
-
-This module deliberately imports only Mathlib.  Keeping these two generic
-ingredients here makes the proof of Problem 748 independent of unrelated
-Erdős-problem developments.
--/
 
 namespace GraphContainer
 
 attribute [local instance] Classical.propDecidable
 
 open _root_.Finset
-open _root_.Nat
-open _root_.Real
-
 def degree_in {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
   (v : V) :
     ℕ :=
@@ -609,8 +597,6 @@ lemma binom_tail_bound (M : ℕ) (t : ℕ) (hM : M ≥ 1) (ht1 : 1 ≤ t) (ht2 :
 
 end GraphContainer
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos748.lean` -/
 
 section
@@ -651,10 +637,6 @@ graph-container lemma in `ErdosProblems.Erdos748.GraphContainer`.
 
 open _root_.Filter
 open scoped BigOperators Pointwise _root_.Topology
-open _root_.Function
-
-section
-
 noncomputable section
 
 /-- A finite set of natural numbers is sum-free when it contains no `b`, `c`, and
@@ -716,35 +698,6 @@ section CyclicLinkGraph
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
-lemma neighborFinset_addCayley_of_neg_eq_self
-    (T : Finset G) (hzero : 0 ∉ T) (hneg : -T = T) (x : G) :
-    (SimpleGraph.addCayley (T : Set G)).neighborFinset x = T.image (x + ·) := by
-  ext y
-  rw [SimpleGraph.mem_neighborFinset, Finset.mem_image]
-  rw [SimpleGraph.addCayley_adj]
-  constructor
-  · rintro ⟨hxy, h | h⟩
-    · exact ⟨-x + y, h, by abel⟩
-    · refine ⟨-(-y + x), ?_, by abel⟩
-      rw [← hneg]
-      simpa using h
-  · rintro ⟨g, hg, rfl⟩
-    refine ⟨?_, Or.inl ?_⟩
-    · intro hx
-      have hg0 : g = 0 := by
-        have h := congrArg (-x + ·) hx
-        simpa using h.symm
-      exact hzero (hg0 ▸ hg)
-    · simpa
-
-lemma addCayley_isRegularOfDegree_of_neg_eq_self
-    (T : Finset G) (hzero : 0 ∉ T) (hneg : -T = T) :
-    (SimpleGraph.addCayley (T : Set G)).IsRegularOfDegree T.card := by
-  intro x
-  rw [← SimpleGraph.card_neighborFinset_eq_degree,
-    neighborFinset_addCayley_of_neg_eq_self T hzero hneg x,
-    Finset.card_image_of_injective _ (fun _ _ h ↦ add_left_cancel h)]
-
 lemma neighborFinset_addCayley
     (P : Finset G) (hzero : 0 ∉ P) (x : G) :
     (SimpleGraph.addCayley (P : Set G)).neighborFinset x = (P ∪ -P).image (x + ·) := by
@@ -774,16 +727,6 @@ lemma neighborFinset_addCayley
 /-- Natural-number steps, reduced modulo `n`. -/
 def zmodSteps (n : ℕ) (S : Finset ℕ) : Finset (ZMod n) :=
   S.image fun s : ℕ ↦ (s : ZMod n)
-
-/-- The symmetric closure of a set of positive cyclic steps. -/
-def symmetricZmodSteps (n : ℕ) (S : Finset ℕ) : Finset (ZMod n) :=
-  zmodSteps n S ∪ -(zmodSteps n S)
-
-lemma addCayley_zmodSteps_eq_symmetric {n : ℕ} {S : Finset ℕ} :
-    SimpleGraph.addCayley (zmodSteps n S : Set (ZMod n)) =
-      SimpleGraph.addCayley (symmetricZmodSteps n S : Set (ZMod n)) := by
-  ext x y
-  simp [SimpleGraph.addCayley_adj, symmetricZmodSteps]
 
 lemma zmodSteps_card {n : ℕ} {S : Finset ℕ}
     (hhalf : ∀ s ∈ S, 2 * s < n) :
@@ -829,33 +772,6 @@ lemma disjoint_zmodSteps_neg {n : ℕ} {S : Finset ℕ}
     rwa [ZMod.val_natCast_of_lt hab_lt, ZMod.val_zero] at hv
   have := hpos a ha
   omega
-
-lemma symmetricZmodSteps_card {n : ℕ} {S : Finset ℕ}
-    (hpos : ∀ s ∈ S, 0 < s) (hhalf : ∀ s ∈ S, 2 * s < n) :
-    (symmetricZmodSteps n S).card = 2 * S.card := by
-  rw [symmetricZmodSteps, Finset.card_union_of_disjoint
-    (disjoint_zmodSteps_neg hpos hhalf), Finset.card_neg,
-    zmodSteps_card hhalf]
-  omega
-
-lemma symmetricZmodSteps_neg {n : ℕ} {S : Finset ℕ} :
-    -(symmetricZmodSteps n S) = symmetricZmodSteps n S := by
-  ext x
-  simp [symmetricZmodSteps, or_comm]
-
-lemma zero_notMem_symmetricZmodSteps {n : ℕ} {S : Finset ℕ}
-    (hpos : ∀ s ∈ S, 0 < s) (hhalf : ∀ s ∈ S, 2 * s < n) :
-    0 ∉ symmetricZmodSteps n S := by
-  simp [symmetricZmodSteps, zero_notMem_zmodSteps hpos hhalf]
-
-theorem zmodCayley_regular {n : ℕ} [NeZero n] {S : Finset ℕ}
-    (hpos : ∀ s ∈ S, 0 < s) (hhalf : ∀ s ∈ S, 2 * s < n) :
-    (SimpleGraph.addCayley (symmetricZmodSteps n S : Set (ZMod n))).IsRegularOfDegree
-      (2 * S.card) := by
-  rw [← symmetricZmodSteps_card hpos hhalf]
-  apply addCayley_isRegularOfDegree_of_neg_eq_self
-  · exact zero_notMem_symmetricZmodSteps hpos hhalf
-  · exact symmetricZmodSteps_neg
 
 theorem zmodCayley_regular' {n : ℕ} [NeZero n] {S : Finset ℕ}
     (hpos : ∀ s ∈ S, 0 < s) (hhalf : ∀ s ∈ S, 2 * s < n) :
@@ -1226,8 +1142,6 @@ theorem independentSetCount_le_regular [LinearOrder V] {d Δ : ℕ}
 
 end RegularGraphContainers
 
-section InitialSegments
-
 /-- The `K` least elements of a finite linearly ordered set. -/
 def leastPart {α : Type*} [LinearOrder α] (K : ℕ) (A : Finset α) : Finset α :=
   ((A.sort (· ≤ ·)).take K).toFinset
@@ -1269,10 +1183,6 @@ theorem leastPart_initial {α : Type*} [LinearOrder α] {K : ℕ} {A : Finset α
   exact ⟨leastPart K A, leastPart_subset K A, leastPart_card hK,
     fun _ hs _ hb ↦ leastPart_lt_tail hs hb⟩
 
-end InitialSegments
-
-section CyclicEncoding
-
 /-- The representative in `{1, ..., n}` of a residue modulo a positive `n`, with
 the zero residue represented by `n`. -/
 def zmodToNat (n : ℕ) (x : ZMod n) : ℕ :=
@@ -1303,10 +1213,6 @@ lemma image_zmodToNat_image_natCast {n : ℕ} [NeZero n] {B : Finset ℕ}
     have hxI := Finset.mem_Icc.mp (hB hx)
     exact zmodToNat_natCast hxI.1 hxI.2
 
-end CyclicEncoding
-
-section SumFreeCover
-
 /-- Subsets of `[n]` having cardinality strictly less than `K`. -/
 def smallSubsets (n K : ℕ) : Finset (Finset ℕ) :=
   (Finset.range K).biUnion fun j ↦ Finset.powersetCard j (Finset.Icc 1 n)
@@ -1314,10 +1220,6 @@ def smallSubsets (n K : ℕ) : Finset (Finset ℕ) :=
 /-- Tails contained in the strict upper half, with a fixed initial segment adjoined. -/
 def highTailFamily (n : ℕ) (S : Finset ℕ) : Finset (Finset ℕ) :=
   (upperHalf n).powerset.image fun B ↦ S ∪ B
-
-/-- The cyclic link graph associated with a set of positive steps. -/
-def linkGraph (n : ℕ) (S : Finset ℕ) : SimpleGraph (ZMod n) :=
-  SimpleGraph.addCayley (zmodSteps n S : Set (ZMod n))
 
 /-- Independent cyclic tails, decoded back to `{1, ..., n}`.  If the step set is
 not contained strictly below `n / 2`, this family is empty. -/
@@ -1616,10 +1518,6 @@ theorem sumFreeCount_le_crude {m n : ℕ} (hm : 1 ≤ m) (hn : 2 * (m + 1) ≤ n
           gcongr
         _ = (K + 3) * n ^ K * B ^ q * 2 ^ M := by ring
 
-end SumFreeCover
-
-section AsymptoticLemmas
-
 lemma tendsto_nat_mul_div_const_div_nat (a d : ℕ) (ha : 0 < a) (hd : 0 < d) :
     Tendsto (fun n : ℕ ↦ (((a * n) / d : ℕ) : ℝ) / (n : ℝ)) atTop
       (𝓝 ((a : ℝ) / (d : ℝ))) := by
@@ -1842,10 +1740,6 @@ theorem erdos_748 :
     filter_upwards [eventually_logb_sumFreeCount_div_le_fixedUpperRate m hm, hrate]
       with n hnle hnlt
     exact hnle.trans_lt hnlt
-
-end AsymptoticLemmas
-
-end
 
 end
 
