@@ -2192,6 +2192,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/522/proof-claims#proof-claim-353"
       - "https://github.com/chreia/erdos-522/tree/03b373231dea614a8476aa0ab6623c15166cebf5/lean"
+- number: "525"
+  proof:
+    path: "problems/525/"
+    theorem: "Erdos525.erdos_525"
+    state: "complete"
+    last_update: "2026-12-28"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos525.lean"
 - number: "532"
   proof:
     path: "problems/532/"
