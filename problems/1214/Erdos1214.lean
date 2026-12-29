@@ -13,7 +13,9 @@ every $n \geq 1$, $x^n - 1$ and $y^n - 1$ have the same prime divisors, then $x 
 
 Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1214.lean`, a single module whose
 only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
-the upstream trust-base print line and trailing `alias` removed. No mathematical content is changed.
+the upstream trust-base print line and trailing `alias` removed. Proofs in one upstream module that
+does not compile at plby's pinned Lean and Mathlib versions were repaired, changing tactic steps
+only. No mathematical content is changed.
 
 Declarations that `erdos_1214` does not depend on have been removed.
 -/
