@@ -2802,6 +2802,16 @@
     mathlib_revision: "f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
     sources:
       - "https://www.erdosproblems.com/forum/thread/729#post-2899"
+- number: "735"
+  proof:
+    path: "problems/735/"
+    theorem: "Erdos735.erdos_735"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos735/Final.lean"
 - number: "737"
   proof:
     path: "problems/737/"
@@ -3340,6 +3350,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos894.lean"
+- number: "895"
+  proof:
+    path: "problems/895/"
+    theorem: "Erdos895.erdos_895"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos895.lean"
 - number: "897"
   proof:
     path: "problems/897/"
