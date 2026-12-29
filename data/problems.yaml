@@ -2467,6 +2467,16 @@
       - "https://github.com/CollinYuanjieRen/awards/blob/566c5b9b083ebcdbe5e256ceb59f79472a36a41e/submissions/jsp-000511-cyr/README.md"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos630.lean"
       - "https://github.com/alonamaloh/schoenflies-lean/tree/main"
+- number: "636"
+  proof:
+    path: "problems/636/"
+    theorem: "Erdos636.erdos_636"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos636.lean"
 - number: "639"
   proof:
     path: "problems/639/"
