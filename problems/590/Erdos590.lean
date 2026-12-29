@@ -21,6 +21,8 @@ The formalisation is by plby (github.com/plby/lean-proofs),
 header removed, its project-internal imports removed so that `Mathlib` is the only import, and
 the whole wrapped once in `namespace Erdos590`, with the upstream trust-base print line
 removed. No mathematical content is changed.
+
+Declarations that `erdos_590` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos590.lean` -/
@@ -75,15 +77,9 @@ namespace Larson
 /-- A finite strictly increasing sequence of natural numbers. -/
 def IncList := {l : List ℕ // l.Pairwise (· < ·)}
 
-instance : Inhabited IncList := ⟨⟨[], by simp⟩⟩
-
 @[ext]
 theorem IncList.ext {a b : IncList} (h : a.1 = b.1) : a = b :=
   Subtype.ext h
-
-@[simp]
-theorem IncList.coe_mk (l : List ℕ) (h) : (⟨l, h⟩ : IncList).1 = l :=
-  rfl
 
 /-- Length--lexicographic order on finite increasing sequences. -/
 def LL (a b : IncList) : Prop :=
@@ -99,16 +95,6 @@ theorem LL.irrefl (a : IncList) : ¬ LL a a := by
   rcases LL_iff.mp ha with h | ⟨-, h⟩
   · exact Nat.lt_irrefl _ h
   · exact (List.lex_irrefl (r := (· < ·)) (by exact Nat.lt_irrefl)) _ h
-
-theorem LL.asymm {a b : IncList} (hab : LL a b) : ¬ LL b a := by
-  intro hba
-  rcases LL_iff.mp hab with hab | ⟨hlen, hab⟩
-  · rcases LL_iff.mp hba with hba | ⟨hba, -⟩
-    · exact (Nat.not_lt_of_ge hab.le hba)
-    · exact (Nat.ne_of_lt hab) hba.symm
-  · rcases LL_iff.mp hba with hba | ⟨-, hba⟩
-    · exact (Nat.ne_of_lt hba) hlen.symm
-    · exact (List.lex_asymm (fun h₁ h₂ => Nat.lt_asymm h₁ h₂) hab hba)
 
 theorem LL.trans {a b c : IncList} (hab : LL a b) (hbc : LL b c) : LL a c := by
   apply LL_iff.mpr
@@ -551,14 +537,6 @@ noncomputable def rawLevelTailComponent (p B : ℕ) :
     PureComponent (p + 1) where
   exponent := p + 1
   embedding := rawLevelTailEmbedding p B
-
-theorem rawLevelTailEmbedding_head {p B : ℕ} (x : RawLevel (p + 1)) :
-    rawLevelHead (rawLevelTailEmbedding p B x) = B + rawLevelHead x := by
-  rfl
-
-theorem rawLevelFixedHeadEmbedding_head {p a : ℕ} (x : RawLevel p) :
-    rawLevelHead (rawLevelFixedHeadEmbedding p a x) = a := by
-  rfl
 
 noncomputable def rawLevelHeadBound {p : ℕ}
     (F : Finset (RawLevel (p + 1))) : ℕ :=
@@ -1496,12 +1474,6 @@ theorem emOccurrence_injective (p : ℕ) :
 def EMFiberLex (p : ℕ) : RawLevel p × ℕ → RawLevel p × ℕ → Prop :=
   Prod.Lex (@RawLevelLex p) ((· < ·) : ℕ → ℕ → Prop)
 
-instance emFiberLexStrictTotal (p : ℕ) :
-    IsStrictTotalOrder (RawLevel p × ℕ) (EMFiberLex p) := by
-  change IsStrictTotalOrder (RawLevel p × ℕ)
-    (Prod.Lex (@RawLevelLex p) ((· < ·) : ℕ → ℕ → Prop))
-  infer_instance
-
 instance emFiberLexIsWellOrder (p : ℕ) :
     IsWellOrder (RawLevel p × ℕ) (EMFiberLex p) := by
   change IsWellOrder (RawLevel p × ℕ)
@@ -1791,9 +1763,6 @@ def encodeIncEquiv : List ℕ ≃ IncList where
   left_inv := fromInc_intoInc 0
   right_inv := encodeInc_decode
 
-@[simp] theorem encodeIncEquiv_apply (s : List ℕ) :
-    encodeIncEquiv s = encodeInc s := rfl
-
 def encodeIncRelIso :
     List.Shortlex ((· < ·) : ℕ → ℕ → Prop) ≃r LL where
   toEquiv := encodeIncEquiv
@@ -1930,9 +1899,6 @@ def interact : List (List α) → List (List α) → List α
   | [], ys => ys.flatten
   | xs, [] => xs.flatten
   | x :: xs, y :: ys => x ++ y ++ interact xs ys
-
-@[simp]
-theorem interact_nil_left (ys : List (List α)) : interact [] ys = ys.flatten := rfl
 
 @[simp]
 theorem interact_nil_right (xs : List (List α)) : interact xs [] = xs.flatten := by
@@ -2196,16 +2162,6 @@ theorem FormBody.left_shorter {ka kb : ℕ} {xs ys zs : List ℕ}
   cases h
   assumption
 
-/-- The entries added to a scheme besides the two original sequences are
-exactly the two lists of block endpoints. -/
-theorem FormBody.scheme_length {ka kb : ℕ} {xs ys zs : List ℕ}
-    (h : FormBody ka kb xs ys zs) :
-    zs.length = ka + kb + xs.length + ys.length := by
-  rcases h with ⟨a, as, b, bs, hlt, rfl, rfl, hane, hbne, hka, hkb, rfl, hinc⟩
-  simp only [List.length_append, length_accLengths, length_interact,
-    List.length_flatten, List.map_cons, List.sum_cons] at hka hkb ⊢
-  omega
-
 /-- Two schemes belonging to form bodies with the same block counts cannot
 be proper initial segments of one another. -/
 theorem FormBody.eq_of_isPrefix {ka kb : ℕ}
@@ -2269,10 +2225,6 @@ theorem HasForm.symm {l : ℕ} {x y : IncList} (h : HasForm l x y) : HasForm l y
   · exact Or.inl ⟨rfl, hxy.symm, hlen.symm⟩
   · exact Or.inr <| Or.inl ⟨k, zs, hk, hl, h.symm⟩
   · exact Or.inr <| Or.inr ⟨k, zs, hk, hl, h.symm⟩
-
-theorem hasForm_zero {x y : IncList} (hxy : x ≠ y)
-    (hlen : x.1.length = y.1.length) : HasForm 0 x y :=
-  Or.inl ⟨rfl, hxy, hlen⟩
 
 theorem HasForm.ne {l : ℕ} {x y : IncList} (h : HasForm l x y) : x ≠ y := by
   rcases h with ⟨-, hxy, -⟩ | ⟨k, zs, hk, hl, hbody⟩ | ⟨k, zs, hk, hl, hbody⟩
@@ -2374,10 +2326,6 @@ theorem hasForm_min_max {l : ℕ} {x y : IncList} (hform : HasForm l x y) :
 noncomputable def pairScheme (l : ℕ) (x y : IncList) : List ℕ :=
   interScheme l (min x y) (max x y)
 
-theorem pairScheme_comm (l : ℕ) (x y : IncList) :
-    pairScheme l x y = pairScheme l y x := by
-  simp [pairScheme, min_comm, max_comm]
-
 theorem pairScheme_isFormScheme {l : ℕ} {x y : IncList} (hl : 0 < l)
     (hform : HasForm l x y) : IsFormScheme l (pairScheme l x y) :=
   interScheme_isFormScheme hl (hasForm_min_max hform)
@@ -2438,13 +2386,6 @@ namespace NashWilliams
 `t` lies above every member of `s`. -/
 def InitSeg (s t : Finset ℕ) : Prop :=
   s ⊆ t ∧ ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ t → y ∉ s → x < y
-
-theorem InitSeg.refl (s : Finset ℕ) : InitSeg s s := by
-  refine ⟨Finset.Subset.rfl, ?_⟩
-  intro x hxs y hys hyns
-  exact (hyns hys).elim
-
-theorem InitSeg.subset {s t : Finset ℕ} (h : InitSeg s t) : s ⊆ t := h.1
 
 theorem InitSeg.trans {r s t : Finset ℕ} (hrs : InitSeg r s) (hst : InitSeg s t) :
     InitSeg r t := by
@@ -2658,12 +2599,6 @@ theorem fusion_tail_succ_subset (𝓕 : Set (Finset ℕ)) {M : Set ℕ}
     (fusionSeq 𝓕 hM (n + 1)).tail ⊆ (fusionSeq 𝓕 hM n).tail := by
   rw [fusionSeq_succ]
   exact (fusionSeq 𝓕 hM n).extend.tail_subset
-
-theorem fusion_pick_below_next_tail (𝓕 : Set (Finset ℕ)) {M : Set ℕ}
-    (hM : M.Infinite) (n : ℕ) :
-    ∀ ⦃y⦄, y ∈ (fusionSeq 𝓕 hM (n + 1)).tail → fusionPick 𝓕 hM n < y := by
-  rw [fusionSeq_succ]
-  exact (fusionSeq 𝓕 hM n).extend.pick_below_tail
 
 theorem fusion_marks_mono (𝓕 : Set (Finset ℕ)) {M : Set ℕ} (hM : M.Infinite)
     {i j : ℕ} (hij : i ≤ j) :
@@ -3197,14 +3132,6 @@ structure PairSchemeWitness (l : ℕ) (s : Finset ℕ) where
   form : HasForm l left right
   scheme : (pairScheme l left right).toFinset = s
 
-theorem pairSchemeFamily_iff_nonempty {l : ℕ} {s : Finset ℕ} :
-    s ∈ PairSchemeFamily l ↔ Nonempty (PairSchemeWitness l s) := by
-  constructor
-  · rintro ⟨x, y, hform, hscheme⟩
-    exact ⟨⟨x, y, hform, hscheme⟩⟩
-  · rintro ⟨w⟩
-    exact ⟨w.left, w.right, w.form, w.scheme⟩
-
 noncomputable def schemeColor (color : IncList → IncList → Bool) (l : ℕ)
     (s : Finset ℕ) : Bool := by
   classical
@@ -3316,123 +3243,6 @@ noncomputable def canonMarker (color : IncList → IncList → Bool)
     (n : ℕ) : ℕ :=
   ((canonSeq color hcomm hM n).extend color hcomm n).marker
 
-noncomputable def canonFormColor (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (l : ℕ) : Bool :=
-  if _hl : 0 < l then
-    ((canonSeq color hcomm hM (l - 1)).extend color hcomm (l - 1)).formColor
-  else false
-
-theorem canonSeq_succ (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) :
-    canonSeq color hcomm hM (n + 1) =
-      ((canonSeq color hcomm hM n).extend color hcomm n).next := rfl
-
-theorem canonMarker_mem_tail (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) : canonMarker color hcomm hM n ∈ (canonSeq color hcomm hM n).tail :=
-  ((canonSeq color hcomm hM n).extend color hcomm n).marker_mem
-
-theorem canon_tail_succ_subset (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) :
-    (canonSeq color hcomm hM (n + 1)).tail ⊆ (canonSeq color hcomm hM n).tail := by
-  rw [canonSeq_succ]
-  exact ((canonSeq color hcomm hM n).extend color hcomm n).next_subset
-
-theorem canonMarker_below_next_tail (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) : ∀ ⦃y⦄, y ∈ (canonSeq color hcomm hM (n + 1)).tail →
-      canonMarker color hcomm hM n < y := by
-  rw [canonSeq_succ]
-  exact ((canonSeq color hcomm hM n).extend color hcomm n).marker_below
-
-theorem canon_tail_antitone (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    {i j : ℕ} (hij : i ≤ j) :
-    (canonSeq color hcomm hM j).tail ⊆ (canonSeq color hcomm hM i).tail := by
-  induction j with
-  | zero =>
-      have hi : i = 0 := by omega
-      subst i
-      exact Set.Subset.rfl
-  | succ j ih =>
-      by_cases hi : i = j + 1
-      · subst i
-        exact Set.Subset.rfl
-      · have hij' : i ≤ j := by omega
-        exact (canon_tail_succ_subset color hcomm hM j).trans (ih hij')
-
-theorem canonMarker_mem_earlier_tail (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    {i j : ℕ} (hij : i ≤ j) :
-    canonMarker color hcomm hM j ∈ (canonSeq color hcomm hM i).tail :=
-  canon_tail_antitone color hcomm hM hij (canonMarker_mem_tail color hcomm hM j)
-
-theorem canonMarker_strictMono (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    StrictMono (canonMarker color hcomm hM) := by
-  intro i j hij
-  apply canonMarker_below_next_tail color hcomm hM i
-  exact canonMarker_mem_earlier_tail color hcomm hM (show i + 1 ≤ j by omega)
-
-def canonSet (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) : Set ℕ :=
-  Set.range (canonMarker color hcomm hM)
-
-theorem canonSet_infinite (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    (canonSet color hcomm hM).Infinite :=
-  Set.infinite_range_of_injective (canonMarker_strictMono color hcomm hM).injective
-
-theorem canonSet_subset (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    canonSet color hcomm hM ⊆ M := by
-  rintro x ⟨n, rfl⟩
-  exact (canonSeq color hcomm hM n).tail_subset
-    (canonMarker_mem_tail color hcomm hM n)
-
-theorem canonized_of_marker_bound (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    {l : ℕ} (hl : 0 < l) {x y : IncList} (hform : HasForm l x y)
-    (hsupport : (↑(pairScheme l x y).toFinset : Set ℕ) ⊆ canonSet color hcomm hM)
-    (hbound : ∀ z ∈ (pairScheme l x y).toFinset,
-      canonMarker color hcomm hM (l - 1) < z) :
-    color x y = canonFormColor color hcomm hM l := by
-  let n := l - 1
-  have hn : n + 1 = l := by dsimp [n]; omega
-  have htail : (↑(pairScheme l x y).toFinset : Set ℕ) ⊆
-      (canonSeq color hcomm hM (n + 1)).tail := by
-    intro z hz
-    rcases hsupport hz with ⟨j, hj⟩
-    have hlt : canonMarker color hcomm hM n < canonMarker color hcomm hM j := by
-      simpa [n, hj] using hbound z hz
-    have hnj : n < j := (canonMarker_strictMono color hcomm hM).lt_iff_lt.mp hlt
-    rw [← hj]
-    exact canonMarker_mem_earlier_tail color hcomm hM (show n + 1 ≤ j by omega)
-  have htailN : (↑(pairScheme (n + 1) x y).toFinset : Set ℕ) ⊆
-      (canonSeq color hcomm hM (n + 1)).tail := by
-    simpa only [hn] using htail
-  have hhom := ((canonSeq color hcomm hM n).extend color hcomm n).homogeneous
-    x y (hn ▸ hform) (by
-      rw [← canonSeq_succ color hcomm hM n]
-      exact htailN)
-  simpa [canonFormColor, hl, n] using hhom
-
-theorem simultaneous_canonization (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    ∃ N, N ⊆ M ∧ N.Infinite ∧ ∃ formColor : ℕ → Bool,
-      ∀ l, 0 < l → ∀ x y, HasForm l x y →
-        (↑(pairScheme l x y).toFinset : Set ℕ) ⊆ N →
-        (∀ z ∈ (pairScheme l x y).toFinset,
-          canonMarker color hcomm hM (l - 1) < z) →
-        color x y = formColor l := by
-  exact ⟨canonSet color hcomm hM, canonSet_subset color hcomm hM,
-    canonSet_infinite color hcomm hM, canonFormColor color hcomm hM,
-    fun l hl x y hform hs hb => canonized_of_marker_bound color hcomm hM hl hform hs hb⟩
-
-
 /-! ## Realizing one positive form by a triangle
 
 The next elementary list primitives are used to give a direct, three-vertex
@@ -3509,9 +3319,6 @@ def blockStart (base : ℕ) (size : ℕ → ℕ) : ℕ → ℕ
   | 0 => base
   | n + 1 => blockStart base size n + size n
 
-@[simp] theorem blockStart_zero (base : ℕ) (size : ℕ → ℕ) :
-    blockStart base size 0 = base := rfl
-
 @[simp] theorem blockStart_succ (base : ℕ) (size : ℕ → ℕ) (n : ℕ) :
     blockStart base size (n + 1) = blockStart base size n + size n := rfl
 
@@ -3585,10 +3392,6 @@ noncomputable def endpointList (N : Set ℕ) (ka i : ℕ) : List ℕ :=
 noncomputable def firstBlock (N : Set ℕ) (ka i : ℕ) : List ℕ :=
   enumSlice (enumOf N) (endpointStart (enumOf N) ka i + ka) (endpoint N ka i 0)
 
-@[simp] theorem length_endpointList (N : Set ℕ) (ka i : ℕ) :
-    (endpointList N ka i).length = ka := by
-  simp [endpointList]
-
 @[simp] theorem length_firstBlock (N : Set ℕ) (ka i : ℕ) :
     (firstBlock N ka i).length = endpoint N ka i 0 := by
   simp [firstBlock]
@@ -3643,11 +3446,6 @@ noncomputable def realizationBlocks (N : Set ℕ) (ka k i : ℕ) : List (List �
 
 noncomputable def realizationList (N : Set ℕ) (ka k i : ℕ) : List ℕ :=
   (realizationBlocks N ka k i).flatten
-
-@[simp] theorem length_realizationBlocks {N : Set ℕ} {ka k i : ℕ} (hka : 0 < ka) :
-    (realizationBlocks N ka k i).length = ka := by
-  simp [realizationBlocks]
-  omega
 
 @[simp] theorem restSize_restPos {N : Set ℕ} {ka k j i : ℕ}
     (hk : 0 < k) (hj : 0 < j) (hi : i < 3) :
@@ -3763,10 +3561,6 @@ noncomputable def realizationBlocksPrefix
   firstBlock N ka i ::
     (List.range n).map (fun r ↦ restBlock N ka k (r + 1) i)
 
-@[simp] theorem realizationBlocksPrefix_zero (N : Set ℕ) (ka k i : ℕ) :
-    realizationBlocksPrefix N ka k i 0 = [firstBlock N ka i] := by
-  simp [realizationBlocksPrefix]
-
 theorem realizationBlocksPrefix_succ (N : Set ℕ) (ka k i n : ℕ) :
     realizationBlocksPrefix N ka k i (n + 1) =
       realizationBlocksPrefix N ka k i n ++ [restBlock N ka k (n + 1) i] := by
@@ -3863,18 +3657,6 @@ theorem realizationBlocks_ne_nil {N : Set ℕ} (hN : N.Infinite)
     apply hposN
     exact enumOf_mem hN _
   · exact restBlock_ne_nil hN hk (by omega) hi
-
-theorem realizationList_subset {N : Set ℕ} (hN : N.Infinite)
-    (ka k i : ℕ) : ↑(realizationList N ka k i).toFinset ⊆ N := by
-  intro x hx
-  have hx' : x ∈ realizationList N ka k i := by
-    simpa only [Finset.mem_coe, List.mem_toFinset] using hx
-  rcases List.mem_flatten.mp hx' with ⟨b, hb, hxb⟩
-  simp only [realizationBlocks, List.mem_cons, List.mem_map, List.mem_range] at hb
-  rcases hb with rfl | ⟨r, hr, rfl⟩
-  · exact firstBlock_subset hN ka i (by simpa only [Finset.mem_coe, List.mem_toFinset])
-  · exact restBlock_subset hN ka k (r + 1) i
-      (by simpa only [Finset.mem_coe, List.mem_toFinset])
 
 noncomputable def restSeq (N : Set ℕ) (ka k j n i : ℕ) : List (List ℕ) :=
   (List.range n).map (fun r ↦ restBlock N ka k (j + r) i)
@@ -4261,14 +4043,6 @@ structure ExactFinWitness (l : ℕ) (s : Finset ℕ) where
   witness : ExactSchemeWitness l scheme
   toFinset_eq : scheme.toFinset = s
 
-theorem exactSchemeFamily_iff_nonempty {l : ℕ} {s : Finset ℕ} :
-    s ∈ ExactSchemeFamily l ↔ Nonempty (ExactFinWitness l s) := by
-  constructor
-  · rintro ⟨zs, ⟨w⟩, hs⟩
-    exact ⟨⟨zs, w, hs⟩⟩
-  · rintro ⟨w⟩
-    exact ⟨w.scheme, ⟨w.witness⟩, w.toFinset_eq⟩
-
 noncomputable def exactSchemeColor (color : IncList → IncList → Bool)
     (l : ℕ) (s : Finset ℕ) : Bool := by
   classical
@@ -4315,224 +4089,6 @@ theorem canonize_one_exact_form (color : IncList → IncList → Bool)
   intro zs w hsupport
   rw [← exactSchemeColor_eq color hcomm w]
   exact hb zs.toFinset ⟨zs, ⟨w⟩, rfl⟩ hsupport
-
-structure OddCanonExtension (color : IncList → IncList → Bool) (n : ℕ)
-    {M : Set ℕ} (st : CanonState M) where
-  marker : ℕ
-  next : CanonState M
-  formColor : Bool
-  marker_mem : marker ∈ st.tail
-  next_subset : next.tail ⊆ st.tail
-  marker_below : ∀ ⦃y⦄, y ∈ next.tail → marker < y
-  homogeneous : ∀ (zs : List ℕ)
-    (w : ExactSchemeWitness (2 * (n + 1) - 1) zs),
-    (↑zs.toFinset : Set ℕ) ⊆ next.tail → color w.left w.right = formColor
-
-theorem oddCanonExtension_nonempty (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) (n : ℕ) {M : Set ℕ}
-    (st : CanonState M) : Nonempty (OddCanonExtension color n st) := by
-  let a := sInf st.tail
-  have ha : a ∈ st.tail := Nat.sInf_mem st.tail_infinite.nonempty
-  let B : Set ℕ := st.tail \ Set.Iic a
-  have hBinf : B.Infinite := st.tail_infinite.sdiff (Set.finite_Iic a)
-  rcases canonize_one_exact_form color hcomm (2 * (n + 1) - 1) hBinf with
-    ⟨N, hNB, hNinf, b, hb⟩
-  have hNtail : N ⊆ st.tail := hNB.trans Set.sdiff_subset
-  have haN : ∀ ⦃y⦄, y ∈ N → a < y := by
-    intro y hy
-    exact Nat.lt_of_not_ge (hNB hy).2
-  let st' : CanonState M := {
-    tail := N
-    tail_infinite := hNinf
-    tail_subset := hNtail.trans st.tail_subset }
-  exact ⟨{
-    marker := a
-    next := st'
-    formColor := b
-    marker_mem := ha
-    next_subset := hNtail
-    marker_below := haN
-    homogeneous := hb }⟩
-
-noncomputable def CanonState.oddExtend (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) (n : ℕ) {M : Set ℕ}
-    (st : CanonState M) : OddCanonExtension color n st :=
-  Classical.choice (oddCanonExtension_nonempty color hcomm n st)
-
-noncomputable def oddCanonSeq (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    ℕ → CanonState M
-  | 0 => canonInitial hM
-  | n + 1 => ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).next
-
-noncomputable def oddCanonMarker (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) : ℕ :=
-  ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).marker
-
-noncomputable def oddCanonFormColor (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (k : ℕ) : Bool :=
-  if _hk : 0 < k then
-    ((oddCanonSeq color hcomm hM (k - 1)).oddExtend color hcomm (k - 1)).formColor
-  else false
-
-theorem oddCanonSeq_succ (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) :
-    oddCanonSeq color hcomm hM (n + 1) =
-      ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).next := rfl
-
-theorem oddCanonMarker_mem_tail (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) : oddCanonMarker color hcomm hM n ∈ (oddCanonSeq color hcomm hM n).tail :=
-  ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).marker_mem
-
-theorem oddCanon_tail_succ_subset (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) :
-    (oddCanonSeq color hcomm hM (n + 1)).tail ⊆
-      (oddCanonSeq color hcomm hM n).tail := by
-  rw [oddCanonSeq_succ]
-  exact ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).next_subset
-
-theorem oddCanonMarker_below_next_tail (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (n : ℕ) : ∀ ⦃y⦄, y ∈ (oddCanonSeq color hcomm hM (n + 1)).tail →
-      oddCanonMarker color hcomm hM n < y := by
-  rw [oddCanonSeq_succ]
-  exact ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).marker_below
-
-theorem oddCanon_tail_antitone (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    {i j : ℕ} (hij : i ≤ j) :
-    (oddCanonSeq color hcomm hM j).tail ⊆ (oddCanonSeq color hcomm hM i).tail := by
-  induction j with
-  | zero =>
-      have hi : i = 0 := by omega
-      subst i
-      exact Set.Subset.rfl
-  | succ j ih =>
-      by_cases hi : i = j + 1
-      · subst i
-        exact Set.Subset.rfl
-      · have hij' : i ≤ j := by omega
-        exact (oddCanon_tail_succ_subset color hcomm hM j).trans (ih hij')
-
-theorem oddCanonMarker_mem_earlier_tail (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    {i j : ℕ} (hij : i ≤ j) :
-    oddCanonMarker color hcomm hM j ∈ (oddCanonSeq color hcomm hM i).tail :=
-  oddCanon_tail_antitone color hcomm hM hij
-    (oddCanonMarker_mem_tail color hcomm hM j)
-
-theorem oddCanonMarker_strictMono (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    StrictMono (oddCanonMarker color hcomm hM) := by
-  intro i j hij
-  apply oddCanonMarker_below_next_tail color hcomm hM i
-  exact oddCanonMarker_mem_earlier_tail color hcomm hM (show i + 1 ≤ j by omega)
-
-def oddCanonSet (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) : Set ℕ :=
-  Set.range (oddCanonMarker color hcomm hM)
-
-theorem oddCanonSet_infinite (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    (oddCanonSet color hcomm hM).Infinite :=
-  Set.infinite_range_of_injective (oddCanonMarker_strictMono color hcomm hM).injective
-
-theorem oddCanonSet_subset (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    oddCanonSet color hcomm hM ⊆ M := by
-  rintro x ⟨n, rfl⟩
-  exact (oddCanonSeq color hcomm hM n).tail_subset
-    (oddCanonMarker_mem_tail color hcomm hM n)
-
-theorem oddCanonized_of_marker_bound (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    {k : ℕ} (hk : 0 < k) {zs : List ℕ}
-    (w : ExactSchemeWitness (2 * k - 1) zs)
-    (hsupport : (↑zs.toFinset : Set ℕ) ⊆ oddCanonSet color hcomm hM)
-    (hbound : ∀ z ∈ zs.toFinset, oddCanonMarker color hcomm hM (k - 1) < z) :
-    color w.left w.right = oddCanonFormColor color hcomm hM k := by
-  let n := k - 1
-  have hn : n + 1 = k := by dsimp [n]; omega
-  have htail : (↑zs.toFinset : Set ℕ) ⊆
-      (oddCanonSeq color hcomm hM (n + 1)).tail := by
-    intro z hz
-    rcases hsupport hz with ⟨j, hj⟩
-    have hlt : oddCanonMarker color hcomm hM n < oddCanonMarker color hcomm hM j := by
-      simpa [n, hj] using hbound z hz
-    have hnj : n < j := (oddCanonMarker_strictMono color hcomm hM).lt_iff_lt.mp hlt
-    rw [← hj]
-    exact oddCanonMarker_mem_earlier_tail color hcomm hM (show n + 1 ≤ j by omega)
-  have hformeq : 2 * k - 1 = 2 * (n + 1) - 1 := by omega
-  let w' : ExactSchemeWitness (2 * (n + 1) - 1) zs := hformeq ▸ w
-  have hwleft : w'.left = w.left := ExactSchemeWitness.left_transport_form hformeq w
-  have hwright : w'.right = w.right := ExactSchemeWitness.right_transport_form hformeq w
-  have hhom := ((oddCanonSeq color hcomm hM n).oddExtend color hcomm n).homogeneous
-    zs w' (by
-      rw [← oddCanonSeq_succ color hcomm hM n]
-      exact htail)
-  rw [hwleft, hwright] at hhom
-  simpa [oddCanonFormColor, hk, n] using hhom
-
-theorem oddFormColor_false_of_no_triangle (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
-    (htri : ∀ x y z : IncList, x ≠ y → x ≠ z → y ≠ z →
-      ¬ (color x y = true ∧ color x z = true ∧ color y z = true))
-    {k : ℕ} (hk : 0 < k) :
-    oddCanonFormColor color hcomm hM k = false := by
-  let S := oddCanonSet color hcomm hM
-  let a := oddCanonMarker color hcomm hM (k - 1)
-  let N : Set ℕ := S \ Set.Iic a
-  have hSinf : S.Infinite := oddCanonSet_infinite color hcomm hM
-  have hNinf : N.Infinite := hSinf.sdiff (Set.finite_Iic a)
-  have hNS : N ⊆ S := Set.sdiff_subset
-  have hNa : ∀ ⦃x⦄, x ∈ N → a < x := by
-    intro x hx
-    exact Nat.lt_of_not_ge hx.2
-  have hNpos : ∀ x, x ∈ N → 0 < x := by
-    intro x hx
-    exact (Nat.zero_le a).trans_lt (hNa hx)
-  let v0 : IncList := ⟨realizationList N k k 0, realizationList_pairwise hNinf (by omega)⟩
-  let v1 : IncList := ⟨realizationList N k k 1, realizationList_pairwise hNinf (by omega)⟩
-  let v2 : IncList := ⟨realizationList N k k 2, realizationList_pairwise hNinf (by omega)⟩
-  have hb01 := oddFormBody hNinf hNpos hk (show 0 < 1 by omega) (show 1 < 3 by omega)
-  have hb02 := oddFormBody hNinf hNpos hk (show 0 < 2 by omega) (show 2 < 3 by omega)
-  have hb12 := oddFormBody hNinf hNpos hk (show 1 < 2 by omega) (show 2 < 3 by omega)
-  let w01 : ExactSchemeWitness (2 * k - 1) (oddScheme N k 0 1) := {
-    left := v0
-    right := v1
-    exact := Or.inl ⟨k, hk, rfl, Or.inl hb01⟩ }
-  let w02 : ExactSchemeWitness (2 * k - 1) (oddScheme N k 0 2) := {
-    left := v0
-    right := v2
-    exact := Or.inl ⟨k, hk, rfl, Or.inl hb02⟩ }
-  let w12 : ExactSchemeWitness (2 * k - 1) (oddScheme N k 1 2) := {
-    left := v1
-    right := v2
-    exact := Or.inl ⟨k, hk, rfl, Or.inl hb12⟩ }
-  have canonPair (p q : ℕ) (hpq : p < q) (hq : q < 3)
-      (w : ExactSchemeWitness (2 * k - 1) (oddScheme N k p q)) :
-      color w.left w.right = oddCanonFormColor color hcomm hM k := by
-    apply oddCanonized_of_marker_bound color hcomm hM hk w
-    · exact (oddScheme_subset hNinf k p q).trans hNS
-    · intro z hz
-      exact hNa (oddScheme_subset hNinf k p q hz)
-  have hc01 := canonPair 0 1 (by omega) (by omega) w01
-  have hc02 := canonPair 0 2 (by omega) (by omega) w02
-  have hc12 := canonPair 1 2 (by omega) (by omega) w12
-  have hne01 : v0 ≠ v1 := w01.hasForm.ne
-  have hne02 : v0 ≠ v2 := w02.hasForm.ne
-  have hne12 : v1 ≠ v2 := w12.hasForm.ne
-  cases hb : oddCanonFormColor color hcomm hM k with
-  | false => rfl
-  | true =>
-      exfalso
-      apply htri v0 v1 v2 hne01 hne02 hne12
-      exact ⟨hc01.trans hb, hc02.trans hb, hc12.trans hb⟩
 
 /-! ## Simultaneous exact-scheme canonization
 
@@ -4667,13 +4223,6 @@ theorem exactCanonSet_infinite (color : IncList → IncList → Bool)
     (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
     (exactCanonSet color hcomm hM).Infinite :=
   Set.infinite_range_of_injective (exactCanonMarker_strictMono color hcomm hM).injective
-
-theorem exactCanonSet_subset (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite) :
-    exactCanonSet color hcomm hM ⊆ M := by
-  rintro x ⟨n, rfl⟩
-  exact (exactCanonSeq color hcomm hM n).tail_subset
-    (exactCanonMarker_mem_tail color hcomm hM n)
 
 theorem exactCanonized_of_marker_bound (color : IncList → IncList → Bool)
     (hcomm : ∀ x y, color x y = color y x) {M : Set ℕ} (hM : M.Infinite)
@@ -5533,9 +5082,6 @@ theorem universalSlot_lt_square {k j i : ℕ} (hjk : j < k) (hij : i < j) :
     _ = (j + 1) * k := by rw [Nat.add_mul, one_mul]
     _ ≤ k * k := Nat.mul_le_mul_right k (by omega)
 
-@[simp] theorem length_universalD (m : ℕ → ℕ) (k : ℕ) :
-    (universalD m k).length = k + 1 := by simp [universalD]
-
 @[simp] theorem length_universalA (m : ℕ → ℕ) (k : ℕ) :
     (universalA m k).length = m (universalStageStart m k) := by simp [universalA]
 
@@ -5558,9 +5104,6 @@ theorem universalA_ne_nil {m : ℕ → ℕ} (hm : StrictMono m) (k : ℕ) :
 theorem universalB_ne_nil {m : ℕ → ℕ} (hm : StrictMono m) (k j i : ℕ) :
     universalB m k j i ≠ [] := by
   exact enumSlice_ne_nil _ _ _ (universalDiff_pos hm j i)
-
-theorem universalD_pairwise {m : ℕ → ℕ} (hm : StrictMono m) (k : ℕ) :
-    (universalD m k).Pairwise (· < ·) := enumSlice_pairwise m hm _ _
 
 theorem universalA_pairwise {m : ℕ → ℕ} (hm : StrictMono m) (k : ℕ) :
     (universalA m k).Pairwise (· < ·) := enumSlice_pairwise m hm _ _
@@ -5664,30 +5207,6 @@ noncomputable def universalVertexList (m : ℕ → ℕ) (s : List ℕ) : List �
       | succ r =>
           simpa [universalBSeq, Nat.add_assoc, Nat.add_comm 1 r] using
             (ih (i := i + 1) (r := r) (by simpa [universalBSeq] using hr))
-
-@[simp] theorem length_universalBlocks (m : ℕ → ℕ) (s : List ℕ) :
-    (universalBlocks m s).length = s.length + 1 := by
-  simp [universalBlocks]
-
-theorem universalBSeq_blocks_ne_nil {m : ℕ → ℕ} (hm : StrictMono m)
-    (j i : ℕ) (ks : List ℕ) :
-    ∀ b ∈ universalBSeq m j i ks, b ≠ [] := by
-  intro b hb
-  induction ks generalizing i with
-  | nil => simp [universalBSeq] at hb
-  | cons k ks ih =>
-      simp only [universalBSeq, List.mem_cons] at hb
-      rcases hb with rfl | hb
-      · exact universalB_ne_nil hm _ _ _
-      · exact ih (i + 1) hb
-
-theorem universalBlocks_ne_nil {m : ℕ → ℕ} (hm : StrictMono m) (s : List ℕ) :
-    ∀ b ∈ universalBlocks m s, b ≠ [] := by
-  intro b hb
-  simp only [universalBlocks, List.mem_cons] at hb
-  rcases hb with rfl | hb
-  · exact universalA_ne_nil hm _
-  · exact universalBSeq_blocks_ne_nil hm _ _ _ _ hb
 
 theorem universalBSeq_blocks_pairwise {m : ℕ → ℕ} (hm : StrictMono m)
     (j i : ℕ) (ks : List ℕ) :
@@ -5894,36 +5413,6 @@ noncomputable def universalVertexEmbedding (m : ℕ → ℕ) (hm : StrictMono m)
     List.Shortlex ((· < ·) : ℕ → ℕ → Prop) ↪r LL :=
   RelEmbedding.ofMonotone (universalVertex m hm) (fun _ _ h ↦ universalVertex_LL hm h)
 
-def universalSet (m : ℕ → ℕ) (hm : StrictMono m) : Set IncList :=
-  Set.range (universalVertex m hm)
-
-noncomputable def universalVertexRangeRelIso (m : ℕ → ℕ) (hm : StrictMono m) :
-    List.Shortlex ((· < ·) : ℕ → ℕ → Prop) ≃r
-      (fun a b : universalSet m hm ↦ LL a.1 b.1) where
-  toEquiv := Equiv.ofInjective (universalVertex m hm)
-    (universalVertexEmbedding m hm).injective
-  map_rel_iff' := by
-    intro a b
-    change LL (universalVertex m hm a) (universalVertex m hm b) ↔
-      List.Shortlex (· < ·) a b
-    exact (universalVertexEmbedding m hm).map_rel_iff
-
-theorem universalSet_type {m : ℕ → ℕ} (hm : StrictMono m) :
-    typeLT (universalSet m hm) = ω ^ ω := by
-  letI : IsWellOrder (universalSet m hm)
-      (fun a b ↦ LL a.1 b.1) := {
-    wf := InvImage.wf Subtype.val incListLLIsWellOrder.wf
-    trichotomous a b hab hba := by
-      rcases LL.trichotomous a.1 b.1 with h | h | h
-      · exact (hab h).elim
-      · exact Subtype.ext h
-      · exact (hba h).elim }
-  have htype : Ordinal.type (List.Shortlex ((· < ·) : ℕ → ℕ → Prop)) =
-      typeLT (Set.range (universalVertex m hm)) :=
-    (universalVertexRangeRelIso m hm).ordinalType_congr
-  rw [rawShortlex_type] at htype
-  exact htype.symm
-
 /-! ### Merging the atomic schedules
 
 Each atomic block is tagged by its side and by the stage/slot at which its
@@ -5947,11 +5436,6 @@ noncomputable instance : DecidableRel UniversalAtom.KeyLE := Classical.decRel _
 theorem UniversalAtom.keyLT_iff_not_ge (a b : UniversalAtom) :
     a.KeyLT b ↔ ¬ b.KeyLE a := by
   simp only [UniversalAtom.KeyLT, UniversalAtom.KeyLE]
-  omega
-
-theorem UniversalAtom.keyLT_trans {a b c : UniversalAtom}
-    (hab : a.KeyLT b) (hbc : b.KeyLT c) : a.KeyLT c := by
-  simp only [UniversalAtom.KeyLT] at hab hbc ⊢
   omega
 
 theorem UniversalAtom.keyLE_trans {a b c : UniversalAtom}
@@ -6101,12 +5585,6 @@ theorem universalAtoms_key_pairwise (m : ℕ → ℕ) (side : Bool)
     have := mem_intoInc_ge hstageMem
     omega
   exact Or.inl hstage
-
-theorem universalAtoms_data (m : ℕ → ℕ) (side : Bool) (s : List ℕ) :
-    ((universalAtoms m side s).map UniversalAtom.data).flatten =
-      universalVertexList m s := by
-  rw [map_data_universalAtoms]
-  rfl
 
 theorem mem_universalBAtoms_iff {m : ℕ → ℕ} {side : Bool}
     {j i : ℕ} {ks : List ℕ} {a : UniversalAtom} :
@@ -7730,26 +7208,6 @@ noncomputable def relEmbeddingRangeRelIso {α β : Type*}
   toEquiv := Equiv.ofInjective e e.injective
   map_rel_iff' := e.map_rel_iff
 
-theorem larsonEmbedding_range_type
-    (color : IncList → IncList → Bool)
-    (hcomm : ∀ x y, color x y = color y x)
-    (htri : ∀ x y z : IncList, x ≠ y → x ≠ z → y ≠ z →
-      ¬ (color x y = true ∧ color x z = true ∧ color y z = true))
-    (level : LevelRedEmbedding color) :
-    typeLT (Set.range (larsonEmbedding color hcomm htri level)) = ω ^ ω := by
-  letI : IsWellOrder (Set.range (larsonEmbedding color hcomm htri level))
-      (fun x y ↦ LL x.1 y.1) := {
-    wf := InvImage.wf Subtype.val incListLLIsWellOrder.wf
-    trichotomous a b hab hba := by
-      rcases LL.trichotomous a.1 b.1 with h | h | h
-      · exact (hab h).elim
-      · exact Subtype.ext h
-      · exact (hba h).elim }
-  have htype :=
-    (relEmbeddingRangeRelIso (larsonEmbedding color hcomm htri level)).ordinalType_congr
-  rw [rawShortlex_type] at htype
-  exact htype.symm
-
 def LiftLL : ULift.{u} IncList → ULift.{u} IncList → Prop :=
   ULift.down ⁻¹'o LL
 
@@ -7938,15 +7396,6 @@ theorem erdos_590 :
 
 
 /-! ## Elementary graph translation -/
-
-theorem clique_of_no_blue_triangle
-    {V : Type*} (red blue : SimpleGraph V) (hcompl : IsCompl red blue)
-    {s : Set V} (hs : ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ s → x ≠ y → ¬ blue.Adj x y) :
-    red.IsClique s := by
-  intro x hx y hy hxy
-  have hnot : ¬ blue.Adj x y := hs hx hy hxy
-  rw [hcompl.eq_compl]
-  exact (blue.compl_adj x y).2 ⟨hxy, hnot⟩
 
 end Larson
 
