@@ -3371,6 +3371,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos899.lean"
+- number: "900"
+  proof:
+    path: "problems/900/"
+    theorem: "Erdos900.erdos_900"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos900.lean"
 - number: "904"
   proof:
     path: "problems/904/"
