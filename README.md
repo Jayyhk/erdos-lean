@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-407 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
-- 406 `complete`
+410 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+- 409 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -275,6 +275,7 @@ lake build
 | [673](https://www.erdosproblems.com/673) | `complete` | [problems/673/](problems/673/) | |
 | [674](https://www.erdosproblems.com/674) | `complete` | [problems/674/](problems/674/) | |
 | [678](https://www.erdosproblems.com/678) | `complete` | [problems/678/](problems/678/) | |
+| [682](https://www.erdosproblems.com/682) | `complete` | [problems/682/](problems/682/) | |
 | [690](https://www.erdosproblems.com/690) | `complete` | [problems/690/](problems/690/) | |
 | [692](https://www.erdosproblems.com/692) | `complete` | [problems/692/](problems/692/) | |
 | [694](https://www.erdosproblems.com/694) | `complete` | [problems/694/](problems/694/) | |
@@ -305,6 +306,7 @@ lake build
 | [763](https://www.erdosproblems.com/763) | `complete` | [problems/763/](problems/763/) | |
 | [764](https://www.erdosproblems.com/764) | `complete` | [problems/764/](problems/764/) | |
 | [765](https://www.erdosproblems.com/765) | `complete` | [problems/765/](problems/765/) | |
+| [767](https://www.erdosproblems.com/767) | `complete` | [problems/767/](problems/767/) | |
 | [772](https://www.erdosproblems.com/772) | `complete` | [problems/772/](problems/772/) | |
 | [775](https://www.erdosproblems.com/775) | `complete` | [problems/775/](problems/775/) | |
 | [777](https://www.erdosproblems.com/777) | `complete` | [problems/777/](problems/777/) | |
@@ -335,6 +337,7 @@ lake build
 | [868](https://www.erdosproblems.com/868) | `complete` | [problems/868/](problems/868/) | |
 | [869](https://www.erdosproblems.com/869) | `complete` | [problems/869/](problems/869/) | |
 | [871](https://www.erdosproblems.com/871) | `complete` | [problems/871/](problems/871/) | |
+| [877](https://www.erdosproblems.com/877) | `complete` | [problems/877/](problems/877/) | |
 | [884](https://www.erdosproblems.com/884) | `complete` | [problems/884/](problems/884/) | |
 | [888](https://www.erdosproblems.com/888) | `complete` | [problems/888/](problems/888/) | |
 | [894](https://www.erdosproblems.com/894) | `complete` | [problems/894/](problems/894/) | |

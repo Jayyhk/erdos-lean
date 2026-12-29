@@ -2641,6 +2641,16 @@
       - "https://www.erdosproblems.com/forum/thread/678#post-2855"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos678.lean"
       - "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+- number: "682"
+  proof:
+    path: "problems/682/"
+    theorem: "Erdos682.erdos_682"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos682.lean"
 - number: "690"
   proof:
     path: "problems/690/"
@@ -2965,6 +2975,16 @@
       - "https://www.erdosproblems.com/forum/thread/765#post-6480"
       - "https://gist.github.com/Parcly-Taxel/13d3bd0f1390b0832a42994a09cf91c5#file-erdos765-lean"
       - "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+- number: "767"
+  proof:
+    path: "problems/767/"
+    theorem: "Erdos767.erdos_767"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos767.lean"
 - number: "772"
   proof:
     path: "problems/772/"
@@ -3279,6 +3299,16 @@
     mathlib_revision: "8f9d9cff6bd728b17a24e163c9402775d9e6a365"
     sources:
       - "https://www.erdosproblems.com/forum/thread/871#post-2733"
+- number: "877"
+  proof:
+    path: "problems/877/"
+    theorem: "Erdos877.erdos_877"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos877.lean"
 - number: "884"
   proof:
     path: "problems/884/"
