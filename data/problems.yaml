@@ -4433,6 +4433,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1197#post-5409"
       - "https://github.com/Tomodovodoo/Erdos_1197"
+- number: "1202"
+  proof:
+    path: "problems/1202/"
+    theorem: "Erdos1202.erdos_1202"
+    state: "complete"
+    last_update: "2026-12-30"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1202.lean"
 - number: "1205"
   proof:
     path: "problems/1205/"
