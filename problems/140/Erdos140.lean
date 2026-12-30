@@ -21,6 +21,8 @@ Erdős and Graham conjectured the same for `k`-term progressions; that remains o
 notion, and `r3_eq_rothNumberNat` records that this interval convention agrees with
 Mathlib's `rothNumberNat`. The `≪` is `Asymptotics.IsBigO` along `atTop`, with `C`
 universally quantified outside.
+
+Declarations that `erdos_140` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/Counting.lean` -/
@@ -83,8 +85,6 @@ theorem threeAPCount_eq_card {A : Finset α} (hA : ThreeAPFree (A : Set α)) :
   exact congrArg (fun x ↦ x.1.1) hab
 
 end ThreeAPCount
-
-section CyclicEmbedding
 
 /-- The odd modulus used to embed `[1,N]` without wraparound of two-term sums. -/
 abbrev intervalModulus (N : ℕ) : ℕ := 2 * N + 1
@@ -213,8 +213,6 @@ theorem threeAPCount_intervalImage {N : ℕ} {A : Finset ℕ}
     simp [haa, hbb, hcc]
   change #U = #T
   rw [hUT, card_image_of_injOn hf]
-
-end CyclicEmbedding
 
 end
 
@@ -545,7 +543,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/DensityIteration.lean` -/
 
-section
 /-!
 # Quantitative density-iteration bookkeeping for Erdős Problem 140
 
@@ -678,11 +675,8 @@ end
 
 end DensityIteration
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/ReachableIteration.lean` -/
 
-section
 /-!
 # Reachability-restricted density iteration for Erdős Problem 140
 
@@ -806,8 +800,6 @@ theorem count_of_oneStep
 end
 
 end ReachableIteration
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/BohrBasic.lean` -/
 
@@ -1093,7 +1085,6 @@ end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/Convolution/Discrete/Defs.lean` -/
 
-section
 /-!
 # Convolution
 
@@ -1528,7 +1519,6 @@ end
 /-! ### Upstream module `/tmp/apap433/APAP/Mathlib/Analysis/RCLike/Basic.lean` -/
 
 section
-section
 open _root_.RCLike
 variable {K : Type*} [RCLike K]
 
@@ -1536,11 +1526,8 @@ variable {K : Type*} [RCLike K]
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/LpNorm/Discrete/Defs.lean` -/
 
-section
 /-!
 # Lp norms
 -/
@@ -1730,7 +1717,6 @@ alias ⟨_, dLpNorm_pos_of_ne_zero⟩ := dLpNorm_pos
       return .nonnegative q(dLpNorm_nonneg)
   | _ => throwError "not dLpNorm"
 
-section Examples
 section NormedAddCommGroup
 variable [Fintype α] [DiscreteMeasurableSpace α] [NormedAddCommGroup E] [PartialOrder E] {f : α → E}
 
@@ -1740,7 +1726,6 @@ section Complex
 variable [Fintype α] [DiscreteMeasurableSpace α] {f : α → ℂ}
 
 end Complex
-end Examples
 end
 
 /-! ### Hölder inequality -/
@@ -1886,15 +1871,11 @@ lemma wLpNorm_mono_right
 
 omit [Fintype α]
 
-section one_le
-
 lemma wLpNorm_add_le (hp : 1 ≤ p) (w : α → ℝ≥0) (f g : α → E) :
     ‖f + g‖_[p, w] ≤ ‖f‖_[p, w] + ‖g‖_[p, w] := lpNorm_add_le .of_discrete hp
 
 lemma wLpNorm_le_add_wLpNorm_add (hp : 1 ≤ p) (w : α → ℝ≥0) (f g : α → E) :
     ‖f‖_[p, w] ≤ ‖f + g‖_[p, w] + ‖g‖_[p, w] := by simpa using wLpNorm_add_le hp w (f + g) (-g)
-
-end one_le
 
 end NormedAddCommGroup
 
@@ -2844,7 +2825,7 @@ theorem unbalancing_of_nonnegative_moments
           apply sum_le_sum_of_subset_of_nonneg (subset_univ T)
           intro i _ _
           exact mul_nonneg (hν i) (pow_nonneg (abs_nonneg _) _)
-          
+
 end Moments
 
 section PhysicalUnbalancing
@@ -5314,7 +5295,6 @@ end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/Convolution/Discrete/Basic.lean` -/
 
-section
 /-!
 # Convolution
 
@@ -5470,7 +5450,6 @@ end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/LpNorm/Compact.lean` -/
 
-section
 /-!
 # Normalised Lp norms
 -/
@@ -5642,7 +5621,6 @@ alias ⟨_, cLpNorm_pos_of_ne_zero⟩ := cLpNorm_pos
       return .nonnegative q(cLpNorm_nonneg)
   | _ => throwError "not cLpNorm"
 
-section Examples
 section NormedAddCommGroup
 variable [Fintype α] [DiscreteMeasurableSpace α] [NormedAddCommGroup E] [PartialOrder E] {f : α → E}
 
@@ -5652,7 +5630,6 @@ section Complex
 variable [Fintype α] [DiscreteMeasurableSpace α] {w : α → ℝ≥0} {f : α → ℂ}
 
 end Complex
-end Examples
 end
 
 /-! ### Hölder inequality -/
@@ -5872,7 +5849,6 @@ end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/Convolution/Norm.lean` -/
 
-section
 /-!
 # Norm of a convolution
 
@@ -6003,7 +5979,6 @@ end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/Convolution/Order.lean` -/
 
-section
 @[expose] public section
 
 open _root_.Finset _root_.Function _root_.Real
@@ -6522,7 +6497,6 @@ end
 /-! ### Upstream module `/tmp/apap433/APAP/Mathlib/Algebra/Module/AddChar.lean` -/
 
 section
-section
 open _root_.AddChar
 variable {R M N : Type*} [CommMonoid M] [Semiring R] [AddCommMonoid N] [Module R N]
 
@@ -6540,11 +6514,8 @@ private def _root_.AddChar.toAddMonoidHomAddChar (γ : AddChar N M) : N →+ Add
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/apap433/APAP/Mathlib/Data/ZMod/Basic.lean` -/
 
-section
 section
 open _root_.ZMod
 variable {M : Type*} {q : ℕ}
@@ -6558,11 +6529,8 @@ variable {M : Type*} {q : ℕ}
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/apap433/APAP/Mathlib/Algebra/Module/ZMod.lean` -/
 
-section
 section
 open _root_.AddChar
 variable {R M : Type*} [Semiring R] {q : ℕ} [AddCommMonoid M] [Module (ZMod q) M] {γ : AddChar M R}
@@ -6577,16 +6545,11 @@ private lemma _root_.AddChar.map_zmod_smul [NeZero q] : γ (r • x) = γ x ^ r.
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/apap433/APAP/Mathlib/LinearAlgebra/Dimension/Finrank.lean` -/
 
-section
 @[expose]
 private noncomputable def _root_.Submodule.finrank {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
     (s : Submodule R M) : ℕ := Module.finrank R s
-
-end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Mathlib/LinearAlgebra/FiniteDimensional/Lemmas.lean` -/
 
@@ -6845,7 +6808,6 @@ end
 
 /-! ### Upstream module `/tmp/apap433/APAP/Prereqs/FourierTransform/Discrete.lean` -/
 
-section
 /-!
 # Discrete Fourier transform
 
@@ -8586,7 +8548,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/FiniteFourier.lean` -/
 
-section
 /-!
 # Normalized Fourier analysis on a finite abelian group
 
@@ -8670,8 +8631,6 @@ lemma coeff_autocorrelation (f : G → ℂ) (χ : AddChar G ℂ) :
 end FiniteFourier
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/Chang.lean` -/
 
 section
@@ -8872,7 +8831,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/RelativeChangDefinitions.lean` -/
 
-section
 /-!
 # Basic definitions for the relative Chang--Sanders lemma
 
@@ -8916,8 +8874,6 @@ def relativeLargeSpectrum (mu f : G → ℝ) (eta : ℝ) :
 end RelativeChangSanders
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/RelativeSpectrumBridge.lean` -/
 
 section
@@ -9316,7 +9272,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/RelativeDissociation.lean` -/
 
-section
 /-!
 # Dissociation relative to a spectrum
 
@@ -9699,11 +9654,8 @@ theorem neg_mem_chang_largeSpectrum {A : Finset G} {eta : ℝ}
 end RelativeChangSanders
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/RelativeChangSanders.lean` -/
 
-section
 /-!
 # The relative Chang--Sanders lemma
 
@@ -10227,8 +10179,6 @@ theorem exists_relativeLargeSpectrum_cover
 end RelativeChangSanders
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/LocalSpectrum.lean` -/
 
 section
@@ -15286,7 +15236,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/LpOrthogonality.lean` -/
 
-section
 /-!
 # Even-moment Fourier orthogonality
 
@@ -15646,8 +15595,6 @@ theorem sum_translate_convolution_le_autocorrelation
 end LpOrthogonality
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos140/ConvolutionComparison.lean` -/
 
 section
@@ -23383,12 +23330,4 @@ end
 
 -- close scopes leaked by vendored modules whose `namespace X` blocks were re-emitted
 -- as `section` + `open X` by the flattener
-end
-end
-end
-end
-end
-end
-end
-
 end Erdos140

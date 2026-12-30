@@ -19,6 +19,8 @@ with their project-internal imports removed so that `Mathlib` is the only import
 module's contents kept in a `section` carrying its own `open` lines, and the whole wrapped
 once in `namespace Erdos248` with the upstream trust-base print line removed. No mathematical
 content is changed.
+
+Declarations that `erdos_248` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Core.lean` -/
@@ -34,7 +36,6 @@ point outside a bad union of measure strictly less than one, and the passage
 from arbitrarily large witnesses to an infinite set.
 -/
 
-open MeasureTheory
 open scoped ArithmeticFunction.omega ENNReal
 
 /-- The simultaneous bound required in Erdős Problem 248. -/
@@ -152,7 +153,6 @@ end
 
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/PreSieve.lean` -/
 
-section
 /-!
 # The pre-sieving residue class
 
@@ -161,17 +161,8 @@ and the Chinese remainder theorem to choose `v₀` with every `v₀+h` coprime t
 the product of the small primes.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators Function
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Statement.lean` -/
 
-section
 /-!
 # Public statement for Maynard's bounded-gaps theorem
 
@@ -185,30 +176,8 @@ implementation details remain in importing proof modules. `Audit/Statement.lean`
 checks this surface, and `Audit/MainTheorem.lean` checks the final export.
 -/
 
-namespace BoundedGaps
-
-/-- The fixed numerical constant in Maynard2013v3, Theorem 1.3. -/
-def boundedGapConstant : ℕ := 600
-
-/-- A prime pair strictly beyond `N` with the required gap bound.
-
-The use of natural subtraction is harmless because `p < q` is an explicit
-hypothesis.  This is the public, indexing-independent form of the theorem.
--/
-def HasBoundedPrimePair (N : ℕ) : Prop :=
-  ∃ p q : ℕ,
-    N < p ∧ p < q ∧ p.Prime ∧ q.Prime ∧ q - p ≤ boundedGapConstant
-
-/-- The exact proposition exported by the final proof module. -/
-def boundedGapsStatement : Prop := ∀ N : ℕ, HasBoundedPrimePair N
-
-end BoundedGaps
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Proof/TupleBridge.lean` -/
 
-section
 /-!
 # Transfer from prime shifts to bounded gaps
 
@@ -217,11 +186,8 @@ arbitrarily large translates containing several primes.  This file isolates
 the elementary finite-set transfer from that output to Theorem 1.3.
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/Positivity.lean` -/
 
-section
 /-!
 # Positivity in the improved GPY method
 
@@ -232,19 +198,14 @@ translate containing more than the threshold number of primes.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
-
 /-- Maynard's `S₁`: total sieve weight on `[N,2N)`. -/
 noncomputable def sieveWeightSum (N : ℕ) (w : ℕ → ℝ) : ℝ :=
   ∑ n ∈ Finset.Ico N (2 * N), w n
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/SquareWeights.lean` -/
 
-section
 /-!
 # Finite multidimensional square weights
 
@@ -254,8 +215,6 @@ coefficients are deliberately separate from this elementary wrapper.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- A divisor tuple assigns one natural divisor to each shift in `H`. -/
 def divisorTupleCondition (H : Finset ℕ) (n : ℕ) (d : H → ℕ) : Prop :=
@@ -275,11 +234,8 @@ theorem squareDivisorWeight_nonneg (H : Finset ℕ) (D : Finset (H → ℕ))
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/SieveSums.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -292,7 +248,6 @@ residue class. This file records the finite identities before asymptotics.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance propDecidable (p : Prop) : Decidable p := Classical.propDecidable p
 
 /-- Extend a square divisor weight by zero outside `n ≡ v (mod W)`. -/
@@ -373,11 +328,8 @@ theorem sieveWeightSum_preSieved_eq_pair_indicator
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/Congruence.lean` -/
 
-section
 /-!
 # Simultaneous congruences as one CRT class
 
@@ -407,11 +359,8 @@ theorem modEq_crt_iff
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/TupleSupport.lean` -/
 
-section
 /-!
 # Arithmetic support of Maynard divisor tuples
 
@@ -420,8 +369,6 @@ to be below `R`, coprime to `W`, and squarefree.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 /-- Product of all divisor coordinates indexed by the finite shift set. -/
 def divisorTupleProduct (H : Finset ℕ) (d : H → ℕ) : ℕ :=
@@ -479,11 +426,8 @@ theorem IsMaynardDivisorTuple.coordinates_coprime
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/BombieriVinogradov/Statement.lean` -/
 
-section
 /-!
 # Bombieri--Vinogradov statement surface
 
@@ -493,72 +437,8 @@ formalizes Maynard2013v3, equation `eq:LevelOfDistribution` (source lines
 nothing here asserts or proves Bombieri--Vinogradov.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-/-- Reduced residue representatives in the range `0 <= a < q`. -/
-def coprimeResidues (q : ℕ) : Finset ℕ :=
-  (Finset.range q).filter (Nat.Coprime · q)
-
-theorem coprimeResidues_nonempty {q : ℕ} (hq : 0 < q) :
-    (coprimeResidues q).Nonempty := by
-  by_cases hq1 : q = 1
-  · subst q
-    simp [coprimeResidues]
-  · have hq0 : q ≠ 0 := Nat.ne_of_gt hq
-    have h1q : 1 < q :=
-      Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨hq0, hq1⟩
-    refine ⟨1, ?_⟩
-    simp [coprimeResidues, h1q]
-
-/-- The number of primes `n <= x` in the residue class `a (mod q)`. -/
-def primeCountUpTo (x q a : ℕ) : ℕ :=
-  ((Finset.range (x + 1)).filter
-    (fun n => n.Prime ∧ n % q = a % q)).card
-
-/-- The total number of primes `n <= x`. -/
-def primeCountTotal (x : ℕ) : ℕ :=
-  Nat.primeCounting x
-
-/-- Absolute discrepancy for one reduced residue representative. -/
-noncomputable def progressionDiscrepancy (x q a : ℕ) : ℝ :=
-  |(primeCountUpTo x q a : ℝ) -
-    (primeCountTotal x : ℝ) / (Nat.totient q : ℝ)|
-
-/-- The largest discrepancy among reduced residue representatives.
-
-The zero-modulus branch is outside the theorem's positive-modulus sum. It
-makes this definition total without hiding a nonzero hypothesis.
--/
-noncomputable def maxProgressionDiscrepancy (x q : ℕ) : ℝ :=
-  if hq : 0 < q then
-    (coprimeResidues q).sup' (coprimeResidues_nonempty hq)
-      (progressionDiscrepancy x q)
-  else 0
-
-/-- The integral modulus cutoff `floor(x^theta)` for natural `x`. -/
-noncomputable def modulusCutoff (θ : ℝ) (x : ℕ) : ℕ :=
-  ⌊Real.rpow (x : ℝ) θ⌋₊
-
-/-- Prime level of distribution `theta`, with all asymptotic uniformity
-quantifiers explicit. Constants may depend on `A` and `theta`, but not on the
-natural asymptotic variable `x`. -/
-def hasPrimeLevel (θ : ℝ) : Prop :=
-  ∀ A : ℝ, 0 < A →
-    ∃ C : ℝ, 0 ≤ C ∧ ∃ X₀ : ℕ, 3 ≤ X₀ ∧
-      ∀ x : ℕ, X₀ ≤ x →
-        (∑ q ∈ Finset.Icc 1 (modulusCutoff θ x),
-          maxProgressionDiscrepancy x q) ≤
-          C * (x : ℝ) / Real.rpow (Real.log (x : ℝ)) A
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/Distribution.lean` -/
 
-section
 /-!
 # Derived prime-distribution interfaces for Maynard's reduction
 
@@ -567,17 +447,8 @@ This module proves order facts and packages fixed witnesses used by the sieve
 consumers; it still does not assert Bombieri--Vinogradov.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/CongruenceCount.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -940,11 +811,8 @@ theorem compatibleDivisorPair_indicator_sum_eq_card_mul
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/PairSum.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -958,7 +826,6 @@ finite version with that separation hypothesis explicit.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
 def CoversShiftDifferencePrimes (H : Finset ℕ) (W : ℕ) : Prop :=
@@ -1277,11 +1144,8 @@ theorem sieveWeightSum_preSieved_eq_compatibleDivisorPairMainSum_add_error
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Scales.lean` -/
 
-section
 /-!
 # Erdős Problem 248: an explicit Tao--Teräväinen scale hierarchy
 
@@ -1298,8 +1162,6 @@ CRT modulus is still a small fixed power of `x`.  Meanwhile the smallest
 near radius has logarithm `100^(99 K)`, overwhelmingly larger than the
 dimension and the pre-sieve cutoff.
 -/
-
-open scoped BigOperators
 
 /-- Binary exponent of the dyadic interval endpoint. -/
 def intervalExponent (K : ℕ) : ℕ :=
@@ -1560,11 +1422,8 @@ theorem radiusProduct_lt_intervalStart {K : ℕ} (hK : 0 < K) :
     (Nat.le_pow (by norm_num))
     (radiusProduct_pow_lt_intervalStart hK)
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Arithmetic/SquarefreeReciprocalCoefficient.lean` -/
 
-section
 /-!
 # Shared squarefree reciprocal-totient coefficient bounds
 
@@ -1574,8 +1433,6 @@ historical `BoundedGaps.Maynard` namespace for compatibility.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -1659,11 +1516,8 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Arithmetic/ReciprocalTotientPrefix.lean` -/
 
-section
 /-!
 # Full reciprocal-totient prefixes
 
@@ -1675,8 +1529,6 @@ for the sharper Euler-product constant used in the source.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -1725,11 +1577,8 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/MainTerm.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -1742,7 +1591,6 @@ inverse lcm by a finite common-divisor totient sum.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
 def compatibleDivisorPairNormalizedMainSum
@@ -1926,11 +1774,8 @@ theorem compatibleDivisorPairMainSum_eq_commonDivisorTupleSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/Mobius.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -1943,7 +1788,6 @@ one finite Möbius divisor sum for each ordered off-diagonal coordinate pair.
 
 namespace BoundedGaps.Maynard
 
-open scoped ArithmeticFunction.Moebius BigOperators
 local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
 theorem sum_moebius_divisors_eq_one_iff
@@ -2107,11 +1951,8 @@ theorem compatibleDivisorPairCommonDivisorTupleMobiusSum_eq_auxiliaryMobiusSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/Growth.lean` -/
 
-section
 /-!
 # Elementary logarithmic growth bounds
 
@@ -2120,11 +1961,8 @@ arbitrary logarithmic power.  This file extracts that step from Mathlib's
 little-o theorem so it can be audited independently of the sieve.
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/IntervalDistribution.lean` -/
 
-section
 /-!
 # Interval prime discrepancies
 
@@ -2133,20 +1971,8 @@ Maynard2013v3, Section 5, defines the interval error `E(N,q)` for
 count identity needed to compare it with global prime counts.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-/- The endpoint terms in Maynard2013v3, Section 5, can be put on one
-   common logarithmic scale once the elementary growth bounds are available. -/
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2Pair.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2158,19 +1984,9 @@ finite pair expansion and its compatible-pair restriction before any prime
 progression estimate or Bombieri--Vinogradov input.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2PrimeSupport.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2182,18 +1998,9 @@ coordinates are both one. This file proves the finite prime-divisibility
 version under an explicit scale inequality.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2Distribution.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2205,19 +2012,9 @@ distribution estimate. This file records the finite endpoint aggregation and
 the subset corollary of the explicit `hasPrimeLevel` interface.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2Moduli.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2229,18 +2026,9 @@ divisor-tuple pairs. This file packages that finite modulus image and its
 uniform cutoff inclusion.
 -/
 
-namespace BoundedGaps.Maynard
-
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2Restricted.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2251,19 +2039,9 @@ restricts the `m`-shift contribution to supported pairs with `d_m=e_m=1`.
 This file records the exact finite restricted sum and its pair/shift index.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance outerPairDecidable (p : Prop) : Decidable p := Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2ReducedResidue.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2275,18 +2053,9 @@ uses that the translated CRT class is reduced precisely on the surviving
 the pre-sieve and shift-difference hypotheses explicit.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2Multiplicity.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2299,9 +2068,6 @@ cardinality.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
 def modulusFiberCard (I : Finset ι) (q : ι → ℕ) (m : ℕ) : ℕ :=
   (I.filter fun i => q i = m).card
@@ -2324,11 +2090,8 @@ theorem sum_comp_eq_sum_modulusFiberCard
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2ConcreteDistribution.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2340,18 +2103,9 @@ This file instantiates the generic indexed level-of-distribution theorem for
 the exact pair/shift index, retaining the fiber cap as an explicit hypothesis.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2ShiftedAggregation.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2363,18 +2117,9 @@ prime progressions. This file retains each shifted endpoint and performs that
 finite aggregation explicitly.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2ActualError.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2386,19 +2131,9 @@ coefficients. This file connects that exact finite error sum to the shifted
 endpoint envelope.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance actualErrorDecidable (p : Prop) : Decidable p := Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2ModulusSquarefree.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2410,18 +2145,9 @@ This file derives that property from the tuple support, cross-coordinate
 coprimality, and squarefreeness of the pre-sieving modulus.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2FiberBounds.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2434,19 +2160,9 @@ fiber bound.  The source's sharper `tau_{3k}` estimate remains a separate
 analytic/combinatorial obligation.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance fiberBoundDecidable (p : Prop) : Decidable p := Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2OrderedFactorFiber.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2459,20 +2175,9 @@ the CRT modulus. One extra coordinate records the fixed pre-sieving factor
 `W`; removing it to match the source's `tau_{3k}` notation remains separate.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.omega BigOperators
-local instance orderedFactorDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2TauFiber.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2488,9 +2193,6 @@ project's combined pair/shift index retains one explicit factor `k`.
 namespace BoundedGaps.Maynard
 
 open scoped ArithmeticFunction.omega BigOperators
-local instance tauFiberDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
 theorem omega_eq_card_primeFactors (n : ℕ) :
     ω n = n.primeFactors.card := by
   rw [ArithmeticFunction.cardDistinctFactors_apply, ← List.card_toFinset,
@@ -2499,11 +2201,8 @@ theorem omega_eq_card_primeFactors (n : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardWeights.lean` -/
 
-section
 /-!
 # Finite Maynard divisor coefficients
 
@@ -2514,8 +2213,6 @@ the asymptotic estimates remain separate obligations.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.Moebius
 
 /-- Coordinatewise finite box for the auxiliary divisor tuple `r`. -/
 def maynardDivisorTupleBox (H : Finset ℕ) (R : ℕ) : Finset (H → ℕ) :=
@@ -2570,11 +2267,8 @@ noncomputable def maynardCoefficient
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardArithmeticBounds.lean` -/
 
-section
 /-!
 # Elementary arithmetic bounds for Maynard coefficients
 
@@ -2587,8 +2281,6 @@ count with the corresponding harmonic logarithmic power.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.Moebius
 
 noncomputable def positiveProductTuples (ι : Type*) [Fintype ι] (R : ℕ) :
     Finset (ι → ℕ) := by
@@ -2605,11 +2297,8 @@ theorem mem_positiveProductTuples_iff
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ImprovedGPY/S2TauMean.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2814,11 +2503,8 @@ theorem squarefreeTauMean_le_one_add_log (d Q : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaMajorant.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2833,9 +2519,6 @@ The divisor/quotient reindex from the concrete coefficient remains separate.
 namespace BoundedGaps.Maynard
 
 open scoped ArithmeticFunction.omega BigOperators
-local instance lambdaMajorantDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
 def squarefreeTauFirstMean (k Q : ℕ) : ℝ :=
   ∑ u ∈ Finset.Icc 1 Q,
     if Squarefree u then
@@ -2867,11 +2550,8 @@ theorem squarefreeTauFirstMean_le_one_add_log
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaQuotients.lean` -/
 
-section
 /-!
 # Quotient tuples in the Maynard lambda bound
 
@@ -2882,8 +2562,6 @@ squarefree consequences of that change of variables.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def divisorTupleQuotient {H : Finset ℕ} (d r : H → ℕ) : H → ℕ :=
   fun h => r h / d h
@@ -2961,11 +2639,8 @@ theorem divisorTupleProduct_quotient_cutoff_iff
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaQuotientFibers.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -2980,9 +2655,6 @@ antidiagonal.
 namespace BoundedGaps.Maynard
 
 open scoped ArithmeticFunction.omega BigOperators
-local instance quotientFiberDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
 def lambdaAuxiliaryTupleSupport
     (H : Finset ℕ) (R : ℕ) (d : H → ℕ) : Finset (H → ℕ) :=
   (maynardDivisorTupleBox H R).filter fun r =>
@@ -3096,11 +2768,8 @@ theorem lambdaQuotientProductFiberCard_le_tauPow
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaTotientRegrouping.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3114,9 +2783,6 @@ quotient tuples by that product. This file proves those exact finite steps.
 namespace BoundedGaps.Maynard
 
 open scoped ArithmeticFunction.omega BigOperators
-local instance totientRegroupingDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
 theorem divisorTupleCoordinatePair_mul_dvd_product
     {H : Finset ℕ} (r : H → ℕ) {a b : H} (hab : a ≠ b) :
     r a * r b ∣ divisorTupleProduct H r := by
@@ -3203,11 +2869,8 @@ theorem lambdaQuotientWeightSum_le_tau_fiber_sum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaCoefficientMajorant.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3220,10 +2883,6 @@ quotient tuple. This file proves that exact comparison.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance coefficientMajorantDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
 
 theorem lambdaQuotientWeightSum_eq_auxiliary_sum
     (H : Finset ℕ) (R : ℕ) (d : H → ℕ) :
@@ -3398,11 +3057,8 @@ theorem abs_maynardCoefficient_le_quotientWeightSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaDivisorIdentity.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3461,11 +3117,8 @@ theorem squarefree_coprime_tau_div_totient_expansion
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaDivisorEncoding.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3480,9 +3133,6 @@ injective on the exact finite support and preserves the required cutoff.
 namespace BoundedGaps.Maynard
 
 open scoped ArithmeticFunction.omega BigOperators
-local instance divisorEncodingDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
 def lambdaDivisorQuotientProductSupport
     (H : Finset ℕ) (R : ℕ) (d : H → ℕ) : Finset (ℕ × ℕ) :=
   ((lambdaQuotientTupleSupport H R d).image (divisorTupleProduct H)) ×ˢ
@@ -3599,11 +3249,8 @@ theorem lambdaDivisorQuotient_tauWeight_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLambdaSharpBound.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3617,9 +3264,6 @@ completes that reindex and combines it with the logarithmic scalar majorant.
 namespace BoundedGaps.Maynard
 
 open scoped ArithmeticFunction.omega BigOperators
-local instance sharpLambdaDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
 theorem lambdaQuotientWeightSum_le_squarefreeTauFirstMean
     {H : Finset ℕ} {R W : ℕ} {d : H → ℕ}
     (hH : H.Nonempty) (hd : IsMaynardDivisorTuple H R W d) :
@@ -3700,11 +3344,8 @@ theorem abs_maynardCoefficient_le_sharp_log
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYTransform.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3716,10 +3357,6 @@ form used in Maynard2013v3, equations `eq:YLambdaDef` and `eq:LambdaYDef`
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance yTransformDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
 
 def maynardYValue
     (H : Finset ℕ) (R W : ℕ) (F : (H → ℝ) → ℝ)
@@ -3778,11 +3415,8 @@ theorem maynardCoefficient_eq_fromYValue
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYMobiusInterval.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3794,8 +3428,6 @@ identity and its coordinatewise tuple lift.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 def upperDivisorInterval (r e : ℕ) : Finset ℕ :=
   by
@@ -3913,11 +3545,8 @@ theorem sum_tupleMoebius_upperDivisorTupleInterval
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYForwardTransform.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -3929,8 +3558,6 @@ Möbius cancellation.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 def IsSupportedMaynardY
     (H : Finset ℕ) (R W : ℕ) (y : (H → ℕ) → ℝ) : Prop :=
@@ -4279,11 +3906,8 @@ theorem isSupportedMaynardY_maynardYValue
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1UnrestrictedReindex.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -4294,8 +3918,6 @@ cross-coordinate compatibility correction remains separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def unrestrictedDivisorPairCommonDivisorTupleSum
     (H : Finset ℕ) (D : Finset (H → ℕ))
@@ -4472,11 +4094,8 @@ theorem unrestrictedCommonDivisorTupleSum_eq_maynardYQuadraticTransform
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1YDiagonal.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -4488,8 +4107,6 @@ compatibility is not discarded here.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 def maynardYDiagonalSum
     (H : Finset ℕ) (R W : ℕ) (y : (H → ℕ) → ℝ) : ℝ :=
@@ -4681,11 +4298,8 @@ theorem unrestrictedCommonDivisorTupleSum_eq_maynardYDiagonalSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossCorrection.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -4696,8 +4310,6 @@ separate analytic obligation.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def incompatibleDivisorPairCommonDivisorTupleSum
     (H : Finset ℕ) (D : Finset (H → ℕ))
@@ -4781,11 +4393,8 @@ theorem compatibleDivisorPairMainSum_eq_yValueDiagonal_sub_incompatible
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Weight.lean` -/
 
-section
 /-!
 # Erdős Problem 248: the finite product Selberg weight
 
@@ -4798,7 +4407,6 @@ supported quadratic Selberg cutoff.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 /-- A bounded, nonnegative, compactly supported quadratic cutoff. -/
@@ -4811,9 +4419,6 @@ theorem selbergCutoff_nonneg (t : ℝ) : 0 ≤ selbergCutoff t := by
 
 theorem selbergCutoff_le_one (t : ℝ) : selbergCutoff t ≤ 1 := by
   exact min_le_left (1 : ℝ) _
-
-@[simp] theorem selbergCutoff_zero : selbergCutoff 0 = 1 := by
-  norm_num [selbergCutoff]
 
 theorem selbergCutoff_eq_zero {t : ℝ} (ht : 1 ≤ t) :
     selbergCutoff t = 0 := by
@@ -5128,11 +4733,8 @@ theorem sieveMain_eq_diagonal_sub_cross (K : ℕ) :
       (intervalStart K) (tupleCutoff K)
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/Parameters.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -5144,8 +4746,6 @@ records the natural floor convention and its eventual finite consequences.
 -/
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKCertificate.lean` -/
 
 section
@@ -5168,32 +4768,6 @@ to-candidate bridge remains a separate proof obligation.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
-
-def smallKG104 (c : ℕ) : ℚ :=
-  if h : c < 11 then
-    (![1, 208, 45344, 10358400, 2479436544, 621913344000,
-      163502746767360, 45074911052021760, 13040192296300216320,
-      3963497946537236889600, 1267924969103825829888000] : Fin 11 → ℚ)
-      ⟨c, h⟩
-  else 0
-
-def smallKPositiveCompositions : ℕ → ℕ → List (List ℕ)
-  | total, 0 => if total = 0 then [[]] else []
-  | total, parts + 1 =>
-      (List.range total).flatMap fun offset =>
-        (smallKPositiveCompositions (total - (offset + 1)) parts).map
-          fun tail => (offset + 1) :: tail
-
-def smallKCompositionWeight (composition : List ℕ) : ℕ :=
-  (composition.map fun q => Nat.factorial (2 * q) / Nat.factorial q).prod
-
-def smallKGFormula (b k : ℕ) : ℕ :=
-  if b = 0 then 1 else
-    Nat.factorial b * ∑ r ∈ Finset.range (b + 1),
-      Nat.choose k r * ((smallKPositiveCompositions b r).map
-        smallKCompositionWeight).sum
-
 /-!
 The following rationals are obtained by exact external evaluation of the two
 finite forms for the displayed vector. The generated denominator and numerator
@@ -5207,16 +4781,8 @@ end
 
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorGeneratedData.lean` -/
 
-section
--- This file is generated by scripts/recompute_m105_candidate.py.
--- Source: `Maynard2013v3`, Section 8, source lines 716--751, and ancillary
--- `Computations.nb`, lines 468--667 and 669--906. Semantic review: `SEM-083`.
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/BalancedEncoding.lean` -/
 
-section
 /-!
 # Balanced integer encodings
 
@@ -5228,11 +4794,8 @@ Project-derived infrastructure for `Maynard2013v3`, Section 8, source lines
 778--783. Semantic review: `SEM-077`.
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKGrouping.lean` -/
 
-section
 /-!
 # Grouped exact small-k denominator
 
@@ -5242,8 +4805,6 @@ sum of their two exponent pairs, without evaluating the grouped coefficients.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! Every grouped exponent sum fits in the 23-by-11 rectangle. -/
 
@@ -5256,11 +4817,8 @@ coefficient polynomial at the fixed balanced base.
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorGrouping.lean` -/
 
-section
 /-!
 # Scaled face grouping for the small-k numerator
 
@@ -5272,8 +4830,6 @@ grouping the ordered face pairs.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
-
 /-! Scaling by `12!` gives the exact rational face coefficient. -/
 
 /-!
@@ -5283,11 +4839,8 @@ single-polynomial encoding.
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorBridge.lean` -/
 
-section
 /-!
 # Rational bridge for the small-k numerator
 
@@ -5301,17 +4854,12 @@ Source: `Maynard2013v3`, printed Section 8, Lemma
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
-
 /-! The source's dependent face ranges are exactly the bounded `Fin 6` sums. -/
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorSourceRows.lean` -/
 
-section
 /-!
 # Chunked source encoding for the scaled small-k numerator
 
@@ -5319,36 +4867,20 @@ The 42 source rows are checked in six seven-row chunks so the kernel never
 retains the complete expanded arithmetic certificate at once.
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorGeneratedCertificate.lean` -/
 
-section
 /-!
 # Kernel certificate for the scaled numerator coefficient table
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorGeneratedRows.lean` -/
 
-section
 /-! # Chunked exact row evaluation for the scaled numerator table -/
-
-end
 
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKGeneratedData.lean` -/
 
-section
--- This file is generated by scripts/recompute_m105_candidate.py.
--- Source: `Maynard2013v3`, Section 8, source lines 716--733, and ancillary
--- `Computations.nb`, lines 323--466 and 669--906. Reviews: `SEM-073`, `SEM-081`.
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKGeneratedCertificate.lean` -/
 
-section
 /-!
 # Kernel check for the generated small-k coefficient digits
 
@@ -5381,18 +4913,12 @@ namespace BoundedGaps.Maynard
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKNumeratorGeneratedEvaluation.lean` -/
 
-section
 /-! # Exact evaluation of the generated scaled numerator -/
-
-end
 
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/Variational.lean` -/
 
-section
 /-!
 # Maynard's variational functionals
 
@@ -5405,64 +4931,15 @@ integrals, with the integrability requirements kept explicit in
 
 namespace BoundedGaps.Maynard
 
-open MeasureTheory Set
-open scoped BigOperators
-
 noncomputable section
-
-variable {k : ℕ}
-
-/-- The product unit cube for an arbitrary finite coordinate type. -/
-def maynardCubeOf (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
-  Set.pi Set.univ (fun _ : ι => Set.Icc (0 : ℝ) 1)
-
-/-- The unit cube indexed by `Fin k`. -/
-def maynardCube (k : ℕ) : Set (Fin k → ℝ) := maynardCubeOf (Fin k)
-
-/-- Maynard's simplex inside the unit cube. -/
-def maynardSimplex (k : ℕ) : Set (Fin k → ℝ) :=
-  {t | t ∈ maynardCube k ∧ ∑ i, t i ≤ 1}
-
-/-- The coordinates retained on the face obtained by omitting `m`. -/
-def maynardFaceIndex (k : ℕ) (m : Fin k) := {i : Fin k // i ≠ m}
-
-instance maynardFaceIndex.fintype (k : ℕ) (m : Fin k) :
-    Fintype (maynardFaceIndex k m) :=
-  by
-    classical
-    exact Fintype.subtype (Finset.univ.filter (fun i => i ≠ m)) (by simp)
-
-/-- Reinsert a value at the omitted coordinate. -/
-def maynardInsertCoordinate (m : Fin k) (x : ℝ)
-    (t : maynardFaceIndex k m → ℝ) : Fin k → ℝ :=
-  fun i => if h : i = m then x else t ⟨i, h⟩
-
-/-- Pointwise support on Maynard's simplex. -/
-def MaynardSimplexSupported (k : ℕ) (F : (Fin k → ℝ) → ℝ) : Prop :=
-  ∀ t, t ∉ maynardSimplex k → F t = 0
-
-/-- The Bochner hypotheses needed by the displayed functionals. -/
-def MaynardAdmissible (k : ℕ) (F : (Fin k → ℝ) → ℝ) : Prop :=
-  MaynardSimplexSupported k F ∧
-    IntegrableOn (fun t => F t ^ 2) (maynardCube k) ∧
-    (∀ m : Fin k, ∀ t : maynardFaceIndex k m → ℝ,
-      IntegrableOn (fun x => F (maynardInsertCoordinate m x t)) (Set.Icc 0 1)) ∧
-    (∀ m : Fin k,
-      IntegrableOn
-        (fun t => (∫ x in Set.Icc (0 : ℝ) 1,
-          F (maynardInsertCoordinate m x t)) ^ 2)
-        (maynardCubeOf (maynardFaceIndex k m)))
 
 /-! The exact polynomial candidate used by the `k = 105` certificate. -/
 
 end
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SimplexMoments.lean` -/
 
-section
 /-!
 # Base case for Maynard simplex moments
 
@@ -5475,9 +4952,6 @@ needed by any eventual dimension induction.
 
 namespace BoundedGaps.Maynard
 
-open MeasureTheory Set
-open scoped BigOperators Pointwise
-
 noncomputable section
 
 /-! The scaled-simplex API used by the higher-dimensional induction step. -/
@@ -5485,11 +4959,8 @@ noncomputable section
 end
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SimplexQuadraticMoments.lean` -/
 
-section
 /-!
 # Quadratic-power simplex moments
 
@@ -5499,21 +4970,8 @@ the composition sum explicit; identifying that sum with the compact `smallKG`
 rows is a separate finite-combinatorial bridge.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators Pointwise
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKCompositionTable.lean` -/
 
-section
 /-!
 # Small-degree composition-weight table
 
@@ -5522,17 +4980,8 @@ This file kernel-checks the finite composition sums used by the archived
 calculation keeps the later symbolic dimension recurrence compact.
 -/
 
-namespace BoundedGaps.Maynard
-
-set_option maxRecDepth 100000
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SimplexCompositionMoments.lean` -/
 
-section
 /-!
 # Finite composition regrouping for Maynard moments
 
@@ -5542,22 +4991,8 @@ explicit finite bijection, evaluates the resulting rational dynamic program,
 and checks the archived `smallKGFormula` rows for dimensions 105 and 104.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-noncomputable section
-
-set_option maxRecDepth 100000
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VariationalBridge.lean` -/
 
-section
 /-!
 # Conditional bridge from simplex pair moments to the small-k denominator
 
@@ -5566,21 +5001,8 @@ proves the remaining finite algebra and support reduction once the corresponding
 simplex pair integrals are supplied.  The pair-moment hypotheses are explicit.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VariationalNumeratorBridge.lean` -/
 
-section
 /-!
 # Conditional bridge for the small-k numerator
 
@@ -5589,21 +5011,8 @@ and the face-pair moment equalities are explicit hypotheses; the finite square
 expansion and the sum over the 105 symmetric faces are kernel-checked here.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/FaceDecomposition.lean` -/
 
-section
 /-!
 # Omitted-coordinate face decomposition
 
@@ -5613,48 +5022,8 @@ transport the cube and simplex exactly, and reduce every quadratic face moment
 in dimension 104 to the checked `smallKG104` simplex moment.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-def faceIndexEquiv {n : ℕ} (m : Fin (n + 1)) :
-    Fin n ≃ maynardFaceIndex (n + 1) m :=
-  Equiv.ofBijective
-    (fun i : Fin n =>
-      (⟨m.succAbove i, Fin.succAbove_ne m i⟩ :
-        maynardFaceIndex (n + 1) m)) (by
-    constructor
-    · intro i j h
-      apply Fin.succAbove_right_injective
-      exact congrArg Subtype.val h
-    · intro j
-      obtain ⟨i, hi⟩ := Fin.exists_succAbove_eq j.2
-      exact ⟨i, Subtype.ext hi⟩)
-
-/-- Reindex retained face coordinates increasingly by `Fin n`. -/
-def faceReindexEquiv {n : ℕ} (m : Fin (n + 1)) :
-    (Fin n → ℝ) ≃ᵐ (maynardFaceIndex (n + 1) m → ℝ) :=
-  MeasurableEquiv.piCongrLeft
-    (fun _ : maynardFaceIndex (n + 1) m => ℝ) (faceIndexEquiv m)
-
-@[simp] theorem faceReindexEquiv_apply {n : ℕ} (m : Fin (n + 1))
-    (u : Fin n → ℝ) (i : Fin n) :
-    faceReindexEquiv m u (faceIndexEquiv m i) = u i := by
-  exact MeasurableEquiv.piCongrLeft_apply_apply
-    (β := fun _ : maynardFaceIndex (n + 1) m => ℝ)
-    (faceIndexEquiv m) u i
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/FaceMonomialMoments.lean` -/
 
-section
 /-!
 # Inner moments on Maynard faces
 
@@ -5664,21 +5033,8 @@ the binomial theorem, and the resulting terms are evaluated by the scaled beta
 integral.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKFaceMoments.lean` -/
 
-section
 /-!
 # Exact small-k face moments
 
@@ -5687,21 +5043,8 @@ support reduction, 104-dimensional moment, and finite ordered pair sum close
 the numerator moment hypothesis left by `VariationalNumeratorBridge`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VariationalBounds.lean` -/
 
-section
 /-!
 # Variational norm bounds
 
@@ -5710,20 +5053,8 @@ Maynard's face functionals by the square integral.  The coordinatewise
 measure-preserving face decomposition is a separate node.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VariationalBoundedness.lean` -/
 
-section
 /-!
 # Boundedness of Maynard's variational quotient
 
@@ -5732,34 +5063,12 @@ face functional is at most the denominator. Thus the `k = 105` ratio set is
 bounded above by 105, supplying the side condition needed by `sSup`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-end
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SmallKVariationalConclusion.lean` -/
 
-section
 /-! # The checked `M_105 > 4` conclusion -/
-
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
-end
 
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/LevelSelection.lean` -/
 
-section
 /-!
 # Selecting the unconditional distribution level
 
@@ -5767,17 +5076,8 @@ Source: `Maynard2013v3`, printed Section 4, Propositions 4.2--4.3 and the
 proof of Theorem 1.3, source lines 218--243. Semantic review: `SEM-095`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/SieveScale.lean` -/
 
-section
 /-!
 # Maynard's real cutoff and main-term scale
 
@@ -5787,11 +5087,8 @@ normalization, while leaving natural floor and modulus-cutoff comparisons
 explicit elsewhere.
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PreSieveGrowth.lean` -/
 
-section
 /-!
 # Subpower growth of the triple-log pre-sieve
 
@@ -5800,17 +5097,8 @@ primorial bound and logarithmic power absorption show that this `W` is smaller
 than every fixed positive power of `N`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteParameters.lean` -/
 
-section
 /-!
 # Concrete Maynard parameter families
 
@@ -5820,17 +5108,8 @@ endpoint distribution estimates. It follows Maynard2013v3, Section 4
 cumulative endpoints share one supported-modulus bound.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/AsymptoticPositivity.lean` -/
 
-section
 /-!
 # Normalized sieve asymptotics imply positive excess
 
@@ -5840,17 +5119,8 @@ limits to eventual positivity of the finite sieve excess, while leaving the
 analytic asymptotic estimates as explicit hypotheses.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter Set
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteWeights.lean` -/
 
-section
 /-!
 # Concrete Maynard weights and the conditional positivity endpoint
 
@@ -5860,17 +5130,8 @@ finite coefficient and support defined from Maynard2013v3, Proposition
 Bombieri--Vinogradov input remain explicit hypotheses.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter Set
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/EngelsmaCandidate.lean` -/
 
-section
 /-!
 # Transporting the variational candidate to the Engelsma tuple
 
@@ -5880,18 +5141,8 @@ equivalence and specializes the conditional normalized-limit bridge to the
 Packet C candidate and constants.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter Set
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardSupportBounds.lean` -/
 
-section
 /-!
 # Cardinality bounds for Maynard divisor support
 
@@ -5900,11 +5151,8 @@ finite support in Maynard2013v3, Proposition `MainProp` (source lines
 202--216).
 -/
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteS1.lean` -/
 
-section
 /-!
 # Concrete S1 decomposition
 
@@ -5913,17 +5161,8 @@ Maynard2013v3, Section 5 (`lmm:S1Expression1`, source lines 273--320), with
 the frozen Engelsma candidate and parameter families.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter Set
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteS1Diagonal.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -5933,14 +5172,9 @@ This specializes the exact finite split to the frozen Engelsma family.
 -/
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalExplicit.lean` -/
 
-section
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! Remove the support predicate from the finite Y-diagonal summand. -/
 
@@ -5963,11 +5197,8 @@ theorem maynardYDiagonalSum_maynardYValue_eq_explicit
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardCoprimeHarmonic.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -5979,8 +5210,6 @@ correct reduced-residue density.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
-
 def coprimeHarmonicSum (W Q : ℕ) : ℝ := by
   classical
   exact ∑ n ∈ (Finset.Icc 1 Q).filter (Nat.Coprime · W), (1 : ℝ) / n
@@ -5988,11 +5217,8 @@ def coprimeHarmonicSum (W Q : ℕ) : ℝ := by
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardReciprocalSquareTail.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6003,8 +5229,6 @@ used in the S1 cross-correction bound.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def primeTotientSquareTail (D Q : ℕ) : ℝ :=
   ∑ p ∈ (Finset.Ico (D + 1) Q).filter Nat.Prime,
@@ -6071,11 +5295,8 @@ theorem primeTotientSquareTail_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardPreSievedTotientMean.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6086,8 +5307,6 @@ reciprocal-square divisor factor and a coprime harmonic factor.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def squarefreeCoprimeInvTotientMean (W Q : ℕ) : ℝ := by
   classical
@@ -6114,11 +5333,8 @@ theorem squarefreeCoprimeInvTotientMean_mono_cutoff
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossPrime.lean` -/
 
-section
 /-!
 # Large prime witnesses for incompatible S1 pairs
 
@@ -6141,11 +5357,8 @@ theorem prime_gt_of_dvd_coprime_primorial
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1NontrivialMobius.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6156,8 +5369,6 @@ tuple forms the signed correction.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def oneCrossMoebiusTuple (H : Finset ℕ) :
     ∀ ab : H × H, ab ∈ offDiagonalPairs H → ℕ :=
@@ -6226,11 +5437,8 @@ theorem incompatibleSum_eq_neg_nontrivialAuxiliaryMobiusSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossBoxes.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6307,11 +5515,8 @@ theorem filter_crossMoebiusTupleBox_ne_one_eq_erase_support
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1GlobalCrossReindex.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6323,7 +5528,6 @@ restrictions and estimates are deliberately deferred.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance globalCrossDecidable (p : Prop) : Decidable p :=
   Classical.propDecidable p
 
@@ -6557,11 +5761,8 @@ theorem nontrivialAuxiliaryMobiusSum_eq_factoredSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDivisorSum.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6572,8 +5773,6 @@ outside Maynard support.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 theorem supportedDivisorSum_eq_mu_mul_y_div_totient
     {H : Finset ℕ} {R W : ℕ} {y : (H → ℕ) → ℝ}
@@ -6659,11 +5858,8 @@ theorem supportedDivisorSum_eq_mu_mul_y_div_totient
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossLowerTuples.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6675,7 +5871,6 @@ restrictions are imposed.
 
 namespace BoundedGaps.Maynard
 
-open scoped ArithmeticFunction.Moebius BigOperators
 local instance lowerTuplesDecidable (p : Prop) : Decidable p :=
   Classical.propDecidable p
 
@@ -6874,11 +6069,8 @@ theorem right_factoredCoefficientSum_eq_yFactor
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossYTransform.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -6889,10 +6081,6 @@ expressions.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance crossYDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
 
 def nontrivialAuxiliaryYSum
     (H : Finset ℕ) (R : ℕ) (y : (H → ℕ) → ℝ) : ℝ :=
@@ -6949,11 +6137,8 @@ theorem incompatibleSum_eq_neg_nontrivialAuxiliaryYSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1StarredCross.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7078,11 +6263,8 @@ theorem isStarredCrossTuple_of_yFactors_ne_zero
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1StarredYSum.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7093,7 +6275,6 @@ Every nonstarred summand vanishes through at least one lower Y factor.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance starredYDecidable (p : Prop) : Decidable p :=
   Classical.propDecidable p
 
@@ -7147,11 +6328,8 @@ theorem incompatibleSum_eq_neg_starredAuxiliaryYSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1StarredFactorization.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7163,8 +6341,6 @@ totient for each common variable and one for each cross variable.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def outgoingCrossIndices (H : Finset ℕ) (h : H) :
     Finset ↑(offDiagonalPairs H) :=
@@ -7344,11 +6520,8 @@ theorem prod_totient_rightCrossLowerTuple
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardSquarefreeRoughTail.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7360,8 +6533,6 @@ for Maynard's cross variables.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def primeTotientSquareWeight (p : ℕ) : ℝ :=
   (1 : ℝ) / (Nat.totient p : ℝ) ^ 2
@@ -7578,11 +6749,8 @@ theorem squarefreeRoughTotientSquareTail_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossTupleTail.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7594,8 +6762,6 @@ the scalar rough tail's inverse-cutoff decay.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def squarefreeRoughUnitSupport (D Q : ℕ) : Finset ℕ :=
   insert 1 (squarefreeRoughSupport D Q)
@@ -7713,11 +6879,8 @@ theorem roughCrossTupleTotientSquareTail_eq_pow_sub_one
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1StarredRoughSupport.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7730,7 +6893,6 @@ the rough cross box used by the tuple tail estimate.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance starredRoughDecidable (p : Prop) : Decidable p :=
   Classical.propDecidable p
 
@@ -7848,11 +7010,8 @@ theorem nontrivialStarredAuxiliaryYSum_eq_rough
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1StarredSummandBound.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -7864,8 +7023,6 @@ a cross reciprocal-totient-square weight.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 def commonTotientProduct (H : Finset ℕ) (u : H → ℕ) : ℕ :=
   ∏ h : H, Nat.totient (u h)
@@ -8134,16 +7291,11 @@ theorem abs_starredCrossYSummand_le_separated
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalBound.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! A finite product envelope for the explicit Y-diagonal. -/
 
@@ -8168,11 +7320,8 @@ theorem maynardDivisorTupleSupport_subset_preSievedCommonTupleSupport
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/CoprimeHarmonicExpansion.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -8183,9 +7332,6 @@ inclusion-exclusion rewrites the coprime harmonic sum as a finite divisor sum.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat Real ArithmeticFunction
-open scoped ArithmeticFunction.Moebius
 
 noncomputable def realHarmonic (n : ℕ) : ℝ :=
   ((harmonic n : ℚ) : ℝ)
@@ -8362,11 +7508,8 @@ theorem coprimeHarmonicSum_eq_moebius_harmonic
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PrimeMertens.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -8634,11 +7777,8 @@ theorem exists_uniform_abs_primeLogHarmonicSum_sub_log :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PrimeMertensInterval.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -8650,8 +7790,6 @@ difference of initial logarithms by one uniformly bounded adjacent-log term.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat Real
 
 noncomputable def primeLogIntervalSum (w z : ℕ) : ℝ :=
   ∑ p ∈ Nat.primesLE z \ Nat.primesLE (w - 1),
@@ -8731,11 +7869,8 @@ theorem exists_uniform_abs_primeLogIntervalSum_sub_log_div :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PreSievedPrimeMertens.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -8828,11 +7963,8 @@ theorem exists_uniform_preSievedPrimeLogInterval_bounds :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PreSieveLocalSeries.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -8842,33 +7974,11 @@ This evaluates the two finite arithmetic ingredients in the concrete
 specialization of Maynard's weighted summation lemma.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat Real
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PrimorialMobiusMoments.lean` -/
-
-section
-noncomputable section
-
-namespace BoundedGaps.Maynard
-
-open Finset Nat Real ArithmeticFunction
-open scoped ArithmeticFunction.Moebius
-
-end BoundedGaps.Maynard
-
-end
-end
 
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PrimePredecessorMertens.lean` -/
 
-section
 noncomputable section
 
 /-! A bounded-error Mertens estimate with the Euler factor denominator `p - 1`. -/
@@ -8985,28 +8095,15 @@ theorem exists_uniform_abs_primeLogPredecessorSum_sub_log :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PrimorialCoprimeHarmonic.lean` -/
 
-section
 noncomputable section
 
 /-! The scalar coprime harmonic main term for a primorial pre-sieve. -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat Real ArithmeticFunction
-open scoped ArithmeticFunction.Moebius
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ReciprocalTotientCorrection.lean` -/
 
-section
 noncomputable section
 
 /-! Exact Dirichlet-convolution correction for the squarefree reciprocal-totient mean. -/
@@ -9014,8 +8111,6 @@ noncomputable section
 namespace BoundedGaps.Maynard
 
 open Finset Nat ArithmeticFunction
-open scoped ArithmeticFunction.Moebius
-
 noncomputable def squarefreeCoprimeInvTotientAF (W : ℕ) :
     ArithmeticFunction ℝ where
   toFun n := if n = 0 then 0 else
@@ -9393,11 +8488,8 @@ theorem squarefreeCoprimeInvTotientMean_eq_correction_coprimeHarmonic
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ReciprocalTotientPrimeSquare.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
@@ -9486,11 +8578,8 @@ theorem reciprocalTotientCorrectionAF_apply_prime_sq
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ReciprocalTotientCorrectionSum.lean` -/
 
-section
 noncomputable section
 
 /-! Uniform absolute summability of the reciprocal-totient correction. -/
@@ -9498,8 +8587,6 @@ noncomputable section
 namespace BoundedGaps.Maynard
 
 open Finset Nat ArithmeticFunction
-open scoped BigOperators
-
 private theorem reciprocalTotientCorrection_local_summable
     (W : ℕ) {p : ℕ} (hp : p.Prime) :
     Summable (fun i : ℕ => |reciprocalTotientCorrectionAF W (p ^ i)|) := by
@@ -9655,11 +8742,8 @@ theorem tsum_abs_reciprocalTotientCorrectionAF_le (W : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ReciprocalTotientCorrectionLogMoment.lean` -/
 
-section
 noncomputable section
 
 /-! A uniform logarithmic first moment for the reciprocal-totient correction. -/
@@ -9667,8 +8751,6 @@ noncomputable section
 namespace BoundedGaps.Maynard
 
 open Finset Nat ArithmeticFunction Real
-open scoped BigOperators
-
 private noncomputable def correctionQuarterTerm (W n : ℕ) : ℝ :=
   |reciprocalTotientCorrectionAF W n| * (n : ℝ) ^ (1 / 4 : ℝ)
 
@@ -9917,18 +8999,13 @@ theorem tsum_abs_reciprocalTotientCorrection_log_le (W : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ReciprocalTotientCorrectionEndpoint.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
 
 open Finset Nat ArithmeticFunction Real
-open scoped BigOperators ArithmeticFunction.Moebius
-
 /-! Uniform comparison of the corrected mean with its coprime harmonic endpoint. -/
 
 private theorem reciprocalTotientCorrection_local_sum_eq_one
@@ -10305,27 +9382,15 @@ theorem abs_squarefreeCoprimeInvTotientMean_sub_coprimeHarmonicSum_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/PrimorialMainTermBound.lean` -/
 
-section
 noncomputable section
 
 /-! The prime-log lower-order term in the primorial coprime-harmonic main term. -/
 
-namespace BoundedGaps.Maynard
-
-open Real
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ReciprocalTotientPrimorialMainTerm.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
@@ -10335,11 +9400,8 @@ namespace BoundedGaps.Maynard
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS1CrossCorrectionBound.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -10352,7 +9414,6 @@ reciprocal-totient mean.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 local instance crossCorrectionBoundDecidable (p : Prop) : Decidable p :=
   Classical.propDecidable p
 
@@ -10444,11 +9505,8 @@ theorem nontrivialStarredRoughPreSievedAuxiliaryYSum_eq_erase
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteS1CrossBound.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -10459,11 +9517,8 @@ family while retaining its explicit eventual arithmetic hypotheses.
 -/
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteS1CrossGrowth.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -10474,137 +9529,85 @@ subpower bound.  This is enough to compare the pre-sieve modulus with the
 logarithm of the natural divisor cutoff.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Filter Set
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteCoprimeEndpoint.lean` -/
 
-section
 noncomputable section
 
 /-! The concrete Engelsma/Maynard radius satisfies the primorial endpoint condition. -/
 
-namespace BoundedGaps.Maynard
-
-open Filter
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteSquarefreeMeanEndpoint.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Filter
 
 /-! The scalar squarefree mean estimate at the frozen Engelsma endpoint. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteModulusQuarterLog.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Filter
 
 /-! A modulus bound with exponent strictly below one half. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteModulusLogLimit.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Filter
 
 /-! The squared concrete modulus is negligible against the radius logarithm. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteSquarefreeMeanLimit.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Filter
 
 /-! The frozen scalar squarefree mean has its expected normalized main term. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardLogSimplex.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
 
 /-! Arithmetic form of the logarithmic simplex cutoff. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalPairExpansion.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Filter MeasureTheory Set
-open scoped BigOperators
 
 /-! Expand the concrete diagonal into the certified 42-by-42 pair terms. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalCollision.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! The independent tuple support and its excluded coordinate collisions. -/
 
@@ -10697,16 +9700,11 @@ theorem exists_shared_prime_gt_of_independent_not_maynard
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardPrimeDivisorMean.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! Quotient reindex for the scalar reciprocal-totient mean. -/
 
@@ -10805,16 +9803,11 @@ theorem squarefreeCoprimePrimeDivisorMean_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalCollisionBox.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! Coordinatewise boxes for a fixed shared-prime collision. -/
 
@@ -10865,33 +9858,22 @@ theorem coordinatePrimeCollisionMass_eq
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalCollisionWeight.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Set
-open scoped BigOperators
 
 /-! Remove the bounded quadratic test function from the collision estimate. -/
 
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalCollisionUnion.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! Cover collision tuples by ordered coordinate-pair/shared-prime supports. -/
 
@@ -10929,16 +9911,11 @@ def collisionPairPrimeIndex (H : Finset ℕ) (D R : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardYDiagonalCollisionMass.lean` -/
 
-section
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-! Final finite reduction of the collision mass to scalar factors.
 
@@ -10950,11 +9927,8 @@ lines 488--491. This file is the explicit project reconstruction reviewed in
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/WirsingPrimeDivisorReindex.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -10966,8 +9940,6 @@ prime-divisor step below GGPY2009, Lemma `L:Wirsing`, source lines 803--842.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 set_option maxRecDepth 3000 in
 theorem squarefreeCoprimePrimeDivisorMean_eq
@@ -11231,11 +10203,8 @@ theorem squarefreeCoprimeInvTotientMean_mul_prime
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/AugmentedPreSievedPrimeMertens.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11248,8 +10217,6 @@ estimate used at source lines 524--527.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat Real
 
 noncomputable def primeLogDivisorMass (P : ℕ) : ℝ :=
   ∑ p ∈ P.primeFactors, Real.log p / (p : ℝ)
@@ -11331,11 +10298,8 @@ theorem exists_uniform_augmentedPreSievedPrimeLogInterval_bounds :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/RoughModulusPrimeLogMass.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11346,18 +10310,9 @@ prime divisors at a positive threshold bounds the small primes by the ordinary
 prime Mertens sum and the large primes by `log(P) / T`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat Real
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/ConcreteRoughModulusPrimeLogMass.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11368,18 +10323,9 @@ prime-log mass into the `O(log log R)` parameter used in Maynard2013v3,
 source line 526.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat Real
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/CoprimeHarmonicPrimeAdjunction.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11391,11 +10337,8 @@ recurrence used in the specialized cumulative summation argument.
 -/
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/RoughModulusPrimePredecessorMass.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11406,8 +10349,6 @@ The `log p / (p - 1)` mass splits into the existing rough-modulus
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat Real
 
 noncomputable def primeLogPredecessorDivisorMass (P : ℕ) : ℝ :=
   ∑ p ∈ P.primeFactors, Real.log p / (p - 1 : ℕ)
@@ -11442,11 +10383,8 @@ theorem exists_uniform_primeLogPredecessorCorrection_bound :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/CoprimeHarmonicMainTerm.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11470,11 +10408,8 @@ noncomputable def coprimeHarmonicMainTerm (W : ℕ) (x : ℝ) : ℝ :=
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/CoprimeHarmonicQuotientEndpoint.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11486,8 +10421,6 @@ it into an exact discrepancy recurrence.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Real
 
 theorem abs_log_natDiv_sub_log_div_le_log_two
     {Q p : ℕ} (hp : 0 < p) (hpQ : p ≤ Q) :
@@ -11539,11 +10472,8 @@ noncomputable def coprimeHarmonicError (W Q : ℕ) : ℝ :=
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/WirsingLogMomentBalance.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -11557,8 +10487,6 @@ uniform cumulative asymptotic is asserted here.
 namespace BoundedGaps.Maynard
 
 open Finset Nat Real
-open scoped BigOperators
-
 noncomputable def squarefreeCoprimePrimeLogPrefix
     (W X : ℕ) : ℝ :=
   ∑ p ∈ X.primesLE.filter (fun p => ¬p ∣ W),
@@ -11999,11 +10927,8 @@ theorem squarefreeCoprimeInvTotientPrimeSquareRemainder_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/WirsingQuotientBalance.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12016,9 +10941,6 @@ cumulative asymptotic is asserted here.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat Real
-open scoped BigOperators
 
 noncomputable def squarefreeCoprimeInvTotientRealQuotientLogMean
     (W Q : ℕ) : ℝ :=
@@ -12201,11 +11123,8 @@ theorem exists_uniform_abs_twoLogMean_sub_log_mul_mean_le :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/AugmentedPreSieveLocalSeries.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12215,18 +11134,9 @@ This evaluates the local gamma weight and singular series after adjoining the
 varying S2 off-coordinate product to the primorial modulus.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat Real
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/AugmentedReciprocalTotientLocalData.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12237,8 +11147,6 @@ multiplicative data and matched to the augmented gamma prime weight.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat ArithmeticFunction
 
 theorem sum_squarefreeCoprimeInvTotientAF_eq_mean (W Q : ℕ) :
     (∑ n ∈ Finset.Icc 0 Q, squarefreeCoprimeInvTotientAF W n) =
@@ -12258,11 +11166,8 @@ theorem sum_squarefreeCoprimeInvTotientAF_eq_mean (W Q : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/WirsingCumulativeVolterra.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12275,9 +11180,6 @@ does not assert the source's asymptotic normalization.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Finset Nat Real
-open scoped BigOperators
 
 noncomputable def squarefreeCoprimeInvTotientLogIncrementSum
     (W Q : ℕ) : ℝ :=
@@ -12358,11 +11260,8 @@ theorem exists_uniform_abs_log_mul_mean_sub_two_increment_sum_le :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VolterraIncrement.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12371,8 +11270,6 @@ noncomputable section
 This packages the finite logarithmic increment sum and its elementary
 one-step and positivity properties for the `kappa = 1` Wirsing recurrence.
 -/
-
-open scoped BigOperators
 
 namespace BoundedGaps.Maynard
 
@@ -12415,11 +11312,8 @@ theorem abstractVolterraIncrement_succ (M : ℕ → ℝ) (n : ℕ) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VolterraStability.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12895,11 +11789,8 @@ theorem abstractVolterra_stability_large
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/VolterraStabilityGlobal.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -12989,11 +11880,8 @@ theorem abstractVolterra_stability_all
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/CoprimeHarmonicErrorBound.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -13007,8 +11895,6 @@ finite discrepancy envelope.
 
 namespace BoundedGaps.Maynard
 open Finset Nat Real ArithmeticFunction
-open scoped ArithmeticFunction.Moebius
-
 private theorem sum_powerset_prod_mul_sum_general
     {ι : Type*} [DecidableEq ι] (P : Finset ι) (a b : ι → ℝ) :
     (∑ t ∈ P.powerset, (∏ p ∈ t, a p) * ∑ p ∈ t, b p) =
@@ -13419,11 +12305,8 @@ theorem abs_coprimeHarmonicError_le_divisor_envelope
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/WirsingFixedModulusNormalization.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -13523,11 +12406,8 @@ theorem tendsto_squarefreeCoprimeInvTotientMean_div_log
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/WirsingAllEndpoints.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -13541,8 +12421,6 @@ uniform in the primorial cutoff, augmented modulus, and endpoint. Its
 namespace BoundedGaps.Maynard
 
 open Filter
-open scoped Topology
-
 theorem exists_uniform_abs_squarefreeCoprimeInvTotientMean_sub_density_log_le :
     ∃ K : ℝ, 0 < K ∧
       ∀ {D P Q : ℕ}, 0 < P →
@@ -13606,11 +12484,8 @@ theorem exists_uniform_abs_squarefreeCoprimeInvTotientMean_sub_density_log_le :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Normalization.lean` -/
 
-section
 /-!
 # Erdős Problem 248: normalization of the varying-radius sieve weight
 
@@ -13624,7 +12499,6 @@ the dimension, which the pre-sieve cutoff absorbs.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 local instance normalizationDecidable (p : Prop) : Decidable p :=
@@ -14563,11 +13437,8 @@ theorem inner_mass_sub_collision_mul_le_diagonal {K : ℕ} (hK : 0 < K) :
         positivity
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/NormalizationBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: explicit normalization inequalities
 
@@ -14579,7 +13450,6 @@ loss in the dimension.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem exp_eight_le_two_pow_thirteen :
@@ -14957,11 +13827,8 @@ theorem normalizationRegular_of_le_dimension {A : ℝ} {K : ℕ}
         Real.log 2 := mul_le_mul_of_nonneg_right hcoefficient hlogPos.le
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/IntervalError.lean` -/
 
-section
 /-!
 # Erdős Problem 248: absorption of finite CRT errors
 
@@ -14973,7 +13840,6 @@ primorial, cutoff loss, and coefficient envelope together.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem intervalExponent_le_two_pow (K : ℕ) :
@@ -15233,11 +14099,8 @@ theorem scaled_abs_sieveIntervalError_lt_intervalStart {K : ℕ} (hK : 0 < K) :
   exact hscaled.trans_lt (by exact_mod_cast hcubepow.trans_lt hpow)
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Mass.lean` -/
 
-section
 /-!
 # Erdős Problem 248: positivity of the sieve mass
 
@@ -15249,7 +14112,6 @@ interval and can be normalized to a probability measure.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem inverse_diagonal_scale_le_sieveBracket {A : ℝ}
@@ -15359,11 +14221,8 @@ theorem sieveMass_pos {A : ℝ}
   linarith
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/PrimeRanges.lean` -/
 
-section
 /-!
 # Erdős Problem 248: deterministic prime-range bookkeeping
 
@@ -15636,11 +14495,8 @@ theorem omega_far_le_deterministic_add_range {K n k : ℕ} (hK : 0 < K)
   omega
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Extraction.lean` -/
 
-section
 /-!
 # Erdős Problem 248: extraction from finite weighted bad-event bounds
 
@@ -15741,11 +14597,8 @@ theorem exists_isGood_of_weightedBadMass {K C : ℕ} (hC : 2 ≤ C)
     exact_mod_cast hfar.trans hCle
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2TotientFactorization.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15756,20 +14609,9 @@ coordinate LCMs. Supported, cross-compatible divisor tuples make all these
 factors coprime, so Euler's totient factors exactly.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance s2TotientDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2GDivisorExpansion.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15784,21 +14626,9 @@ arguments here are squarefree, so `prodPrimeFactors` gives the same values on
 the complete domain used by the proof; no claim about prime powers is needed.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat ArithmeticFunction
-open scoped BigOperators ArithmeticFunction.zeta
-local instance s2GDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2RestrictedReindex.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15809,20 +14639,9 @@ unrestricted quadratic transform and an explicit incompatible correction.
 Only finite sums are manipulated.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance s2RestrictedReindexDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2RestrictedYDiagonal.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15833,20 +14652,9 @@ transform with Maynard's `y^(m)` diagonal. It corresponds to
 Maynard2013v3, source lines 380--386.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2RestrictedYDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2YFaceSupport.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15855,20 +14663,9 @@ noncomputable section
 The restricted transform vanishes off the arithmetic face `u_m = 1`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-local instance s2YFaceDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2WeightedDivisorInterval.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15878,19 +14675,9 @@ This is the scalar divisor identity used while expanding the restricted
 `y^(m)` transform in Maynard 2013v3, source lines 417--430.
 -/
 
-namespace BoundedGaps.Maynard
-
-open Finset Nat ArithmeticFunction
-open scoped ArithmeticFunction.Moebius BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2RestrictedYWeightedFace.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15902,20 +14689,9 @@ exact identities in Maynard2013v3, source lines 417--430, before the later
 error estimate.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2RestrictedYWeightedFaceDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2WeightedMainFaceSplit.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15925,20 +14701,9 @@ This is the exact finite partition preceding the error estimate in
 Maynard2013v3, source lines 429--438.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2WeightedMainFaceDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2MainFaceNormalization.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15948,20 +14713,9 @@ The exact weighted main face is reduced to its one-coordinate fiber sum and
 the arithmetic factor on Maynard2013v3, source line 438.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2MainFaceNormalizationDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2MainFactorDeviation.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15972,18 +14726,9 @@ using the reciprocal-totient-square tail. This formalizes Maynard2013v3,
 source lines 438--440, with the fixed dimension dependence explicit.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardFixedDivisorRoughTail.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -15994,18 +14739,9 @@ rough quotient. This supplies the scalar tail used in Maynard2013v3, source
 lines 431--434.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2OffFaceBoxMajorant.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -16016,20 +14752,9 @@ independent boxes. This formalizes the finite majorization in
 Maynard2013v3, source lines 431--434, before inserting scalar estimates.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2OffFaceBoxDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2OffFaceBoxFactorization.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -16040,18 +14765,9 @@ bounded using the fixed-divisor rough tails. This formalizes the product
 majorant in Maynard2013v3, source lines 431--434.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2OffFaceExplicitBound.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -16062,18 +14778,9 @@ bounded by one, and the logarithmic pre-sieved mean is inserted. This closes
 the off-face estimate in Maynard2013v3, source lines 431--434.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2RestrictedYComparison.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -16084,20 +14791,9 @@ off-face errors are combined into an explicit logarithmic envelope. This
 formalizes `lmm:YjExpression` in Maynard2013v3, source lines 411--440.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2RestrictedYComparisonDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `BoundedGaps: BoundedGaps/Maynard/MaynardS2CoordinateFiberScalarization.lean` -/
 
-section
 noncomputable section
 
 /-!
@@ -16109,20 +14805,9 @@ smooth `maynardYValue`, giving the exact finite sum on Maynard2013v3, source
 line 520, before partial summation is applied.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
-local instance s2CoordinateFiberScalarizationDecidable (p : Prop) : Decidable p :=
-  Classical.propDecidable p
-
-end BoundedGaps.Maynard
-
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/PrimeTransform.lean` -/
 
-section
 /-!
 # Erdős Problem 248: adjoining one prime to a divisor tuple
 
@@ -16133,7 +14818,6 @@ This file records the elementary tuple algebra used by that separation.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 local instance primeTransformDecidable (P : Prop) : Decidable P :=
@@ -17146,11 +15830,8 @@ theorem abs_differencePrimeY_le {H : Finset ℕ} {R W p : ℕ}
     exact mul_nonneg hB (by positivity)
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/Correlation.lean` -/
 
-section
 /-!
 # Erdős Problem 248: fixed-prime correlations
 
@@ -17163,7 +15844,6 @@ supported `Y`-variable.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 local instance correlationDecidable (P : Prop) : Decidable P :=
@@ -17213,10 +15893,6 @@ theorem sieveWeightSum_fromY_eq_main_add_error
     (fun d hd => isMaynardDivisorTuple_of_mem_support hd) hcoverage]
   rw [compatibleDivisorPairMainSum_eq_yDiagonal_sub_incompatible hy]
 
-/-- The simultaneous CRT residue for `n ≡ 0 (mod W)` and `p ∣ n+k`. -/
-def primeEventResidue {W p : ℕ} (hcop : Nat.Coprime W p) (k : ℕ) : ℕ :=
-  Nat.chineseRemainder hcop 0 (negativeShiftResidue p k)
-
 /-- The simultaneous CRT residue extending an arbitrary residue modulo the
 current pre-sieve modulus by one prime-divisibility condition. -/
 def extendPrimeEventResidue {W p : ℕ} (hcop : Nat.Coprime W p)
@@ -17236,29 +15912,6 @@ theorem modEq_extendPrimeEventResidue_iff {W p v k n : ℕ}
     have hresp : extendPrimeEventResidue hcop v k ≡
         negativeShiftResidue p k [MOD p] :=
       (Nat.chineseRemainder hcop v (negativeShiftResidue p k)).property.2
-    exact ⟨hnW.trans hresW,
-      (modEq_negativeShiftResidue_iff_dvd_add p k n hp).mp
-        (hnp.trans hresp)⟩
-  · rintro ⟨hnW, hpk⟩
-    have hnp : n ≡ negativeShiftResidue p k [MOD p] :=
-      (modEq_negativeShiftResidue_iff_dvd_add p k n hp).mpr hpk
-    exact Nat.chineseRemainder_modEq_unique hcop hnW hnp
-
-theorem modEq_primeEventResidue_iff {W p k n : ℕ}
-    (hW : 0 < W) (hp : 0 < p) (hcop : Nat.Coprime W p) :
-    n ≡ primeEventResidue hcop k [MOD W * p] ↔
-      n ≡ 0 [MOD W] ∧ p ∣ n + k := by
-  constructor
-  · intro hn
-    have hWdvd : W ∣ W * p := dvd_mul_right W p
-    have hpdvd : p ∣ W * p := dvd_mul_left p W
-    have hnW := hn.of_dvd hWdvd
-    have hnp := hn.of_dvd hpdvd
-    have hresW : primeEventResidue hcop k ≡ 0 [MOD W] :=
-      (Nat.chineseRemainder hcop 0 (negativeShiftResidue p k)).property.1
-    have hresp : primeEventResidue hcop k ≡
-        negativeShiftResidue p k [MOD p] :=
-      (Nat.chineseRemainder hcop 0 (negativeShiftResidue p k)).property.2
     exact ⟨hnW.trans hresW,
       (modEq_negativeShiftResidue_iff_dvd_add p k n hp).mp
         (hnp.trans hresp)⟩
@@ -17353,29 +16006,6 @@ theorem divisorSum_eq_erasePrimeDivisorSum
   have hpCop : Nat.Coprime p (divisorTupleProduct H d) :=
     hp.coprime_iff_not_dvd.mpr hpNot
   rw [maynardCoefficientFromY_erasePrimeY hp hy d, if_pos hpCop]
-
-/-- Pointwise realization of a separated divisibility event as an ordinary
-pre-sieved square-divisor weight at modulus `W*p`. -/
-theorem preSievedWeight_on_separated_prime_event
-    {H : Finset ℕ} {R W p n k : ℕ} {y : (H → ℕ) → ℝ}
-    (hW : 0 < W) (hp : p.Prime) (hpW : Nat.Coprime p W)
-    (hy : IsSupportedMaynardY H R W y)
-    (hnW : n ≡ 0 [MOD W]) (hpn : p ∣ n + k)
-    (hk : ∀ h : H, k ≠ h.1)
-    (hsep : ∀ h : H, Nat.dist k h.1 < p) :
-    preSievedSquareDivisorWeight H (maynardDivisorTupleSupport H R W)
-        (maynardCoefficientFromY H R W y) 0 W n =
-      preSievedSquareDivisorWeight H
-        (maynardDivisorTupleSupport H R (W * p))
-        (maynardCoefficientFromY H R (W * p)
-          (erasePrimeY R W p y))
-        (primeEventResidue hpW.symm k) (W * p) n := by
-  have hcrt : n ≡ primeEventResidue hpW.symm k [MOD W * p] :=
-    (modEq_primeEventResidue_iff hW hp.pos hpW.symm).mpr ⟨hnW, hpn⟩
-  unfold preSievedSquareDivisorWeight
-  rw [if_pos hnW, if_pos hcrt]
-  unfold squareDivisorWeight
-  rw [divisorSum_eq_erasePrimeDivisorSum hp hy hpn hk hsep]
 
 /-- Arbitrary-residue form of `preSievedWeight_on_separated_prime_event`,
 used when several distinct primes are adjoined successively. -/
@@ -17645,11 +16275,8 @@ theorem preSievedWeight_on_coordinate_prime_event_at_residue
   rw [divisorSum_eq_differencePrimeDivisorSum hp hpW hy m hpn hsep]
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/CorrelationBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: quantitative correlation bounds
 
@@ -17661,7 +16288,6 @@ loss exponential in the dimension.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 local instance correlationBoundsDecidable (P : Prop) : Decidable P :=
@@ -18492,11 +17118,8 @@ theorem coordinateCutoff_mul_sub_le {K p n : ℕ} (hp : 1 ≤ p)
     _ = 2 * δ := by rw [habs]
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/SieveMassBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: a quantitative lower bound for the sieve mass
 
@@ -18509,7 +17132,6 @@ all subsequent weighted probability estimates.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem one_div_sixteen_pow_le_productCoordinateEnergy {K : ℕ}
@@ -18603,11 +17225,8 @@ theorem quarter_scaled_energy_lt_sieveMass {A : ℝ}
   nlinarith
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/FinalReduction.lean` -/
 
-section
 /-!
 # Erdős Problem 248: final parameter and extraction reduction
 
@@ -18679,8 +17298,6 @@ theorem erdos248_of_uniform_weightedBadMass
     (by dsimp [K]; omega)).trans_le hnlow
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos697/Erdos697PrimeHarmonic.lean` -/
 
 section
@@ -18702,8 +17319,6 @@ with all constants quantified and no additional assumptions.
 -/
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace Erdos697.PrimeHarmonic
 
 noncomputable section
@@ -19095,7 +17710,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/PrimeSumBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: coarse prime-sum bounds at the chosen scales
 
@@ -19107,8 +17721,6 @@ the reciprocal-square tails are summable.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 /-- Primes in the half-open-on-the-left range `lo < p <= hi`. -/
 def primesBetween (lo hi : ℕ) : Finset ℕ :=
@@ -19527,11 +18139,8 @@ theorem sum_Icc_one_div_sq_le_two (M : ℕ) :
     (D := 1) (Q := M + 1) (by norm_num) (by omega))
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/BadMassAssembly.lean` -/
 
-section
 /-!
 # Erdős Problem 248: assembly of the weighted bad-shift bounds
 
@@ -19751,18 +18360,14 @@ theorem uniform_weightedBadMass_of_primeRange_tails
       nlinarith
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/CrossBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: cross bounds for enlarged event moduli
 -/
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 local instance crossBoundsDecidable (P : Prop) : Decidable P :=
@@ -20037,11 +18642,8 @@ theorem abs_incompatibleSum_le_sharp_varying
       rw [← Finset.sum_mul, ← Finset.mul_sum]
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/TransformedEnergy.lean` -/
 
-section
 /-!
 # Erdős Problem 248: quadratic control of transformed `Y`-variables
 
@@ -20052,7 +18654,6 @@ the weighted finite-dimensional `L²` space carried by the sharp varying box.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 local instance transformedEnergyDecidable (P : Prop) : Decidable P :=
@@ -20548,11 +19149,8 @@ theorem differencePrimeY_eq_erasePrimeY_of_radius_le
   · rfl
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/TransformedInterval.lean` -/
 
-section
 /-!
 # Erdős Problem 248: interval errors for transformed coefficients
 
@@ -20564,7 +19162,6 @@ former without any delicate divisor-sum asymptotic.
 
 noncomputable section
 
-open scoped ArithmeticFunction.Moebius BigOperators
 open BoundedGaps.Maynard
 
 local instance transformedIntervalDecidable (P : Prop) : Decidable P :=
@@ -20841,11 +19438,8 @@ theorem abs_transformedIntervalError_le
       (transformedCoefficientMass_le hmod hy hySharp hB hyBound)
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/PrimeProducts.lean` -/
 
-section
 /-!
 # Erdős Problem 248: products of fixed-prime events
 
@@ -20856,11 +19450,7 @@ into the pre-sieve residue and a successively transformed `Y`-variable.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance primeProductsDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 def fromYWeight {H : Finset ℕ} (R W v : ℕ)
     (y : (H → ℕ) → ℝ) (n : ℕ) : ℝ :=
@@ -20941,11 +19531,8 @@ theorem prime_coprime_preSieve_mul_prod
     prime_coprime_finset_prod hp hpP hP⟩
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumEnergy.lean` -/
 
-section
 /-!
 # Erdős Problem 248: the two-prime energy at a near coordinate
 
@@ -20957,11 +19544,7 @@ moment argument.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance mediumEnergyDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 theorem radiusProduct_one_le (K : ℕ) : 1 ≤ radiusProduct K := by
   rw [radiusProduct_eq_pow]
@@ -21531,11 +20114,8 @@ theorem mediumPairTransformY_varyingSupported
     (differencePrimeY_varyingSupported hp (sieveY_varyingSupported K) m) m
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MomentCombinatorics.lean` -/
 
-section
 /-!
 # Erdős Problem 248: finite weighted moment combinatorics
 
@@ -21552,8 +20132,6 @@ sets of at most four indices is exactly the hypothesis needed by the API.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 local instance momentCombinatoricsDecidable (P : Prop) : Decidable P :=
   Classical.propDecidable P
@@ -22785,11 +21363,8 @@ theorem jointCenteredFourthError_one_le_relative_add_floor
     hε hE₀ hu0 hu1 herr0 herr (distinctTupleProductSum_le_fifteen I u hu0)
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/EventMass.lean` -/
 
-section
 /-!
 # Erdős Problem 248: mass of finite prime-product events
 
@@ -22805,11 +21380,7 @@ The applications use at most four primes; consequently the transformed
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance eventMassDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-- The unnormalized sieve mass of the event that every prime in `P` divides
 `n + k`. -/
@@ -23422,11 +21993,8 @@ theorem nearLargePrimeProductEventMass_centered_le
     hcard hPprime hy hySharp hyBound hpoint henergy
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/RangeMomentIdentities.lean` -/
 
-section
 /-!
 # Erdős Problem 248: prime-range counts as indicator moments
 
@@ -23438,11 +22006,7 @@ event mass used by the sieve estimates.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance rangeMomentIdentitiesDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-! ## Arithmetic counts as sums of divisibility indicators -/
 
@@ -23583,11 +22147,8 @@ theorem threshold_sq_mul_mediumPrimeBadMass_le_secondMoment
     (by positivity) (fun n hn => sieveWeight_nonneg K n)
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumMoment.lean` -/
 
-section
 /-!
 # Erdős Problem 248: the medium-prime second moment
 
@@ -23600,11 +22161,7 @@ moment argument.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance mediumMomentDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-- Exact double-sum expansion of the medium-prime weighted second moment. -/
 theorem mediumWeightedSecondMoment_eq_doubleEventMass (K k : ℕ) :
@@ -23781,11 +22338,8 @@ theorem exists_uniform_mediumPrimeBadMass_tail_of_secondMoment
     (by exact_mod_cast hT) hmass (by exact_mod_cast hk1) hTsize hraw
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumEventMass.lean` -/
 
-section
 /-!
 # Erdős Problem 248: medium-prime event masses
 
@@ -23797,11 +22351,7 @@ energy estimates.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance mediumEventMassDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 def mediumSingleTransformY (K : ℕ) (m : nearShifts K) (p : ℕ) :
     (nearShifts K → ℕ) → ℝ :=
@@ -23927,108 +22477,9 @@ theorem abs_mediumPairTransformY_le_sixteen
   norm_num at hle
   simpa [mediumPairTransformY, mediumSingleTransformY] using hle
 
-/-- Diagonal energy of the one-medium-prime transform. -/
-theorem varyingYEnergy_mediumSingleTransformY_le
-    {K p : ℕ} (hK : 0 < K) (hp : p.Prime)
-    (hpCut : tinyCutoff K < p) (m : nearShifts K)
-    (hpRadius : p < shiftRadius K m) :
-    varyingYEnergy K (mediumSingleTransformY K m p) ≤
-      (2 * primeLogDisplacement K m p + (K : ℝ) / (p - 1 : ℕ)) ^ 2 *
-        ∏ h : nearShifts K, varyingCoordinateMajorant K h := by
-  let C : ℝ :=
-    (2 * primeLogDisplacement K m p + (K : ℝ) / (p - 1 : ℕ)) ^ 2
-  have hC : 0 ≤ C := sq_nonneg _
-  calc
-    varyingYEnergy K (mediumSingleTransformY K m p) ≤
-        ∑ r ∈ varyingTupleBox K,
-          C * reciprocalTotientTupleWeight (nearShifts K) r := by
-      unfold varyingYEnergy
-      apply Finset.sum_le_sum
-      intro r hrBox
-      apply mul_le_mul_of_nonneg_right _ (by
-        unfold reciprocalTotientTupleWeight
-        positivity)
-      by_cases hz : mediumSingleTransformY K m p r = 0
-      · rw [hz, zero_pow (by norm_num : 2 ≠ 0)]
-        exact hC
-      · have hr := mediumSingleTransformY_supported K m p r hz
-        have habs := abs_differencePrimeY_sieveY_le hK hp hpCut m hpRadius hr hrBox
-        have hbase : 0 ≤
-            2 * primeLogDisplacement K m p + (K : ℝ) / (p - 1 : ℕ) := by
-          have hδ := primeLogDisplacement_nonneg hp.one_le m
-          positivity
-        rw [← sq_abs]
-        exact (sq_le_sq₀ (abs_nonneg _) hbase).mpr
-          (by simpa [mediumSingleTransformY] using habs)
-    _ = C * (∑ r ∈ varyingTupleBox K,
-        reciprocalTotientTupleWeight (nearShifts K) r) := by
-      rw [Finset.mul_sum]
-    _ ≤ C * ∏ h : nearShifts K, varyingCoordinateMajorant K h :=
-      mul_le_mul_of_nonneg_left (varyingTupleReciprocalWeightSum_le K) hC
-    _ = _ := rfl
-
-theorem mediumSinglePrimeEventMass_le
-    {K p : ℕ} (hK : 0 < K) (hp : p.Prime)
-    (hpCut : tinyCutoff K < p) (m : nearShifts K)
-    (hpRadius : p < shiftRadius K m) :
-    primeProductEventMass K m.1 {p} ≤
-      (intervalStart K : ℝ) / (preSieveModulus K * p) *
-        (((2 * primeLogDisplacement K m p +
-              (K : ℝ) / (p - 1 : ℕ)) ^ 2 +
-            16 * roughCrossTupleTotientSquareTail (nearShifts K)
-              (tinyCutoff K) (globalRadius K)) *
-          ∏ h : nearShifts K, varyingCoordinateMajorant K h) +
-        (radiusProduct K : ℝ) ^ 6 * 16 := by
-  obtain ⟨v, hpoint⟩ := exists_mediumSinglePrimePointwiseTransform hp hpCut m
-  have hmass : primeProductEventMass K m.1 {p} =
-      sieveWeightSum (intervalStart K)
-        (fromYWeight (globalRadius K) (preSieveModulus K * p) v
-          (mediumSingleTransformY K m p)) := by
-    unfold primeProductEventMass sieveWeightSum
-    apply Finset.sum_congr rfl
-    intro n hn
-    simpa using hpoint n
-  rw [hmass]
-  have hraw := fromYWeightMass_le_varyingYEnergy
-    (dvd_mul_right (preSieveModulus K) p)
-    (mul_pos (preSieveModulus_pos K) hp.pos)
-    (mediumSingleTransformY_supported K m p)
-    (mediumSingleTransformY_varyingSupported hp.pos m)
-    (B := (4 : ℝ)) (by norm_num)
-    (abs_mediumSingleTransformY_le_four hp hpCut m) (v := v)
-  have henergy := varyingYEnergy_mediumSingleTransformY_le
-    hK hp hpCut m hpRadius
-  norm_num at hraw
-  calc
-    sieveWeightSum (intervalStart K)
-        (fromYWeight (globalRadius K) (preSieveModulus K * p) v
-          (mediumSingleTransformY K m p)) ≤
-        (intervalStart K : ℝ) / (preSieveModulus K * p) *
-          (varyingYEnergy K (mediumSingleTransformY K m p) +
-            16 * roughCrossTupleTotientSquareTail (nearShifts K)
-              (tinyCutoff K) (globalRadius K) *
-              ∏ h : nearShifts K, varyingCoordinateMajorant K h) +
-          (radiusProduct K : ℝ) ^ 6 * 16 := hraw
-    _ ≤ (intervalStart K : ℝ) / (preSieveModulus K * p) *
-        (((2 * primeLogDisplacement K m p +
-              (K : ℝ) / (p - 1 : ℕ)) ^ 2 *
-            ∏ h : nearShifts K, varyingCoordinateMajorant K h) +
-          16 * roughCrossTupleTotientSquareTail (nearShifts K)
-            (tinyCutoff K) (globalRadius K) *
-            ∏ h : nearShifts K, varyingCoordinateMajorant K h) +
-        (radiusProduct K : ℝ) ^ 6 * 16 := by
-      apply add_le_add
-      · apply mul_le_mul_of_nonneg_left _ (by positivity)
-        exact add_le_add henergy le_rfl
-      · exact le_rfl
-    _ = _ := by ring
-
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumSharpEventMass.lean` -/
 
-section
 /-!
 # Erdős Problem 248: sharp medium-prime event masses
 
@@ -24041,11 +22492,7 @@ uniform bound for the whole varying majorant product.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance mediumSharpEventMassDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-- The sharp one-prime event estimate, with the transformed diagonal energy
 left unchanged. -/
@@ -24186,11 +22633,8 @@ theorem mediumPairPrimeEventMass_le_actualEnergy_productCross
   · exact le_rfl
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumSharpEnergy.lean` -/
 
-section
 /-!
 # Erdős Problem 248: sharp medium-prime energies
 
@@ -24205,11 +22649,7 @@ cross-coordinate remainders.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance mediumSharpEnergyDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-- The scalar reciprocal-totient mass of one varying coordinate. -/
 def varyingCoordinateReciprocalMass (K : ℕ) (h : nearShifts K) : ℝ :=
@@ -24890,11 +23330,8 @@ theorem varyingYEnergy_mediumPairTransformY_le_sharp
       ring
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumSumBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: sums of medium-prime displacement factors
 
@@ -24905,8 +23342,6 @@ remainders in the one- and two-prime transforms.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 /-- On a near coordinate the transform displacement is exactly logarithm
 normalized by that coordinate's radius. -/
@@ -25187,11 +23622,8 @@ theorem mul_sum_mediumPredSq_sum_singleDisplacementCost_le
   · positivity
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MomentScaleBounds.lean` -/
 
-section
 /-!
 # Erdős Problem 248: scale absorption for moment errors
 
@@ -25203,7 +23635,6 @@ second- and fourth-moment expansions.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem sixth_mul_ninetySixPow_le_tinyCutoff {K : ℕ} (hK : 0 < K) :
@@ -25435,11 +23866,8 @@ theorem accumulatedFourthIntervalError_lt_sieveMass
     _ < sieveMass K := quarter_scaled_energy_lt_sieveMass hA hreg
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumScaleAbsorption.lean` -/
 
-section
 /-!
 # Erdős Problem 248: absorbing the medium-prime scale errors
 
@@ -25450,7 +23878,6 @@ with the scale inequalities to replace all such terms by fixed constants.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 /-- The whole medium range is contained in the far range at the endpoint
@@ -25731,11 +24158,8 @@ theorem crossTail_mul_ninetySixPow_mul_sq_sum_mediumInv_le
     _ = 196608 * C ^ 2 := by ring
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/PrimeRangeFacts.lean` -/
 
-section
 /-!
 # Erdős Problem 248: elementary facts about the three prime ranges
 
@@ -25841,11 +24265,8 @@ theorem farPrime_separated {K k p : ℕ} (hKk : K < k)
   unfold Nat.dist
   omega
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/MediumTail.lean` -/
 
-section
 /-!
 # Erdős Problem 248: the uniform medium-prime tail
 
@@ -25860,7 +24281,6 @@ fixed natural threshold, independent of `A`, `K`, and `k`.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 def mediumEnergyScale (K : ℕ) : ℝ :=
@@ -26319,11 +24739,8 @@ theorem exists_uniform_mediumPrimeBadMass_tail :
   exact hT hA hreg hk1 hkK
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/TailMarkov.lean` -/
 
-section
 /-!
 # Erdős Problem 248: numerical tail extraction from moment bounds
 
@@ -26378,11 +24795,8 @@ theorem tail_le_sixteenth_inv_sq_of_fourthMoment
     _ = M * (1 / (16 * k ^ 2)) := by ring
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/LargeMoment.lean` -/
 
-section
 /-!
 # Erdős Problem 248: fourth moments for the large-prime ranges
 
@@ -26394,11 +24808,7 @@ this is what makes the resulting constant independent of the sieve scale.
 
 noncomputable section
 
-open scoped BigOperators
 open BoundedGaps.Maynard
-
-local instance largeMomentDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-- A single constant dominating both reciprocal-prime estimates. -/
 def largePrimeUniformReciprocalConstant : ℝ :=
@@ -26845,11 +25255,8 @@ theorem largePrimeBadMass_le_sixteenth_of_centeredMoment
   exact hmarkov.trans hmoment
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/LargeRangeMoment.lean` -/
 
-section
 /-!
 # Erdős Problem 248: concrete large-range fourth moments
 
@@ -26859,8 +25266,6 @@ membership and separation facts are supplied by `PrimeRangeFacts.lean`.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 private theorem primesBetween_card_le_upper (lo hi : ℕ) :
     (primesBetween lo hi).card ≤ hi := by
@@ -26988,11 +25393,8 @@ theorem farLargePrimeCenteredFourthMoment_le
     exact hraw.trans hrel
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/LargeTail.lean` -/
 
-section
 /-!
 # Erdős Problem 248: the uniform large-prime tail
 
@@ -27004,8 +25406,6 @@ both ranges.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 /-- A single natural threshold controls the large-prime exceptional mass for
 every admissible sieve scale and every shift up to `intervalExponent K`. -/
@@ -27050,11 +25450,8 @@ theorem exists_uniform_largePrimeBadMass_tail :
     · exact farLargePrimeCenteredFourthMoment_le hA hreg hKk
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248/TailAssembly.lean` -/
 
-section
 /-!
 # Erdős Problem 248: final tail assembly
 
@@ -27074,9 +25471,6 @@ witnesses and hence the exact infinite-set statement of Problem 248.
 noncomputable section
 
 open scoped ArithmeticFunction.omega BigOperators
-
-local instance tailAssemblyDecidable (P : Prop) : Decidable P :=
-  Classical.propDecidable P
 
 /-- Increasing the exceptional-event threshold can only decrease the
 medium-prime bad mass. -/
@@ -27196,8 +25590,6 @@ theorem erdos248_resolved :
     exact hT hA hreg k hk1 hkmax
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos248.lean` -/
 
 section

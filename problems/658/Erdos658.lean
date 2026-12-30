@@ -22,11 +22,11 @@ module keeps its own `section` so that file-scoped `variable`/`open` declaration
 leak across the concatenation, and is named in the comment that opens it. The root
 module's own `namespace Erdos658` is dropped in favour of the single outer one. No
 mathematical content is changed.
+
+Declarations that `erdos_658` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Finite/Mean.lean` -/
-
-section
 
 /-!
 # Normalized averages on finite types
@@ -119,11 +119,7 @@ theorem mean₂_comm {α β : Type*} [Fintype α] [Fintype β]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Finite/ProductMean.lean` -/
-
-section
 
 /-!
 # Products of independent finite means
@@ -134,8 +130,6 @@ Fubini identity used when expanding products of generalized convolutions.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A normalized mean over a product type is the corresponding iterated
 normalized mean. -/
@@ -149,11 +143,7 @@ theorem mean_prod_type
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Finite/CauchySchwarz.lean` -/
-
-section
 
 /-!
 # Finite Cauchy--Schwarz elimination
@@ -207,11 +197,7 @@ theorem mean_inner_sq_eq_mean₂_pair
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleCounting.lean` -/
-
-section
 
 /-!
 # Hypergraph bundles and the counting-lemma decomposition
@@ -239,8 +225,6 @@ Tao's proof.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A finite hypergraph bundle over a fixed finite base hypergraph `H`.
 The projection is required to be injective on every bundle edge, and every
@@ -815,11 +799,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleDuplication.lean` -/
-
-section
 
 /-!
 # Duplicating the variables outside one bundle edge
@@ -837,8 +817,6 @@ therefore produces another valid bundle over the same base hypergraph.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -1466,11 +1444,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleIndicatorDuplication.lean` -/
-
-section
 
 /-!
 # Indicator weights on a duplicated hypergraph bundle
@@ -1484,8 +1458,6 @@ repeated idempotent factor.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -1817,11 +1789,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleFiltration.lean` -/
-
-section
 
 /-!
 # Filtrations of hypergraph bundles
@@ -1839,8 +1807,6 @@ lower-order edge contributes two distinct copies.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -2257,11 +2223,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleGeneralizedCounting.lean` -/
-
-section
 
 /-!
 # Generalized counting for closed hypergraph bundles
@@ -2287,8 +2249,6 @@ of `α`, while the common frozen-uniformity error may lose powers of `μ`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -3039,11 +2999,7 @@ theorem IsBundleCountingEnvelope.lower_correction_nonneg
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleEnvelopeSelection.lean` -/
-
-section
 
 /-!
 # Small parameters for the bundle-counting envelope
@@ -3070,8 +3026,6 @@ nonnegativity is automatic for every real `t`, and the square root in the
 recurrence remains a globally continuous function of `t`.
 -/
 
-open Filter Topology
-
 /-! ## The equality schedule -/
 
 /-! ## Positivity and monotonicity -/
@@ -3080,11 +3034,7 @@ open Filter Topology
 
 /-! ## Vanishing at the origin and finite-horizon selection -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/RankwiseBundleEnvelopeSelection.lean` -/
-
-section
 
 /-!
 # Rankwise numerical envelopes for bundle counting
@@ -3102,8 +3052,6 @@ recurrence.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open Filter Topology
 
 /-! ## Prefix density floors -/
 
@@ -3617,11 +3565,7 @@ theorem bundleRankwiseEnvelope_and_error_lt_half_of_reverseDoublingBudget
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Finite/Bonferroni.lean` -/
-
-section
 
 /-!
 # Elementary finite Bonferroni bounds
@@ -3633,8 +3577,6 @@ overcount that avoids choosing an order on the index type.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A normalized finite mean commutes with a finite sum. -/
 theorem mean_finset_sum {α κ : Type*}
@@ -3649,11 +3591,7 @@ theorem mean_finset_sum {α κ : Type*}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/ConditionalAverage.lean` -/
-
-section
 
 /-!
 # Conditional averages on finite partitions
@@ -3813,11 +3751,7 @@ theorem partitionEnergy_le_mean_sq {Ω : Type*}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/FacePartition.lean` -/
-
-section
 
 /-!
 # Finite face partitions
@@ -4152,11 +4086,7 @@ end FacePartition
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Energy.lean` -/
-
-section
 
 /-!
 # Energy under refinement of finite face partitions
@@ -4169,8 +4099,6 @@ conditional averages.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
@@ -4390,11 +4318,7 @@ theorem partitionEnergy_mono
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Regularity.lean` -/
-
-section
 
 /-!
 # A finite energy-increment regularity step
@@ -4420,8 +4344,6 @@ increment.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
@@ -4691,11 +4613,7 @@ end FaceRegularityState
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/CutDiscrepancy.lean` -/
-
-section
 
 /-!
 # Cut discrepancy on finite additive groups
@@ -4705,8 +4623,6 @@ Green--Tao transference argument.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Delete coordinate `i` from an `r`-tuple. The impossible `r = 0`
 case is discharged by eliminating `i : Fin 0`. -/
@@ -4739,11 +4655,7 @@ theorem IsBoundedCutTest.le_one
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/GeneralizedConvolution.lean` -/
-
-section
 
 /-!
 # Generalized convolutions on finite additive groups
@@ -4758,8 +4670,6 @@ arity.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- The product weight associated to a family of deleted-coordinate tests. -/
 def cutTestProduct {G : Type*} {r : ℕ}
     (u : CutTestFamily G r) (x : Fin r → G) : ℝ :=
@@ -4767,11 +4677,7 @@ def cutTestProduct {G : Type*} {r : ℕ}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/DenseModel.lean` -/
-
-section
 
 /-!
 # Finite dense-model duality primitives
@@ -4784,13 +4690,7 @@ a nonnegative `f ≤ ν` from all `[0,1]`-valued models produces a positive
 correlation of `ν - 1` with the positive part of the separator.
 -/
 
-open scoped Pointwise
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/PolynomialApproximation.lean` -/
-
-section
 
 /-!
 # Polynomial approximation in the finite dense-model argument
@@ -4806,19 +4706,13 @@ degree and coefficient loss of the approximating polynomial remain visible;
 no asymptotic assertion about a particular pseudorandom majorant is hidden here.
 -/
 
-open scoped BigOperators Polynomial
-
 /-! ## Finite products and polynomial expansions -/
 
 /-! ## Bounded combinations and approximation of positive part -/
 
 /-! ## Quantitative positive-part correlation -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/BooleanCutReduction.lean` -/
-
-section
 
 /-!
 # Reduction of bounded cut tests to Boolean cut tests
@@ -4831,8 +4725,6 @@ finite family of Boolean cut tests in the dense-model theorem.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators Polynomial
 
 /-! ## Finite Bernoulli mixtures -/
 
@@ -5001,11 +4893,7 @@ theorem cutTestProduct_eq_sum_boolean
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/WeakRegularity.lean` -/
-
-section
 
 /-!
 # Weak regularity against lower-face cut tests
@@ -5025,8 +4913,6 @@ mixture, not an approximation.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The full-tuple support of a Boolean lower-face cut-test family. -/
 noncomputable def booleanFaceCutSupport
@@ -5168,11 +5054,7 @@ end FaceRegularityState
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/FamilyRegularity.lean` -/
-
-section
 
 /-!
 # Simultaneous weak regularity for a finite family
@@ -5196,17 +5078,7 @@ The last theorem specializes the abstract result to lower-face product tests,
 which is the form used by the forthcoming shared-skeleton regularity system.
 -/
 
-open scoped BigOperators
-
-variable {Ω ι : Type*}
-  [Fintype Ω] [DecidableEq Ω]
-  [Fintype ι] [DecidableEq ι]
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/GeneratorCells.lean` -/
-
-section
 
 /-!
 # Lower-face cells generated by weak-regularity cuts
@@ -5223,11 +5095,7 @@ predicate is false.  There are at most `r ^ |F|` branches, independently of
 the size of the ambient vertex class.
 -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedPattern.lean` -/
-
-section
 
 /-!
 # Complete ordered partite hypergraph patterns
@@ -5243,8 +5111,6 @@ used by the rank induction.  Rank zero is proved directly.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The increasing rank-`r` face among `k` vertex classes with a specified
 canonical order. -/
@@ -5493,11 +5359,7 @@ def HasUniformOrderedPatternRemoval (k r : ℕ) : Prop :=
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/ArithmeticProgression/Count.lean` -/
-
-section
 
 /-!
 # Weighted arithmetic-progression counts
@@ -5507,13 +5369,7 @@ normalized weighted count of progressions in `ZMod N`.  This file defines
 that count and proves its elementary positivity and monotonicity properties.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/LinearForms/Basic.lean` -/
-
-section
 
 /-!
 # Affine forms and the arithmetic-progression linear-forms system
@@ -5530,13 +5386,7 @@ one.  Encoding subproducts by Boolean exponents exactly matches the
 Conlon--Fox--Zhao linear-forms condition.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Simplex.lean` -/
-
-section
 
 /-!
 # Partite weighted simplices
@@ -5548,13 +5398,7 @@ prevents accidental use of the omitted coordinate and matches the dependent
 index used by the CFZ blow-up forms.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/APCorrespondence.lean` -/
-
-section
 
 /-!
 # The arithmetic-progression/simplex correspondence
@@ -5568,8 +5412,6 @@ normalized simplex average to the normalized arithmetic-progression count.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- Normalized averages are invariant under an equivalence of finite
 indexing types. -/
 theorem mean_equiv {α β : Type*} [Fintype α] [Fintype β]
@@ -5580,11 +5422,7 @@ theorem mean_equiv {α β : Type*} [Fintype α] [Fintype β]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/CutTransport.lean` -/
-
-section
 
 /-!
 # Transport of cut discrepancy by coordinate automorphisms
@@ -5595,13 +5433,7 @@ coordinatewise change of variables reduces them to the literal sum used in
 `CutDiscrepancyLe`.  This file proves that reduction once and for all.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/APCut.lean` -/
-
-section
 
 /-!
 # Arithmetic-progression face forms as transported cut forms
@@ -5613,13 +5445,7 @@ coordinate sum.  This file proves the coefficient and reindexing facts needed
 to apply transported cut discrepancy.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/SimplexTelescoping.lean` -/
-
-section
 
 /-!
 # Edge-by-edge telescoping for weighted simplex counts
@@ -5630,13 +5456,7 @@ required: all analytic work is reduced to bounding one mixed correlation for
 each edge colour.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/APSimplexCut.lean` -/
-
-section
 
 /-!
 # Cut control of arithmetic-progression simplex counts
@@ -5648,13 +5468,7 @@ relevant factorial.  This file makes that reduction exact and then applies
 cut discrepancy edge by edge.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Transference/SimplexCounting.lean` -/
-
-section
 
 /-!
 # Stable weighted simplex counts
@@ -5665,13 +5479,7 @@ This file records the elementary endpoint: uniformly close edge weights in
 estimate for products, followed by averaging.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/WeakCounting.lean` -/
-
-section
 
 /-!
 # Weak-regularity counting for simplex systems
@@ -5687,13 +5495,7 @@ vertex in one telescoping term; the remaining edge factors become precisely a
 bounded cut-test family on the distinguished edge.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedCounting.lean` -/
-
-section
 
 /-!
 # Weak counting for complete ordered patterns
@@ -5709,13 +5511,7 @@ outside `e` are fixed, the `f`-edge factor therefore omits one coordinate of
 the `e`-tuple and is a valid cut-test factor.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRegularizedCells.lean` -/
-
-section
 
 /-!
 # Generator-retaining regularization for complete ordered patterns
@@ -5726,11 +5522,7 @@ retains the Boolean face-cut generators.  Consequently every structured
 top atom is an explicit union of products of rank-`r - 1` cells.
 -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Unweighted.lean` -/
-
-section
 
 /-!
 # Unweighted partite simplex hypergraphs
@@ -5741,13 +5533,7 @@ gives the finite predicate-valued interface and connects its labelled
 simplices exactly to the weighted counting API.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Removal.lean` -/
-
-section
 
 /-!
 # Finite deletion framework for simplex removal
@@ -5762,13 +5548,7 @@ existence of a minimum finite cover.
 No quantitative hypergraph-removal theorem is asserted here.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/StructuredCleaning.lean` -/
-
-section
 
 /-!
 # Cleaning low-density structured cells
@@ -5788,13 +5568,7 @@ same principle recursively to lower skeleton cells in order to replace the
 ambient-size-dependent one-tuple bound by a uniform counting bound.
 -/
 
-open scoped BigOperators
-
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedCellLifting.lean` -/
-
-section
 
 /-!
 # Lower-rank cells and lifted ordered-pattern deletions
@@ -5806,11 +5580,7 @@ generated by a structured top atom therefore assemble into a complete
 ordered lower-rank pattern.
 -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedBoundaryPartition.lean` -/
-
-section
 
 /-!
 # Shared ordered-face partitions and boundary pullbacks
@@ -5829,8 +5599,6 @@ configurations and localized energy estimates.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Coordinate deletion specialized to a successor arity.  This
 definition has codomain `Fin j → G` on the nose, avoiding transports through
@@ -6030,11 +5798,7 @@ end OrderedPartitionComplex
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedAtomEnergy.lean` -/
-
-section
 
 /-!
 # Atom-family energy on shared ordered boundaries
@@ -6053,8 +5817,6 @@ are good.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Indicators of genuine partition atoms -/
 
@@ -6278,11 +6040,7 @@ theorem orderedAtomEnergy_sub_eq_sum_mean_sq
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/PreliminaryOrderedRegularity.lean` -/
-
-section
 
 /-!
 # Distributed preliminary ordered regularity
@@ -6302,8 +6060,6 @@ of upper faces.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A Boolean product-cut assignment at successor arity, with the deleted
 tuple type normalized to `Fin j → G`. -/
@@ -7215,11 +6971,7 @@ theorem exists_preliminaryOrderedRegular_refinement_with_complexity_before
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/BoundaryBernoulli.lean` -/
-
-section
 
 /-!
 # Bernoulli reduction for bounded boundary products
@@ -7245,8 +6997,6 @@ from `BooleanCutReduction` give:
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Curry an ordinary Boolean cut assignment at successor arity into the
 boundary-assignment presentation. -/
@@ -7487,11 +7237,7 @@ theorem IsPreliminaryOrderedRegular.toBounded
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/FullOrderedRegularity.lean` -/
-
-section
 
 /-!
 # All-rank ordered preliminary regularity
@@ -7514,8 +7260,6 @@ choice, refinement of the lower boundary gives honest monotonicity.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace OrderedPartitionComplex
 
@@ -7676,11 +7420,7 @@ abbrev OrderedRegularityTolerance (r : ℕ) := Fin r → ℝ
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedGoodAtoms.lean` -/
-
-section
 
 /-!
 # Good ordered atoms and localized bad-base accounting
@@ -7706,8 +7446,6 @@ boundaries and packages realizable closed atom configurations.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Canonical atoms and unions of genuine partition atoms -/
 
@@ -8085,25 +7823,6 @@ noncomputable def orderedAtomBoundaryDefect
 
 /-! ## Good local configurations and closed atom configurations -/
 
-/-- One upper atom is good at a coarse boundary point when its coarse
-conditional density is at least `α` and its coarse-boundary local average
-of the squared fine--coarse defect is at most `β`. -/
-def OrderedAtomIsGoodAtBoundary
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (a : upper.parts) (x : Fin (j + 1) → G)
-    (α β : ℝ) : Prop :=
-  α ≤
-      orderedBoundaryStructured coarse e
-        (partitionAtomIndicator upper a) x ∧
-    conditionalMean (orderedBoundaryPartition coarse e)
-        (fun y => orderedAtomBoundaryDefect
-          fine coarse e upper a y ^ 2) x ≤
-      β
-
 /-- A realizable closed atom configuration for all ranks of an ordered
 partition complex.  The witness ensures that all chosen atoms are
 compatible under restriction. -/
@@ -8154,11 +7873,7 @@ end ClosedOrderedAtomConfiguration
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseAtomBridge.lean` -/
-
-section
 
 /-!
 # Passing from fine upper atoms to coarse upper atoms
@@ -8178,8 +7893,6 @@ complexity factor.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Coarse fibers of fine atoms -/
 
@@ -8247,11 +7960,7 @@ end OrderedCoarseFineComplex
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedEnergy.lean` -/
-
-section
 
 /-!
 # Aggregate energy for ordered hypergraph systems
@@ -8263,8 +7972,6 @@ the elementary adjacent-gap pigeonhole principle.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Averaging a function pulled back along one ordered face gives its face
 average. -/
@@ -8281,11 +7988,7 @@ theorem mean_comp_orderedFaceTuple
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemoval.lean` -/
-
-section
 
 /-!
 # Bad-base cleaning for ordered hypergraph complexes
@@ -8309,8 +8012,6 @@ hypergraph removal.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Finite union bounds -/
 
@@ -8464,11 +8165,7 @@ theorem mean_indicator_orderedFacePullbackFinset
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseOrderedRemoval.lean` -/
-
-section
 
 /-!
 # Bad-base cleaning for coarse ordered atom configurations
@@ -8495,50 +8192,9 @@ configuration counting or parameter selection is performed here.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Coarse-own-atom bad bases -/
 
 /-! ## Mixed goodness for a coarse closed configuration -/
-
-namespace ClosedOrderedAtomConfiguration
-
-/-- Goodness at one successor-rank face for a configuration whose selected
-upper atom is coarse, while the conditioned boundary comparison remains
-fine versus coarse. -/
-def IsMixedGoodAt
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.coarse)
-    (j : ℕ) (hj : j < r)
-    (e : OrderedFace k (j + 1))
-    (α β : ℝ) : Prop :=
-  OrderedAtomIsGoodAtBoundary
-    (P.fine.partition
-      (⟨j, hj⟩ : Fin r).castSucc)
-    (P.coarse.partition
-      (⟨j, hj⟩ : Fin r).castSucc)
-    e
-    (P.coarse.partition
-      (⟨j, hj⟩ : Fin r).succ e)
-    (A.atom (⟨j, hj⟩ : Fin r).succ e)
-    (orderedFaceTuple e A.witness)
-    α β
-
-/-- Rank-dependent mixed goodness for a realizable coarse closed atom
-configuration. -/
-def IsMixedGood
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.coarse)
-    (α β : ℕ → ℝ) : Prop :=
-  ∀ (j : ℕ) (hj : j < r) (e : OrderedFace k (j + 1)),
-    A.IsMixedGoodAt P j hj e
-      (α (j + 1)) (β (j + 1))
-
-end ClosedOrderedAtomConfiguration
 
 /-! ## Pullback to top faces -/
 
@@ -8546,11 +8202,7 @@ end ClosedOrderedAtomConfiguration
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/BundleCountingRecurrence.lean` -/
-
-section
 
 /-!
 # Quantitative recurrence for positive bundle counts
@@ -8567,15 +8219,9 @@ maximal edge may depend on `s`; no global enumeration is required.  This
 file solves that recurrence on arbitrary finite edge families.
 -/
 
-open scoped BigOperators
-
 /-! ## Edge-dependent recurrence errors -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedConfigurationCounting.lean` -/
-
-section
 
 /-!
 # Positive counts for good closed ordered configurations
@@ -8603,8 +8249,6 @@ make its square at most the good-atom defect threshold.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Positive-rank faces and immediate downward closure -/
 
@@ -8854,11 +8498,7 @@ theorem coarse_boundary_mem_of_boundary_weight_ne_zero
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseConfigurationCounting.lean` -/
-
-section
 
 /-!
 # Positive counts for mixed-good coarse configurations
@@ -8873,8 +8513,6 @@ partition.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## A diagonal pair used only for coarse boundary support -/
 
@@ -9114,11 +8752,7 @@ theorem mixedConfigurationDefect_mul_boundaryIndicator
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/ConfigurationWeightedDefect.lean` -/
-
-section
 
 /-!
 # Configuration-weighted defect estimates
@@ -9144,11 +8778,7 @@ configuration, rather than against the ambient probability space.
 
 /-! ## The mixed defect with its remaining-count factor -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleConfigurationBridge.lean` -/
-
-section
 
 /-!
 # The ordered configuration as an initial hypergraph bundle
@@ -9167,8 +8797,6 @@ change of indices.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Positive ordered faces as nonempty finite edges -/
 
@@ -9858,11 +9486,7 @@ theorem orderedConfigurationInitialBundle_bundleMainProduct
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleRelativeCounting.lean` -/
-
-section
 
 /-!
 # Relative generalized counting for closed hypergraph bundles
@@ -9882,8 +9506,6 @@ uniform term pays the all-rank floor `μ`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -10842,11 +10464,7 @@ theorem abs_bundleCount_pullback_sub_bundleMainProduct_le_envelope
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleConfigurationStep.lean` -/
-
-section
 
 /-!
 # The ordered-configuration one-edge bundle step
@@ -10882,8 +10500,6 @@ bundle product is a bounded cut test on the selected projected face.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -11268,11 +10884,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleFrozenUniformity.lean` -/
-
-section
 
 /-!
 # Frozen bundle uniformity
@@ -11304,8 +10916,6 @@ of the canonical positive ordered face.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -11442,11 +11052,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleFrozenCut.lean` -/
-
-section
 
 /-!
 # Frozen bundle remainders are face cuts
@@ -11464,8 +11070,6 @@ factor with its correct multiplicity.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -11915,11 +11519,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedFullBoundary.lean` -/
-
-section
 
 /-!
 # Full lower boundaries of ordered faces
@@ -11941,8 +11541,6 @@ weighted square-defect estimate on the selected full-lower atom.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Proper positive subfaces -/
 
@@ -12255,11 +11853,7 @@ theorem ClosedOrderedAtomConfiguration.IsSourceFullMixedGood.localized_defect
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleSourceGoodnessBridge.lean` -/
-
-section
 
 /-!
 # Source-full goodness supplies the bundle-localized defect bound
@@ -12275,8 +11869,6 @@ localized square estimate along the induced equivalence of tuple spaces.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -13116,11 +12708,7 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullBundleCounting.lean` -/
-
-section
 
 /-!
 # Source-full generalized bundle counting
@@ -13132,19 +12720,13 @@ explicit schedule `bundleCommonEnvelopeError a t` then controls every
 closed bundle pulled back from the ordered configuration.
 -/
 
-open scoped BigOperators
-
 /-! ## The common density floor on base edges -/
 
 /-! ## Relative counting for every closed pullback bundle -/
 
 /-! ## Initial bundle and positivity -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/StrongFullOrderedRegularity.lean` -/
-
-section
 
 /-!
 # Strong all-rank ordered regularity towers
@@ -13168,8 +12750,6 @@ All schedules in this file are arguments to the construction; none is
 chosen after inspecting an ambient-dependent partition.
 -/
 
-open scoped BigOperators
-
 /-! ## Bounded-test all-rank regularity -/
 
 /-! ## Canonical precomputed tower -/
@@ -13180,11 +12760,7 @@ open scoped BigOperators
 
 /-! ## Moving-upper bridge and the exact loss -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/StrongOrderedComplexRegularity.lean` -/
-
-section
 
 /-!
 # Strong coarse/fine regularity for ordered partition complexes
@@ -13206,8 +12782,6 @@ final fine upper layer.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## One fixed-upper regularity step -/
 
@@ -13657,11 +13231,7 @@ def selectedOrderedComplexTolerance
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseTargetRegularity.lean` -/
-
-section
 
 /-!
 # Strong ordered regularity with coarse upper targets
@@ -13680,8 +13250,6 @@ energy gap keeps the recursively selected coarse upper layer as its target.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A top-down strong regularity certificate in which the observing fine
 lower boundary is regular against the final coarse upper layer, and the
@@ -13772,11 +13340,7 @@ end CoarseTargetOrderedComplexRegularityCertificate
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/AdaptiveCoarseTargetRegularity.lean` -/
-
-section
 
 /-!
 # Adaptive top-down coarse-target regularity
@@ -14498,11 +14062,7 @@ end AdaptiveCoarseTargetSchedule
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemovalParameters.lean` -/
-
-section
 
 /-!
 # Quantitative parameters for ordered hypergraph removal
@@ -14543,8 +14103,6 @@ the reciprocal-timescale energy budget must be at most `γ`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Face counts and explicit thresholds -/
 
@@ -14622,11 +14180,7 @@ feedback is deliberately left as a separate mathematical obligation.
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/GrowthFunctionRegularity.lean` -/
-
-section
 
 /-!
 # One-rank growth-function regularity
@@ -14753,11 +14307,7 @@ theorem orderedFace_card_div_growthRegularityLength_lt
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/GrowthFunctionComplexRegularity.lean` -/
-
-section
 
 /-!
 # All-rank growth-function ordered regularity
@@ -14790,11 +14340,7 @@ every layer, including the unchanged top layer.
 
 /-! ## Existence by the top-down fixed-upper composition -/
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/TowerDominatingGrowth.lean` -/
-
-section
 
 /-!
 # Finite-stage tower-dominating growth functions
@@ -14873,11 +14419,7 @@ theorem le_finiteMaximum :
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullCoarseTargetRegularity.lean` -/
-
-section
 
 /-!
 # Source-style full coarse-target regularity
@@ -15771,11 +15313,7 @@ end SourceFullCoarseTargetSchedule
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullRankwiseBundleCounting.lean` -/
-
-section
 
 /-!
 # Rankwise source-full bundle counting
@@ -15793,8 +15331,6 @@ density floors.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## The finite horizon of the initial configuration bundle -/
 
@@ -16086,11 +15622,7 @@ theorem half_rankwiseDensityProduct_le_fullConfigurationCount_of_rankBound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullGoodAtoms.lean` -/
-
-section
 
 /-!
 # Source-full good atoms and sharp bad-cell cleaning
@@ -16120,8 +15652,6 @@ with no factor involving the complexity of the full-lower partition.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace OrderedCoarseFineComplex
 
@@ -16673,11 +16203,7 @@ end ClosedOrderedAtomConfiguration
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedPatternPartition.lean` -/
-
-section
 
 /-!
 # Ordered pattern edge partitions
@@ -16864,11 +16390,7 @@ theorem ClosedOrderedAtomConfiguration.isOccurrence_of_mem_topAtoms
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemovalTheorem.lean` -/
-
-section
 
 /-!
 # The ordered removal cover contradiction
@@ -16982,11 +16504,7 @@ theorem fullConfigurationCount_le_patternCount
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullOrderedRemoval.lean` -/
-
-section
 
 /-!
 # Source-full bad-base cleaning and the ordered removal contradiction
@@ -17008,8 +16526,6 @@ source-full mixed-good.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace OrderedCoarseFineComplex
 
@@ -17230,11 +16746,7 @@ theorem sourceFullBadBaseDeletionFamily_isCover_of_sourceFullMixedGood_count
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullBundleRemovalParameters.lean` -/
-
-section
 
 /-!
 # Ambient-independent source-full bundle-removal parameters
@@ -17266,8 +16778,6 @@ count threshold.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Scale-dependent density and defect parameters -/
 
@@ -17872,11 +17382,7 @@ end SourceFullCoarseTargetSchedule.Bounded
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemovalAssembly.lean` -/
-
-section
 
 /-!
 # Schedule-level assembly of ordered hypergraph removal
@@ -17894,8 +17400,6 @@ assumed to have been constructed here.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## The canonical pattern complex has complexity at most two -/
 
@@ -17929,11 +17433,7 @@ theorem complexity_orderedPatternInitialComplex_le_two
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullBundleRemovalAssembly.lean` -/
-
-section
 
 /-!
 # Source-full bundle-counting removal assembly
@@ -17947,8 +17447,6 @@ bundle prefix floor is exactly its rank-zero value.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Ambient-independent scalar budgets -/
 
@@ -18349,8 +17847,6 @@ theorem hasUniformOrderedPatternRemoval_sourceFull
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `src/latest/Util/FranklRodl.lean` -/
 
 section
@@ -18364,8 +17860,6 @@ injective on tetrahedra; removal then bounds the original edge set.
 -/
 
 open Finset
-open scoped BigOperators
-
 /-- The unique-clique form of the Frankl–Rödl theorem for 3-uniform hypergraphs. -/
 def Theorem_2_2 : Prop :=
   ∀ ε : ℝ, ε > 0 → ∃ n₀ : ℕ,
@@ -18671,35 +18165,6 @@ theorem frankl_roedl_theorem : Theorem_2_2 := by
 end
 
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos658.lean` -/
-
-section
-
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 658.
-https://www.erdosproblems.com/forum/thread/658
-
-Informal authors:
-- József Solymosi
-- Peter Frankl
-- Vojtěch Rödl
-
-Formal authors:
-- Aristotle
-- John Jennings
-
-URLs:
-- https://www.erdosproblems.com/forum/thread/658#post-5654
-- https://www.erdosproblems.com/forum/thread/658#post-5677
-- https://gist.githubusercontent.com/JohnEdwardJennings/ca7d49761fb51d28613bafc956742fbc/raw/c326fd7918276292e641af92c32d3ecbe3c31ee0/Erdos658.lean
-- https://gist.githubusercontent.com/JohnEdwardJennings/ca7d49761fb51d28613bafc956742fbc/raw/93dbf493e26aa377f7e78390903be146745fa7ec/Erdos658.lean
--/
-/-
-Copyright (c) 2026 John Jennings. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: John Jennings, Aristotle (Harmonic)
--/
 
 /-!
 # Erdős Problem 658: Squares in Dense Lattice Subsets
@@ -20120,8 +19585,6 @@ theorem erdos_658 :
       ∀ S : Finset (ℤ × ℤ), S ⊆ grid2 N →
         δ * (↑N) ^ 2 ≤ ↑S.card → ContainsSquare S :=
   Theorem_1_1 frankl_roedl_theorem
-
-end
 
 end
 
