@@ -23,11 +23,12 @@ literally the increasing list `A` of the statement, and `sumSquaredGaps` sums th
 its consecutive differences. The `≪` is rendered by a single positive real constant `C`
 quantified before `n`, so it is independent of the modulus. At `n = 1` the list is empty and
 both sides are trivial; the content is at `n ≥ 2`.
+
+Declarations that `erdos_220` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/Basic.lean` -/
 
-section
 /-!
 # Erdős Problem 220: elementary finite infrastructure
 
@@ -35,8 +36,6 @@ This file fixes the canonical increasing enumeration of the reduced residue
 classes in `[0,n)`, the internal consecutive-gap square sum, and the finite
 interval/window counts used by the analytic part of the proof.
 -/
-
-open scoped BigOperators
 
 /-- The canonical representatives in `[0,n)` of the units modulo `n`. -/
 def reducedResidueFinset (n : ℕ) : Finset ℕ :=
@@ -49,13 +48,6 @@ def reducedResidueFinset (n : ℕ) : Finset ℕ :=
 @[simp] lemma card_reducedResidueFinset (n : ℕ) :
     (reducedResidueFinset n).card = n.totient := by
   simpa [reducedResidueFinset] using (Nat.totient_eq_card_coprime n).symm
-
-@[simp] lemma reducedResidueFinset_zero : reducedResidueFinset 0 = ∅ := by
-  simp [reducedResidueFinset]
-
-@[simp] lemma reducedResidueFinset_one : reducedResidueFinset 1 = {0} := by
-  ext a
-  simp [mem_reducedResidueFinset]
 
 /-- The reduced residues, in strictly increasing order. -/
 noncomputable def reducedResidue (n : ℕ) : Fin n.totient ↪o ℕ :=
@@ -73,15 +65,6 @@ lemma reducedResidue_lt (n : ℕ) (i : Fin n.totient) :
     Finset.image (reducedResidue n) Finset.univ = reducedResidueFinset n := by
   exact Finset.image_orderEmbOfFin_univ _ _
 
-@[simp] lemma map_reducedResidue_univ (n : ℕ) :
-    Finset.map (reducedResidue n).toEmbedding Finset.univ = reducedResidueFinset n := by
-  exact Finset.map_orderEmbOfFin_univ _ _
-
-@[simp] lemma reducedResidue_one_apply (i : Fin (Nat.totient 1)) :
-    reducedResidue 1 i = 0 := by
-  have hlt := reducedResidue_lt 1 i
-  omega
-
 /-- The index of the left endpoint of the internal gap numbered by `k`. -/
 def gapLeftIndex (n : ℕ) (k : Fin (n.totient - 1)) : Fin n.totient :=
   ⟨k.1, by omega⟩
@@ -89,12 +72,6 @@ def gapLeftIndex (n : ℕ) (k : Fin (n.totient - 1)) : Fin n.totient :=
 /-- The index of the right endpoint of the internal gap numbered by `k`. -/
 def gapRightIndex (n : ℕ) (k : Fin (n.totient - 1)) : Fin n.totient :=
   ⟨k.1 + 1, by omega⟩
-
-@[simp] lemma gapLeftIndex_val (n : ℕ) (k : Fin (n.totient - 1)) :
-    (gapLeftIndex n k).val = k.val := rfl
-
-@[simp] lemma gapRightIndex_val (n : ℕ) (k : Fin (n.totient - 1)) :
-    (gapRightIndex n k).val = k.val + 1 := rfl
 
 lemma gapLeftIndex_lt_gapRightIndex (n : ℕ) (k : Fin (n.totient - 1)) :
     gapLeftIndex n k < gapRightIndex n k := by
@@ -129,22 +106,6 @@ lemma gapSquareSum_eq_sum_internalGap (n : ℕ) :
   intro k _
   rw [internalGap, Nat.cast_sub (Nat.le_of_lt (reducedResidue_gap_lt n k))]
 
-lemma gapSquareSum_eq_zero_of_totient_le_one {n : ℕ} (hφ : n.totient ≤ 1) :
-    gapSquareSum n = 0 := by
-  rw [gapSquareSum]
-  apply Finset.sum_eq_zero
-  intro k _
-  have hk := k.isLt
-  omega
-
-@[simp] lemma gapSquareSum_zero : gapSquareSum 0 = 0 := by
-  apply gapSquareSum_eq_zero_of_totient_le_one
-  simp
-
-@[simp] lemma gapSquareSum_one : gapSquareSum 1 = 0 := by
-  apply gapSquareSum_eq_zero_of_totient_le_one
-  simp
-
 /-! ## Literal list formulation of the problem -/
 
 /-- Sum of squared differences of adjacent entries of a natural-number list. -/
@@ -156,21 +117,10 @@ def sumSquaredGaps : List ℕ → ℕ
 
 @[simp] lemma sumSquaredGaps_singleton (a : ℕ) : sumSquaredGaps [a] = 0 := rfl
 
-@[simp] lemma sumSquaredGaps_cons_cons (a b : ℕ) (rest : List ℕ) :
-    sumSquaredGaps (a :: b :: rest) =
-      (b - a) ^ 2 + sumSquaredGaps (b :: rest) := rfl
-
 /-- The list in the statement of Erdős Problem 220: all `m` with
 `1 ≤ m < n` and `(m,n)=1`, in increasing order. -/
 def sortedTotatives (n : ℕ) : List ℕ :=
   ((Finset.Ico 1 n).filter fun m => m.Coprime n).sort (· ≤ ·)
-
-@[simp] lemma mem_sortedTotatives {n m : ℕ} :
-    m ∈ sortedTotatives n ↔ 1 ≤ m ∧ m < n ∧ m.Coprime n := by
-  simp [sortedTotatives, and_assoc]
-
-@[simp] lemma sortedTotatives_zero : sortedTotatives 0 = [] := by
-  simp [sortedTotatives]
 
 @[simp] lemma sortedTotatives_one : sortedTotatives 1 = [] := by
   simp [sortedTotatives]
@@ -240,9 +190,6 @@ modulo `n`.  Coprimality is already periodic, so no explicit `% n` is needed.
 def unitCount (n h x : ℕ) : ℕ :=
   ((Finset.Icc 1 h).filter fun t => n.Coprime (x + t)).card
 
-@[simp] lemma unitCount_zero (n x : ℕ) : unitCount n 0 x = 0 := by
-  simp [unitCount]
-
 lemma unitCount_eq_zero_iff {n h x : ℕ} :
     unitCount n h x = 0 ↔
       ∀ t : ℕ, 1 ≤ t → t ≤ h → ¬n.Coprime (x + t) := by
@@ -276,23 +223,11 @@ lemma emptyWindows_subset_range (n h : ℕ) :
 lemma card_emptyWindows_le (n h : ℕ) : (emptyWindows n h).card ≤ n := by
   exact (Finset.card_le_card (emptyWindows_subset_range n h)).trans_eq (Finset.card_range n)
 
-@[simp] lemma emptyWindows_zero_left (h : ℕ) : emptyWindows 0 h = ∅ := by
-  simp [emptyWindows]
-
-@[simp] lemma emptyWindows_zero_right (n : ℕ) : emptyWindows n 0 = Finset.range n := by
-  simp [emptyWindows]
-
-@[simp] lemma card_emptyWindows_zero_right (n : ℕ) : (emptyWindows n 0).card = n := by
-  simp
-
 /-- The proportion of residue classes modulo `n` which are units. -/
 noncomputable def density (n : ℕ) : ℝ :=
   (n.totient : ℝ) / (n : ℝ)
 
 @[simp] lemma density_zero : density 0 = 0 := by
-  simp [density]
-
-@[simp] lemma density_one : density 1 = 1 := by
   simp [density]
 
 lemma density_nonneg (n : ℕ) : 0 ≤ density n := by
@@ -312,13 +247,9 @@ lemma density_le_one (n : ℕ) : density n ≤ 1 := by
 lemma totient_pos_of_pos {n : ℕ} (hn : 0 < n) : 0 < n.totient :=
   Nat.totient_pos.mpr hn
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/ConcreteGaps.lean` -/
 
 section
-open scoped BigOperators
-
 open Finset
 
 /-- Starting positions lying in an internal reduced-residue gap and leaving at
@@ -759,7 +690,6 @@ Montgomery--Vaughan moment calculation.  We use the grid
 interval to `1, ..., h` only multiplies its Fourier transform by a unit.
 -/
 
-open scoped BigOperators
 open Finset
 
 noncomputable section
@@ -769,9 +699,6 @@ noncomputable section
 /-- The standard primitive `q`-th root of unity. -/
 def fourierRoot (q : ℕ) : ℂ :=
   Complex.exp (2 * (↑Real.pi : ℂ) * Complex.I / q)
-
-@[simp] theorem fourierRoot_ne_zero (q : ℕ) : fourierRoot q ≠ 0 := by
-  exact Complex.exp_ne_zero _
 
 /-- A complete nontrivial geometric sum on a root-of-unity grid vanishes. -/
 theorem fourierRoot_sum_zero (q : ℕ) (hq : 2 ≤ q) (k : ℕ)
@@ -1299,7 +1226,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/Fundamental.lean` -/
 
-section
 /-!
 # The finite Cauchy inequality used in the Montgomery--Vaughan argument
 
@@ -1310,27 +1236,9 @@ particularly convenient for moment calculations: for six functions on
 `ZMod p`, a single linear congruence costs exactly `p ^ 4`.
 -/
 
-open scoped BigOperators
-
-section FiniteCauchy
-
-variable {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
-
-end FiniteCauchy
-
 section OnePrime
 
 variable {p : ℕ} [NeZero p]
-
-/-- The solutions of a two-variable affine equation modulo `p`. -/
-def affineSolution (u v : (ZMod p)ˣ) (c : ZMod p) :=
-  {z : ZMod p × ZMod p // u.1 * z.1 + v.1 * z.2 = c}
-
-noncomputable instance (u v : (ZMod p)ˣ) (c : ZMod p) :
-    Fintype (affineSolution u v c) := by
-  classical
-  unfold affineSolution
-  infer_instance
 
 /-! ## Convolution form -/
 
@@ -1550,10 +1458,6 @@ def scale : FundamentalSystem → ℝ
   | nil => 1
   | cons c t => c.scale * t.scale
 
-theorem scale_nonneg : ∀ t : FundamentalSystem, 0 ≤ t.scale
-  | nil => by simp [scale]
-  | cons c t => mul_nonneg c.scale_nonneg t.scale_nonneg
-
 /-- Montgomery--Vaughan's fundamental Cauchy/CRT inequality in tensor
 form.  This is the full six-function result: functions may couple all CRT
 coordinates, and the bound is the product of the prime-local scales. -/
@@ -1761,37 +1665,6 @@ noncomputable def primeCoordinateTwo : FundamentalCoordinate where
         simp [Fin.prod_univ_succ]
         ring
 
-/-- Reindex a prime-local coordinate by a permutation of the six factors. -/
-noncomputable def permutePrimeCoordinate
-    (S : Type) [Fintype S] (baseProject : Fin 6 → S → ZMod p)
-    (scale : ℝ) (hscale : 0 ≤ scale)
-    (hbound : ∀ f : Fin 6 → ZMod p → ℂ,
-      ‖∑ s : S, ∏ i, f i (baseProject i s)‖ ≤
-        scale * ∏ i, Real.sqrt (∑ x : ZMod p, ‖f i x‖ ^ 2))
-    (σ : Equiv.Perm (Fin 6)) : FundamentalCoordinate where
-  State := S
-  stateFintype := inferInstance
-  Value := fun _ ↦ ZMod p
-  valueFintype := fun _ ↦ inferInstance
-  project := fun i s ↦ baseProject (σ.symm i) s
-  scale := scale
-  scale_nonneg := hscale
-  localBound := by
-    intro f
-    change ‖∑ s : S, ∏ i, f i (baseProject (σ.symm i) s)‖ ≤ _
-    have h := hbound (fun i ↦ f (σ i))
-    calc
-      ‖∑ s : S, ∏ i, f i (baseProject (σ.symm i) s)‖ =
-          ‖∑ s : S, ∏ i, f (σ i) (baseProject i s)‖ := by
-        congr 2
-        funext s
-        symm
-        exact Fintype.prod_equiv σ _ _ (by simp)
-      _ ≤ scale * ∏ i, Real.sqrt (∑ x : ZMod p, ‖f (σ i) x‖ ^ 2) := h
-      _ = scale * ∏ i, Real.sqrt (∑ x : ZMod p, ‖f i x‖ ^ 2) := by
-        congr 1
-        exact Fintype.prod_equiv σ _ _ (by simp)
-
 abbrev ThreeConvolutionState := ZMod p × ZMod p
 
 def threeConvolutionProject (i : Fin 6) (s : ThreeConvolutionState p) : ZMod p :=
@@ -1967,114 +1840,10 @@ noncomputable def primeCoordinateFive : FundamentalCoordinate where
           rw [pow_succ, hs, mul_comm]]
         ring
 
-private noncomputable def finsetSupportPerm (s t : Finset (Fin 6))
-    (h : s.card = t.card) : Equiv.Perm (Fin 6) :=
-  Classical.choose (Equiv.Perm.exists_map_finset_eq s t h)
-
-/-- The prime-local Montgomery--Vaughan coordinate for an arbitrary support
-of cardinality at least two.  All six value types are `ZMod p`; coordinates
-outside `J` are forced to zero.  The scale is exactly
-`(sqrt p) ^ (J.card - 2)`. -/
-noncomputable def primeCoordinateForSupport (J : Finset (Fin 6))
-    (hJ : 2 ≤ J.card) : FundamentalCoordinate :=
-  if h2 : J.card = 2 then
-    permutePrimeCoordinate p (ZMod p) (twoConvolutionProject p)
-      (Real.sqrt p ^ (J.card - 2)) (pow_nonneg (Real.sqrt_nonneg _) _)
-      (by
-        intro f
-        simpa [h2, primeCoordinateTwo] using
-          (primeCoordinateTwo p).localBound_with
-            (by change Fintype (ZMod p); infer_instance)
-            (fun _ ↦ by change Fintype (ZMod p); infer_instance) f)
-      (finsetSupportPerm ({0, 1} : Finset (Fin 6)) J (by simp [h2]))
-  else if h3 : J.card = 3 then
-    permutePrimeCoordinate p (ThreeConvolutionState p) (threeConvolutionProject p)
-      (Real.sqrt p ^ (J.card - 2)) (pow_nonneg (Real.sqrt_nonneg _) _)
-      (by
-        intro f
-        simpa [h3, primeCoordinateThree] using
-          (primeCoordinateThree p).localBound_with
-            (by change Fintype (ThreeConvolutionState p); infer_instance)
-            (fun _ ↦ by change Fintype (ZMod p); infer_instance) f)
-      (finsetSupportPerm ({0, 1, 2} : Finset (Fin 6)) J (by simp [h3]))
-  else if h4 : J.card = 4 then
-    permutePrimeCoordinate p (FourConvolutionState p) (fourConvolutionProject p)
-      (Real.sqrt p ^ (J.card - 2)) (pow_nonneg (Real.sqrt_nonneg _) _)
-      (by
-        intro f
-        rw [h4]
-        change ‖∑ s : FourConvolutionState p,
-          ∏ i, f i (fourConvolutionProject p i s)‖ ≤ _
-        rw [fourConvolution_sum_eq, norm_mul]
-        have hactive := norm_iterConv_le (f 0) (f 1) [f 2, f 3] 0
-        simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
-          mul_one] at hactive
-        have hconst : ‖f 4 0 * f 5 0‖ ≤ finiteL2 (f 4) * finiteL2 (f 5) := by
-          simp only [norm_mul]
-          exact mul_le_mul (norm_le_finiteL2 _ _) (norm_le_finiteL2 _ _)
-            (norm_nonneg _) (finiteL2_nonneg _)
-        calc
-          _ ≤ (finiteL2 (f 0) * finiteL2 (f 1) *
-              ((Real.sqrt p * Real.sqrt p) *
-                (finiteL2 (f 2) * finiteL2 (f 3)))) *
-              (finiteL2 (f 4) * finiteL2 (f 5)) :=
-            mul_le_mul hactive hconst (norm_nonneg _)
-              (mul_nonneg (mul_nonneg (finiteL2_nonneg _) (finiteL2_nonneg _))
-                (mul_nonneg
-                  (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
-                  (mul_nonneg (finiteL2_nonneg _) (finiteL2_nonneg _))))
-          _ = Real.sqrt p ^ (4 - 2) *
-              ∏ i, Real.sqrt (∑ x : ZMod p, ‖f i x‖ ^ 2) := by
-            simp only [finiteL2]
-            norm_num
-            simp [Fin.prod_univ_succ]
-            ring)
-      (finsetSupportPerm ({0, 1, 2, 3} : Finset (Fin 6)) J (by simp [h4]))
-  else if h5 : J.card = 5 then
-    permutePrimeCoordinate p (FiveConvolutionState p) (fiveConvolutionProject p)
-      (Real.sqrt p ^ (J.card - 2)) (pow_nonneg (Real.sqrt_nonneg _) _)
-      (by
-        intro f
-        simpa [h5, primeCoordinateFive] using
-          (primeCoordinateFive p).localBound_with
-            (by change Fintype (FiveConvolutionState p); infer_instance)
-            (fun _ ↦ by change Fintype (ZMod p); infer_instance) f)
-      (finsetSupportPerm ({0, 1, 2, 3, 4} : Finset (Fin 6)) J (by simp [h5]))
-  else
-    have h6 : J.card = 6 := by
-      have hle : J.card ≤ 6 := by simpa using J.card_le_univ
-      omega
-    permutePrimeCoordinate p (SixConvolutionState p) (sixConvolutionProject p)
-      (Real.sqrt p ^ (J.card - 2)) (pow_nonneg (Real.sqrt_nonneg _) _)
-      (by
-        intro f
-        have hs : Real.sqrt (p : ℝ) ^ 2 = p := Real.sq_sqrt (by positivity)
-        simpa [h6, primeCoordinateSix, pow_succ, hs, mul_comm, mul_left_comm,
-          mul_assoc] using
-          (primeCoordinateSix p).localBound_with
-            (by change Fintype (SixConvolutionState p); infer_instance)
-            (fun _ ↦ by change Fintype (ZMod p); infer_instance) f)
-      (finsetSupportPerm ({0, 1, 2, 3, 4, 5} : Finset (Fin 6)) J (by simp [h6]))
-
-@[simp] theorem primeCoordinateForSupport_scale (J : Finset (Fin 6))
-    (hJ : 2 ≤ J.card) :
-    (primeCoordinateForSupport p J hJ).scale = Real.sqrt p ^ (J.card - 2) := by
-  unfold primeCoordinateForSupport
-  split
-  · rfl
-  · split
-    · rfl
-    · split
-      · rfl
-      · split <;> rfl
-
 end PrimeCoordinate
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/CompatibleFundamental.lean` -/
 
-section
 /-!
 # The compatible-frequency / fundamental-lemma bridge
 
@@ -2089,8 +1858,6 @@ inside a `FundamentalSystem`.  The analytic estimate is then a direct
 consequence of `FundamentalSystem.fundamental_le`; no estimate is stored in
 the model.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -2295,11 +2062,8 @@ end CompatibleFundamentalModel
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/CompatibleStateEquiv.lean` -/
 
-section
 /-!
 # Compatible prime states on a six-element support
 
@@ -2308,8 +2072,6 @@ zero off `J` and whose coordinates sum to zero is freely determined by all
 but one of its coordinates.  This file gives the explicit equivalence and
 the resulting cardinality `p ^ (J.card - 1)` (for prime `p`).
 -/
-
-open scoped BigOperators
 
 /-- A prime-local compatible state: it is supported on `J` and its six
 coordinates have sum zero. -/
@@ -2320,14 +2082,6 @@ def CompatiblePrimeState (p : ℕ) (J : Finset (Fin 6)) :=
 namespace CompatiblePrimeState
 
 variable {p : ℕ} {J : Finset (Fin 6)}
-
-@[simp] lemma zero_outside (a : CompatiblePrimeState p J) {i : Fin 6}
-    (hi : i ∉ J) : a.1 i = 0 :=
-  a.2.1 i hi
-
-@[simp] lemma sum_eq_zero (a : CompatiblePrimeState p J) :
-    ∑ i, a.1 i = 0 :=
-  a.2.2
 
 /-- Sum of a function over the subtype associated with `J.erase j0`, written
 using `attach` so no choice of membership proofs enters later formulas. -/
@@ -2440,48 +2194,16 @@ def compatiblePrimeStateEquivErase (p : ℕ) (J : Finset (Fin 6))
     funext i
     exact extendErase_apply_of_mem_erase J j0 f i.2
 
-@[simp] lemma compatiblePrimeStateEquivErase_apply
-    (J : Finset (Fin 6)) (j0 : Fin 6) (hj0 : j0 ∈ J)
-    (a : CompatiblePrimeState p J) (i : ↑(J.erase j0)) :
-    compatiblePrimeStateEquivErase p J j0 hj0 a i = a.1 i :=
-  rfl
-
-@[simp] lemma compatiblePrimeStateEquivErase_symm_apply_mem
-    (J : Finset (Fin 6)) (j0 : Fin 6) (hj0 : j0 ∈ J)
-    (f : ↑(J.erase j0) → ZMod p)
-    (i : ↑(J.erase j0)) :
-    ((compatiblePrimeStateEquivErase p J j0 hj0).symm f).1 i = f i := by
-  exact extendErase_apply_of_mem_erase J j0 f i.2
-
-@[simp] lemma compatiblePrimeStateEquivErase_symm_apply_j0
-    (J : Finset (Fin 6)) (j0 : Fin 6) (hj0 : j0 ∈ J)
-    (f : ↑(J.erase j0) → ZMod p) :
-    ((compatiblePrimeStateEquivErase p J j0 hj0).symm f).1 j0 = -eraseSum J j0 f := by
-  exact extendErase_apply_j0 J j0 f
-
-@[simp] lemma compatiblePrimeStateEquivErase_symm_apply_outside
-    (J : Finset (Fin 6)) (j0 : Fin 6) (hj0 : j0 ∈ J)
-    (f : ↑(J.erase j0) → ZMod p)
-    {i : Fin 6} (hiJ : i ∉ J) :
-    ((compatiblePrimeStateEquivErase p J j0 hj0).symm f).1 i = 0 := by
-  have hij : i ≠ j0 := fun h ↦ hiJ (h ▸ hj0)
-  exact extendErase_apply_of_not_mem J j0 f hiJ hij
-
 end CompatiblePrimeState
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/CompatiblePrimeCoordinate.lean` -/
 
-section
 /-!
 # Compatible prime coordinates
 
 This file transports the arbitrary-support prime coordinate to the concrete
 subtype of supported zero-sum vectors used by the compatible model.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -2910,11 +2632,8 @@ case analysis. -/
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/CompatibleModel.lean` -/
 
-section
 /-!
 # The prime-by-prime compatible fundamental model
 
@@ -2924,8 +2643,6 @@ six supports.  Omitting unused prime factors is essential: their local
 compatibility equation is identically zero, and introducing them into the
 tensor product would create a spurious cardinality loss.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -3443,8 +3160,6 @@ theorem compatibleIntervalContraction_le_of_noSingleton
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/ProductParseval.lean` -/
 
 section
@@ -3458,7 +3173,6 @@ remainder equivalence.  The final bound is deliberately stated without
 normalising factors, which is the form needed by the moment expansion.
 -/
 
-open scoped BigOperators
 open Finset Function
 
 noncomputable section
@@ -3975,10 +3689,7 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/IntegralRPow.lean` -/
 
-section
 noncomputable section
-
-open Filter MeasureTheory Set
 
 /-!
 This file is mostly a compatibility layer for the old Lean 3 `for_mathlib/integral_rpow` file.
@@ -3986,12 +3697,7 @@ All of the main half-line `rpow` lemmas are now available in Mathlib 4 under sta
 -/
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/Misc.lean` -/
-
-section
-open scoped BigOperators
 
 /-!
 This file only reintroduces the pieces of `src/for_mathlib/misc.lean` that are not already
@@ -4006,33 +3712,6 @@ In particular, Mathlib4 already provides results such as:
 * `Real.self_le_rpow_of_le_one`
 * the add-one interval lemmas in `Finset` and `Set`
 -/
-
-section
-open Int
-
-end
-
-section
-open Finset
-
-end
-
-@[simp] theorem Ico_inter_Icc_consecutive {α : Type*} [LinearOrder α] [LocallyFiniteOrder α]
-    (a b c : α) : Finset.Ico a b ∩ Finset.Icc b c = ∅ := by
-  apply Finset.eq_empty_iff_forall_notMem.2
-  intro x hx
-  rcases Finset.mem_inter.mp hx with ⟨hx₁, hx₂⟩
-  exact (not_lt_of_ge (Finset.mem_Icc.mp hx₂).1) (Finset.mem_Ico.mp hx₁).2
-
-theorem one_le_prod {ι R : Type*} [CommMonoidWithZero R] [Preorder R] [ZeroLEOneClass R]
-    [PosMulMono R] {f : ι → R} {s : Finset ι}
-    (h1 : ∀ i ∈ s, 1 ≤ f i) : 1 ≤ (∏ i ∈ s, f i) := by
-  simpa using (Finset.one_le_prod (s := s) (f := f) h1)
-
-section
-open Real
-
-end
 
 @[to_additive]
 theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
@@ -4050,11 +3729,8 @@ theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
   · intro x hx
     rfl
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/BasicEstimates.lean` -/
 
-section
 noncomputable section
 
 open Asymptotics Filter Finset MeasureTheory Real Set
@@ -4107,13 +3783,8 @@ theorem prime_summatory_eq_summatory (a : ℕ → M) :
 
 end PrimeSummatory
 
-section
-open Nat
-
 private theorem _root_.Nat.cast_floor_eq_cast_int_floor {a : ℝ} (ha : 0 ≤ a) : (⌊a⌋₊ : ℝ) = ⌊a⌋ := by
   exact natCast_floor_eq_intCast_floor ha
-
-end
 
 theorem log_le_log_of_le {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : log x ≤ log y :=
   Real.strictMonoOn_log.monotoneOn (by simpa) (by simpa using lt_of_lt_of_le hx hxy) hxy
@@ -4121,10 +3792,7 @@ theorem log_le_log_of_le {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : log x ≤ lo
 theorem von_mangoldt_upper {n : ℕ} : Λ n ≤ log (n : ℝ) :=
   ArithmeticFunction.vonMangoldt_le_log
 
-abbrev chebyshev_first : ℝ → ℝ := Chebyshev.theta
 abbrev chebyshev_second : ℝ → ℝ := Chebyshev.psi
-
-scoped[Chebyshev] notation "ϑ" => Erdos220.chebyshev_first
 
 theorem prime_counting_eq_card_primes {x : ℕ} :
     π x = ((Finset.Icc 1 x).filter Nat.Prime).card := by
@@ -4141,9 +3809,6 @@ theorem prime_counting_eq_card_primes {x : ℕ} :
 
 def partial_euler_product (n : ℕ) : ℝ :=
   ∏ p ∈ (Finset.Icc 1 n).filter Nat.Prime, (1 - (p : ℝ)⁻¹)⁻¹
-
-@[simp] theorem partial_euler_product_zero : partial_euler_product 0 = 1 := by
-  simp [partial_euler_product]
 
 theorem partial_euler_trivial_lower_bound {n : ℕ} : 1 ≤ partial_euler_product n := by
   refine Finset.one_le_prod ?_
@@ -4167,15 +3832,7 @@ lemma summatory_eq_of_lt_one {k : ℕ} {x : ℝ} (hk : k ≠ 0) (hx : x < k) :
   rw [summatory, Finset.Icc_eq_empty_of_lt, Finset.sum_empty]
   exact (Nat.floor_lt' hk).2 hx
 
-@[simp] lemma summatory_zero {k : ℕ} (hk : k ≠ 0) : summatory a k 0 = 0 := by
-  have hk' : (0 : ℝ) < k := by
-    exact_mod_cast Nat.pos_iff_ne_zero.mpr hk
-  exact summatory_eq_of_lt_one (a := a) hk hk'
-
 @[simp] lemma summatory_self {k : ℕ} : summatory a k k = a k := by
-  simp [summatory]
-
-@[simp] lemma summatory_one : summatory a 1 1 = a 1 := by
   simp [summatory]
 
 lemma abs_summatory_le_sum {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
@@ -4221,29 +3878,9 @@ lemma abs_summatory_bound {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
 
 end SummatoryExtra
 
-section
-open ArithmeticFunction
-
-end
-
-section
-open Finset
-
 private lemma _root_.Finset.Icc_eq_insert_Icc_succ {a b : ℕ} (h : a ≤ b) :
     Finset.Icc a b = insert a (Finset.Icc (a + 1) b) := by
   simpa using (Finset.insert_Icc_succ_left_eq_Icc h).symm
-
-end
-
-section
-open Nat
-
-@[simp] private lemma _root_.Nat.floor_two {R : Type*} [Semiring R] [LinearOrder R] [FloorSemiring R]
-    [IsStrictOrderedRing R] :
-  ⌊(2 : R)⌋₊ = 2 := by
-  simp
-
-end
 
 lemma partial_summation_integrable {𝕜 : Type*} [RCLike 𝕜] (a : ℕ → 𝕜)
     {f : ℝ → 𝕜} {x y : ℝ} {k : ℕ} (hf' : IntegrableOn f (Icc x y)) :
@@ -4606,12 +4243,6 @@ lemma von_mangoldt_floor_sum {x : ℝ} (hx₀ : 0 < x) :
           rw [chebyshev_error, mul_sub, Real.log_div hx₀.ne' two_ne_zero, mul_sub, hx2]
           ring
 
-def chebyshev_first' (x : ℝ) : ℝ := by
-  exact ∑ n ∈ (Finset.range ⌊x⌋₊).filter Nat.Prime, Real.log n
-
-def chebyshev_second' (x : ℝ) : ℝ := by
-  exact Finset.sum (Finset.range ⌊x⌋₊) fun n => Λ n
-
 lemma chebyshev_second_nonneg : 0 ≤ chebyshev_second := by
   intro x
   exact Chebyshev.psi_nonneg x
@@ -4623,18 +4254,6 @@ lemma chebyshev_second_eq_summatory : chebyshev_second = summatory Λ 1 := by
   rw [Finset.Icc_eq_insert_Icc_succ (Nat.zero_le _), Finset.sum_insert]
   · simp
   · simp
-
-@[simp] lemma chebyshev_first_zero : chebyshev_first 0 = 0 := by
-  exact Chebyshev.theta_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_second_zero : chebyshev_second 0 = 0 := by
-  exact Chebyshev.psi_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_first'_zero : chebyshev_first' 0 = 0 := by
-  simp [chebyshev_first']
-
-@[simp] lemma chebyshev_second'_zero : chebyshev_second' 0 = 0 := by
-  simp [chebyshev_second']
 
 lemma chebyshev_upper_aux {x : ℝ} (hx : 0 < x) :
   chebyshev_second x - chebyshev_second (x / 2) - Real.log 2 * x ≤ chebyshev_error x := by
@@ -5158,15 +4777,6 @@ lemma prime_counting_le_self (x : ℕ) : π x ≤ x := by
     simp only [Finset.mem_filter, Finset.mem_range] at hn
     exact Finset.mem_Ioc.mpr ⟨hn.2.pos, Nat.lt_succ_iff.mp hn.1⟩
   exact (Finset.card_le_card this).trans (by simp)
-
-@[simp] lemma prime_counting'_zero : π' 0 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_one : π' 1 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_two : π' 2 = 0 := by
-  rfl
 
 def prime_log_div_sum_error (x : ℝ) : ℝ := by
   exact prime_summatory (fun p ↦ Real.log p * (p : ℝ)⁻¹) 1 x - log x
@@ -5703,21 +5313,9 @@ lemma weak_mertens_third_upper_all :
         exact le_trans (by positivity : 0 ≤ 2 ^ c₁ / Real.log 2) (le_max_right _ _)
   exact (partial_euler_trivial_upper_bound.trans hpow).trans hupper
 
-@[simp] lemma to_finset_filter
-  {α : Type*} {l : List α} (p : α → Prop) [DecidableEq α] [DecidablePred p] :
-  (l.filter p).toFinset = l.toFinset.filter p := by
-  ext x
-  simp
-
-@[simp] lemma to_finset_range {n : ℕ} : (List.range n).toFinset = Finset.range n := by
-  simpa using List.toFinset_range n
-
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/Mertens.lean` -/
 
-section
 /-!
 # Weak Mertens bounds used for Erdős Problem 220
 
@@ -5726,8 +5324,6 @@ records the consequence for a product over any collection of primes bounded
 by the endpoint.  The separate `h = 1` argument is needed because the source
 theorem is stated only for real endpoints at least `2`.
 -/
-
-open scoped BigOperators
 
 @[simp] lemma partial_euler_product_one : partial_euler_product 1 = 1 := by
   rw [partial_euler_product]
@@ -5851,11 +5447,8 @@ theorem exists_smooth_le_log_mul_totient :
     _ ≤ (C * Real.log (2 * (h : ℝ))) * (s.totient : ℝ) :=
       mul_le_mul_of_nonneg_right hinv (Nat.cast_nonneg _)
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/SmallMoment.lean` -/
 
-section
 /-!
 # The smooth-modulus sixth moment
 
@@ -5865,8 +5458,6 @@ input is the constrained-fraction estimate; the lemmas below isolate the
 finite Markov step, the local factor `716`, and the absorption of a fixed
 power of a logarithm by one power of the interval length.
 -/
-
-open scoped BigOperators
 
 /-- An even power of the norm of a real-valued complex number can be kept
 as a complex sixth power until after character orthogonality is used. -/
@@ -6241,11 +5832,8 @@ theorem smallPrime_lowerTail_of_sixthMomentBound {A : ℝ}
     _ ≤ B * s * h := hpre
     _ = (h : ℝ) * (B * s) := by ring
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/SupportFactor.lean` -/
 
-section
 /-!
 # Factoring the six-support sum
 
@@ -6255,8 +5843,6 @@ kills a choice in which a prime occurs exactly once.  This file proves, purely
 by finite combinatorics, that the remaining weighted sum factors into the
 expected product of local factors.
 -/
-
-open scoped BigOperators
 
 /-! ## One-prime positivity -/
 
@@ -6408,11 +5994,8 @@ theorem sum_nonempty_six_subset_weights_le_sixthLocalFactor_prod
   exact sum_six_subset_weights_le_sixthLocalFactor_prod P hP
     AllSixSubsetsNonempty
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/MomentEnergy.lean` -/
 
-section
 /-!
 # Six interval-energy estimates
 
@@ -6421,8 +6004,6 @@ packages the six applications of product Parseval which are used after the
 finite fundamental lemma.  In particular, it does not mention the Ramanujan
 coefficients or the compatible-frequency sum.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -6636,11 +6217,8 @@ theorem six_support_energy_normalization
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/SupportAssembly.lean` -/
 
-section
 /-!
 # Summing estimates indexed by six nonempty prime subsets
 
@@ -6650,8 +6228,6 @@ Fourier definition of a term: an injective transposition into prime-by-prime
 support tuples, a termwise estimate on admissible supports, and vanishing on
 nonadmissible supports are enough.
 -/
-
-open scoped BigOperators
 
 /-- Six labelled, nonempty subsets of an ambient finite set `P`. -/
 def nonemptySixSubsetFamilies (P : Finset ℕ) :
@@ -6786,11 +6362,8 @@ theorem sum_six_family_contributions_le_localFactorProduct_natScale
       (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (Nat.cast_nonneg _) _))
       term hterm hzero
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/MomentExpansion.lean` -/
 
-section
 /-!
 # The smooth sixth-moment expansion for Erdős 220
 
@@ -6799,8 +6372,6 @@ count with the finite Cauchy--CRT estimate and the prime-support Euler
 product.  The elementary consequences of the resulting moment estimate are
 kept in `SmallMoment`.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7545,12 +7116,7 @@ theorem exists_smallPrimeSixthMomentBound :
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/LargePrime.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The large-prime occupancy bound for Erdős problem 220
@@ -7563,7 +7129,6 @@ providing the induction step.
 
 namespace LargePrime
 
-open scoped BigOperators
 open Finset
 
 universe u
@@ -7577,10 +7142,6 @@ instance configFinite (ps : List ℕ) : Finite (Config ps) := by
   induction ps with
   | nil => exact Finite.of_fintype Unit
   | cons p ps ih => simpa [Config] using inferInstanceAs (Finite (Fin p × Config ps))
-
-@[simp] theorem natCard_config : ∀ ps : List ℕ, Nat.card (Config ps) = ps.prod
-  | [] => by simp [Config]
-  | p :: ps => by simp [Config, Nat.card_prod, natCard_config ps]
 
 /-- At each coordinate, every label has its own forbidden residue. -/
 inductive Forbidden (α : Type u) : List ℕ → Type (u + 1)
@@ -8095,8 +7656,6 @@ theorem squarefree_largePrime_density_le {v h : ℕ} (A : Finset ℕ)
 
 end LargePrime
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220/SmoothRough.lean` -/
 
 section
@@ -8109,8 +7668,6 @@ quantities entering the empty-window estimate may be reduced, without any
 loss, to the squarefree kernel, and records the canonical factorisation of
 that kernel at the interval length.
 -/
-
-open scoped BigOperators
 
 /-! ## Reduction to the squarefree kernel -/
 
@@ -8847,24 +8404,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos220.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 220.
-https://www.erdosproblems.com/forum/thread/220
-
-Informal authors:
-- Hugh Montgomery
-- Robert Vaughan
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos220.md
--/
-
 /-!
 # Erdős Problem 220
 
@@ -8875,8 +8414,6 @@ literal increasing list from the problem statement.  At `n = 1` this list is
 empty (whereas `Nat.totient 1 = 1`), so its adjacent-gap sum is correctly
 interpreted as the empty sum.
 -/
-
-open scoped BigOperators
 
 /-- The affirmative resolution of Erdős Problem 220, with `≪` expressed by
 one positive real constant independent of the modulus. -/
@@ -8894,8 +8431,6 @@ theorem erdos_220 :
     rw [cast_sumSquaredGaps_sortedTotatives hn2]
     exact gapSquareSum_le_of_emptyWindows_bound n (by omega) B hB.le
       (fun h hh hhn ↦ hEmpty (by omega) hh)
-
-end
 
 #print axioms erdos_220
 -- 'Erdos220.erdos_220' depends on axioms: [propext, Classical.choice, Quot.sound]

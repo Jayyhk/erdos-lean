@@ -22,6 +22,8 @@ The conclusion bundles both halves. `HasErdos59UpperBound H` is
 `(1 + o(1))` of the question; `HasMorrisSaxtonLowerBound H` is `∃ c > 0` such that
 `{n | 2 ^ ((1 + c) * ex(n, H)) ≤ labelledFreeGraphCount H n}` is infinite. Counts are of
 labelled graphs.
+
+Declarations that `erdos_59` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/Core.lean` -/
@@ -44,11 +46,6 @@ abbrev LabelledFreeGraphs {W : Type*} (H : SimpleGraph W) (n : ℕ) :=
 /-- The exact number of labelled `H`-free graphs on `Fin n`. -/
 noncomputable def labelledFreeGraphCount {W : Type*} (H : SimpleGraph W) (n : ℕ) : ℕ :=
   Nat.card (LabelledFreeGraphs H n)
-
-@[simp]
-theorem labelledFreeGraphCount_eq_card {W : Type*} (H : SimpleGraph W) (n : ℕ) :
-    labelledFreeGraphCount H n = Nat.card (LabelledFreeGraphs H n) := by
-  rfl
 
 /-- The Erdős--Frankl--Rödl type upper bound asked for in Problem 59. -/
 def HasErdos59UpperBound {W : Type*} (H : SimpleGraph W) : Prop :=
@@ -280,9 +277,6 @@ instance incidentDecidable (a : ℕ) : DecidableRel (@Incident a) :=
 /-- The unique line with prescribed first coordinate through a point. -/
 def lineThrough {a : ℕ} (p : Point a) (u : F a) : Line a :=
   ⟨u, p.y + u * p.x, p.z + (p.y + u * p.x) * p.x⟩
-
-@[simp] lemma lineThrough_x {a : ℕ} (p : Point a) (u : F a) :
-    (lineThrough p u).x = u := rfl
 
 lemma incident_lineThrough {a : ℕ} (p : Point a) (u : F a) :
     Incident p (lineThrough p u) := by
@@ -879,15 +873,6 @@ theorem polarityGraph_edge_card (a : ℕ) :
   have h := polarityGraph_twice_edge_card a
   omega
 
-/-- A labelled copy of the affine polarity graph on `Fin (q^3)`. -/
-noncomputable def finitePolarityGraph (a : ℕ) :
-    SimpleGraph (Fin ((2 ^ (2 * a + 1)) ^ 3)) :=
-  (polarityGraph a).overFin (coord_card a)
-
-noncomputable instance finitePolarityGraphDecidableRel (a : ℕ) :
-    DecidableRel (finitePolarityGraph a).Adj :=
-  fun _ _ => Classical.propDecidable _
-
 end
 
 end AffinePolarity
@@ -1017,7 +1002,6 @@ to its complement are copied, while an edge inside `A` is copied in the
 direction selected by an orientation.
 -/
 
-open scoped BigOperators
 open Finset
 
 namespace FNV
@@ -1081,20 +1065,6 @@ instance [DecidableEq V] [DecidableRel G.Adj] [DecidableRel O.Dir] :
     DecidableRel (duplication G A O).Adj := by
   intro x y
   cases x <;> cases y <;> simp only [duplication] <;> infer_instance
-
-@[simp] lemma duplication_adj_old_old (x y : V) :
-    (duplication G A O).Adj (.inl x) (.inl y) ↔ G.Adj x y := Iff.rfl
-
-@[simp] lemma duplication_adj_old_new (x : V) (y : A) :
-    (duplication G A O).Adj (.inl x) (.inr y) ↔
-      G.Adj x y ∧ (x ∉ A ∨ O.Dir y x) := Iff.rfl
-
-@[simp] lemma duplication_adj_new_old (x : A) (y : V) :
-    (duplication G A O).Adj (.inr x) (.inl y) ↔
-      G.Adj x y ∧ (y ∉ A ∨ O.Dir x y) := Iff.rfl
-
-@[simp] lemma duplication_not_adj_new_new (x y : A) :
-    ¬ (duplication G A O).Adj (.inr x) (.inr y) := by simp [duplication]
 
 /-- Every new edge projects to an old edge. -/
 def projectionHom : duplication G A O →g G where
@@ -1607,7 +1577,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/Averaging.lean` -/
 
-section
 /-!
 # The deterministic averaging step in the FNV duplication construction
 
@@ -1621,9 +1590,6 @@ edges.  The main theorem below is over the natural numbers with both
 denominators cleared.  Thus it also covers the degenerate cases `N < 2`
 without making any division convention part of the statement.
 -/
-
-open scoped BigOperators
-open Finset
 
 namespace FNV
 
@@ -1775,11 +1741,8 @@ end Averaging
 
 end FNV
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/Matching.lean` -/
 
-section
 /-!
 # Matchings between two three-element fibres
 
@@ -1788,147 +1751,7 @@ says directly that the sets of edges over every left and right vertex have
 cardinality at most one.
 -/
 
-/-- Either fibre of the bipartite graph. -/
-abbrev Fibre := Fin 3
-
-/-- An edge joins a point of the left fibre to a point of the right fibre. -/
-abbrev Edge := Fibre × Fibre
-
-/-- The edges in `s` incident to the left vertex `i`. -/
-def leftEdges (s : Finset Edge) (i : Fibre) : Finset Edge :=
-  s.filter fun e ↦ e.1 = i
-
-/-- The edges in `s` incident to the right vertex `j`. -/
-def rightEdges (s : Finset Edge) (j : Fibre) : Finset Edge :=
-  s.filter fun e ↦ e.2 = j
-
-/-- A computable check of the three left-degree bounds. -/
-private def leftCode (s : Finset Edge) : Bool :=
-  decide ((leftEdges s 0).card ≤ 1) &&
-    decide ((leftEdges s 1).card ≤ 1) &&
-      decide ((leftEdges s 2).card ≤ 1)
-
-/-- A computable check of the three right-degree bounds. -/
-private def rightCode (s : Finset Edge) : Bool :=
-  decide ((rightEdges s 0).card ≤ 1) &&
-    decide ((rightEdges s 1).card ≤ 1) &&
-      decide ((rightEdges s 2).card ≤ 1)
-
-/-- Both sides of an edge set have degree at most one. -/
-def IsMatching (s : Finset Edge) : Prop :=
-  leftCode s && rightCode s = true
-
-instance (s : Finset Edge) : Decidable (IsMatching s) := by
-  unfold IsMatching
-  exact inferInstance
-
-/-- Matchings between two labelled three-element fibres. -/
-def Matching := {s : Finset Edge // IsMatching s}
-
-deriving instance DecidableEq for Matching
-deriving instance Fintype for Matching
-
-namespace Matching
-
-/-- The edge set underlying a matching. -/
-def edges (M : Matching) : Finset Edge :=
-  M.1
-
-/-- Construct a matching from an edge set satisfying the two degree bounds. -/
-def ofEdges (s : Finset Edge) (hs : IsMatching s) : Matching :=
-  ⟨s, hs⟩
-
-@[simp] theorem edges_ofEdges (s : Finset Edge) (hs : IsMatching s) :
-    (ofEdges s hs).edges = s := rfl
-
-theorem isMatching (M : Matching) : IsMatching M.edges :=
-  M.2
-
-/-- The incidence relation associated to a matching. -/
-def Rel (M : Matching) (i j : Fibre) : Prop :=
-  (i, j) ∈ M.edges
-
-instance (M : Matching) : DecidableRel M.Rel := fun i j ↦ by
-  unfold Rel edges
-  exact inferInstance
-
-@[simp] theorem rel_ofEdges (s : Finset Edge) (hs : IsMatching s) (i j : Fibre) :
-    (ofEdges s hs).Rel i j ↔ (i, j) ∈ s := Iff.rfl
-
-/-- The underlying edge set determines a matching. -/
-theorem edges_injective : Function.Injective edges := by
-  intro M N h
-  exact Subtype.ext h
-
-/-- Extensionality in terms of the incidence relation. -/
-@[ext] theorem ext {M N : Matching}
-    (h : ∀ i j, M.Rel i j ↔ N.Rel i j) : M = N := by
-  apply edges_injective
-  ext e
-  exact h e.1 e.2
-
-/-- The edge-degree bound at a left vertex. -/
-theorem left_degree_le_one (M : Matching) (i : Fibre) :
-    (leftEdges M.edges i).card ≤ 1 := by
-  have h := Bool.and_eq_true_iff.mp M.isMatching |>.1
-  simp only [leftCode, Bool.and_eq_true_iff, decide_eq_true_eq] at h
-  fin_cases i
-  · simpa using h.1.1
-  · simpa using h.1.2
-  · simpa using h.2
-
-/-- The edge-degree bound at a right vertex. -/
-theorem right_degree_le_one (M : Matching) (j : Fibre) :
-    (rightEdges M.edges j).card ≤ 1 := by
-  have h := Bool.and_eq_true_iff.mp M.isMatching |>.2
-  simp only [rightCode, Bool.and_eq_true_iff, decide_eq_true_eq] at h
-  fin_cases j
-  · simpa using h.1.1
-  · simpa using h.1.2
-  · simpa using h.2
-
-/-- A left vertex has at most one partner. -/
-theorem left_unique (M : Matching) {i j j' : Fibre}
-    (h : M.Rel i j) (h' : M.Rel i j') : j = j' := by
-  have hp : (i, j) = (i, j') :=
-    Finset.card_le_one_iff.mp (M.left_degree_le_one i)
-      (by simpa [leftEdges, Rel] using h)
-      (by simpa [leftEdges, Rel] using h')
-  exact congrArg Prod.snd hp
-
-/-- A right vertex has at most one partner. -/
-theorem right_unique (M : Matching) {i i' j : Fibre}
-    (h : M.Rel i j) (h' : M.Rel i' j) : i = i' := by
-  have hp : (i, j) = (i', j) :=
-    Finset.card_le_one_iff.mp (M.right_degree_le_one j)
-      (by simpa [rightEdges, Rel] using h)
-      (by simpa [rightEdges, Rel] using h')
-  exact congrArg Prod.fst hp
-
-/-- The possible right partners of `i`. -/
-def rights (M : Matching) (i : Fibre) : Finset Fibre :=
-  (leftEdges M.edges i).image Prod.snd
-
-/-- The possible left partners of `j`. -/
-def lefts (M : Matching) (j : Fibre) : Finset Fibre :=
-  (rightEdges M.edges j).image Prod.fst
-
-@[simp] theorem mem_rights (M : Matching) (i j : Fibre) :
-    j ∈ M.rights i ↔ M.Rel i j := by
-  simp [rights, leftEdges, Rel]
-
-@[simp] theorem mem_lefts (M : Matching) (i j : Fibre) :
-    i ∈ M.lefts j ↔ M.Rel i j := by
-  simp [lefts, rightEdges, Rel]
-
-end Matching
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/Blowup.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Three-fold matching blowups
@@ -1945,86 +1768,8 @@ Consequently, a repeated vertex in the projected walk gives a triangle; if
 there is no repeated vertex, the projected walk is a six-cycle.
 -/
 
-/-- Independently choose one of the 34 matchings for each unordered base
-edge. -/
-abbrev MatchingChoice {V : Type*} (G : SimpleGraph V) := G.edgeSet → Matching
-
-/-- The edge of `G` certified by an adjacency proof. -/
-def certifiedEdge {V : Type*} {G : SimpleGraph V} {u v : V} (h : G.Adj u v) :
-    G.edgeSet :=
-  ⟨s(u, v), h⟩
-
-/-- Interpret the matching on an unordered edge from the orientation `u → v`.
-The linear order is used only to decide which endpoint is the left fibre. -/
-def matchingChoiceRel {V : Type*} [LinearOrder V] {G : SimpleGraph V}
-    (C : MatchingChoice G) {u v : V} (h : G.Adj u v) (i j : Fibre) : Prop :=
-  if u < v then (C (certifiedEdge h)).Rel i j
-  else (C (certifiedEdge h)).Rel j i
-
-lemma matchingChoiceRel_symmetric {V : Type*} [LinearOrder V]
-    {G : SimpleGraph V} (C : MatchingChoice G) {u v : V} (h : G.Adj u v)
-    (i j : Fibre) :
-    matchingChoiceRel C h i j ↔ matchingChoiceRel C h.symm j i := by
-  by_cases huv : u < v
-  · have hvu : ¬v < u := not_lt_of_ge huv.le
-    have he : certifiedEdge h.symm = certifiedEdge h := by
-      apply Subtype.ext
-      exact Sym2.eq_swap
-    simp [matchingChoiceRel, huv, hvu, he]
-  · have hvu : v < u := lt_of_le_of_ne (le_of_not_gt huv) h.ne.symm
-    have he : certifiedEdge h.symm = certifiedEdge h := by
-      apply Subtype.ext
-      exact Sym2.eq_swap
-    simp [matchingChoiceRel, huv, hvu, he]
-
-/-- The three-fold matching blowup specified by `C`. -/
-def matchingBlowup {V : Type*} [LinearOrder V]
-    (G : SimpleGraph V) (C : MatchingChoice G) : SimpleGraph (V × Fibre) where
-  Adj x y := ∃ h : G.Adj x.1 y.1, matchingChoiceRel C h x.2 y.2
-  symm := ⟨by
-    rintro x y ⟨h, hC⟩
-    exact ⟨h.symm, (matchingChoiceRel_symmetric C h _ _).mp hC⟩⟩
-  loopless := ⟨by
-    rintro x ⟨h, -⟩
-    exact h.ne rfl⟩
-
-@[simp] lemma matchingBlowup_adj {V : Type*} [LinearOrder V] {G : SimpleGraph V}
-    (C : MatchingChoice G) (x y : V × Fibre) :
-    (matchingBlowup G C).Adj x y ↔
-      ∃ h : G.Adj x.1 y.1, matchingChoiceRel C h x.2 y.2 :=
-  Iff.rfl
-
-/-- The first projection is a graph homomorphism from a matching blowup to its
-base graph. -/
-def matchingBlowupProjection {V : Type*} [LinearOrder V] {G : SimpleGraph V}
-    (C : MatchingChoice G) : matchingBlowup G C →g G where
-  toFun := Prod.fst
-  map_rel' := by
-    rintro x y ⟨h, -⟩
-    exact h
-
-@[simp] lemma matchingBlowupProjection_apply {V : Type*} [LinearOrder V]
-    {G : SimpleGraph V} (C : MatchingChoice G) (x : V × Fibre) :
-    matchingBlowupProjection C x = x.1 :=
-  rfl
-
-/-- Triangle-freeness in an edge-oriented form convenient for projected
-walks. -/
-def TriangleFree {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∀ ⦃a b c : V⦄, G.Adj a b → G.Adj b c → ¬G.Adj c a
-
-/-- A graph is `C₆`-free if no six distinct vertices occur consecutively
-around a closed six-edge walk. -/
-def C6Free {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∀ ⦃a b c d e f : V⦄,
-    G.Adj a b → G.Adj b c → G.Adj c d → G.Adj d e → G.Adj e f → G.Adj f a →
-    ¬[a, b, c, d, e, f].Nodup
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/CycleAdapters.lean` -/
 
-section
 /-!
 # Cycle and relabelling adapters for Erdős Problem 59
 
@@ -2204,61 +1949,10 @@ theorem duplication_c6Free_iff_cycleGraph_six_free {V : Type*}
     rw [IndexedCycle]
     exact ⟨hinj, fun i ↦ by simpa only [cyclicSucc_fin_six] using hadj i⟩
 
-section Relabelling
-
-variable {V W : Type*} [Fintype V]
-
-/-- The canonical equivalence from a finite vertex type to its labelled `Fin` type. -/
-noncomputable def vertexEquivFin : V ≃ Fin (Fintype.card V) :=
-  Fintype.equivFin V
-
-/-- Relabel a graph on a finite type by `Fin (card V)`. -/
-noncomputable def relabelGraph (G : SimpleGraph V) :
-    SimpleGraph (Fin (Fintype.card V)) :=
-  (vertexEquivFin (V := V)).simpleGraph G
-
-/-- Relabelling is an equivalence on the full type of graphs. -/
-noncomputable def graphEquivFin :
-    SimpleGraph V ≃ SimpleGraph (Fin (Fintype.card V)) :=
-  (vertexEquivFin (V := V)).simpleGraph
-
-@[simp] theorem graphEquivFin_apply (G : SimpleGraph V) :
-    graphEquivFin G = relabelGraph G :=
-  rfl
-
-end Relabelling
-
-section ThreeFoldRelabelling
-
-/-- The standard three-fold fibre labelling, ordered with fibre coordinate
-varying fastest. -/
-def finThreeEquiv (n : ℕ) : Fin n × Fin 3 ≃ Fin (3 * n) :=
-  finProdFinEquiv.trans (finCongr (Nat.mul_comm n 3))
-
-/-- Relabel a graph on `Fin n × Fin 3` by `Fin (3 * n)`. -/
-def relabelFinThreeGraph {n : ℕ} (G : SimpleGraph (Fin n × Fin 3)) :
-    SimpleGraph (Fin (3 * n)) :=
-  (finThreeEquiv n).simpleGraph G
-
-/-- Three-fold fibre relabelling is an equivalence on graphs. -/
-def graphFinThreeEquiv (n : ℕ) :
-    SimpleGraph (Fin n × Fin 3) ≃ SimpleGraph (Fin (3 * n)) :=
-  (finThreeEquiv n).simpleGraph
-
-@[simp] theorem graphFinThreeEquiv_apply {n : ℕ}
-    (G : SimpleGraph (Fin n × Fin 3)) :
-    graphFinThreeEquiv n G = relabelFinThreeGraph G :=
-  rfl
-
-end ThreeFoldRelabelling
-
 end CycleAdapters
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/DensityAsymptotics.lean` -/
 
-section
 /-!
 # The density calculation in the Füredi--Naor--Verstraëte construction
 
@@ -2464,11 +2158,8 @@ theorem fnvLower_gt {a : ℕ} (ha : 3 ≤ a) :
           (fnvVertices a : ℝ) ^ (4 / 3 : ℝ) := by
             nlinarith
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/LowerConstruction.lean` -/
 
-section
 /-!
 # The dense triangle- and hexagon-free FNV graphs
 
@@ -2484,14 +2175,9 @@ edges.  All powers and inequalities in the density conclusion are over
 `ℝ`, exactly as in `DensityAsymptotics`.
 -/
 
-open Finset
-open scoped BigOperators
-
 namespace LowerConstruction
 
 noncomputable section
-
-open AffinePolarity
 
 private noncomputable instance graphAdjDecidable {n : ℕ}
     (G : SimpleGraph (Fin n)) : DecidableRel G.Adj :=
@@ -2656,8 +2342,6 @@ end
 
 end LowerConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/BlowupFour.lean` -/
 
 section
@@ -2700,7 +2384,6 @@ instance (s : Finset EdgeFour) : Decidable (IsMatchingFour s) := by
 /-- Matchings between two labelled four-element fibres. -/
 def MatchingFour := {s : Finset EdgeFour // IsMatchingFour s}
 
-deriving instance DecidableEq for MatchingFour
 deriving instance Fintype for MatchingFour
 
 namespace MatchingFour
@@ -2710,10 +2393,6 @@ def edges (M : MatchingFour) : Finset EdgeFour := M.1
 
 /-- The incidence relation of a four-fibre matching. -/
 def Rel (M : MatchingFour) (i j : FibreFour) : Prop := (i, j) ∈ M.edges
-
-instance (M : MatchingFour) : DecidableRel M.Rel := fun _ _ ↦ by
-  unfold Rel edges
-  exact inferInstance
 
 /-- A matching is determined by its incidence relation. -/
 @[ext] theorem ext {M N : MatchingFour}
@@ -2932,13 +2611,6 @@ def matchingBlowupFour {V : Type*} [LinearOrder V]
   loopless := ⟨by
     rintro x ⟨h, -⟩
     exact h.ne rfl⟩
-
-@[simp] lemma matchingBlowupFour_adj {V : Type*} [LinearOrder V]
-    {G : SimpleGraph V} (C : MatchingChoiceFour G)
-    (x y : V × FibreFour) :
-    (matchingBlowupFour G C).Adj x y ↔
-      ∃ h : G.Adj x.1 y.1, matchingChoiceRelFour C h x.2 y.2 :=
-  Iff.rfl
 
 lemma matchingRelFour_iff_adj {V : Type*} [LinearOrder V]
     {G : SimpleGraph V} (C : MatchingChoiceFour G) {u v : V}
@@ -3235,7 +2907,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/NumericsFour.lean` -/
 
-section
 /-!
 # Exact numerical certificate for the four-fold blow-up in Erdős problem 59
 
@@ -3276,11 +2947,8 @@ theorem numerical_four_certificate :
   norm_num at hlog hrpow ⊢
   exact hrpow.trans ((by norm_num : (43632 : ℝ) / 10625 < 205513 / 50000).trans hlog)
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/GirthDegree.lean` -/
 
-section
 /-!
 # The large-girth reduction and the degree comparison for Erdős problem 59
 
@@ -3291,8 +2959,6 @@ layers, explicit in their types.
 -/
 
 namespace GirthDegree
-
-open Finset
 
 /-- A finite bipartite graph with named left and right vertex types. -/
 structure Bigraph (A B : Type*) where
@@ -3332,20 +2998,11 @@ of four- and six-cycles. -/
 def GirthAtLeastEight (G : Bigraph A B) : Prop :=
   G.NoFourCycle ∧ G.NoSixCycle
 
-theorem NoFourCycle.mono {F G : Bigraph A B} (hFG : F.LE G) (hG : G.NoFourCycle) :
-    F.NoFourCycle := by
-  intro a₀ a₁ b₀ b₁ ha hb h₀ h₁ h₂ h₃
-  exact hG ha hb (hFG h₀) (hFG h₁) (hFG h₂) (hFG h₃)
-
 theorem NoSixCycle.mono {F G : Bigraph A B} (hFG : F.LE G) (hG : G.NoSixCycle) :
     F.NoSixCycle := by
   intro a₀ a₁ a₂ b₀ b₁ b₂ ha₀ ha₁ ha₂ hb₀ hb₁ hb₂ h₀ h₁ h₂ h₃ h₄ h₅
   exact hG ha₀ ha₁ ha₂ hb₀ hb₁ hb₂
     (hFG h₀) (hFG h₁) (hFG h₂) (hFG h₃) (hFG h₄) (hFG h₅)
-
-theorem GirthAtLeastEight.mono {F G : Bigraph A B} (hFG : F.LE G)
-    (hG : G.GirthAtLeastEight) : F.GirthAtLeastEight :=
-  ⟨hG.1.mono hFG, hG.2.mono hFG⟩
 
 /-- Exchange the two sides of a bigraph. -/
 def swap (G : Bigraph A B) : Bigraph B A where
@@ -3353,11 +3010,6 @@ def swap (G : Bigraph A B) : Bigraph B A where
 
 instance (G : Bigraph A B) [DecidableRel G.Adj] : DecidableRel G.swap.Adj :=
   fun _ _ ↦ inferInstanceAs (Decidable (G.Adj _ _))
-
-@[simp] theorem swap_adj (G : Bigraph A B) (a : A) (b : B) :
-    G.swap.Adj b a ↔ G.Adj a b := Iff.rfl
-
-@[simp] theorem swap_swap (G : Bigraph A B) : G.swap.swap = G := rfl
 
 theorem NoFourCycle.swap {G : Bigraph A B} (hG : G.NoFourCycle) :
     G.swap.NoFourCycle := by
@@ -3384,10 +3036,6 @@ variable (G : Bigraph A B) [DecidableRel G.Adj]
 
 @[simp] theorem rightDegree_eq_card_filter (b : B) :
     G.rightDegree b = (Finset.univ.filter fun a ↦ G.Adj a b).card := rfl
-
-@[simp] theorem swap_leftDegree (b : B) : G.swap.leftDegree b = G.rightDegree b := rfl
-
-@[simp] theorem swap_rightDegree (a : A) : G.swap.rightDegree a = G.leftDegree a := rfl
 
 end Degrees
 
@@ -4016,11 +3664,8 @@ end LocallyBalancedCut
 
 end GirthDegree
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/U2Direct.lean` -/
 
-section
 /-!
 # A direct finite proof of the FNV large-girth reduction
 
@@ -4033,8 +3678,6 @@ bipartite graphs, and one of their two sides has size at most two.
 
 namespace GirthDegree
 
-open Finset
-
 namespace Bigraph
 
 noncomputable section
@@ -4042,7 +3685,6 @@ noncomputable section
 variable {A B : Type*} [Fintype A] [Fintype B]
 variable (G : Bigraph A B) [DecidableRel G.Adj]
 
-local instance instDecidableEqLeft : DecidableEq A := Classical.decEq A
 local instance instDecidableEqRight : DecidableEq B := Classical.decEq B
 
 /-- An edge of a bigraph, with its incidence proof. -/
@@ -5468,11 +5110,8 @@ end Bigraph
 
 end GirthDegree
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/U4Final.lean` -/
 
-section
 /-!
 # The unconditional FNV U4 path bounds
 
@@ -5481,8 +5120,6 @@ Blakley--Roy/Hoory step, and then deletes the walks with a repeated vertex.
 Thus the two final statements have no analytic or graph-theoretic hypotheses
 beyond finiteness (and the displayed bipartition in the second statement).
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -6002,8 +5639,6 @@ theorem fnv_u4_general :
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/QuadrilateralComponents.lean` -/
 
 section
@@ -6030,116 +5665,7 @@ variable {V : Type*} (G : SimpleGraph V)
 
 attribute [local instance] Classical.propDecidable
 
-noncomputable local instance : DecidableEq V := Classical.typeDecidableEq V
-
-/-- An edge of `G`, carrying its proof of membership in the edge set. -/
-abbrev GraphEdge := G.edgeSet
-
-/-- Two edges share a quadrilateral when a simple closed walk of length four
-contains both.  The edges need not be distinct. -/
-def SharesQuadrilateral (e f : GraphEdge G) : Prop :=
-  ∃ (v : V) (q : G.Walk v v), q.IsCycle ∧ q.length = 4 ∧
-    e.1 ∈ q.edges ∧ f.1 ∈ q.edges
-
-/-- The setoid generated by the quadrilateral relation. -/
-def quadrilateralSetoid : Setoid (GraphEdge G) :=
-  Relation.EqvGen.setoid (SharesQuadrilateral G)
-
-/-- A quadrilateral component is an equivalence class of edges. -/
-abbrev QuadrilateralComponent := Quotient (quadrilateralSetoid G)
-
-/-- The component containing an edge. -/
-def componentOf (e : GraphEdge G) : QuadrilateralComponent G :=
-  Quotient.mk (quadrilateralSetoid G) e
-
-section Finite
-
-variable [Fintype V]
-
-/-- The finite set of edges in a quadrilateral component. -/
-def componentEdges (C : QuadrilateralComponent G) : Finset (GraphEdge G) :=
-  Finset.univ.filter fun e ↦ componentOf G e = C
-
-@[simp] theorem mem_componentEdges {C : QuadrilateralComponent G} {e : GraphEdge G} :
-    e ∈ componentEdges G C ↔ componentOf G e = C := by
-  simp [componentEdges]
-
-@[simp] theorem mem_own_component (e : GraphEdge G) :
-    e ∈ componentEdges G (componentOf G e) := by
-  simp
-
-theorem componentEdges_nonempty (C : QuadrilateralComponent G) :
-    (componentEdges G C).Nonempty := by
-  refine Quotient.inductionOn C ?_
-  intro e
-  exact ⟨e, mem_own_component G e⟩
-
-theorem componentEdges_injective : Function.Injective (componentEdges G) := by
-  intro C D hCD
-  obtain ⟨e, heC⟩ := componentEdges_nonempty G C
-  have heD : e ∈ componentEdges G D := by simpa [hCD] using heC
-  exact ((mem_componentEdges G).1 heC).symm.trans ((mem_componentEdges G).1 heD)
-
-@[simp] theorem componentEdges_eq_iff {C D : QuadrilateralComponent G} :
-    componentEdges G C = componentEdges G D ↔ C = D := by
-  exact componentEdges_injective G |>.eq_iff
-
-/-- Vertices incident with at least one edge in the component. -/
-def componentVertices (C : QuadrilateralComponent G) : Finset V :=
-  Finset.univ.filter fun v ↦
-    ∃ e ∈ componentEdges G C, v ∈ e.1.toFinset
-
-@[simp] theorem mem_componentVertices {C : QuadrilateralComponent G} {v : V} :
-    v ∈ componentVertices G C ↔
-      ∃ e ∈ componentEdges G C, v ∈ e.1.toFinset := by
-  simp [componentVertices]
-
-/-- A component not participating in any quadrilateral is a singleton. -/
-def IsSingletonComponent (C : QuadrilateralComponent G) : Prop :=
-  (componentEdges G C).card = 1
-
-end Finite
-
 /-! ## Complete bipartite pieces -/
-
-section Pieces
-
-variable [Fintype V]
-
-/-- An edge crosses two named vertex sets. -/
-def EdgeCrosses (L R : Finset V) (e : GraphEdge G) : Prop :=
-  ∃ x ∈ L, ∃ y ∈ R, e.1 = s(x, y)
-
-/-- `p` is exactly the edge set of a complete bipartite graph with both sides
-of size at least two.  Thus a piece always contains a quadrilateral. -/
-def IsCompleteBipartitePiece (p : Finset (GraphEdge G)) : Prop :=
-  ∃ L R : Finset V,
-    Disjoint L R ∧ 2 ≤ L.card ∧ 2 ≤ R.card ∧
-    (∀ x ∈ L, ∀ y ∈ R, G.Adj x y) ∧
-    ∀ e : GraphEdge G, e ∈ p ↔ EdgeCrosses G L R e
-
-/-- A maximal complete bipartite piece, maximal by inclusion of edge sets. -/
-def IsMaximalCompleteBipartitePiece (p : Finset (GraphEdge G)) : Prop :=
-  IsCompleteBipartitePiece G p ∧
-    ∀ q : Finset (GraphEdge G), IsCompleteBipartitePiece G q → p ⊆ q → q = p
-
-/-- A quadrilateral component which itself is one maximal complete bipartite
-piece. -/
-def IsMaximalCompleteBipartiteComponent (C : QuadrilateralComponent G) : Prop :=
-  IsMaximalCompleteBipartitePiece G (componentEdges G C)
-
-/-- A family of maximal complete bipartite pieces covers the component. -/
-def IsMaximalBicliqueCover (C : QuadrilateralComponent G)
-    (pieces : Finset (Finset (GraphEdge G))) : Prop :=
-  (∀ p ∈ pieces, IsMaximalCompleteBipartitePiece G p) ∧
-    componentEdges G C = pieces.biUnion id
-
-/-- The uniform numerical part of U1. -/
-def HasAtMostTenBicliquePieces (C : QuadrilateralComponent G) : Prop :=
-  ∃ pieces : Finset (Finset (GraphEdge G)),
-    pieces.card ≤ 10 ∧ IsMaximalBicliqueCover G C pieces
-
-end Pieces
 
 /-! ## Strong inducedness and the three exceptional types -/
 
@@ -6147,119 +5673,7 @@ end Pieces
 def WalkC6Free : Prop :=
   ∀ (v : V) (q : G.Walk v v), q.IsCycle → q.length ≠ 6
 
-/-- Every path of length at most four whose endpoints lie in `S` stays in
-`S`.  Since the exceptional component is induced on `S`, this is precisely
-the strongly-induced condition used by Füredi--Naor--Verstraëte. -/
-def StronglyInduced (S : Set V) : Prop :=
-  ∀ ⦃u v : V⦄ (p : G.Walk u v), p.IsPath → p.length ≤ 4 →
-    u ∈ S → v ∈ S → ∀ x ∈ p.support, x ∈ S
-
-section Exceptional
-
-variable [Fintype V]
-
-/-- `p` contains exactly the edges of `G` induced by `S`. -/
-def IsInducedEdgeSet (S : Finset V) (p : Finset (GraphEdge G)) : Prop :=
-  ∀ e : GraphEdge G, e ∈ p ↔ e.1.toFinset ⊆ S
-
-/-- The first exceptional FNV configuration: a triangle `a b c`, together
-with all additional common neighbours of `a,b` and of `a,c`; the two sets
-of additional neighbours are nonempty and disjoint. -/
-structure ExceptionalTypeOne (C : QuadrilateralComponent G) where
-  a : V
-  b : V
-  c : V
-  A : Finset V
-  B : Finset V
-  triangle_ab : G.Adj a b
-  triangle_bc : G.Adj b c
-  triangle_ca : G.Adj c a
-  A_nonempty : A.Nonempty
-  B_nonempty : B.Nonempty
-  A_disjoint_B : Disjoint A B
-  mem_A : ∀ x, x ∈ A ↔ x ≠ c ∧ G.Adj a x ∧ G.Adj b x
-  mem_B : ∀ x, x ∈ B ↔ x ≠ b ∧ G.Adj a x ∧ G.Adj c x
-  vertices : componentVertices G C = insert a (insert b (insert c (A ∪ B)))
-  induced : IsInducedEdgeSet G (componentVertices G C) (componentEdges G C)
-  stronglyInduced : StronglyInduced G (componentVertices G C : Set V)
-
-/-- The second exceptional FNV configuration: a `K₄` on `a,b,c,d`,
-together with all the other common neighbours of `a,b`. -/
-structure ExceptionalTypeTwo (C : QuadrilateralComponent G) where
-  a : V
-  b : V
-  c : V
-  d : V
-  A : Finset V
-  core_card : ({a, b, c, d} : Finset V).card = 4
-  core_clique : ∀ x ∈ ({a, b, c, d} : Finset V),
-    ∀ y ∈ ({a, b, c, d} : Finset V), x ≠ y → G.Adj x y
-  mem_A : ∀ x, x ∈ A ↔ x ≠ c ∧ x ≠ d ∧ G.Adj a x ∧ G.Adj b x
-  vertices : componentVertices G C = insert a (insert b (insert c (insert d A)))
-  induced : IsInducedEdgeSet G (componentVertices G C) (componentEdges G C)
-  stronglyInduced : StronglyInduced G (componentVertices G C : Set V)
-
-/-- The third exceptional FNV configuration: an induced five-vertex graph
-of minimum internal degree at least three. -/
-structure ExceptionalTypeThree (C : QuadrilateralComponent G) where
-  S : Finset V
-  card_S : S.card = 5
-  vertices : componentVertices G C = S
-  induced : IsInducedEdgeSet G S (componentEdges G C)
-  minDegree : ∀ x ∈ S, 3 ≤ (S.erase x |>.filter fun y ↦ G.Adj x y).card
-  stronglyInduced : StronglyInduced G (S : Set V)
-
-/-- The disjunction of the three exceptional configurations. -/
-def IsExceptionalComponent (C : QuadrilateralComponent G) : Prop :=
-  Nonempty (ExceptionalTypeOne G C) ∨ Nonempty (ExceptionalTypeTwo G C) ∨
-    Nonempty (ExceptionalTypeThree G C)
-
-end Exceptional
-
 /-! ## The finite U1 certificate -/
-
-section Certificate
-
-variable [Fintype V]
-
-/-- The five mutually named outcomes in the U1 classification.  A bounded
-biclique cover is stored for exceptional components because it is the exact
-piece of the Appendix classification consumed by the later path-counting
-argument. -/
-inductive U1ComponentClassification (C : QuadrilateralComponent G) : Prop
-  | singleton (h : IsSingletonComponent G C)
-  | maximalBiclique (h : IsMaximalCompleteBipartiteComponent G C)
-  | exceptionalOne (shape : ExceptionalTypeOne G C)
-      (pieces : HasAtMostTenBicliquePieces G C)
-  | exceptionalTwo (shape : ExceptionalTypeTwo G C)
-      (pieces : HasAtMostTenBicliquePieces G C)
-  | exceptionalThree (shape : ExceptionalTypeThree G C)
-      (pieces : HasAtMostTenBicliquePieces G C)
-
-/-- A finite certificate for FNV U1 on `G`. -/
-structure U1Certificate : Prop where
-  c6Free : WalkC6Free G
-  classify : ∀ C : QuadrilateralComponent G, U1ComponentClassification G C
-
-theorem U1ComponentClassification.shape_disjunction
-    {C : QuadrilateralComponent G} (h : U1ComponentClassification G C) :
-    IsSingletonComponent G C ∨ IsMaximalCompleteBipartiteComponent G C ∨
-      IsExceptionalComponent G C := by
-  cases h with
-  | singleton hs => exact Or.inl hs
-  | maximalBiclique hb => exact Or.inr (Or.inl hb)
-  | exceptionalOne hs _ => exact Or.inr (Or.inr (Or.inl ⟨hs⟩))
-  | exceptionalTwo hs _ => exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hs⟩)))
-  | exceptionalThree hs _ => exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hs⟩)))
-
-/-- U1, projected to its classification statement. -/
-theorem U1Certificate.classification (h : U1Certificate G)
-    (C : QuadrilateralComponent G) :
-    IsSingletonComponent G C ∨ IsMaximalCompleteBipartiteComponent G C ∨
-      IsExceptionalComponent G C :=
-  (h.classify C).shape_disjunction
-
-end Certificate
 
 end
 
@@ -6284,7 +5698,6 @@ of disjoint edges in a closed neighbourhood, and the ten-piece component charge.
 asymptotic or infinitary assertion occurs here.
 -/
 
-open scoped BigOperators
 open Finset
 
 noncomputable section
@@ -6319,17 +5732,9 @@ namespace Path3
 /-- The vertex at position `i` of a length-three path. -/
 def vertex {G : SimpleGraph V} (p : Path3 G) (i : Fin 4) : V := p.1 i
 
-@[simp] theorem vertex_mk {G : SimpleGraph V} (p : Fin 4 → V) (hp) (i : Fin 4) :
-    (show Path3 G from ⟨p, hp⟩).vertex i = p i := rfl
-
 /-- The (canonically ordered) endpoint pair of a path. -/
 def endpoints {G : SimpleGraph V} (p : Path3 G) : EndpointPair V :=
   ⟨(p.vertex 0, p.vertex 3), p.2.2⟩
-
-@[simp] theorem endpoints_fst {G : SimpleGraph V} (p : Path3 G) :
-    p.endpoints.1.1 = p.vertex 0 := rfl
-@[simp] theorem endpoints_snd {G : SimpleGraph V} (p : Path3 G) :
-    p.endpoints.1.2 = p.vertex 3 := rfl
 
 theorem injective {G : SimpleGraph V} (p : Path3 G) : Function.Injective p.vertex := p.2.1.1
 
@@ -6421,51 +5826,12 @@ theorem degenerate_disjoint_nondegenerate :
   unfold nondegenerateExceptionalPairs
   exact Finset.disjoint_sdiff
 
-/-- The actual edge sets of the exceptional quadrilateral components. -/
-abbrev ComponentEdgeSet (V : Type u) := Finset (Sym2 V)
-
-/-- A component charge records the at-most-ten maximal-complete-bipartite-piece part of the
-FNV quadrilateral-component classification.  The edge sets remain concrete edge sets of `G`.
--/
-structure ExceptionalComponentCharge where
-  components : Finset (ComponentEdgeSet V)
-  componentOf : EndpointPair V → ComponentEdgeSet V
-  component_mem : ∀ pi ∈ nondegenerateExceptionalPairs G,
-    componentOf pi ∈ components
-  edge_subset : ∀ C ∈ components, C ⊆ G.edgeFinset
-  pieces : ComponentEdgeSet V → Finset (ComponentEdgeSet V)
-  pieces_le_ten : ∀ C ∈ components, (pieces C).card ≤ 10
-  local_charge : ∀ C ∈ components,
-    ∑ pi ∈ (nondegenerateExceptionalPairs G).filter (componentOf · = C),
-        pathMultiplicity G pi ≤ 10 * G.maxDegree * C.card
-  edge_budget : ∑ C ∈ components, C.card ≤ G.edgeFinset.card
-
-/-- The precise finite hypotheses consumed by the counting part of FNV Lemma 8.1. -/
-structure GeneralMultiplicityCertificate where
-  /-- Lemma 5.2, including a consistent choice of a centre for every degenerate pair. -/
-  center : EndpointPair V → V
-  center_spec : ∀ pi ∈ degeneratePairs G, ∀ p ∈ pathFiber G pi, ∀ i,
-    p.vertex i ∈ closedNeighborFinset G (center pi)
-  /-- Disjoint endpoint fibres charged to their chosen central closed neighbourhoods. -/
-  central_charge :
-    multiplicitySum G (degeneratePairs G) ≤
-      ∑ v, (closedNeighborhoodPaths G v).card
-  /-- Choosing two disjoint end edges of a path gives the factor `2 e[v]^2`. -/
-  closed_path_pair_count : ∀ v,
-    (closedNeighborhoodPaths G v).card ≤ 2 * (closedNeighborhoodEdgeCount G v) ^ 2
-  /-- Erdos--Gallai on the `P_5`-free graph induced by the open neighbourhood. -/
-  erdos_gallai_neighborhood : ∀ v,
-    2 * (openNeighborhoodEdges G v).card ≤ 3 * G.degree v
-  /-- The exceptional-component classification and its at-most-ten-piece charge. -/
-  exceptionalComponents : ExceptionalComponentCharge G
-
 end
 
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/ErdosGallai.lean` -/
 
-section
 /-!
 # The finite Erdős--Gallai bound for `P₅`
 
@@ -6611,8 +5977,6 @@ theorem erdosGallai_path5
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/U8Direct.lean` -/
 
 section
@@ -6627,7 +5991,6 @@ charged to the quadrilateral components classified by U1 at cost
 `10 * Δ * e`.
 -/
 
-open scoped BigOperators
 open Finset SimpleGraph
 
 noncomputable section
@@ -7277,14 +6640,6 @@ theorem disjoint_nondegenerateBaseOther (hC6 : WalkC6Free G)
       exact p.injective.ne (by decide) (h0.trans hpx.symm)
     · exact p.injective.ne (by decide) ((hs p hp).symm.trans hpx.symm)
 
-private noncomputable def crossingGraphEdges (L R : Finset V) :
-    Finset (GraphEdge G) :=
-  Finset.univ.filter fun e ↦ EdgeCrosses G L R e
-
-@[simp] private theorem mem_crossingGraphEdges {L R : Finset V} {e : GraphEdge G} :
-    e ∈ crossingGraphEdges G L R ↔ EdgeCrosses G L R e := by
-  simp [crossingGraphEdges]
-
 /-! ## Canonical charging of central fibres -/
 
 /-- A canonical centre for a central endpoint pair.  The fallback is only
@@ -7610,7 +6965,6 @@ oriented outside edge, followed by its varying middle vertex.  Hexagon
 freeness makes this code injective.
 -/
 
-open scoped BigOperators
 open Finset SimpleGraph
 
 noncomputable section
@@ -8324,7 +7678,6 @@ U4 and U8 then give an impossible scalar inequality.  Finally the strict
 gap `63/100 < 16/25` absorbs the fixed linear error.
 -/
 
-open scoped BigOperators
 open Finset SimpleGraph
 
 noncomputable section
@@ -8913,7 +8266,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59/MorrisSaxtonFinal.lean` -/
 
-section
 /-!
 # The Morris--Saxton counterexample for Erdős problem 59
 
@@ -8921,8 +8273,6 @@ This file combines the two quantitative Füredi--Naor--Verstraëte estimates
 with the four-fold matching blowup.  The constant is made completely
 explicit: `c = 1 / 100`.
 -/
-
-open SimpleGraph
 
 private theorem matching_power_as_rpow (e : ℕ) :
     (209 ^ e : ℝ) = Real.rpow 2 (Real.logb 2 209 * (e : ℝ)) := by
@@ -9048,45 +8398,7 @@ theorem morrisSaxtonDisprovesErdos59 :
     hasMorrisSaxtonLowerBound_cycleGraph_six
     eventuallyPositiveExtremalNumber_cycleGraph_six
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos59.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 59.
-https://www.erdosproblems.com/forum/thread/59
-
-Informal authors:
-- Paul Erdős
-- Péter Frankl
-- Vojtěch Rödl
-- Robert Morris
-- David Saxton
-- Zoltán Füredi
-- Assaf Naor
-- Jacques Verstraëte
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos59.md
--/
-/-
-This is a Lean formalization of the negative resolution of Erdős Problem 59.
-https://www.erdosproblems.com/59
-
-Informal authors:
-- Erdős, Frankl, and Rödl (the non-bipartite positive case)
-- Morris and Saxton (the C₆ counterexample)
-- Füredi, Naor, and Verstraëte (the extremal graph inputs)
-
-Formal author:
-- OpenAI Codex
--/
 
 /-- The established negative resolution of Erdős Problem 59.
 
@@ -9099,8 +8411,6 @@ theorem erdos_59 :
       ¬ HasErdos59UpperBound (SimpleGraph.cycleGraph 6) :=
   ⟨hasMorrisSaxtonLowerBound_cycleGraph_six,
     morrisSaxtonDisprovesErdos59⟩
-
-end
 
 #print axioms erdos_59
 -- 'Erdos59.erdos_59' depends on axioms: [propext, Classical.choice, Quot.sound]
