@@ -2832,6 +2832,16 @@
     mathlib_revision: "f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
     sources:
       - "https://www.erdosproblems.com/forum/thread/729#post-2899"
+- number: "733"
+  proof:
+    path: "problems/733/"
+    theorem: "Erdos733.erdos_733"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos733.lean"
 - number: "735"
   proof:
     path: "problems/735/"
