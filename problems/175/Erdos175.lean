@@ -18,12 +18,11 @@ concentrated on `n = 2ᵏ`. Proved by Sárközy for all sufficiently large `n`, 
 independently by Granville--Ramaré and by Velammal for all `n ≥ 5`. The formalization here
 follows the latter route: a finite carry check disposes of the small powers of two, and a
 separate argument supplies a large prime power for every `2ᵏ ≥ 8192`.
+
+Declarations that `erdos_175` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/Phase.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The standard additive phase and reciprocal-phase derivatives
@@ -35,26 +34,13 @@ reciprocal exponential sums.
 
 noncomputable section
 
-open Complex
-
 /-- The standard additive character `e(t) = exp(2 * pi * i * t)`. -/
 def e (t : ℝ) : ℂ :=
   Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * t)
 
-@[simp]
-lemma e_zero : e 0 = 1 := by
-  simp [e]
-
 /-- The additive character turns addition into multiplication. -/
 lemma e_add (s t : ℝ) : e (s + t) = e s * e t := by
   rw [e, e, e, ← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
-/-- Negating the argument inverts the additive character. -/
-lemma e_neg (t : ℝ) : e (-t) = (e t)⁻¹ := by
-  rw [e, e, ← Complex.exp_neg]
   congr 1
   push_cast
   ring
@@ -78,14 +64,6 @@ lemma conj_e (t : ℝ) : (starRingEnd ℂ) (e t) = e (-t) := by
 lemma e_sub (s t : ℝ) : e (s - t) = e s * (starRingEnd ℂ) (e t) := by
   rw [sub_eq_add_neg, e_add, conj_e]
 
-/-- Integer arguments are periods of the standard additive character. -/
-@[simp]
-lemma e_int (n : ℤ) : e n = 1 := by
-  rw [e]
-  convert Complex.exp_int_mul_two_pi_mul_I n using 1
-  push_cast
-  ring
-
 /-- The real reciprocal phase appearing in `e(a / x)`. -/
 def reciprocalPhase (a x : ℝ) : ℝ := a / x
 
@@ -101,12 +79,7 @@ lemma hasDerivAt_reciprocalPhase (a : ℝ) {x : ℝ} (hx : x ≠ 0) :
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/ReciprocalDerivatives.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Derivatives of the reciprocal phase
@@ -116,17 +89,7 @@ This file records the elementary differential estimates for the phase
 particular phase in the derivative estimates used by Granville--Ramaré.
 -/
 
-open Set
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/MobiusMeanSquare.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # The Granville--Ramaré truncated Möbius mean square
@@ -142,19 +105,7 @@ integers all of whose prime factors divide the modulus, and the two relevant
 sets meet only at `1`.
 -/
 
-open scoped BigOperators
-open ArithmeticFunction
-
 /-! ## Granville--Ramaré Lemma 10.2 -/
-
-/-- The Möbius function restricted to integers coprime to `q`. -/
-noncomputable def coprimeMoebius (q : ℕ) : ArithmeticFunction ℤ :=
-  ⟨fun n => if Nat.Coprime n q then ArithmeticFunction.moebius n else 0, by
-    by_cases h : Nat.Coprime 0 q <;> simp [h]⟩
-
-@[simp] theorem coprimeMoebius_apply (q n : ℕ) :
-    coprimeMoebius q n =
-      if Nat.Coprime n q then ArithmeticFunction.moebius n else 0 := rfl
 
 /-! ## The elementary squarefree-density estimates of Lemma 10.3 -/
 
@@ -927,15 +878,7 @@ theorem sum_mobiusSqReal_lcm_le (z : ℕ) (hz : 1 ≤ z) :
       dsimp [C]
       ring
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/MobiusMeanSquareEndpoint.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # The truncated Mobius mean-square endpoint
@@ -944,9 +887,6 @@ This file packages the positive least-common-multiple estimate proved in
 `MobiusMeanSquare` as the concrete coefficient bound used by the Type II
 argument.  The interval is the half-open dyadic interval `(N, 2N]`.
 -/
-
-open scoped BigOperators
-open ArithmeticFunction
 
 /-- The real truncated Mobius divisor sum used by Granville--Ramare. -/
 noncomputable def truncatedMobiusDivisorSum (z n : ℕ) : ℝ :=
@@ -1127,19 +1067,7 @@ theorem granville_ramare_prop_10_1
         mul_nonneg hN0 (pow_nonneg hlog 3)
       nlinarith
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/Vaughan.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Gershon Bialer. All rights reserved.
-Released under Apache 2.0 license as described in the repository LICENSE.
-
-The arithmetic-function proof below is adapted from
-`AnalyticNT/Vaughan/Identity.lean` in `gersh/ternary-goldbach-lean`.
--/
 
 /-!
 # A finite Vaughan identity for reciprocal exponential sums
@@ -1169,15 +1097,9 @@ noncomputable section
 
 namespace Vaughan
 
-open scoped ArithmeticFunction BigOperators
-
 /-- The Möbius function truncated to indices at most `U`. -/
 def muLow (U : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun n => if n ≤ U then (ArithmeticFunction.moebius n : ℝ) else 0, by simp⟩
-
-/-- The complementary Möbius tail. -/
-def muHigh (U : ℕ) : ArithmeticFunction ℝ :=
-  ⟨fun n => if U < n then (ArithmeticFunction.moebius n : ℝ) else 0, by simp⟩
 
 /-- The von Mangoldt function truncated to indices at most `V`. -/
 def lambdaLow (V : ℕ) : ArithmeticFunction ℝ :=
@@ -1186,31 +1108,6 @@ def lambdaLow (V : ℕ) : ArithmeticFunction ℝ :=
 /-- The complementary von Mangoldt tail. -/
 def lambdaHigh (V : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun n => if V < n then ArithmeticFunction.vonMangoldt n else 0, by simp⟩
-
-/-- The Type-I part of Vaughan's identity. -/
-def typeI (U V : ℕ) : ArithmeticFunction ℝ :=
-  muLow U *
-    (ArithmeticFunction.log -
-      (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaLow V)
-
-/-- The Type-II part of Vaughan's identity. -/
-def typeII (U V : ℕ) : ArithmeticFunction ℝ :=
-  lambdaHigh V *
-    (muHigh U * (ArithmeticFunction.zeta : ArithmeticFunction ℝ))
-
-/-- The low and high Möbius truncations partition the Möbius function. -/
-theorem muLow_add_muHigh (U : ℕ) :
-    muLow U + muHigh U =
-      (ArithmeticFunction.moebius : ArithmeticFunction ℝ) := by
-  ext n
-  change (if n ≤ U then (ArithmeticFunction.moebius n : ℝ) else 0) +
-      (if U < n then (ArithmeticFunction.moebius n : ℝ) else 0) =
-    (ArithmeticFunction.moebius n : ℝ)
-  by_cases hn : n ≤ U
-  · have hnot : ¬ U < n := not_lt.mpr hn
-    simp [hn, hnot]
-  · have hlt : U < n := lt_of_not_ge hn
-    simp [hn, hlt]
 
 /-- The low and high von Mangoldt truncations partition `vonMangoldt`. -/
 theorem lambdaLow_add_lambdaHigh (V : ℕ) :
@@ -1225,63 +1122,6 @@ theorem lambdaLow_add_lambdaHigh (V : ℕ) :
     simp [hn, hnot]
   · have hlt : V < n := lt_of_not_ge hn
     simp [hn, hlt]
-
-/-- The Type-I term can equivalently be written using the high von Mangoldt
-tail.  This form makes the final convolution cancellation transparent. -/
-theorem typeI_eq (U V : ℕ) :
-    typeI U V =
-      lambdaHigh V *
-        (muLow U * (ArithmeticFunction.zeta : ArithmeticFunction ℝ)) := by
-  have hlog :
-      ArithmeticFunction.log -
-          (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaLow V =
-        (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaHigh V := by
-    calc
-      ArithmeticFunction.log -
-          (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaLow V =
-          (ArithmeticFunction.zeta : ArithmeticFunction ℝ) *
-              (ArithmeticFunction.vonMangoldt : ArithmeticFunction ℝ) -
-            (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaLow V := by
-              rw [ArithmeticFunction.zeta_mul_vonMangoldt]
-      _ = (ArithmeticFunction.zeta : ArithmeticFunction ℝ) *
-              (lambdaLow V + lambdaHigh V) -
-            (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaLow V := by
-              rw [lambdaLow_add_lambdaHigh]
-      _ = (ArithmeticFunction.zeta : ArithmeticFunction ℝ) * lambdaHigh V := by
-              ring
-  unfold typeI
-  rw [hlog]
-  ring
-
-/-- The two non-low pieces add to the high von Mangoldt tail. -/
-theorem typeI_add_typeII (U V : ℕ) :
-    typeI U V + typeII U V = lambdaHigh V := by
-  rw [typeI_eq, typeII]
-  calc
-    lambdaHigh V *
-          (muLow U * (ArithmeticFunction.zeta : ArithmeticFunction ℝ)) +
-        lambdaHigh V *
-          (muHigh U * (ArithmeticFunction.zeta : ArithmeticFunction ℝ)) =
-        lambdaHigh V *
-          ((muLow U + muHigh U) *
-            (ArithmeticFunction.zeta : ArithmeticFunction ℝ)) := by ring
-    _ = lambdaHigh V *
-          ((ArithmeticFunction.moebius : ArithmeticFunction ℝ) *
-            (ArithmeticFunction.zeta : ArithmeticFunction ℝ)) := by
-          rw [muLow_add_muHigh]
-    _ = lambdaHigh V := by simp
-
-/-- Vaughan's identity as an equality of arithmetic functions.  No positivity
-hypothesis on the cutoffs is needed for this algebraic identity. -/
-theorem identity (U V : ℕ) :
-    (ArithmeticFunction.vonMangoldt : ArithmeticFunction ℝ) =
-      lambdaLow V + typeI U V + typeII U V := by
-  calc
-    (ArithmeticFunction.vonMangoldt : ArithmeticFunction ℝ) =
-        lambdaLow V + lambdaHigh V := (lambdaLow_add_lambdaHigh V).symm
-    _ = lambdaLow V + (typeI U V + typeII U V) := by
-      rw [typeI_add_typeII]
-    _ = lambdaLow V + typeI U V + typeII U V := by ring
 
 /-- A finite sum of an arithmetic function with an arbitrary complex weight. -/
 def finiteWeightedSum
@@ -1301,12 +1141,7 @@ def reciprocalSum
 end Vaughan
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VaughanFourSums.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The four-sum form of Vaughan's identity used by Granville--Ramaré
@@ -1332,8 +1167,6 @@ stated for every complex-valued weight.
 noncomputable section
 
 namespace VaughanFourSums
-
-open scoped ArithmeticFunction BigOperators
 
 open Vaughan
 
@@ -1876,8 +1709,6 @@ theorem reciprocal_Ioc_four_sum_identity
 end VaughanFourSums
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VanDerCorput.lean` -/
 
 section
@@ -2158,7 +1989,6 @@ finite telescoping identity and a calculus wrapper.  The convention is
 `expPhase x = exp (2 * π * i * x)`.
 -/
 
-open scoped BigOperators
 open Set Finset
 
 noncomputable section
@@ -2179,9 +2009,6 @@ lemma star_expPhase (x : ℝ) : (starRingEnd ℂ) (expPhase x) = expPhase (-x) :
 @[simp] lemma norm_expPhase (x : ℝ) : ‖expPhase x‖ = 1 := by
   unfold expPhase
   convert Complex.norm_exp_ofReal_mul_I (2 * Real.pi * x) using 1
-
-@[simp] lemma expPhase_ne_zero (x : ℝ) : expPhase x ≠ 0 := by
-  exact Complex.exp_ne_zero _
 
 lemma expPhase_add (x y : ℝ) : expPhase (x + y) = expPhase x * expPhase y := by
   rw [expPhase, expPhase, expPhase, ← Complex.exp_add]
@@ -3132,7 +2959,6 @@ This file supplies the integer-interval formulation of the reciprocal
 exponential sums in Granville--Ramaré, Proposition 8.1.
 -/
 
-open scoped BigOperators
 open Finset
 
 noncomputable section
@@ -3722,17 +3548,12 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/ReciprocalExpSumBound.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 /-!
 # The two-step reciprocal exponential-sum bound
 
 This file combines the normalized two-step van der Corput inequality with
 the Kusmin--Landau estimate for the twice-differenced reciprocal phase.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -4048,12 +3869,7 @@ theorem norm_reciprocalExpSum_le_firstDerivative
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/ReciprocalExpSumRounding.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Shift selection and harmonic-factor bounds
@@ -4508,12 +4324,7 @@ theorem norm_reciprocalExpSum_le_dyadic_qfree
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/TypeI.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Dyadic bookkeeping for Type-I sums
@@ -4526,8 +4337,6 @@ single loss `Nat.log 2 N + 1` from dyadic subdivision.
 -/
 
 namespace TypeI
-
-open scoped BigOperators
 
 /-- The half-open dyadic interval `[2^j, 2^(j+1))`. -/
 def dyadicBlock (j : ℕ) : Finset ℕ :=
@@ -4610,41 +4419,11 @@ lemma sum_truncatedDyadicBlocks {M : Type*} [AddCommMonoid M]
   intro j hj
   simp only [truncatedDyadicBlock, g, Finset.sum_filter]
 
-/-- A finite Type-I sum: coefficients `a m` multiply a family of inner
-oscillatory sums `F m`. -/
-def sum (K : Type*) [Semiring K] (a F : ℕ → K) (N : ℕ) : K :=
-  ∑ m ∈ Finset.Ico 1 (N + 1), a m * F m
-
-/-- The contribution from one (possibly truncated) dyadic block. -/
-def blockSum (K : Type*) [Semiring K] (a F : ℕ → K) (N j : ℕ) : K :=
-  ∑ m ∈ truncatedDyadicBlock N j, a m * F m
-
 /-- Truncation can only decrease the cardinality of a dyadic block. -/
 lemma card_truncatedDyadicBlock_le (N j : ℕ) :
     (truncatedDyadicBlock N j).card ≤ 2 ^ j := by
   rw [← card_dyadicBlock j]
   exact Finset.card_filter_le _ _
-
-section NormBounds
-
-variable {K : Type*} [NormedRing K]
-
-/-- The abstract analytic input for Type-I bookkeeping.  It says that every
-coefficient sequence bounded by `A` admits the stated estimate on each
-truncated dyadic block.  In the Granville--Ramaré application, proving this
-predicate is the oscillatory-sum part of the argument. -/
-def HasBlockEstimate (F : ℕ → K) (N : ℕ) (A : ℝ) (B : ℕ → ℝ) : Prop :=
-  ∀ j < dyadicCount N, ∀ a : ℕ → K,
-    (∀ m ∈ truncatedDyadicBlock N j, ‖a m‖ ≤ A) →
-      ‖blockSum K a F N j‖ ≤ B j
-
-end NormBounds
-
-section InnerIntervals
-
-end InnerIntervals
-
-section PartialSummation
 
 /-- Masking a sequence below `A` turns an ordinary prefix into a local
 prefix on `(A,t]`. -/
@@ -5413,8 +5192,6 @@ lemma norm_outerSum_le
 
 /-! ## The actual Vaughan Type-I coefficients -/
 
-open scoped ArithmeticFunction
-
 /-- Bound the paper's `Σ₁` after its exact Vaughan expansion. -/
 lemma norm_sigma1_le_of_inner
     (y y' M : ℕ) (w : ℕ → ℂ) (P : ℕ → ℝ)
@@ -5674,16 +5451,9 @@ theorem norm_sigma1_add_sigma21_le_closed
       exact_mod_cast (show 1 ≤ 2 * y by omega))))
     (Real.log_nonneg (by exact_mod_cast hM))
 
-end PartialSummation
-
 end TypeI
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VaughanTypeIIExpansion.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Product expansions for the two Type-II Vaughan terms
@@ -5697,7 +5467,6 @@ noncomputable section
 
 namespace VaughanTypeIIExpansion
 
-open scoped ArithmeticFunction BigOperators
 open Vaughan VaughanFourSums
 
 /-- Restrict an arithmetic function to indices at most `U`. -/
@@ -5865,12 +5634,7 @@ theorem sigma3_Ioc_eq_outer
 end VaughanTypeIIExpansion
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/TypeII.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The Type II Cauchy--Schwarz block for Erdős Problem 175
@@ -5888,8 +5652,6 @@ the premise to be supplied by the reciprocal exponential-sum estimates.
 The last section assembles finitely many dyadic blocks and records the exact
 decimal constant `10.54 = 527 / 50` used in Corollary 9.7.
 -/
-
-open scoped BigOperators
 
 namespace TypeII
 
@@ -6063,14 +5825,6 @@ lemma norm_bilinearSum_le_of_reciprocalInnerBound
 end OneBlock
 
 section ReciprocalKernel
-
-/-- The unrestricted reciprocal phase kernel on a rectangle. -/
-noncomputable def reciprocalKernel (x : ℝ) (u v : ℕ) : ℂ :=
-  e (x / ((u * v : ℕ) : ℝ))
-
-@[simp] lemma norm_reciprocalKernel (x : ℝ) (u v : ℕ) :
-    ‖reciprocalKernel x u v‖ = 1 := by
-  simp [reciprocalKernel]
 
 /-- The kernel of a reciprocal bilinear sum, restricted to those products
 which lie in an arbitrary finite interval `I`. -/
@@ -6358,21 +6112,8 @@ lemma effective_k1_highFailure_le
     q ^ 7 ≤ 147456 * (C : ℝ) ^ 6 * L ^ 2 := hseven
     _ ≤ 128 ^ 7 * (C : ℝ) ^ 6 * L ^ 2 := by gcongr <;> norm_num
 
-/-- The integer near-pair threshold used on the power block of length
-`2^j`.  Taking the exponent floor at the integer level makes the threshold
-exactly computable while retaining the scale `(2^j)^(3/4)`. -/
-def powerBlockThreshold (j : ℕ) : ℕ := 2 ^ (3 * j / 4)
-
-@[simp] lemma powerBlockThreshold_pos (j : ℕ) :
-    0 < powerBlockThreshold j := by
-  simp [powerBlockThreshold]
-
 /-- The standard dyadic support `(U,2U]`. -/
 def dyadicNatBlock (U : ℕ) : Finset ℕ := Finset.Ioc U (2 * U)
-
-@[simp] lemma card_dyadicNatBlock (U : ℕ) : (dyadicNatBlock U).card = U := by
-  simp [dyadicNatBlock]
-  omega
 
 /-! ## Concrete Vaughan coefficient input -/
 
@@ -6464,24 +6205,9 @@ lemma sum_norm_aCoeff_sq_le (N z : ℕ) (hz : 1 ≤ z) :
 
 end ReciprocalKernel
 
-section DyadicAssembly
-
-variable {J : Type*} [DecidableEq J]
-
-end DyadicAssembly
-
-section ExplicitConstant
-
-end ExplicitConstant
-
 end TypeII
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/ReciprocalExpSumOneStep.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The one-step reciprocal exponential-sum bound
@@ -6490,8 +6216,6 @@ This file treats the middle-frequency branch of Granville--Ramaré,
 Proposition 8.1.  One Weyl differencing step is followed by the concrete
 Kusmin--Landau estimate for a first difference of the reciprocal phase.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -6890,12 +6614,7 @@ theorem norm_reciprocalExpSum_le_dyadic_qfree_k1
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/TypeIINearFar.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Near--far splitting for Type II reciprocal sums
@@ -6905,8 +6624,6 @@ Type II estimate.  Pairs of second variables within a prescribed integer
 distance are estimated trivially, while the remaining Gram correlations
 may be bounded by a reciprocal exponential-sum estimate.
 -/
-
-open scoped BigOperators
 
 namespace TypeII
 
@@ -7900,12 +7617,7 @@ lemma norm_reciprocalBilinearSum_Ioc_le_near_far
 
 end TypeII
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VaughanTypeIIBridge.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The Type-II Vaughan terms as reciprocal bilinear sums
@@ -7921,7 +7633,6 @@ noncomputable section
 
 namespace VaughanTypeIIBridge
 
-open scoped ArithmeticFunction BigOperators
 open Vaughan VaughanFourSums VaughanTypeIIExpansion
 
 private lemma vaughan_reciprocalPhase_eq_e (x : ℝ) (n : ℕ) :
@@ -8011,12 +7722,7 @@ theorem sigma3_eq_reciprocalBilinearSum
 end VaughanTypeIIBridge
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VaughanTypeIIDyadic.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Dyadic support decomposition for the Type-II Vaughan sums
@@ -8030,8 +7736,6 @@ dyadic blocks introduce no extra terms.
 noncomputable section
 
 namespace VaughanTypeIIDyadic
-
-open scoped BigOperators
 
 /-- Extend a coefficient sequence by zero outside a finite support. -/
 def restrictCoeff (s : Finset ℕ) (a : ℕ → ℂ) (n : ℕ) : ℂ :=
@@ -8537,12 +8241,7 @@ theorem norm_reciprocalBilinearSum_dyadic_le_oriented_active_at
 end VaughanTypeIIDyadic
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VaughanTypeIICoefficients.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0 -/
 
 /-!
 # Explicit coefficient majorants for the dyadic Vaughan Type-II sums
@@ -8556,8 +8255,6 @@ and constant-sequence mass bounds.
 noncomputable section
 
 namespace VaughanTypeIICoefficients
-
-open scoped BigOperators
 
 open VaughanTypeIIDyadic
 
@@ -9054,12 +8751,7 @@ theorem norm_sigma3_le_sum_dyadic_coefficient_majorant_supported
 end VaughanTypeIICoefficients
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/TypeIICoefficientCollapse.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0 -/
 
 /-!
 # Closed coefficient bounds for the Vaughan Type-II blocks
@@ -9360,12 +9052,7 @@ theorem sigma3OrientedBlockMajorant_le_closed
 end TypeIICoefficientCollapse
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/TypeIIScalar.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Scalar simplification of the Type-II power-block bound
@@ -9764,12 +9451,7 @@ theorem sqrt_two_mul_add_orientedPowerBlockFarQ_mul_le
 end TypeIIScalar
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/TypeIIGlobal.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0 -/
 
 /-!
 # Closed global estimates for the Vaughan Type-II sums
@@ -10251,17 +9933,7 @@ theorem norm_sigma3_le_closed_original
 end TypeIIGlobal
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/GranvilleRamare9.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Granville--Ramaré's reciprocal Mangoldt sum
@@ -10278,8 +9950,6 @@ sense, so no rounding error is introduced at either endpoint.
 -/
 
 namespace GranvilleRamare9
-
-open scoped ArithmeticFunction BigOperators
 
 /-- The reciprocal Mangoldt sum on the square-root interval used in Section 7. -/
 noncomputable def mangoldtSum (n : ℕ) (x : ℝ) : ℂ :=
@@ -10415,32 +10085,6 @@ lemma sqrt_two_mul_le_two_sqrt (n : ℕ) (hn : 1 ≤ n) :
 
 /-! ## Converting squared coefficient estimates to `L²` estimates -/
 
-/-- The `a_l` coefficient in Vaughan's identity is exactly the truncated
-Möbius divisor sum appearing in Proposition 10.1. -/
-lemma aCoeff_eq_truncatedMobiusDivisorSum
-    (M : ℕ) {l : ℕ} (hl : l ≠ 0) :
-    VaughanFourSums.aCoeff M l = truncatedMobiusDivisorSum M l := by
-  rw [VaughanFourSums.aCoeff, ArithmeticFunction.coe_mul_zeta_apply,
-    truncatedMobiusDivisorSum]
-  change (∑ d ∈ l.divisors,
-      (if d ≤ M then (ArithmeticFunction.moebius d : ℝ) else 0)) = _
-  rw [← Finset.sum_filter]
-  have hsets :
-      l.divisors.filter (fun d => d ≤ M) =
-        (Finset.Icc 1 M).filter (fun d => d ∣ l) := by
-    ext d
-    simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_Icc]
-    constructor
-    · rintro ⟨⟨hdl, _⟩, hdM⟩
-      have hd0 : d ≠ 0 := by
-        intro hd
-        subst d
-        exact hl (Nat.eq_zero_of_zero_dvd hdl)
-      exact ⟨⟨Nat.one_le_iff_ne_zero.mpr hd0, hdM⟩, hdl⟩
-    · rintro ⟨⟨hd1, hdM⟩, hdl⟩
-      exact ⟨⟨hdl, hl⟩, hdM⟩
-  rw [hsets]
-
 /-! ## Shifted dyadic coefficient bounds
 
 The exact Vaughan Type-II decomposition uses the half-open power block
@@ -10449,37 +10093,7 @@ module proves the corresponding squared estimates for the masked
 coefficients.  The next elementary lemma turns each such estimate into the
 square-root form consumed by the near--far bilinear bound. -/
 
-/-- A support mask can only reduce the `L²` mass of the constant-one
-coefficient on a shifted dyadic block. -/
-lemma l2Norm_restrict_one_dyadicBlock_sq_le
-    (support : Finset ℕ) (j : ℕ) :
-    TypeII.l2Norm (TypeI.dyadicBlock j)
-        (VaughanTypeIIDyadic.restrictCoeff support (fun _ => (1 : ℂ))) ^ 2 ≤
-      (2 ^ j : ℕ) := by
-  rw [TypeII.l2Norm_sq]
-  calc
-    (∑ n ∈ TypeI.dyadicBlock j,
-        ‖VaughanTypeIIDyadic.restrictCoeff support
-          (fun _ => (1 : ℂ)) n‖ ^ 2) ≤
-        ∑ _n ∈ TypeI.dyadicBlock j, (1 : ℝ) := by
-      apply Finset.sum_le_sum
-      intro n hn
-      by_cases hns : n ∈ support
-      · simp [VaughanTypeIIDyadic.restrictCoeff, hns]
-      · simp [VaughanTypeIIDyadic.restrictCoeff, hns]
-    _ = (2 ^ j : ℕ) := by simp [TypeI.card_dyadicBlock]
-
 /-! ## Premise-free Type-II block assembly -/
-
-/-- The analytic square-root factor of the premise-free near--far bound,
-with the two coefficient norms removed. -/
-noncomputable def dyadicAnalyticFactor
-    (x : ℝ) (y y' j k T : ℕ) : ℝ :=
-  Real.sqrt
-    (2 * (2 ^ j : ℕ) * (2 * T + 1) +
-      TypeII.threeBranchFarQ x y y'
-        (2 ^ j - 1) (2 ^ (j + 1) - 1)
-        (2 ^ k - 1) (2 ^ (k + 1) - 1) T * (2 ^ k : ℕ))
 
 /-! ### Coarse explicit specialization of the Type-I numerator -/
 
@@ -11027,8 +10641,6 @@ theorem norm_mangoldtSum_two_pow_le_final
 
 end GranvilleRamare9
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/NumericCutoff.lean` -/
 
 section
@@ -11235,26 +10847,9 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/Detector.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-# The Granville--Ramaré prime-power detector
-
-This file formalizes the arithmetic inequality (7.1) in Granville and
-Ramaré, *Explicit bounds on exponential sums and the scarcity of squarefree
-binomial coefficients* (Mathematika 43 (1996), 73--107).  The analytic
-Fourier estimate which follows (7.1) is deliberately not part of this file.
-
-For integral quotients the paper uses the sawtooth convention `ψ(x) = 0`,
-not `-1/2`.  Since all arguments needed here are rational numbers `a / d`,
-we use a division-free definition in terms of `a % d`.
--/
-
 namespace Detector
 
 open Nat Finset
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
 /-- The sawtooth value at the rational number `a / d`, with the convention
 that it vanishes at integers. -/
 noncomputable def sawtoothQuot (a d : ℕ) : ℝ :=
@@ -11444,12 +11039,7 @@ theorem sawtooth_mangoldt_detector (n : ℕ)
 
 end Detector
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/Sawtooth.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The finite Fourier step in Granville--Ramaré, Section 7
@@ -11464,8 +11054,6 @@ these data control a nonnegative weighted sawtooth sum and how the constants
 
 namespace Sawtooth
 
-open scoped BigOperators
-
 /-- The centered sawtooth function used in the Kummer detector.  Following
 Granville--Ramaré's convention, its value at an integer is `0` rather than
 the right-limit value `-1 / 2`. -/
@@ -11475,9 +11063,6 @@ noncomputable def psi (x : ℝ) : ℝ :=
 /-- The standard additive character `e(x) = exp(2 π i x)`. -/
 noncomputable def e (x : ℝ) : ℂ :=
   Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)
-
-@[simp] lemma norm_e (x : ℝ) : ‖e x‖ = 1 := by
-  simp [e, Complex.norm_exp]
 
 /-- Nonzero integral frequencies of absolute value at most `R`. -/
 noncomputable def frequencies (R : ℕ) : Finset ℤ :=
@@ -11594,16 +11179,7 @@ lemma abs_weighted_sum_le_of_majorants { ι : Type* }
 
 end Sawtooth
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/FourierCoefficients.lean` -/
-
-section
-/-
-Copyright (c) 2026.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The degree-ten Vaaler coefficients used in Erdős problem 175
@@ -11618,113 +11194,14 @@ noncomputable section
 
 namespace FourierCoefficients
 
-open Set
-
-/-- The imaginary coordinate of either degree-ten majorant/minorant
-coefficient at positive frequency `k`. -/
-def imagAmplitude (k : ℕ) : ℝ :=
-  (Real.pi * (1 - (k : ℝ) / 11) *
-      Real.cot (Real.pi * (k : ℝ) / 11) + 1) / (22 * Real.pi)
-
-/-- The absolute value of the real coordinate at positive frequency `k`. -/
-def realAmplitude (k : ℕ) : ℝ := (1 - (k : ℝ) / 11) / 22
-
-/-- A positive-frequency Vaaler coefficient.  `ε = 1` is the majorant and
-`ε = -1` is the minorant. -/
-def signedPositiveCoeff (ε : ℝ) (k : ℕ) : ℂ :=
-  (ε * realAmplitude k : ℝ) + (imagAmplitude k : ℂ) * Complex.I
-
-@[simp] lemma signedPositiveCoeff_re (ε : ℝ) (k : ℕ) :
-    (signedPositiveCoeff ε k).re = ε * realAmplitude k := by
-  simp [signedPositiveCoeff]
-
-@[simp] lemma signedPositiveCoeff_im (ε : ℝ) (k : ℕ) :
-    (signedPositiveCoeff ε k).im = imagAmplitude k := by
-  simp [signedPositiveCoeff]
-
-/-- Granville--Ramaré's coefficient `a_r^ε` for `R = 10`.  The value at
-frequency zero is set to zero because the Fourier sum omits that frequency. -/
-def degreeTenCoeff (ε : ℝ) (r : ℤ) : ℂ :=
-  if r = 0 then 0 else
-    ((ε * (1 - (r.natAbs : ℝ) / 11) / 22 : ℝ) : ℂ) +
-      (((Real.pi * (1 - (r.natAbs : ℝ) / 11) *
-          Real.cot (Real.pi * (r : ℝ) / 11) +
-          (r.natAbs : ℝ) / (r : ℝ)) / (22 * Real.pi) : ℝ) : ℂ) * Complex.I
-
-@[simp] lemma degreeTenCoeff_zero (ε : ℝ) : degreeTenCoeff ε 0 = 0 := by
-  simp [degreeTenCoeff]
-
-/-- The exact integer-frequency formula reduces to the positive-frequency
-coordinate form. -/
-lemma degreeTenCoeff_ofNat (ε : ℝ) {k : ℕ} (hk : k ≠ 0) :
-    degreeTenCoeff ε (k : ℤ) = signedPositiveCoeff ε k := by
-  rw [degreeTenCoeff, if_neg (by exact_mod_cast hk)]
-  simp only [Int.natAbs_natCast, Int.cast_natCast]
-  have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast hk
-  dsimp [signedPositiveCoeff, imagAmplitude, realAmplitude]
-  field_simp [hkR, Real.pi_ne_zero]
-
-/-- Negative-frequency coefficients are conjugates of the corresponding
-positive-frequency coefficients. -/
-lemma degreeTenCoeff_neg_ofNat (ε : ℝ) {k : ℕ} (hk : k ≠ 0) :
-    degreeTenCoeff ε (-(k : ℤ)) =
-      ((ε * realAmplitude k : ℝ) : ℂ) - (imagAmplitude k : ℂ) * Complex.I := by
-  have hkz : -(k : ℤ) ≠ 0 := neg_ne_zero.mpr (by exact_mod_cast hk)
-  rw [degreeTenCoeff, if_neg hkz]
-  simp only [Int.natAbs_neg, Int.natAbs_natCast, Int.cast_neg, Int.cast_natCast]
-  have hcot : Real.cot (-(Real.pi * (k : ℝ) / 11)) =
-      -Real.cot (Real.pi * (k : ℝ) / 11) := by
-    rw [Real.cot_eq_cos_div_sin, Real.cot_eq_cos_div_sin,
-      Real.sin_neg, Real.cos_neg]
-    ring
-  rw [show Real.pi * (-(k : ℝ)) / 11 =
-    -(Real.pi * (k : ℝ) / 11) by ring, hcot]
-  have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast hk
-  have hscalar :
-      (Real.pi * (1 - (k : ℝ) / 11) *
-          (-Real.cot (Real.pi * (k : ℝ) / 11)) +
-          (k : ℝ) / (-(k : ℝ))) / (22 * Real.pi) =
-        -imagAmplitude k := by
-    dsimp [imagAmplitude]
-    field_simp [hkR, Real.pi_ne_zero]
-    ring
-  rw [hscalar]
-  dsimp [realAmplitude]
-  push_cast
-  ring
-
-@[simp] lemma norm_degreeTenCoeff_ofNat (ε : ℝ) {k : ℕ} (hk : k ≠ 0) :
-    ‖degreeTenCoeff ε (k : ℤ)‖ = ‖signedPositiveCoeff ε k‖ := by
-  rw [degreeTenCoeff_ofNat ε hk]
-
-@[simp] lemma norm_degreeTenCoeff_neg_ofNat (ε : ℝ) {k : ℕ} (hk : k ≠ 0) :
-    ‖degreeTenCoeff ε (-(k : ℤ))‖ = ‖signedPositiveCoeff ε k‖ := by
-  rw [degreeTenCoeff_neg_ofNat ε hk]
-  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
-  rw [RCLike.norm_sq_eq_def, RCLike.norm_sq_eq_def]
-  simp [signedPositiveCoeff]
-
 /-! ### Identification with the sawtooth module -/
 
 /-! ### The degree-eleven Fejér square -/
 
-lemma e_add (x y : ℝ) :
-    Sawtooth.e (x + y) = Sawtooth.e x * Sawtooth.e y := by
-  unfold Sawtooth.e
-  rw [← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
 end FourierCoefficients
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/ExplicitChebyshev.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Explicit elementary Chebyshev estimates for Erdős 175
@@ -11743,8 +11220,6 @@ ones; the cutoff in Erdős 175 is so large that these bounds are ample.
 namespace ExplicitChebyshev
 
 open ArithmeticFunction Finset Real
-open scoped Chebyshev
-
 noncomputable section
 
 /-- The floor-weight used in Chebyshev's five-term approximation. -/
@@ -12427,12 +11902,7 @@ end
 
 end ExplicitChebyshev
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/VaalerDegreeTen.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # An unconditional small Fourier majorant for the centered sawtooth
@@ -12446,8 +11916,6 @@ substitution.
 -/
 
 namespace VaalerDegreeTen
-
-open scoped BigOperators
 
 open Erdos175.Sawtooth
 
@@ -13323,24 +12791,13 @@ theorem sum_norm_degreeThreeMinusCoefficient_le :
 
 end VaalerDegreeTen
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/Section7.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Granville--Ramaré, Section 7: the concrete lower bound for a reciprocal
-von Mangoldt exponential sum.
--/
 
 noncomputable section
 
 namespace Section7
 
 open Nat Finset
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
 alias I := Detector.squareRootInterval
 /-- The square-description of the summation interval agrees exactly with
 the half-open integer interval used by the analytic estimates. -/
@@ -13813,12 +13270,7 @@ theorem exists_large_reciprocal_mangoldt_sum (n : ℕ)
 end Section7
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175/FinalLarge.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Final large-power assembly for Erdős Problem 175
@@ -13894,8 +13346,6 @@ theorem large_power_witness (k : ℕ) (hk : 8192 ≤ k) :
         k x hk hxlo hxhi) k hk
 
 end FinalLarge
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos175.lean` -/
 

@@ -22,14 +22,13 @@ breaks the "only if" direction.
 `HasThreeHalvesExtremalBound H` is `extremalNumber n H =O[atTop] n ^ (3/2 : ℝ)`, and
 `IsTwoDegenerate G` is `∀ S : Set V, S.Nonempty → ∃ v : S, (G.neighborSet v ∩ S).ncard ≤ 2`,
 which is exactly "every nonempty induced subgraph has a vertex of degree at most two".
+
+Declarations that `erdos_113` does not depend on have been removed.
 -/
 
 universe u
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Conflict.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Conflict
 
@@ -192,12 +191,7 @@ lemma eraseBadHalfCycle_injective {W : Type*} [Fintype W] [DecidableEq W]
 
 end Conflict
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/WalkFin.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace WF
 
@@ -244,12 +238,7 @@ lemma walkOfFin_getVert {W : Type*} {A : SimpleGraph W}
 
 end WF
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Encode.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Encode
 
@@ -459,16 +448,6 @@ def decodeHalfVertex {W : Type*} [Fintype W] [DecidableEq W]
       ⟨qSeq P c ⟨0, by omega⟩, qSeq P c ⟨784, by omega⟩, qWalk P c⟩ := by
   rfl
 
-@[simp] lemma packedP_makeBadHalfCycle {W : Type*} [Fintype W] [DecidableEq W]
-    (A : SimpleGraph W) [DecidableRel A.Adj]
-    (R : W → W → Prop) [DecidableRel R]
-    (P : ClosedWalk1568 A) (c : Fin 1568) (d : Fin 784)
-    (hR : R (cv P c) (cv P (cyclicAdd1568 c (d.val + 1)))) :
-    packedP (makeBadHalfCycle A R P c d hR) =
-      ⟨qSeq P c ⟨784, by omega⟩, pSeq P c ⟨783, by omega⟩,
-        (pWalk P c).copy (by simp [qSeq, pSeq]) rfl⟩ := by
-  rfl
-
 lemma packedP_makeBadHalfCycle_getVert {W : Type*} [Fintype W] [DecidableEq W]
     (A : SimpleGraph W) [DecidableRel A.Adj]
     (R : W → W → Prop) [DecidableRel R]
@@ -599,12 +578,7 @@ lemma card_BadClosedWalk1568_le {W : Type*} [Fintype W] [DecidableEq W]
 
 end Encode
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Moments.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Lower
 
@@ -713,12 +687,7 @@ lemma closedWalkCount_lower_of_minDegree {W : Type*} [Fintype W]
 
 end Lower
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/ConflictSides.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113Sides
 
@@ -1081,12 +1050,7 @@ lemma card_BadClosedWalk1568_side_cast_le {W : Type*} [Fintype W]
 
 end Erdos113Sides
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/MomentsBipartite.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113LowerBipartite
 
@@ -1225,12 +1189,7 @@ lemma closedWalkCount_1568_lower_bipartite {W : Type*} [Fintype W]
 
 end Erdos113LowerBipartite
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Regularization.lean` -/
-
-section
-open scoped BigOperators
 
 namespace Erdos113Regular
 
@@ -1377,12 +1336,7 @@ lemma binWeight_le_two_row {W : Type*} [Fintype W] [DecidableEq W]
 
 end Erdos113Regular
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/ActiveBins.lean` -/
-
-section
-open scoped BigOperators
 
 namespace Erdos113ActiveBins
 
@@ -1482,11 +1436,8 @@ lemma exists_dense_active_degree_cell
 
 end Erdos113ActiveBins
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Pruning.lean` -/
 
-section
 namespace Erdos113Pruning
 
 theorem exists_pruned_indexed {a K : Type*} [DecidableEq a] [DecidableEq K]
@@ -1528,11 +1479,8 @@ theorem exists_pruned_indexed {a K : Type*} [DecidableEq a] [DecidableEq K]
 
 end Erdos113Pruning
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/BipartiteGraph.lean` -/
 
-section
 namespace Erdos113BipartiteGraph
 
 abbrev LiveLeft {U V : Type*} [Fintype U] [Fintype V]
@@ -1713,12 +1661,7 @@ lemma nonempty_of_nonempty {U V : Type*} [Fintype U] [Fintype V]
 
 end Erdos113BipartiteGraph
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/CellPruning.lean` -/
-
-section
-open scoped BigOperators
 
 namespace Erdos113CellPruning
 
@@ -1992,20 +1935,13 @@ end
 
 end Erdos113CellPruning
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Paths.lean` -/
 
-section
 /-!
 # Counting finite vertex sequences which follow graph edges
 -/
 
-open scoped SimpleGraph BigOperators Real
-
 namespace Erdos113Paths
-
-open Conflict Lower
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -2083,11 +2019,8 @@ lemma card_pathTuple_53_cast_le_bipartite_edges
 
 end Erdos113Paths
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Cycles.lean` -/
 
-section
 /-!
 # Finite ordered cycles used in the proof of Erdős 113
 
@@ -2095,8 +2028,6 @@ The source proof counts *labelled, oriented* cycles.  Keeping that convention
 avoids quotienting by rotations and reflections; all constants in the
 extremal argument are insensitive to the resulting fixed multiplicity.
 -/
-
-open scoped SimpleGraph
 
 namespace Erdos113Cycles
 
@@ -2208,16 +2139,11 @@ lemma cyclesThroughEdge_mono {G H : SimpleGraph V} [DecidableRel G.Adj]
 
 end Erdos113Cycles
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Cycle56.lean` -/
 
-section
 /-!
 # Ordered homomorphic 56-cycles and closed walks
 -/
-
-open scoped SimpleGraph
 
 namespace Erdos113Cycle56
 
@@ -2257,9 +2183,6 @@ def closeSeq (x : Tuple56 V) (j : Fin 57) : V :=
 
 @[simp] lemma closeSeq_castSucc (x : Tuple56 V) (i : Fin 56) :
     closeSeq x i.castSucc = x i := by
-  simp [closeSeq]
-
-@[simp] lemma closeSeq_last (x : Tuple56 V) : closeSeq x (Fin.last 56) = x 0 := by
   simp [closeSeq]
 
 lemma closeSeq_succ (x : Tuple56 V) (i : Fin 56) :
@@ -2343,12 +2266,7 @@ lemma card_homCycle56_eq_closedWalkCount (G : SimpleGraph V) [DecidableRel G.Adj
 
 end Erdos113Cycle56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Conflict56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Conflict56
 
@@ -2511,12 +2429,7 @@ lemma eraseBadHalfCycle_injective {W : Type*} [Fintype W] [DecidableEq W]
 
 end Conflict56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Encode56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Encode56
 
@@ -2726,16 +2639,6 @@ def decodeHalfVertex {W : Type*} [Fintype W] [DecidableEq W]
       ⟨qSeq P c ⟨0, by omega⟩, qSeq P c ⟨28, by omega⟩, qWalk P c⟩ := by
   rfl
 
-@[simp] lemma packedP_makeBadHalfCycle {W : Type*} [Fintype W] [DecidableEq W]
-    (A : SimpleGraph W) [DecidableRel A.Adj]
-    (R : W → W → Prop) [DecidableRel R]
-    (P : ClosedWalk56 A) (c : Fin 56) (d : Fin 28)
-    (hR : R (cv P c) (cv P (cyclicAdd56 c (d.val + 1)))) :
-    packedP (makeBadHalfCycle A R P c d hR) =
-      ⟨qSeq P c ⟨28, by omega⟩, pSeq P c ⟨27, by omega⟩,
-        (pWalk P c).copy (by simp [qSeq, pSeq]) rfl⟩ := by
-  rfl
-
 lemma packedP_makeBadHalfCycle_getVert {W : Type*} [Fintype W] [DecidableEq W]
     (A : SimpleGraph W) [DecidableRel A.Adj]
     (R : W → W → Prop) [DecidableRel R]
@@ -2866,12 +2769,7 @@ lemma card_BadClosedWalk56_le {W : Type*} [Fintype W] [DecidableEq W]
 
 end Encode56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Consecutive56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Consecutive56
 
@@ -3033,12 +2931,7 @@ lemma eraseBadHalfCycle_injective {W : Type*} [Fintype W] [DecidableEq W]
 
 end Consecutive56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/EncodeConsecutive56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace EncodeConsecutive56
 
@@ -3061,39 +2954,6 @@ lemma cyclicAdd56_full (i : Fin 56) : cyclicAdd56 i 56 = i := by
   apply Fin.ext
   change (i.val + 56) % 56 = i.val
   omega
-
-lemma exists_short_oriented_pair (i j : Fin 56) (hij : i ≠ j) :
-    ∃ c : Fin 56, ∃ d : Fin 28,
-      cyclicAdd56 c (d.val + 1) = j ∧ c = i ∨
-      cyclicAdd56 c (d.val + 1) = i ∧ c = j := by
-  by_cases hijv : i.val < j.val
-  · let e := j.val - i.val
-    by_cases he : e ≤ 28
-    · refine ⟨i, ⟨e - 1, by dsimp [e]; omega⟩, Or.inl ⟨?_, rfl⟩⟩
-      apply Fin.ext
-      dsimp [cyclicAdd56, e]
-      rw [Nat.mod_eq_of_lt]
-      all_goals omega
-    · let e' := 56 - e
-      refine ⟨j, ⟨e' - 1, by dsimp [e', e]; omega⟩, Or.inr ⟨?_, rfl⟩⟩
-      apply Fin.ext
-      dsimp [cyclicAdd56, e', e]
-      omega
-  · have hjiv : j.val < i.val := by
-      have hne : i.val ≠ j.val := fun h ↦ hij (Fin.ext h)
-      omega
-    let e := i.val - j.val
-    by_cases he : e ≤ 28
-    · refine ⟨j, ⟨e - 1, by dsimp [e]; omega⟩, Or.inr ⟨?_, rfl⟩⟩
-      apply Fin.ext
-      dsimp [cyclicAdd56, e]
-      rw [Nat.mod_eq_of_lt]
-      all_goals omega
-    · let e' := 56 - e
-      refine ⟨i, ⟨e' - 1, by dsimp [e', e]; omega⟩, Or.inl ⟨?_, rfl⟩⟩
-      apply Fin.ext
-      dsimp [cyclicAdd56, e', e]
-      omega
 
 abbrev ClosedWalk56 {W : Type*} (A : SimpleGraph W) :=
   Σ x : W, {p : A.Walk x x // p.length = 56}
@@ -3242,16 +3102,6 @@ def decodeHalfVertex {W : Type*} [Fintype W] [DecidableEq W]
       ⟨qSeq P c ⟨0, by omega⟩, qSeq P c ⟨28, by omega⟩, qWalk P c⟩ := by
   rfl
 
-@[simp] lemma packedP_makeBadHalfCycle {W : Type*} [Fintype W] [DecidableEq W]
-    (A : SimpleGraph W) [DecidableRel A.Adj]
-    (R : W → W → Prop) [DecidableRel R]
-    (P : ClosedWalk56 A) (c : Fin 56) (d : Fin 28)
-    (hR : R (cv P c) (cv P (cyclicAdd56 c 2))) :
-    packedP (makeBadHalfCycle A R P c d hR) =
-      ⟨qSeq P c ⟨28, by omega⟩, pSeq P c ⟨27, by omega⟩,
-        (pWalk P c).copy (by simp [qSeq, pSeq]) rfl⟩ := by
-  rfl
-
 lemma packedP_makeBadHalfCycle_getVert {W : Type*} [Fintype W] [DecidableEq W]
     (A : SimpleGraph W) [DecidableRel A.Adj]
     (R : W → W → Prop) [DecidableRel R]
@@ -3376,12 +3226,7 @@ lemma card_BadClosedWalk56_le {W : Type*} [Fintype W] [DecidableEq W]
 
 end EncodeConsecutive56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/FourCycles.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113FourCycles
 
@@ -3544,12 +3389,7 @@ lemma card_highCodegreeNeighbors_cast_le
 
 end Erdos113FourCycles
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Moments56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113Moments56
 
@@ -3602,18 +3442,11 @@ lemma closedWalkCount_interpolation_28 {W : Type*} [Fintype W]
 
 end Erdos113Moments56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/CyclePruning.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113CyclePruning
 
 open Erdos113Cycles
-open Erdos113FourCycles
-
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 noncomputable def orderedFourCycles (D : Finset (Sym2 V)) :
@@ -3723,12 +3556,7 @@ theorem exists_pruned_subset
 
 end Erdos113CyclePruning
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/ConflictSides56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113Sides56
 
@@ -4091,12 +3919,7 @@ lemma card_BadClosedWalk56_side_cast_le {W : Type*} [Fintype W]
 
 end Erdos113Sides56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/ConflictSidesConsecutive56.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113SidesConsecutive56
 
@@ -4444,16 +4267,11 @@ lemma card_BadClosedWalk56_side_cast_le {W : Type*} [Fintype W]
 
 end Erdos113SidesConsecutive56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Cycle28.lean` -/
 
-section
 /-!
 # Ordered homomorphic 28-cycles and closed walks
 -/
-
-open scoped SimpleGraph
 
 namespace Erdos113Cycle28
 
@@ -4493,9 +4311,6 @@ def closeSeq (x : Tuple28 V) (j : Fin 29) : V :=
 
 @[simp] lemma closeSeq_castSucc (x : Tuple28 V) (i : Fin 28) :
     closeSeq x i.castSucc = x i := by
-  simp [closeSeq]
-
-@[simp] lemma closeSeq_last (x : Tuple28 V) : closeSeq x (Fin.last 28) = x 0 := by
   simp [closeSeq]
 
 lemma closeSeq_succ (x : Tuple28 V) (i : Fin 28) :
@@ -4579,12 +4394,7 @@ lemma card_homCycle28_eq_closedWalkCount (G : SimpleGraph V) [DecidableRel G.Adj
 
 end Erdos113Cycle28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Conflict28.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Conflict28
 
@@ -4747,12 +4557,7 @@ lemma eraseBadHalfCycle_injective {W : Type*} [Fintype W] [DecidableEq W]
 
 end Conflict28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Encode28.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Encode28
 
@@ -4962,16 +4767,6 @@ def decodeHalfVertex {W : Type*} [Fintype W] [DecidableEq W]
       ⟨qSeq P c ⟨0, by omega⟩, qSeq P c ⟨14, by omega⟩, qWalk P c⟩ := by
   rfl
 
-@[simp] lemma packedP_makeBadHalfCycle {W : Type*} [Fintype W] [DecidableEq W]
-    (A : SimpleGraph W) [DecidableRel A.Adj]
-    (R : W → W → Prop) [DecidableRel R]
-    (P : ClosedWalk28 A) (c : Fin 28) (d : Fin 14)
-    (hR : R (cv P c) (cv P (cyclicAdd28 c (d.val + 1)))) :
-    packedP (makeBadHalfCycle A R P c d hR) =
-      ⟨qSeq P c ⟨14, by omega⟩, pSeq P c ⟨13, by omega⟩,
-        (pWalk P c).copy (by simp [qSeq, pSeq]) rfl⟩ := by
-  rfl
-
 lemma packedP_makeBadHalfCycle_getVert {W : Type*} [Fintype W] [DecidableEq W]
     (A : SimpleGraph W) [DecidableRel A.Adj]
     (R : W → W → Prop) [DecidableRel R]
@@ -5102,12 +4897,7 @@ lemma card_BadClosedWalk28_le {W : Type*} [Fintype W] [DecidableEq W]
 
 end Encode28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Moments28.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113Moments28
 
@@ -5160,12 +4950,7 @@ lemma closedWalkCount_interpolation_28 {W : Type*} [Fintype W]
 
 end Erdos113Moments28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/ConflictSides28.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113Sides28
 
@@ -5528,12 +5313,7 @@ lemma card_BadClosedWalk28_side_cast_le {W : Type*} [Fintype W]
 
 end Erdos113Sides28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Genuine28.lean` -/
-
-section
-open scoped Real SimpleGraph BigOperators
 
 namespace Erdos113Genuine28
 
@@ -5543,62 +5323,6 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 abbrev HomCycle28 (G : SimpleGraph V) :=
   {x : Fin 28 → V // IsHomCycle G x}
-
-abbrev RepeatedHomCycle28 (G : SimpleGraph V) :=
-  {x : HomCycle28 G // ¬ Function.Injective x.1}
-
-noncomputable def homCyclePartition (G : SimpleGraph V)
-    [DecidableRel G.Adj] :
-    HomCycle28 G → ↑(genuineCycles G 28) ⊕ RepeatedHomCycle28 G :=
-  fun x ↦ by
-    classical
-    by_cases hinj : Function.Injective x.1
-    · exact Sum.inl ⟨x.1, mem_genuineCycles.mpr ⟨hinj, x.2⟩⟩
-    · exact Sum.inr ⟨x, hinj⟩
-
-def homCyclePartitionDecode {G : SimpleGraph V} [DecidableRel G.Adj] :
-    ↑(genuineCycles G 28) ⊕ RepeatedHomCycle28 G → (Fin 28 → V)
-  | Sum.inl x => x.1
-  | Sum.inr x => x.1.1
-
-@[simp] lemma homCyclePartitionDecode_partition
-    (G : SimpleGraph V) [DecidableRel G.Adj] (x : HomCycle28 G) :
-    homCyclePartitionDecode (homCyclePartition G x) = x.1 := by
-  classical
-  unfold homCyclePartition
-  split <;> rfl
-
-lemma homCyclePartition_injective (G : SimpleGraph V) [DecidableRel G.Adj] :
-    Function.Injective (homCyclePartition G) := by
-  intro x y hxy
-  apply Subtype.ext
-  have h := congrArg homCyclePartitionDecode hxy
-  simpa using h
-
-noncomputable def repeatedHomCycleToBadClosedWalk
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    RepeatedHomCycle28 G →
-      Encode28.BadClosedWalk28 G (fun u v ↦ u = v) :=
-  fun x ↦ by
-    let P := Erdos113Cycle28.tupleClosedWalk x.1.1 x.1.2
-    refine ⟨P, ?_⟩
-    obtain ⟨i, j, hij, hne⟩ := Function.not_injective_iff.mp x.2
-    refine ⟨i, j, hne, ?_⟩
-    have hread :=
-      Erdos113Cycle28.closedWalkTuple_tupleClosedWalk x.1.1 x.1.2
-    exact (congrFun hread i).trans (hij.trans (congrFun hread j).symm)
-
-lemma repeatedHomCycleToBadClosedWalk_injective
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    Function.Injective (repeatedHomCycleToBadClosedWalk G) := by
-  intro x y hxy
-  apply Subtype.ext
-  apply Subtype.ext
-  have hP := congrArg (fun z ↦ (z.1 : Encode28.ClosedWalk28 G)) hxy
-  change Erdos113Cycle28.tupleClosedWalk x.1.1 x.1.2 =
-    Erdos113Cycle28.tupleClosedWalk y.1.1 y.1.2 at hP
-  have hread := congrArg (Erdos113Cycle28.closedWalkTuple G) hP
-  simpa only [Erdos113Cycle28.closedWalkTuple_tupleClosedWalk] using hread
 
 lemma card_homCycle28_eq_closedWalkCount
     (G : SimpleGraph V) [DecidableRel G.Adj] :
@@ -5882,12 +5606,7 @@ lemma relationFreeCycles_half_of_bipartiteAlmostRegular
 
 end Erdos113Genuine28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Supersaturation28.lean` -/
-
-section
-open scoped BigOperators Real SimpleGraph
 
 namespace Erdos113Supersaturation28
 
@@ -6204,12 +5923,7 @@ end
 
 end Erdos113Supersaturation28
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Alternating56.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113Alternating56
 
@@ -6324,12 +6038,7 @@ lemma alternatingTuple_pair_injective {V : Type*} :
 
 end Erdos113Alternating56
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/LiftCounting.lean` -/
-
-section
-open scoped BigOperators
 
 namespace Erdos113LiftCounting
 
@@ -6581,12 +6290,7 @@ end
 
 end Erdos113LiftCounting
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/ManyLifts.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113ManyLifts
 
@@ -6894,12 +6598,7 @@ end
 
 end Erdos113ManyLifts
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/Incidence.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113Incidence
 
@@ -7123,12 +6822,7 @@ end
 
 end Erdos113Incidence
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/AnchoredLifts.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113AnchoredLifts
 
@@ -7223,12 +6917,7 @@ end
 
 end Erdos113AnchoredLifts
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/AnchorConstruction.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113AnchorConstruction
 
@@ -7280,12 +6969,6 @@ def selectedPairGraph
   SimpleGraph.fromRel fun a b ↦
     lower ≤ (selectedMiddle G v P a b).card ∧
       (selectedMiddle G v P a b).card ≤ 2 * lower
-
-noncomputable instance selectedPairGraph_decidableRel
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (v : V) (P : V → V → V → Prop) [∀ x y z, Decidable (P x y z)]
-    (lower : ℕ) : DecidableRel (selectedPairGraph G v P lower).Adj :=
-  Classical.decRel _
 
 lemma selectedPairGraph_bounds
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -7389,12 +7072,7 @@ end
 
 end Erdos113AnchorConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/DynamicPruning.lean` -/
-
-section
-open scoped Real SimpleGraph
 
 namespace Erdos113DynamicPruning
 
@@ -7635,12 +7313,7 @@ end
 
 end Erdos113DynamicPruning
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/FourCycleSelection.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113FourCycleSelection
 
@@ -7751,16 +7424,6 @@ lemma exists_fiber_with_card_bound
       exact hymax z hz
     _ = T.card * (S.filter fun x ↦ f x = y).card := by simp [w]
 
-def orientedFourCyclesAt (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
-    Finset (Fin 4 → V) :=
-  (orientedFourCycles G).filter fun x ↦ x 0 = v
-
-@[simp] lemma mem_orientedFourCyclesAt
-    {G : SimpleGraph V} [DecidableRel G.Adj] {v : V} {x : Fin 4 → V} :
-    x ∈ orientedFourCyclesAt G v ↔
-      x ∈ orientedFourCycles G ∧ x 0 = v := by
-  simp [orientedFourCyclesAt]
-
 /-- A total logarithmic bucket; values larger than `N` are clamped into the
 last bucket.  On values at most `N` it is the ordinary base-two logarithm. -/
 def boundedLogIndex (N a : ℕ) : Fin (Nat.log 2 N + 1) :=
@@ -7827,13 +7490,6 @@ lemma codegree_le_card (G : SimpleGraph V) [DecidableRel G.Adj] (u w : V) :
 lemma codegree_comm (G : SimpleGraph V) [DecidableRel G.Adj] (u w : V) :
     codegree G u w = codegree G w u := by
   simp [codegree, commonNeighborFinset, Finset.inter_comm]
-
-def sideVertices (side : V → Bool) (b : Bool) : Finset V :=
-  Finset.univ.filter fun v ↦ side v = b
-
-@[simp] lemma mem_sideVertices {side : V → Bool} {b : Bool} {v : V} :
-    v ∈ sideVertices side b ↔ side v = b := by
-  simp [sideVertices]
 
 def activeSideVertices (G : SimpleGraph V) [DecidableRel G.Adj]
     (side : V → Bool) (b : Bool) : Finset V :=
@@ -8471,12 +8127,7 @@ end
 
 end Erdos113FourCycleSelection
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/SelectedLift.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113SelectedLift
 
@@ -8599,17 +8250,7 @@ end
 
 end Erdos113SelectedLift
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/BipartiteHalf.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # A bipartite subgraph containing at least half the edges
@@ -8804,12 +8445,7 @@ theorem exists_bipartite_subgraph_half {V : Type u} [Fintype V]
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/HostCell.lean` -/
-
-section
-open scoped SimpleGraph
 
 namespace Erdos113HostCell
 
@@ -9322,15 +8958,6 @@ theorem DenseHostCell.cyclesThroughEdge_le_dynamicCycleCap
   simpa [orderedFourCyclesThroughEdge, Nat.mul_comm] using
     H.local_load s(u, v) hedge
 
-theorem DenseHostCell.extensionsThroughEdge_le_dynamicCycleCap
-    {G : SimpleGraph V} [DecidableRel G.Adj] (H : DenseHostCell G)
-    {u v : V} (huv : (graphOfEdges H.edges).Adj v u) :
-    (extensionsThroughEdge (graphOfEdges H.edges) u v).card ≤
-      H.dynamicCycleCap :=
-  (card_extensionsThroughEdge_le_cyclesThroughEdge
-    (graphOfEdges H.edges) u v huv).trans
-      (H.cyclesThroughEdge_le_dynamicCycleCap huv.symm)
-
 def sideFinset (c : V → Fin 2) (b : Bool) : Finset V :=
   Finset.univ.filter fun v ↦ sideOfColor c v = b
 
@@ -9450,8 +9077,6 @@ lemma DenseHostCell.sideCap_le_two_maxDegree
 end
 
 end Erdos113HostCell
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos113/HostPruning.lean` -/
 
@@ -11208,8 +10833,6 @@ end
 
 section
 open Filter
-open scoped Topology Real
-
 namespace Erdos113HostAsymptotics
 
 noncomputable section
@@ -11675,7 +11298,7 @@ lemma hasExtremalBound_of_eventually_le {V : Type*} {H : SimpleGraph V} {a : ℝ
 lemma rpow_thirtyOne_div_twentyOne_isBigO_three_div_two :
     (fun n : ℕ ↦ (n : ℝ) ^ ((31 : ℝ) / 21)) =O[atTop]
       (fun n : ℕ ↦ (n : ℝ) ^ ((3 : ℝ) / 2)) := by
-  apply Asymptotics.IsBigO.of_bound' 
+  apply Asymptotics.IsBigO.of_bound'
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
   have hn0 : (0 : ℝ) ≤ n := by positivity
   rw [Real.norm_eq_abs, Real.norm_eq_abs,
@@ -13319,8 +12942,6 @@ noncomputable def cleanSelectorThreshold (N : ℕ) : ℝ :=
   (2 ^ (28 : ℕ) * 784 ^ (3 : ℕ) * (Real.log N) ^ (4 : ℕ) *
     (N : ℝ) ^ ((1 : ℝ) / 784))⁻¹
 
-@[simp] lemma card_Row : Fintype.card Row = 28 := by decide
-
 @[simp] lemma card_sliceTuple_fin (n : ℕ) :
     Fintype.card (SliceTuple (Fin n)) = n ^ 28 := by
   simp [SliceTuple]
@@ -13513,16 +13134,6 @@ lemma columnLinearIndex_injective : Function.Injective columnLinearIndex := by
       simp at hv
       omega
     · rfl
-
-lemma columnLinearIndex_bijective : Function.Bijective columnLinearIndex := by
-  apply (Fintype.bijective_iff_injective_and_card columnLinearIndex).2
-  exact ⟨columnLinearIndex_injective, by simp [Column]⟩
-
-noncomputable def columnLinearEquiv : Column ≃ Fin 1568 :=
-  Equiv.ofBijective columnLinearIndex columnLinearIndex_bijective
-
-@[simp] lemma columnLinearEquiv_apply (c : Column) :
-    columnLinearEquiv c = columnLinearIndex c := rfl
 
 /-! Closed walks are a second, counting-friendly representation of the same
 homomorphic `1568`-cycles.  Unlike a raw function on `Fin 1568`, Mathlib's
@@ -13792,67 +13403,6 @@ lemma exists_cleanCycle_of_bipartiteAlmostRegular
   apply exists_pairwise_nonconflicting_column_cycle_of_badClosedWalks_lt
   dsimp [H] at hbadlt
   exact_mod_cast hbadlt
-
-abbrev BlockedAuxiliaryColumnCycle (W : Type u) := Fin 98 → Fin 16 → W
-
-noncomputable def blockedAuxiliaryColumnCycleEquiv (W : Type u) :
-    BlockedAuxiliaryColumnCycle W ≃ (Column → W) :=
-  (Equiv.curry (Fin 98) (Fin 16) W).symm.trans <|
-    Equiv.arrowCongr (finProdFinEquiv.trans columnLinearEquiv.symm) (Equiv.refl W)
-
-def evalBlockedAuxiliaryColumnCycle {W : Type u}
-    (P : BlockedAuxiliaryColumnCycle W) (c : Column) : W :=
-  P ⟨(columnLinearIndex c).val / 16, by
-      have hc := (columnLinearIndex c).isLt
-      omega⟩
-    ⟨(columnLinearIndex c).val % 16, Nat.mod_lt _ (by omega)⟩
-
-@[simp] lemma blockedAuxiliaryColumnCycleEquiv_apply {W : Type u}
-    (P : BlockedAuxiliaryColumnCycle W) (c : Column) :
-    blockedAuxiliaryColumnCycleEquiv W P c = evalBlockedAuxiliaryColumnCycle P c := by
-  change Function.uncurry P (finProdFinEquiv.symm (columnLinearIndex c)) = _
-  rw [finProdFinEquiv_symm_apply]
-  rfl
-
-def IsHomBlockedAuxiliaryColumnCycle {W : Type u}
-    (A : SimpleGraph W) (P : BlockedAuxiliaryColumnCycle W) : Prop :=
-  ∀ c, A.Adj (evalBlockedAuxiliaryColumnCycle P c)
-    (evalBlockedAuxiliaryColumnCycle P (nextColumn c))
-
-def HasBlockedAuxiliaryColumnConflict {W : Type u}
-    (R : W → W → Prop) (P : BlockedAuxiliaryColumnCycle W) : Prop :=
-  ∃ c d, c ≠ d ∧
-    R (evalBlockedAuxiliaryColumnCycle P c) (evalBlockedAuxiliaryColumnCycle P d)
-
-noncomputable def homAuxiliaryColumnCycles {W : Type u} [Fintype W]
-    (A : SimpleGraph W) [DecidableRel A.Adj] :
-    Finset (BlockedAuxiliaryColumnCycle W) :=
-  by classical exact Finset.univ.filter (IsHomBlockedAuxiliaryColumnCycle A)
-
-noncomputable def badAuxiliaryColumnCycles {W : Type u} [Fintype W]
-    (A : SimpleGraph W) [DecidableRel A.Adj]
-    (R : W → W → Prop) [DecidableRel R] :
-    Finset (BlockedAuxiliaryColumnCycle W) :=
-  by classical exact
-    (homAuxiliaryColumnCycles A).filter (HasBlockedAuxiliaryColumnConflict R)
-
-@[simp] lemma mem_homAuxiliaryColumnCycles {W : Type u} [Fintype W]
-    [DecidableEq W] (A : SimpleGraph W) [DecidableRel A.Adj]
-    (P : BlockedAuxiliaryColumnCycle W) :
-    P ∈ homAuxiliaryColumnCycles A ↔
-      IsHomBlockedAuxiliaryColumnCycle A P := by
-  classical
-  simp [homAuxiliaryColumnCycles]
-
-@[simp] lemma mem_badAuxiliaryColumnCycles {W : Type u} [Fintype W]
-    [DecidableEq W] (A : SimpleGraph W) [DecidableRel A.Adj]
-    (R : W → W → Prop) [DecidableRel R]
-    (P : BlockedAuxiliaryColumnCycle W) :
-    P ∈ badAuxiliaryColumnCycles A R ↔
-      IsHomBlockedAuxiliaryColumnCycle A P ∧
-      HasBlockedAuxiliaryColumnConflict R P := by
-  classical
-  simp [badAuxiliaryColumnCycles]
 
 /-- The specialized clean-cycle selector distilled from Janzer's Lemmas
 2.3--2.5.  It is kept as a proposition so the analytic counting proof can be
@@ -14690,8 +14240,6 @@ lemma not_erdosSimonovitsConjecture_of_janzer_bound
   have hiff := hconj Vertex janzerGraph janzerGraph_bipartite
   exact janzerGraph_not_twoDegenerate
     (hiff.mp (hasThreeHalvesExtremalBound_of_thirtyOne_div_twentyOne h))
-
-open scoped BigOperators
 
 open Erdos113AlmostRegular Erdos113HostCell Erdos113HostPruning
   Erdos113HostAsymptotics Erdos113CyclePruning Erdos113FourCycleSelection

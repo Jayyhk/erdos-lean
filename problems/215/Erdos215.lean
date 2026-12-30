@@ -23,6 +23,8 @@ result rather than an artefact of the formalization.
 `∀ (t : Point) (c s : ℝ), c ^ 2 + s ^ 2 = 1 → ∃! z : Point, z ∈ integerLattice ∧ z ∈ movedSet S t c s`
 — the translation is `t`, the rotation is the unit vector `(c, s)`, and `∃!` is the
 "exactly one point" of the question.
+
+Declarations that `erdos_215` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/Geometry.lean` -/
@@ -37,8 +39,6 @@ equivalences turning the original congruent-copy statement into a transversal st
 -/
 
 open Set
-open scoped BigOperators
-
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
 
@@ -278,9 +278,6 @@ the Jackson--Mauldin construction.  An `OrientedFrame` is an origin together
 with a direct orthonormal frame, encoded by its cosine and sine.  Its rational
 plane is the image of `ℚ²`; its integer lattice is the image of `ℤ²`.
 -/
-
-open Set
-open scoped BigOperators
 
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
@@ -855,55 +852,6 @@ def HitsCosets {G : Type*} [AddCommGroup G] (A : Set G) (H : AddSubgroup G) : Pr
 /-- No two distinct points of `A` lie in the same coset of `H`. -/
 def SeparatedMod {G : Type*} [AddCommGroup G] (A : Set G) (H : AddSubgroup G) : Prop :=
   ∀ ⦃a⦄, a ∈ A → ∀ ⦃b⦄, b ∈ A → a - b ∈ H → a = b
-
-/-- The finite pigeonhole argument underlying rational-rotation transfer.
-If two sublattices have the same finite index in a common superlattice, a
-transversal for the first which is separated modulo the second is also a
-transversal for the second. -/
-theorem hitsCosets_of_equal_relIndex
-    {G : Type*} [AddCommGroup G] (A : Set G) (H K M : AddSubgroup G)
-    (hH : H ≤ M) (hK : K ≤ M)
-    [Fintype (M ⧸ H.comap M.subtype)] [Fintype (M ⧸ K.comap M.subtype)]
-    (hcard : Fintype.card (M ⧸ H.comap M.subtype) =
-      Fintype.card (M ⧸ K.comap M.subtype))
-    (hhit : HitsCosets A H) (hsep : SeparatedMod A K) : HitsCosets A K := by
-  intro x
-  let QH := M ⧸ H.comap M.subtype
-  let QK := M ⧸ K.comap M.subtype
-  let center (q : QH) : G := x + (Quotient.out q : M)
-  let pick (q : QH) : G := Classical.choose (hhit (center q))
-  have pick_mem (q : QH) : pick q ∈ A := (Classical.choose_spec (hhit (center q))).1
-  have pick_res (q : QH) : pick q - center q ∈ H :=
-    (Classical.choose_spec (hhit (center q))).2
-  have pick_delta_mem (q : QH) : pick q - x ∈ M := by
-    have hr : ((Quotient.out q : M) : G) ∈ M := (Quotient.out q : M).property
-    have hs : pick q - center q ∈ M := hH (pick_res q)
-    convert M.add_mem hs hr using 1 <;> simp [center] <;> abel
-  let delta (q : QH) : M := ⟨pick q - x, pick_delta_mem q⟩
-  let f (q : QH) : QK := QuotientAddGroup.mk (delta q)
-  have hf_inj : Function.Injective f := by
-    intro q r hqr
-    have hkr : pick r - pick q ∈ K := by
-      have hk0 : -delta q + delta r ∈ K.comap M.subtype :=
-        QuotientAddGroup.eq.mp hqr
-      change -(pick q - x) + (pick r - x) ∈ K at hk0
-      convert hk0 using 1 <;> abel
-    have hpick : pick q = pick r :=
-      (hsep (pick_mem r) (pick_mem q) hkr).symm
-    rw [← Quotient.out_eq' q, ← Quotient.out_eq' r]
-    apply QuotientAddGroup.eq.mpr
-    change -((Quotient.out q : M) : G) + ((Quotient.out r : M) : G) ∈ H
-    have hs := H.sub_mem (pick_res q) (pick_res r)
-    rw [hpick] at hs
-    convert hs using 1 <;> simp [center] <;> abel
-  have hf_surj : Function.Surjective f :=
-    (Fintype.bijective_iff_injective_and_card f).mpr ⟨hf_inj, hcard⟩ |>.2
-  obtain ⟨q, hq⟩ := hf_surj (0 : QK)
-  refine ⟨pick q, pick_mem q, ?_⟩
-  have hk0 : -delta q + 0 ∈ K.comap M.subtype := QuotientAddGroup.eq.mp hq
-  have hkneg' : (-delta q : M) ∈ K.comap M.subtype := by simpa using hk0
-  have hkneg : -(pick q - x) ∈ K := hkneg'
-  simpa using K.neg_mem hkneg
 
 /-- The special case of `hitsCosets_of_equal_relIndex` in which the common
 supergroup is the whole ambient group. -/
@@ -1480,9 +1428,6 @@ end
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/Selector.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Finite arithmetic used in the Jackson--Mauldin rational-translate selector.
@@ -2176,11 +2121,8 @@ end
 
 end Selector
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/Circle.lean` -/
 
-section
 /-!
 # The three-circle / four-bar finiteness lemma
 
@@ -2298,13 +2240,6 @@ def circleParam (t : ℝ) : ℝ × ℝ :=
   ((1 - t ^ 2) / (1 + t ^ 2), 2 * t / (1 + t ^ 2))
 
 def circleSlope (p : ℝ × ℝ) : ℝ := p.2 / (1 + p.1)
-
-@[simp]
-lemma circleParam_mem (t : ℝ) : normSq (circleParam t) = 1 := by
-  have hden : 1 + t ^ 2 ≠ 0 := by positivity
-  simp only [normSq, circleParam]
-  field_simp [hden]
-  ring
 
 lemma circleParam_circleSlope {p : ℝ × ℝ} (hunit : normSq p = 1)
     (hne : p ≠ (-1, 0)) : circleParam (circleSlope p) = p := by
@@ -2932,8 +2867,6 @@ end
 
 end Circle
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/CircleWrapper.lean` -/
 
 section
@@ -2958,21 +2891,6 @@ abbrev Pair : Type := ℝ × ℝ
 
 def pairDistSq (p q : Pair) : ℝ :=
   (p.1 - q.1) ^ 2 + (p.2 - q.2) ^ 2
-
-def toPair (p : Point) : Pair := (p 0, p 1)
-
-def ofPair (p : Pair) : Point :=
-  WithLp.toLp 2 fun i ↦ if i = 0 then p.1 else p.2
-
-@[simp] lemma ofPair_apply_zero (p : Pair) : ofPair p 0 = p.1 := by simp [ofPair]
-@[simp] lemma ofPair_apply_one (p : Pair) : ofPair p 1 = p.2 := by simp [ofPair]
-
-@[simp] lemma toPair_ofPair (p : Pair) : toPair (ofPair p) = p := by
-  ext <;> simp [toPair]
-
-@[simp] lemma ofPair_toPair (p : Point) : ofPair (toPair p) = p := by
-  ext i
-  fin_cases i <;> simp [toPair]
 
 def baselineLength (p q : Point) : ℝ := Real.sqrt (distSq p q)
 
@@ -3831,7 +3749,7 @@ theorem prior_differences_eq_lower (N : Set U) (i : Stage N) :
     have hik : i ≤ k := le_of_not_gt hki
     have hjk : j.1 < k := hji.trans_le hik
     exact hxk.2 ((upper_subset_lower sk hjk) hxj)
-    
+
 end DaviesSplit
 
 /-- A Davies decomposition relative to an already constructed predecessor
@@ -4386,14 +4304,6 @@ noncomputable def skolem : SkolemFamily Code :=
           latticeClass (recoveredClass (z 0) (z 1))
         else default
     | _, _ => default
-
-@[simp]
-theorem skolem_representative (C : OrientedFrame.RationalClass) :
-    skolem 0 [latticeClass C] = frame (OrientedFrame.representative C) := rfl
-
-@[simp]
-theorem skolem_classOf (L : OrientedFrame) :
-    skolem 1 [frame L] = latticeClass (OrientedFrame.classOf L) := rfl
 
 @[simp]
 theorem skolem_recover (x y : Point) :
@@ -6101,8 +6011,6 @@ established there.  The construction uses well-founded recursion and makes
 no countability assumption about initial segments of the stage order.
 -/
 
-open Set
-
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
 
@@ -6294,8 +6202,6 @@ recursion from the outer birth-block invariants and the concrete candidate
 sequence.  In particular, the property is not an additional hypothesis of
 the global construction.
 -/
-
-open Set
 
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
@@ -6534,8 +6440,6 @@ theorem to the generic well-founded outer recursion.  The only remaining
 component parameter is the rich selector theorem.
 -/
 
-open Set
-
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
 
@@ -6657,9 +6561,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorLimit.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 /-!
 The denominator-chain/direct-limit part of the Jackson--Mauldin selector.
 
@@ -6689,8 +6590,6 @@ def MultExtends (m : ℕ) (hm : 0 < m) {d : ℕ}
 
 def LiftData.cast {d e : ℕ} (h : d = e) (s : LiftData d) : LiftData e :=
   h ▸ s
-
-@[simp] lemma LiftData.cast_rfl {d : ℕ} (s : LiftData d) : s.cast rfl = s := rfl
 
 @[simp] lemma LiftData.cast_k {d e : ℕ} (h : d = e) (s : LiftData d) (i j : Fin e) :
     (s.cast h).k i j = s.k (Fin.cast h.symm i) (Fin.cast h.symm j) := by
@@ -7138,8 +7037,6 @@ end
 
 end Selector
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorFrame.lean` -/
 
 section
@@ -7159,12 +7056,6 @@ def pairToRatPoint (q : Selector.RatPoint) : RatPoint :=
 
 def ratPointToPair (q : RatPoint) : Selector.RatPoint :=
   (q 0, q 1)
-
-@[simp] lemma pairToRatPoint_apply_zero (q : Selector.RatPoint) :
-    pairToRatPoint q 0 = q.1 := by simp [pairToRatPoint]
-
-@[simp] lemma pairToRatPoint_apply_one (q : Selector.RatPoint) :
-    pairToRatPoint q 1 = q.2 := by simp [pairToRatPoint]
 
 @[simp] lemma pairToRatPoint_ratPointToPair (q : RatPoint) :
     pairToRatPoint (ratPointToPair q) = q := by
@@ -7356,9 +7247,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorModular.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 /-!
 Modular arithmetic infrastructure for the nontrivial-prime selector step.
 
@@ -7436,18 +7324,11 @@ def reduce {d : ℕ} (c : PrimaryComponent d) : ZMod d →+* ZMod c.q :=
     c.reduce (x - y) = c.reduce x - c.reduce y := by
   exact map_sub c.reduce x y
 
-@[simp] lemma reduce_pow {d : ℕ} (c : PrimaryComponent d) (x : ZMod d) (n : ℕ) :
-    c.reduce (x ^ n) = c.reduce x ^ n := by
-  exact map_pow c.reduce x n
-
 /-- Reducing a global root gives a root on every primary component. -/
 def reduceRoot {d : ℕ} (c : PrimaryComponent d) (lam : Root d) : Root c.q :=
   ⟨c.reduce lam.1, by
     rw [← map_pow, lam.property]
     simp⟩
-
-@[simp] lemma coe_reduceRoot {d : ℕ} (c : PrimaryComponent d) (lam : Root d) :
-    (c.reduceRoot lam : ZMod c.q) = c.reduce lam.1 := rfl
 
 lemma isUnit_D {d : ℕ} (c : PrimaryComponent d) : IsUnit (c.D : ZMod c.q) := by
   rw [ZMod.isUnit_iff_coprime]
@@ -7480,10 +7361,6 @@ def combine {d : ℕ} (c : PrimaryComponent d) (x : ZMod c.q) (y : ZMod c.D) :
     (x : ZMod c.q) (y : ZMod c.D) : c.split (c.combine x y) = (x, y) := by
   exact c.split.apply_symm_apply (x, y)
 
-@[simp] lemma combine_split {d : ℕ} (c : PrimaryComponent d) (x : ZMod d) :
-    c.combine (c.split x).1 (c.split x).2 = x := by
-  exact c.split.symm_apply_apply x
-
 @[simp] lemma split_combine_fst {d : ℕ} (c : PrimaryComponent d)
     (x : ZMod c.q) (y : ZMod c.D) : (c.split (c.combine x y)).1 = x := by
   simp
@@ -7492,47 +7369,7 @@ def combine {d : ℕ} (c : PrimaryComponent d) (x : ZMod c.q) (y : ZMod c.D) :
     (x : ZMod c.q) (y : ZMod c.D) : (c.split (c.combine x y)).2 = y := by
   simp
 
-/-- Reconstruct a global root from roots on one primary component and its
-coprime complement. -/
-def combineRoot {d : ℕ} (c : PrimaryComponent d)
-    (x : Root c.q) (y : Root c.D) : Root d :=
-  ⟨c.combine x.1 y.1, by
-    apply c.split.injective
-    simp only [map_pow, split_combine, map_neg, map_one]
-    change (x.1 ^ 2, y.1 ^ 2) = ((-1 : ZMod c.q), (-1 : ZMod c.D))
-    exact Prod.ext x.property y.property⟩
-
-@[simp] lemma split_combineRoot {d : ℕ} (c : PrimaryComponent d)
-    (x : Root c.q) (y : Root c.D) :
-    c.split (c.combineRoot x y) = ((x : ZMod c.q), (y : ZMod c.D)) := by
-  exact c.split_combine x.1 y.1
-
 end PrimaryComponent
-
-/-- Pairwise CRT in the construction direction. -/
-def crt {m n : ℕ} (h : m.Coprime n) (x : ZMod m) (y : ZMod n) :
-    ZMod (m * n) :=
-  (ZMod.chineseRemainder h).symm (x, y)
-
-@[simp] lemma chineseRemainder_crt {m n : ℕ} (h : m.Coprime n)
-    (x : ZMod m) (y : ZMod n) :
-    (ZMod.chineseRemainder h) (crt h x y) = (x, y) := by
-  exact (ZMod.chineseRemainder h).apply_symm_apply (x, y)
-
-/-- Pairwise CRT preserves the equation `x² = -1`. -/
-def crtRoot {m n : ℕ} (h : m.Coprime n) (x : Root m) (y : Root n) :
-    Root (m * n) :=
-  ⟨crt h x.1 y.1, by
-    apply (ZMod.chineseRemainder h).injective
-    simp only [map_pow, chineseRemainder_crt, map_neg, map_one]
-    change (x.1 ^ 2, y.1 ^ 2) = ((-1 : ZMod m), (-1 : ZMod n))
-    exact Prod.ext x.property y.property⟩
-
-@[simp] lemma chineseRemainder_crtRoot {m n : ℕ} (h : m.Coprime n)
-    (x : Root m) (y : Root n) :
-    (ZMod.chineseRemainder h) (crtRoot h x y) =
-      ((x : ZMod m), (y : ZMod n)) := by
-  exact chineseRemainder_crt h x.1 y.1
 
 /-- The canonical numerator `(1 + λ.val²) / d` attached to a root. -/
 def rootQuotient {d : ℕ} (lam : Root d) : ℕ :=
@@ -7576,12 +7413,7 @@ end
 
 end Selector.Modular
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorFinal.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 The line-family interface for the nontrivial-prime part of the
@@ -7813,15 +7645,6 @@ def FamilyConsistent {d : ℕ} (F : RawLineFamily d) : Prop :=
         c.reduce (((F lam₂ j₂ i : Fin d) : ℕ) : ZMod d) =
       -(c.reduce lam₁) * c.localQuotient (((j₁ : ℕ) : ℤ) - (j₂ : ℕ))
 
-/-- Package a good raw family into actual permutations. -/
-noncomputable def FamilyGood.toPermFamily {d : ℕ} (F : RawLineFamily d)
-    (hF : FamilyGood F) : Root d → Fin d → Equiv.Perm (Fin d) :=
-  fun lam jtilde ↦ GoodMap.toPerm (F lam jtilde) (hF lam jtilde)
-
-@[simp] lemma FamilyGood.toPermFamily_apply {d : ℕ} (F : RawLineFamily d)
-    (hF : FamilyGood F) (lam : Root d) (jtilde i : Fin d) :
-    hF.toPermFamily F lam jtilde i = F lam jtilde i := rfl
-
 /-- The line family canonically induced by a finite selector. -/
 def inducedFamily {d : ℕ} (hd : d ≠ 0) (s : LiftData d) : RawLineFamily d :=
   fun lam jtilde ↦ inducedLineMap hd s lam jtilde
@@ -7906,11 +7729,8 @@ end
 
 end Selector.Final
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPartialGood.lean` -/
 
-section
 namespace Selector.PartialGood
 
 open Erdos215.Selector
@@ -8309,12 +8129,7 @@ theorem exists_goodPerm_extending_partial
 
 end Selector.PartialGood
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPrimeExtension.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 The explicit residue shifts used in the nontrivial prime-extension step of
@@ -8324,7 +8139,6 @@ literal representatives required by (4.11), (S6), and (S7).
 
 namespace Selector.PrimeExtension
 
-open Erdos215.Selector
 open Erdos215.Selector.PartialGood
 
 set_option relaxedAutoImplicit false
@@ -8627,12 +8441,7 @@ end
 
 end Selector.PrimeExtension
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorComponents.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Primary-component lemmas used to reconstruct the odd-modulus selector.
@@ -8776,12 +8585,7 @@ end
 
 end Selector.Modular
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorSeparation.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 The separation half of the Jackson--Mauldin finite selector reconstruction.
@@ -9060,12 +8864,7 @@ end
 
 end Selector.Separation
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorReconstruct.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Reconstruction of lift data from the line maps in the finite
@@ -9412,12 +9211,6 @@ def intRepresentative {d : ℕ} (x : ZMod d) : ℤ := x.val
   letI : NeZero d := ⟨hd⟩
   simpa only [intRepresentative, Int.cast_natCast] using ZMod.natCast_zmod_val x
 
-/-- Integral lift data obtained from a modular solution. -/
-def liftDataOfResidueSolution {d : ℕ} {hd : d ≠ 0} {F : RawLineFamily d}
-    (r : ResidueSolution hd F) : LiftData d where
-  k i j := intRepresentative (r.k i j)
-  l i j := intRepresentative (r.l i j)
-
 /-- Choose representatives while keeping prescribed integral lifts exactly
 on a specified set of cells.  The hypotheses merely say that those old
 integers represent the reconstructed residues. -/
@@ -9456,31 +9249,6 @@ theorem liftDataOfResidueSolutionPreserving_eq_old {d : ℕ} {hd : d ≠ 0}
       (liftDataOfResidueSolutionPreserving r old Q).l i j = old.l i j := by
   simp only [liftDataOfResidueSolutionPreserving, if_pos hQ, and_self]
 
-lemma lineValue_liftDataOfResidueSolution {d : ℕ} {hd : d ≠ 0}
-    {F : RawLineFamily d} (r : ResidueSolution hd F) (lam : Root d)
-    (jtilde i : Fin d) :
-    lineValue hd (liftDataOfResidueSolution r) lam jtilde i =
-      (((F lam jtilde i : Fin d) : ℕ) : ZMod d) := by
-  have hline := r.line_eq lam jtilde i
-  simp only [lineCell, lineTarget, lineValue, liftDataOfResidueSolution,
-    intRepresentative_cast hd] at hline ⊢
-  linear_combination hline
-
-/-- A modular solution realizes the requested raw family literally. -/
-theorem inducedFamily_liftDataOfResidueSolution {d : ℕ} {hd : d ≠ 0}
-    {F : RawLineFamily d} (r : ResidueSolution hd F) :
-    inducedFamily hd (liftDataOfResidueSolution r) = F := by
-  funext lam jtilde i
-  apply Fin.ext
-  have hcast := inducedFamily_formula hd (liftDataOfResidueSolution r) lam jtilde i
-  rw [lineValue_liftDataOfResidueSolution r lam jtilde i] at hcast
-  letI : NeZero d := ⟨hd⟩
-  have hv := congrArg ZMod.val hcast
-  rw [ZMod.val_natCast_of_lt
-      (inducedFamily hd (liftDataOfResidueSolution r) lam jtilde i).isLt,
-    ZMod.val_natCast_of_lt (F lam jtilde i).isLt] at hv
-  exact hv
-
 /-- The preserving representative choice still realizes the same family. -/
 theorem inducedFamily_liftDataOfResidueSolutionPreserving
     {d : ℕ} {hd : d ≠ 0} {F : RawLineFamily d}
@@ -9513,12 +9281,7 @@ end
 
 end Selector.Reconstruct
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorFlipRoot.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Flipping one primary coordinate of a global root of `-1`.
@@ -9614,12 +9377,7 @@ end
 
 end Selector.Modular
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPureExtension.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The pure nontrivial-prime extension
@@ -9683,10 +9441,6 @@ def newPrimeComponent (p u a : ℕ) (hp : p.Prime)
 @[simp] lemma newPrimeComponent_q (p u a : ℕ) (hp : p.Prime)
     (hcop : Nat.Coprime p u) :
     (newPrimeComponent p u a hp hcop).q = p ^ (a + 1) := rfl
-
-@[simp] lemma newPrimeComponent_D (p u a : ℕ) (hp : p.Prime)
-    (hcop : Nat.Coprime p u) :
-    (newPrimeComponent p u a hp hcop).D = u := rfl
 
 /-- Any primary component of `u*p^(a+1)` based at `p` is the whole
 `p^(a+1)` component.  The proof uses only coprime cancellation, rather than
@@ -9767,9 +9521,6 @@ def reduceRootOfDvd {m n : ℕ} (h : m ∣ n) (lam : Root n) : Root m :=
   ⟨ZMod.castHom h (ZMod m) lam.1, by
     rw [← map_pow, lam.property]
     rw [map_neg, map_one]⟩
-
-@[simp] lemma reduceRootOfDvd_coe {m n : ℕ} (h : m ∣ n) (lam : Root n) :
-    (reduceRootOfDvd h lam : ZMod m) = ZMod.castHom h (ZMod m) lam.1 := rfl
 
 /-- The canonical old lift copied to all `p²` residue cosets. -/
 def copiedLift (p u a : ℕ) (s : LiftData (oldDenom p u a)) :
@@ -9874,10 +9625,6 @@ fixed residue class modulo `p`, this is exactly the input of the permutation
 def primaryDigit (p a : ℕ) (hp : p.Prime) {N : ℕ} (i : Fin N) :
     Fin (p ^ a) :=
   ⟨(i.1 / p) % p ^ a, Nat.mod_lt _ (pow_pos hp.pos a)⟩
-
-@[simp] lemma primaryDigit_val (p a : ℕ) (hp : p.Prime) {N : ℕ}
-    (i : Fin N) :
-    (primaryDigit p a hp i : ℕ) = (i.1 / p) % p ^ a := rfl
 
 /-- The canonical representative of a line label modulo the enlarged
 `p`-power. -/
@@ -10447,16 +10194,9 @@ end
 
 end Selector.PurePrimeExtension
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPrimeClassGood.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 namespace Selector.PrimeClassGood
-
-open Erdos215.Selector
 
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
@@ -10691,12 +10431,7 @@ end
 
 end Selector.PrimeClassGood
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorGood.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 namespace Selector.Final
 
@@ -10849,12 +10584,7 @@ theorem inducedFamily_good {d : ℕ} (hd : d ≠ 0) (hodd : Nat.Coprime 2 d)
 end
 end Selector.Final
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorOldLine.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The old residue class in the nontrivial prime-extension step
@@ -10872,8 +10602,6 @@ open Erdos215.Selector
 open Erdos215.Selector.Modular
 open Erdos215.Selector.Final
 open Erdos215.Selector.PartialGood
-open Erdos215.Selector.PrimeExtension
-
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
 
@@ -11147,12 +10875,7 @@ end
 
 end Selector.PrimeExtension.OldLine
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPrimePowerGood.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Good permutations at prime-power moduli
@@ -11166,7 +10889,6 @@ extends it to a good permutation on all of `Fin (p ^ (a + 1))`.
 
 namespace Selector.PrimePowerGood
 
-open Erdos215.Selector
 open Erdos215.Selector.PartialGood
 open Erdos215.Selector.PrimeExtension
 
@@ -11232,12 +10954,7 @@ end
 
 end Selector.PrimePowerGood
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPureGoodness.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Goodness of the pure nontrivial-prime extension
@@ -11558,12 +11275,7 @@ end
 
 end Selector.PurePrimeExtension
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPureConsistency.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Consistency of the pure nontrivial-prime extension
@@ -12690,12 +12402,7 @@ end
 
 end Selector.PurePrimeExtension
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPrimeSplit.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Split a nonzero denominator into its full `p`-primary factor and the
@@ -12717,14 +12424,6 @@ def exponent (p d : ℕ) : ℕ := d.factorization p
 /-- The factor of `d` complementary to its full `p`-primary part. -/
 def complement (p d : ℕ) : ℕ := ordCompl[p] d
 
-/-- The canonical prime split, packaged for dependent downstream uses. -/
-structure Data (p d : ℕ) where
-  a : ℕ
-  u : ℕ
-  eq_complement_mul_pow : d = u * p ^ a
-  complement_ne_zero : u ≠ 0
-  coprime : Nat.Coprime p u
-
 /-- The canonical complement really gives the requested factorization,
 in the literal orientation useful for rewriting a `LiftData d`. -/
 theorem eq_complement_mul_pow (p d : ℕ) :
@@ -12742,14 +12441,6 @@ theorem coprime_complement {p d : ℕ} (hp : p.Prime) (hd : d ≠ 0) :
     Nat.Coprime p (complement p d) := by
   exact Nat.coprime_ordCompl hp hd
 
-/-- The canonical packaged prime split. -/
-def canonical (p d : ℕ) (hp : p.Prime) (hd : d ≠ 0) : Data p d where
-  a := exponent p d
-  u := complement p d
-  eq_complement_mul_pow := eq_complement_mul_pow p d
-  complement_ne_zero := complement_ne_zero p d hd
-  coprime := coprime_complement hp hd
-
 /-- Existential form intended for `obtain ⟨u, a, rfl, hu, hpu⟩ := ...`.
 The prime exponent chosen here is exactly `d.factorization p`, and `u` is
 exactly `ordCompl[p] d`. -/
@@ -12762,12 +12453,7 @@ end
 
 end Selector.PrimeSplit
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorHensel.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Elementary Hensel lifting for square roots of `-1` modulo odd prime powers.
@@ -12860,26 +12546,12 @@ def rootLiftSucc (p a : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (ha : 0 < a) (lam : Root (p ^ a)) : Root (p ^ (a + 1)) :=
   Classical.choose (exists_root_lift_succ p a hp hp2 ha lam)
 
-/-- The chosen lift is compatible with reduction to the preceding power. -/
-@[simp] theorem cast_rootLiftSucc (p a : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
-    (ha : 0 < a) (lam : Root (p ^ a)) :
-    ZMod.castHom (Nat.pow_dvd_pow p (Nat.le_succ a)) (ZMod (p ^ a))
-        (rootLiftSucc p a hp hp2 ha lam).1 = lam.1 :=
-  Classical.choose_spec (exists_root_lift_succ p a hp hp2 ha lam)
-
 /-- A recursively compatible tower of roots, starting from a root modulo
 `p`.  Entry `n` is a root modulo `p^(n+1)`. -/
 def rootTower (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (base : Root p) :
     (n : ℕ) → Root (p ^ (n + 1))
   | 0 => by simpa using base
   | n + 1 => rootLiftSucc p (n + 1) hp hp2 (Nat.succ_pos n) (rootTower p hp hp2 base n)
-
-/-- Consecutive entries of `rootTower` reduce to one another. -/
-@[simp] theorem cast_rootTower_succ (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
-    (base : Root p) (n : ℕ) :
-    ZMod.castHom (Nat.pow_dvd_pow p (Nat.le_succ (n + 1))) (ZMod (p ^ (n + 1)))
-        (rootTower p hp hp2 base (n + 1)).1 = (rootTower p hp hp2 base n).1 := by
-  exact cast_rootLiftSucc p (n + 1) hp hp2 (Nat.succ_pos n) (rootTower p hp hp2 base n)
 
 /-- A prime congruent to one modulo four has a square root of `-1` modulo
 each positive prime power. -/
@@ -12897,12 +12569,7 @@ end
 
 end Selector.Modular
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorConflictRoot.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Prime-power arithmetic for the full-conflict root-line implication.
@@ -13337,12 +13004,7 @@ end
 
 end Selector.ConflictRoot
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorComplete.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 The canonical complete list of primary components of a nonzero denominator.
@@ -13356,7 +13018,6 @@ used by the selector reconstruction.
 namespace Selector.Complete
 
 open Erdos215.Selector.Modular
-open Erdos215.Selector.Final
 open Erdos215.Selector.Separation
 
 set_option relaxedAutoImplicit false
@@ -13456,12 +13117,7 @@ end
 
 end Selector.Complete
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorFactorization.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Canonical factorization of a denominator into the prime-power factors that are
@@ -13576,14 +13232,6 @@ theorem prime_dvd_trivialPart_iff (d q : ℕ) (hd : d ≠ 0) (hq : q.Prime) :
   by_cases hq1 : q % 4 ≠ 1
   · simp [hq1, hq.dvd_iff_one_le_factorization hd]
   · simp [hq1]
-
-@[simp] theorem nontrivialPart_one : nontrivialPart 1 = 1 := by
-  simp only [nontrivialPart, nontrivialFactorization, Nat.factorization_one,
-    Finsupp.filter_zero, Finsupp.prod_zero_index]
-
-@[simp] theorem trivialPart_one : trivialPart 1 = 1 := by
-  simp only [trivialPart, trivialFactorization, Nat.factorization_one,
-    Finsupp.filter_zero, Finsupp.prod_zero_index]
 
 /-! ### Rigidity of the norm at the trivial denominator -/
 
@@ -13735,12 +13383,7 @@ end
 
 end Selector
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorCompleteFactorization.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 The canonical complete list of primary components of a nonzero denominator.
@@ -13752,43 +13395,10 @@ extension.  For every `p ∈ d.primeFactors` it records the full factor
 
 namespace Selector
 
-open Modular
-
 set_option relaxedAutoImplicit false
 set_option autoImplicit false
 
 noncomputable section
-
-/-- The full primary component of `d` belonging to the prime factor `p`. -/
-def completePrimaryComponent (d : ℕ) (hd : d ≠ 0)
-    (p : d.primeFactors) : PrimaryComponent d where
-  p := p
-  a := d.factorization p
-  D := ordCompl[(p : ℕ)] d
-  prime := Nat.prime_of_mem_primeFactors p.2
-  exp_pos := (Nat.prime_of_mem_primeFactors p.2).factorization_pos_of_dvd hd
-    (Nat.dvd_of_mem_primeFactors p.2)
-  factor := (Nat.ordProj_mul_ordCompl_eq_self d p).symm
-  coprime := (Nat.coprime_ordCompl
-    (Nat.prime_of_mem_primeFactors p.2) hd).pow_left _
-
-@[simp] theorem completePrimaryComponent_p (d : ℕ) (hd : d ≠ 0)
-    (p : d.primeFactors) :
-    (completePrimaryComponent d hd p).p = p := rfl
-
-@[simp] theorem completePrimaryComponent_a (d : ℕ) (hd : d ≠ 0)
-    (p : d.primeFactors) :
-    (completePrimaryComponent d hd p).a = d.factorization p := rfl
-
-@[simp] theorem completePrimaryComponent_D (d : ℕ) (hd : d ≠ 0)
-    (p : d.primeFactors) :
-    (completePrimaryComponent d hd p).D =
-      d / ((p : ℕ) ^ d.factorization p) := rfl
-
-@[simp] theorem completePrimaryComponent_q (d : ℕ) (hd : d ≠ 0)
-    (p : d.primeFactors) :
-    (completePrimaryComponent d hd p).q =
-      (p : ℕ) ^ d.factorization p := rfl
 
 /-- The nontrivial denominator part is odd, also when it is equal to one. -/
 theorem coprime_two_nontrivialPart (d : ℕ) (hd : d ≠ 0) :
@@ -13803,12 +13413,7 @@ end
 
 end Selector
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorCoset.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The `P`/`Q` coset reduction
@@ -13854,20 +13459,6 @@ def joinIndex (Q : ℕ) (hQ : 0 < Q) {D : ℕ} (a : Fin Q) (x : Fin D) :
 @[simp] lemma joinIndex_val (Q : ℕ) (hQ : 0 < Q) {D : ℕ}
     (a : Fin Q) (x : Fin D) :
     (joinIndex Q hQ a x : ℕ) = Q * (x : ℕ) + (a : ℕ) := rfl
-
-@[simp] lemma remainderIndex_joinIndex (Q : ℕ) (hQ : 0 < Q) {D : ℕ}
-    (a : Fin Q) (x : Fin D) :
-    remainderIndex Q (joinIndex Q hQ a x) = a := by
-  simp only [remainderIndex, joinIndex_val, Nat.add_mod, Nat.mul_mod_right,
-    zero_add, Nat.mod_eq_of_lt a.isLt]
-
-@[simp] lemma quotientIndex_joinIndex (Q : ℕ) (hQ : 0 < Q) {D : ℕ}
-    (a : Fin Q) (x : Fin D) :
-    quotientIndex Q (joinIndex Q hQ a x) = x := by
-  apply Fin.ext
-  simp only [quotientIndex, hQ, ↓reduceDIte, joinIndex_val]
-  simp [Nat.add_div, Nat.mod_eq_of_lt a.isLt,
-    Nat.div_eq_of_lt a.isLt, Nat.not_le_of_gt a.isLt, hQ]
 
 /-- Restrict a full selector to one `Q²`-coset and translate that coset back
 to the pure denominator `D`. -/
@@ -14571,12 +14162,7 @@ end
 
 end Selector
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215/SelectorPrimeExtensionFinal.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The literal prime-extension theorem
@@ -14719,8 +14305,6 @@ theorem literalPrimeExtension : Erdos215.Selector.LiteralPrimeExtensionHypothesi
 end
 
 end Selector.PrimeExtension
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos215.lean` -/
 

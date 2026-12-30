@@ -22,6 +22,8 @@ with their project-internal imports removed so that `Mathlib` is the only import
 module's contents kept in a `section` carrying its own `open` lines, and the whole wrapped
 once in `namespace Erdos13` with the upstream trust-base print line removed. No mathematical
 content is changed.
+
+Declarations that `erdos_13` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos13/Erdos13MulStab.lean` -/
@@ -5013,29 +5015,6 @@ lemma halfImage_has_low_divisor {A : Finset ℕ} {N b : ℕ} (hb : b ∈ halfIma
     ∃ a ∈ A, 2 * a ≤ N ∧ a ∣ b := by
   obtain ⟨a, haA, haN, rfl⟩ := halfImage_mem_iff.mp hb
   exact ⟨a, haA, haN, dvd_scaledMove 0 N 4 a⟩
-
-noncomputable def halfImageUpper (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
-  (halfImage A N).filter fun b ↦ N < 3 * b
-
-noncomputable def halfImageMovable (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
-  (halfImage A N).filter fun b ↦ 3 * b ≤ N ∧ b % 4 = 2
-
-noncomputable def halfImageLeftover (A : Finset ℕ) (N : ℕ) : Finset ℕ :=
-  (halfImage A N).filter fun b ↦ 3 * b ≤ N ∧ b % 4 ≠ 2
-
-@[simp] lemma mem_halfImageUpper {A : Finset ℕ} {N b : ℕ} :
-    b ∈ halfImageUpper A N ↔ b ∈ halfImage A N ∧ N < 3 * b := by
-  simp [halfImageUpper]
-
-@[simp] lemma mem_halfImageMovable {A : Finset ℕ} {N b : ℕ} :
-    b ∈ halfImageMovable A N ↔
-      b ∈ halfImage A N ∧ 3 * b ≤ N ∧ b % 4 = 2 := by
-  simp [halfImageMovable]
-
-@[simp] lemma mem_halfImageLeftover {A : Finset ℕ} {N b : ℕ} :
-    b ∈ halfImageLeftover A N ↔
-      b ∈ halfImage A N ∧ 3 * b ≤ N ∧ b % 4 ≠ 2 := by
-  simp [halfImageLeftover]
 
 lemma scaledMove_eq_self_of_odd {T q a : ℕ} (hodd : scaledMove 0 T q a % 2 = 1) :
     scaledMove 0 T q a = a := by

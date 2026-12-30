@@ -19,11 +19,12 @@ with their project-internal imports removed so that `Mathlib` is the only import
 module's contents kept in a `section` carrying its own `open` lines, and the whole wrapped
 once in `namespace Erdos228` with the upstream trust-base print line removed. No mathematical
 content is changed.
+
+Declarations that `erdos_228` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Bernstein.lean` -/
 
-section
 /-!
 # Bernstein bounds for complex polynomials and finite Fourier sums
 
@@ -35,25 +36,6 @@ principle, and Gauss--Lucas.
 -/
 
 namespace Bernstein
-
-open scoped BigOperators
-
-/-- The purely imaginary frequency corresponding to the character
-`x ↦ exp (k x i)`. -/
-def frequency (k : ℕ) : ℂ := (k : ℂ) * Complex.I
-
-/-- The `r`-th formal derivative of a finite Fourier sum.  At `r = 0` this is
-the original sum; increasing `r` multiplies the `k`-th coefficient by `k i`.
--/
-noncomputable def fourierDerivative (r : ℕ) (s : Finset ℕ) (a : ℕ → ℂ) (x : ℝ) : ℂ :=
-  ∑ k ∈ s, a k * frequency k ^ r *
-    Complex.exp (((k : ℂ) * (x : ℂ)) * Complex.I)
-
-@[simp]
-theorem fourierDerivative_zero (s : Finset ℕ) (a : ℕ → ℂ) (x : ℝ) :
-    fourierDerivative 0 s a x =
-      ∑ k ∈ s, a k * Complex.exp (((k : ℂ) * (x : ℂ)) * Complex.I) := by
-  simp [fourierDerivative]
 
 /-! ### Maximum-modulus preparation for the sharp Bernstein inequality -/
 
@@ -296,11 +278,8 @@ theorem norm_iterate_eulerDerivative_eval_le_pow_mul_circleSup
 
 end Bernstein
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineAlgebra.lean` -/
 
-section
 /-!
 # The four-derivative algebra in the Rudin--Shapiro cosine construction
 
@@ -470,11 +449,8 @@ theorem exists_large_re_of_normalized_modes {u v alpha beta : ℂ}
 
 end CosineAlgebra
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Assembly.lean` -/
 
-section
 /-!
 # Pairing identities and final estimates for Erdős Problem 228
 
@@ -485,8 +461,6 @@ that conversion and the elementary norm estimates used at the end of the
 proof.  The lemmas are independent of the particular way in which the signs
 are constructed.
 -/
-
-open scoped BigOperators ComplexConjugate
 
 noncomputable section
 
@@ -716,11 +690,8 @@ theorem eight_sqrt_le_norm_assembledValue_of_odd_sine {n : ℕ} {c se so : ℝ}
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/RudinShapiro.lean` -/
 
-section
 /-!
 # Rudin--Shapiro polynomials
 
@@ -731,8 +702,6 @@ Erdős Problem 228.  The normalization is
 `P (t+1) = P t + X^(2^t) Q t`, and
 `Q (t+1) = P t - X^(2^t) Q t`.
 -/
-
-open scoped ComplexConjugate
 
 noncomputable section
 
@@ -929,9 +898,6 @@ theorem natDegree_rudinShapiroQ (t : ℕ) :
 def polynomialPrefix (p : Polynomial ℂ) (m : ℕ) : Polynomial ℂ :=
   ∑ k ∈ Finset.range m, Polynomial.C (p.coeff k) * Polynomial.X ^ k
 
-@[simp] theorem polynomialPrefix_zero (p : Polynomial ℂ) : polynomialPrefix p 0 = 0 := by
-  simp [polynomialPrefix]
-
 theorem coeff_polynomialPrefix (p : Polynomial ℂ) (m k : ℕ) :
     (polynomialPrefix p m).coeff k = if k < m then p.coeff k else 0 := by
   simp [polynomialPrefix, Polynomial.coeff_C_mul]
@@ -1109,11 +1075,8 @@ theorem norm_eval_polynomialPrefix_rudinShapiroP_le (t m : ℕ) {z : ℂ}
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/EvenConstruction.lean` -/
 
-section
 /-!
 # The even-frequency part of the BBMST construction
 
@@ -1122,8 +1085,6 @@ Balister--Bollobás--Morris--Sahasrabudhe--Tiba.  Frequencies are first describe
 in the auxiliary variable `w = exp (2 i theta)`.  Doubling their supports gives
 the even frequencies of the final centered Laurent polynomial.
 -/
-
-open scoped BigOperators ComplexConjugate
 
 noncomputable section
 
@@ -1695,11 +1656,8 @@ theorem abs_evenSine_le_six_sqrt_of_parameters {n t u : ℕ} {gamma : ℝ}
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Interpolation.lean` -/
 
-section
 /-!
 # Quantitative interpolation bounds for Erdős Problem 228
 
@@ -1712,8 +1670,6 @@ values and the remainder to the derivative.
 -/
 
 namespace Interpolation
-
-open scoped BigOperators
 
 /-! ### Repeated Rolle theorem -/
 
@@ -2003,11 +1959,8 @@ theorem howell_lt_quarter_of_nodes (k : ℕ) (hk₁ : 1 ≤ k) (hk₃ : k ≤ 3)
 
 end Interpolation
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Intervals.lean` -/
 
-section
 /-!
 # Finite grid intervals for Erdős Problem 228
 
@@ -2038,26 +1991,6 @@ noncomputable def gridPoint (n k : ℕ) : ℝ := (k : ℝ) * Real.pi / n
 noncomputable def gridCell (n k : ℕ) : Set ℝ :=
   Icc (gridPoint n k) (gridPoint n (k + 1))
 
-/-- A block of `length` consecutive integer grid indices. -/
-def indexBlock (start length : ℕ) : Finset ℕ :=
-  (Finset.range length).image (start + ·)
-
-@[simp] theorem mem_indexBlock {start length i : ℕ} :
-    i ∈ indexBlock start length ↔ start ≤ i ∧ i < start + length := by
-  constructor
-  · simp only [indexBlock, Finset.mem_image, Finset.mem_range]
-    rintro ⟨j, hj, rfl⟩
-    omega
-  · rintro ⟨hsi, hi⟩
-    simp only [indexBlock, Finset.mem_image, Finset.mem_range]
-    exact ⟨i - start, by omega, by omega⟩
-
-@[simp] theorem card_indexBlock (start length : ℕ) :
-    (indexBlock start length).card = length := by
-  rw [indexBlock, Finset.card_image_of_injective]
-  · simp
-  · exact fun _ _ h ↦ Nat.add_left_cancel h
-
 theorem gridPoint_zero (n : ℕ) : gridPoint n 0 = 0 := by
   simp [gridPoint]
 
@@ -2084,50 +2017,11 @@ theorem gridPoint_mono {n : ℕ} (hn : 0 < n) :
 
 /-! ## Reflection bookkeeping -/
 
-/-- Reflect an oriented interval through the origin. -/
-def negInterval (I : ℝ × ℝ) : ℝ × ℝ := (-I.2, -I.1)
-
-/-- Reflect an oriented interval through `π / 2`, i.e. by `θ ↦ π - θ`. -/
-noncomputable def piMinusInterval (I : ℝ × ℝ) : ℝ × ℝ :=
-  (Real.pi - I.2, Real.pi - I.1)
-
-/-- Translate an oriented interval by `π`, i.e. by `θ ↦ π + θ`. -/
-noncomputable def piPlusInterval (I : ℝ × ℝ) : ℝ × ℝ :=
-  (Real.pi + I.1, Real.pi + I.2)
-
-@[simp] theorem mem_Icc_negInterval {a b x : ℝ} :
-    x ∈ Icc a b ↔ -x ∈ Icc (negInterval (a, b)).1 (negInterval (a, b)).2 := by
-  change (a ≤ x ∧ x ≤ b) ↔ (-b ≤ -x ∧ -x ≤ -a)
-  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
-
-@[simp] theorem mem_Icc_piMinusInterval {a b x : ℝ} :
-    x ∈ Icc a b ↔
-      Real.pi - x ∈ Icc (piMinusInterval (a, b)).1 (piMinusInterval (a, b)).2 := by
-  change (a ≤ x ∧ x ≤ b) ↔
-    (Real.pi - b ≤ Real.pi - x ∧ Real.pi - x ≤ Real.pi - a)
-  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
-
-@[simp] theorem mem_Icc_piPlusInterval {a b x : ℝ} :
-    x ∈ Icc a b ↔
-      Real.pi + x ∈ Icc (piPlusInterval (a, b)).1 (piPlusInterval (a, b)).2 := by
-  simp [piPlusInterval]
-
 /-! ## Changes and maximal bad runs -/
-
-/-- Indices at which a predicate changes between `i` and `i+1`.  The first
-condition keeps both endpoints in `{0, ..., N-1}`. -/
-def changeIndices (N : ℕ) (bad : ℕ → Prop) [DecidablePred bad] : Finset ℕ :=
-  (Finset.range N).filter fun i ↦ i + 1 < N ∧ ¬ (bad i ↔ bad (i + 1))
 
 /-- Left endpoints of the maximal consecutive runs on which `bad` holds. -/
 def runStarts (N : ℕ) (bad : ℕ → Prop) [DecidablePred bad] : Finset ℕ :=
   (Finset.range N).filter fun i ↦ bad i ∧ (i = 0 ∨ ¬ bad (i - 1))
-
-@[simp] theorem mem_changeIndices {N i : ℕ} {bad : ℕ → Prop}
-    [DecidablePred bad] :
-    i ∈ changeIndices N bad ↔ i + 1 < N ∧ ¬ (bad i ↔ bad (i + 1)) := by
-  simp [changeIndices]
-  omega
 
 @[simp] theorem mem_runStarts {N i : ℕ} {bad : ℕ → Prop}
     [DecidablePred bad] :
@@ -2290,8 +2184,6 @@ theorem exists_abs_level_between {f : ℝ → ℝ} (hf : Continuous f)
 
 end Intervals
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/GaussianWalk.lean` -/
 
 section
@@ -2432,23 +2324,12 @@ theorem hasSubgaussianMGF_weightedRademacherSum
 
 /-! ## Finite martingale sums -/
 
-/-- Partial sums, with the convention that the zeroth sum is zero. -/
-def partialSum {Omega : Type*} (Y : ℕ → Omega → ℝ) (n : ℕ) (omega : Omega) : ℝ :=
-  ∑ i ∈ Finset.range n, Y i omega
-
-@[simp]
-theorem partialSum_zero {Omega : Type*} (Y : ℕ → Omega → ℝ) :
-    partialSum Y 0 = 0 := by
-  funext omega
-  simp [partialSum]
-
 end GaussianWalk
 
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Martingale.lean` -/
 
-section
 /-!
 # Conditional-Gaussian finite walks for Erdős Problem 228
 
@@ -2465,47 +2346,11 @@ missing adapter from the conditional Gaussian MGF identity (with a possibly
 random conditional variance) to Mathlib's conditional sub-Gaussian API.
 -/
 
-open MeasureTheory ProbabilityTheory Real Set
-open scoped BigOperators ENNReal NNReal
-
 namespace Martingale
 
 /-! ## Exact conditional Gaussian MGF data -/
 
-/-- `X` has, conditionally on `m`, the MGF of a centred Gaussian whose
-conditional variance is `variance`.  Allowing the variance to depend on the
-past is essential for a stopped Gaussian walk: after a coordinate or
-constraint freezes, its conditional variance can drop to zero.
-
-This is the precise fragment of conditional Gaussianity needed for
-concentration.  It is stated using the same conditional-expectation kernel as
-`HasCondSubgaussianMGF`, so no regular-conditional-distribution conversion is
-needed downstream. -/
-structure HasConditionalGaussianMGF
-    {Omega : Type*} (m : MeasurableSpace Omega)
-    {mOmega : MeasurableSpace Omega} (hm : m ≤ mOmega)
-    [StandardBorelSpace Omega]
-    (X : Omega → ℝ) (variance : Omega → ℝ≥0)
-    (mu : Measure Omega := by volume_tac) [IsFiniteMeasure mu] : Prop where
-  integrable_exp_mul :
-    ∀ t : ℝ, Integrable (fun omega ↦ exp (t * X omega)) mu
-  mgf_eq :
-    ∀ᵐ omega ∂(mu.trim hm), ∀ t : ℝ,
-      mgf X (condExpKernel mu m omega) t =
-        exp (variance omega * t ^ 2 / 2)
-
 /-! ## Finite sums -/
-
-/-- The sum of the first `n` increments of a real-valued finite walk. -/
-def partialSum {Omega : Type*} (increment : ℕ → Omega → ℝ)
-    (n : ℕ) (omega : Omega) : ℝ :=
-  ∑ i ∈ Finset.range n, increment i omega
-
-@[simp]
-theorem partialSum_zero {Omega : Type*} (increment : ℕ → Omega → ℝ) :
-    partialSum increment 0 = 0 := by
-  funext omega
-  simp [partialSum]
 
 /-! ## Tail bounds -/
 
@@ -2513,11 +2358,8 @@ theorem partialSum_zero {Omega : Type*} (increment : ℕ → Omega → ℝ) :
 
 end Martingale
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/ProjectionWalk.lean` -/
 
-section
 /-!
 # Orthogonal projections for the Lovett--Meka edge walk
 
@@ -2535,8 +2377,6 @@ than half the ambient dimension.
 -/
 
 namespace ProjectionWalk
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -2675,16 +2515,7 @@ end
 
 end ProjectionWalk
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Discrepancy.lean` -/
-
-section
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Codex, Boris Alexeev
--/
 
 /-!
 # The finite discrepancy input for Erdős Problem 228
@@ -2699,8 +2530,6 @@ colouring argument.  In particular, `nearestSign` gives the terminal estimate
 used for dimensions at most `900`, and `l2Norm_le_sqrt_card_mul_norm` is the
 norm comparison used at each partial-colouring step.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -2780,30 +2609,6 @@ def glue [DecidableEq I] (F : Finset I) (xF : F → ℝ)
 section Glue
 
 variable [DecidableEq I] (F : Finset I)
-
-@[simp] theorem glue_apply_mem (xF : F → ℝ)
-    (xOutside : ↥(Fᶜ : Finset I) → ℝ) {i : I} (hi : i ∈ F) :
-    glue F xF xOutside i = xF ⟨i, hi⟩ := by
-  simp [glue, hi]
-
-@[simp] theorem glue_apply_not_mem (xF : F → ℝ)
-    (xOutside : ↥(Fᶜ : Finset I) → ℝ) {i : I} (hi : i ∉ F) :
-    glue F xF xOutside i = xOutside ⟨i, by simp [hi]⟩ := by
-  simp [glue, hi]
-
-@[simp] theorem restrict_glue (xF : F → ℝ)
-    (xOutside : ↥(Fᶜ : Finset I) → ℝ) :
-    restrict F (glue F xF xOutside) = xF := by
-  funext i
-  simp [restrict]
-
-@[simp] theorem restrictOutside_glue (xF : F → ℝ)
-    (xOutside : ↥(Fᶜ : Finset I) → ℝ) :
-    restrictOutside F (glue F xF xOutside) = xOutside := by
-  funext i
-  have hi : (i : I) ∉ F := Finset.mem_compl.mp i.property
-  change glue F xF xOutside i = xOutside i
-  rw [glue_apply_not_mem F xF xOutside hi]
 
 @[simp] theorem glue_restrict (x : I → ℝ) :
     glue F (restrict F x) (restrictOutside F x) = x := by
@@ -2977,12 +2782,6 @@ theorem induction_constant_inequality (d : ℕ) (c : ℝ)
           apply mul_le_mul_of_nonneg_right _ (Real.sqrt_nonneg _)
           nlinarith
 
-@[simp] theorem dot_zero_left (v : I → ℝ) : dot 0 v = 0 := by
-  simp [dot]
-
-@[simp] theorem dot_zero_right (x : I → ℝ) : dot x 0 = 0 := by
-  simp [dot]
-
 theorem abs_dot_le_sum_abs_mul (x v : I → ℝ) :
     |dot x v| ≤ ∑ i, |x i| * |v i| := by
   rw [dot]
@@ -3084,16 +2883,7 @@ theorem hasFullColoring_of_card_le_900
 end Discrepancy
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/FullColoring.lean` -/
-
-section
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Codex, Boris Alexeev
--/
 
 /-!
 # From partial colourings to full colourings
@@ -3102,8 +2892,6 @@ This file formalizes the deterministic iteration in Corollary 4.2 of
 Balister--Bollobás--Morris--Sahasrabudhe--Tiba.  The probabilistic
 partial-colouring theorem is an explicit argument of the final theorem.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -3352,11 +3140,8 @@ theorem hasFullColoring_of_partialColoringPrinciple
 end Discrepancy
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/KernelClaims.lean` -/
 
-section
 /-!
 # Oscillatory and telescoping estimates for Erdős Problem 228
 
@@ -3371,7 +3156,6 @@ and endpoint bounds for its interval family.
 
 namespace KernelClaims
 
-open scoped BigOperators Interval
 open Real Set MeasureTheory intervalIntegral
 
 private lemma hasDerivAt_neg_cos_div (omega : ℝ) (homega : omega ≠ 0) (x : ℝ) :
@@ -3531,11 +3315,8 @@ theorem normalized_kernel_bounds {value main error : ℝ}
 
 end KernelClaims
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Rounding.lean` -/
 
-section
 /-!
 # The Taylor step in the odd-sine rounding argument
 
@@ -3551,8 +3332,6 @@ cosine automatic.
 -/
 
 namespace Rounding
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -3889,11 +3668,8 @@ end
 
 end Rounding
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/OddSine.lean` -/
 
-section
 /-!
 # The odd-sine part of the BBMST construction
 
@@ -3913,7 +3689,6 @@ hypothesis in the final polynomial theorem.
 
 namespace OddSine
 
-open scoped BigOperators Interval
 open Set
 
 noncomputable section
@@ -4399,11 +4174,8 @@ end
 
 end OddSine
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/RootCount.lean` -/
 
-section
 /-!
 # Root counting for finite Laurent polynomials
 
@@ -4414,11 +4186,8 @@ records the resulting root bound in a form that can be applied to level sets
 of real trigonometric polynomials.
 -/
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineConstruction.lean` -/
 
-section
 /-!
 # The exceptional intervals for the Rudin--Shapiro cosine block
 
@@ -4434,8 +4203,6 @@ the reason that a chosen boundary contact can belong to two adjacent cells.
 namespace CosineConstruction
 
 open Set
-open scoped BigOperators
-
 noncomputable section
 
 /-- The numerator in BBMST's parameter equation
@@ -4481,11 +4248,6 @@ theorem Parameters.toEvenParameters {n t : ℕ} {gamma : ℝ}
   gamma_pos := h.gamma_pos
   gamma_le := h.gamma_upper
   equation := by simpa [parameterNumerator, evenGammaNumerator] using h.equation
-
-theorem Parameters.scale {n t : ℕ} {gamma : ℝ}
-    (h : Parameters n t gamma) : 2 ^ (t + 3) ≤ n := by
-  exact (Nat.pow_le_pow_right (by norm_num) (by omega)).trans
-    h.toEvenParameters.pow_t_add_eleven_le_n
 
 theorem Parameters.eta_pos {n t : ℕ} {gamma : ℝ}
     (h : Parameters n t gamma) :
@@ -4997,11 +4759,6 @@ noncomputable def dangerousRuns (n t : ℕ) (gamma : ℝ) : Finset (ℕ × ℕ) 
   classical
   exact Erdos228.Intervals.mem_maximalBadRuns
 
-/-- The real interval represented by a run of cells. -/
-def runInterval (n : ℕ) (I : ℕ × ℕ) : Set ℝ :=
-  Icc (Erdos228.Intervals.gridPoint n I.1)
-    (Erdos228.Intervals.gridPoint n (I.2 + 1))
-
 /-- Endpoint pair corresponding to `runInterval`. -/
 def runEndpoints (n : ℕ) (I : ℕ × ℕ) : Erdos228.OddSine.RealInterval :=
   (Erdos228.Intervals.gridPoint n I.1,
@@ -5278,11 +5035,8 @@ end
 
 end CosineConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineDerivatives.lean` -/
 
-section
 /-!
 # Derivative bounds for the normalized Rudin--Shapiro cosine block
 
@@ -5290,8 +5044,6 @@ This file supplies the analytic differentiation facts for `normalizedH`.
 -/
 
 namespace CosineConstruction
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -5667,11 +5419,8 @@ end
 
 end CosineConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineGeometry.lean` -/
 
-section
 namespace CosineConstruction
 
 open Set
@@ -6261,11 +6010,8 @@ end
 
 end CosineConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineParameters.lean` -/
 
-section
 /-!
 # Existence of parameters for the cosine construction
 
@@ -6333,11 +6079,8 @@ end
 
 end CosineConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineRootContactCount.lean` -/
 
-section
 namespace CosineConstruction
 
 open Set
@@ -6961,8 +6704,6 @@ end
 
 end CosineConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Basic.lean` -/
 
 section
@@ -6981,9 +6722,6 @@ open Filter
 
 /-- A complex number is a sign when it is either `1` or `-1`. -/
 def IsSign (a : ℂ) : Prop := a = 1 ∨ a = -1
-
-theorem IsSign.norm_eq_one {a : ℂ} (ha : IsSign a) : ‖a‖ = 1 := by
-  rcases ha with rfl | rfl <;> simp
 
 /-- The coefficient and degree conditions in the statement of Erdős 228. -/
 def IsLittlewood (n : ℕ) (p : Polynomial ℂ) : Prop :=
@@ -7048,18 +6786,6 @@ theorem isLittlewood_ofCoeffs (n : ℕ) (a : Fin (n + 1) → ℂ)
 
 /-! ### Multiplication by a monomial -/
 
-/-- Shift every exponent upward by `k`. -/
-noncomputable def shift (k : ℕ) (p : Polynomial ℂ) : Polynomial ℂ :=
-  Polynomial.X ^ k * p
-
-theorem eval_shift (k : ℕ) (p : Polynomial ℂ) (z : ℂ) :
-    (shift k p).eval z = z ^ k * p.eval z := by
-  simp [shift]
-
-theorem norm_eval_shift_of_norm_eq_one (k : ℕ) (p : Polynomial ℂ) {z : ℂ}
-    (hz : ‖z‖ = 1) : ‖(shift k p).eval z‖ = ‖p.eval z‖ := by
-  rw [eval_shift, norm_mul, norm_pow, hz, one_pow, one_mul]
-
 /-! ### Strictifying uniform square-root bounds -/
 
 /-- The non-strict conclusion furnished by the published theorem. -/
@@ -7072,17 +6798,6 @@ def HasStrictTargetBounds (c₁ c₂ : ℝ) (n : ℕ) (p : Polynomial ℂ) : Pro
   ∀ z : ℂ, ‖z‖ = 1 →
     Real.sqrt n < c₁ * ‖p.eval z‖ ∧
       ‖p.eval z‖ < c₂ * Real.sqrt n
-
-theorem HasFlatBounds.shift {delta Delta : ℝ} {n k : ℕ} {p : Polynomial ℂ}
-    (hp : HasFlatBounds delta Delta n p) : HasFlatBounds delta Delta n (shift k p) := by
-  intro z hz
-  simpa [norm_eval_shift_of_norm_eq_one k p hz] using hp z hz
-
-theorem HasStrictTargetBounds.shift {c₁ c₂ : ℝ} {n k : ℕ} {p : Polynomial ℂ}
-    (hp : HasStrictTargetBounds c₁ c₂ n p) :
-    HasStrictTargetBounds c₁ c₂ n (shift k p) := by
-  intro z hz
-  simpa [norm_eval_shift_of_norm_eq_one k p hz] using hp z hz
 
 theorem hasStrictTargetBounds_of_hasFlatBounds {delta Delta : ℝ} {n : ℕ}
     {p : Polynomial ℂ} (hdelta : 0 < delta) (hDelta : 0 < Delta) (hn : 0 < n)
@@ -7122,7 +6837,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Target.lean` -/
 
-section
 /-!
 # Erdős Problem 228: polynomial and target interface
 
@@ -7131,56 +6845,11 @@ and the final conversion from the usual non-strict flatness theorem to the
 strict, eventual statement used by the formal-conjectures specification.
 -/
 
-open Filter
-
 noncomputable section
 
 /-! ## Littlewood polynomials from finite sign vectors -/
 
-/-- The polynomial whose coefficient of `X ^ j` is `eps j`, for
-`j : Fin (n + 1)`. -/
-def signPoly (n : ℕ) (eps : Fin (n + 1) → ℂ) : Polynomial ℂ :=
-  ∑ j : Fin (n + 1), Polynomial.monomial j.1 (eps j)
-
-@[simp]
-theorem coeff_signPoly_of_le (n i : ℕ) (eps : Fin (n + 1) → ℂ)
-    (hi : i ≤ n) :
-    (signPoly n eps).coeff i = eps ⟨i, Nat.lt_succ_iff.2 hi⟩ := by
-  classical
-  change (Polynomial.lcoeff ℂ i)
-      (∑ j : Fin (n + 1), Polynomial.monomial j.1 (eps j)) = _
-  rw [map_sum]
-  simp only [Polynomial.lcoeff_apply, Polynomial.coeff_monomial]
-  rw [Fintype.sum_eq_single ⟨i, Nat.lt_succ_iff.2 hi⟩]
-  · rw [if_pos rfl]
-  · intro b hb
-    simp only [ite_eq_right_iff]
-    intro hbi
-    exact (hb (Fin.ext hbi)).elim
-
-@[simp]
-theorem coeff_signPoly_of_lt (n i : ℕ) (eps : Fin (n + 1) → ℂ)
-    (hi : n < i) :
-    (signPoly n eps).coeff i = 0 := by
-  classical
-  change (Polynomial.lcoeff ℂ i)
-      (∑ j : Fin (n + 1), Polynomial.monomial j.1 (eps j)) = _
-  rw [map_sum]
-  simp only [Polynomial.lcoeff_apply, Polynomial.coeff_monomial]
-  apply Finset.sum_eq_zero
-  intro j hj
-  simp only [ite_eq_right_iff]
-  intro hji
-  omega
-
-@[simp]
-theorem eval_signPoly (n : ℕ) (eps : Fin (n + 1) → ℂ) (z : ℂ) :
-    (signPoly n eps).eval z = ∑ j : Fin (n + 1), eps j * z ^ j.1 := by
-  simp [signPoly, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
-
 /-! ## Conversion of the standard flatness theorem to the target -/
-
-end
 
 end
 
@@ -7206,8 +6875,6 @@ proved here.
 -/
 
 open Filter
-open scoped BigOperators
-
 noncomputable section
 
 /-- A length-`2 * pi` interval containing exactly the four real
@@ -7600,7 +7267,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CosineCompletion.lean` -/
 
-section
 /-!
 # Unconditional cosine package for Erdős Problem 228
 
@@ -7717,11 +7383,8 @@ end
 
 end CosineConstruction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/OddFirstAdmissible.lean` -/
 
-section
 /-!
 # The first odd-sine colouring parameters
 
@@ -7736,8 +7399,6 @@ estimate.  The proof retains the rational margin in the published constants.
 -/
 
 namespace OddSine
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7961,11 +7622,8 @@ end
 
 end OddSine
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/Kernel.lean` -/
 
-section
 /-!
 # Trigonometric-kernel lemmas for Erdős Problem 228
 
@@ -7976,7 +7634,6 @@ construction.
 
 namespace Kernel
 
-open scoped BigOperators Interval
 open Real Set MeasureTheory intervalIntegral
 
 /-! ## Odd Dirichlet kernels -/
@@ -8172,11 +7829,8 @@ theorem sineIntegral_pi_lt_two : sineIntegral Real.pi < 2 := by
 
 end Kernel
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/OddKernelIdentity.lean` -/
 
-section
 /-!
 # The exact finite odd-kernel identity
 
@@ -8187,7 +7841,6 @@ estimates packaged by `OddSine.KernelCertificate`.
 
 namespace OddKernelIdentity
 
-open scoped BigOperators Interval
 open Set MeasureTheory
 
 noncomputable section
@@ -8360,11 +8013,8 @@ end
 
 end OddKernelIdentity
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/KernelNearGeometry.lean` -/
 
-section
 /-!
 # Finite near-interval geometry for the odd kernel
 
@@ -8378,7 +8028,6 @@ interval can lie on either side, hence there are at most two in total.
 
 namespace KernelNearGeometry
 
-open scoped BigOperators
 open Set
 
 noncomputable section
@@ -8495,27 +8144,6 @@ theorem intervalGap_ge_of_mem_of_ne {n : ℕ} (hn : 0 < n)
       ⟨F.ordered J hJ, le_rfl⟩
     rw [abs_of_pos (sub_pos.mpr hright')] at hsep
     exact hsep
-
-/-- A point of a base interval has exactly that interval in its near set. -/
-theorem nearIntervals_eq_singleton_of_mem {n : ℕ} (hn : 0 < n)
-    (F : SuitableIntervalFamily n) {theta : ℝ} {I : RealInterval}
-    (hI : I ∈ F.base) (htheta : InInterval I theta) :
-    nearIntervals F theta = {I} := by
-  classical
-  ext J
-  simp only [nearIntervals, Finset.mem_filter, Finset.mem_singleton]
-  constructor
-  · rintro ⟨hJ, hnear⟩
-    by_contra hJI
-    have hgap := intervalGap_ge_of_mem_of_ne hn F hI hJ
-      (fun h ↦ hJI h.symm) htheta
-    exact (not_lt_of_ge hgap) hnear
-  · intro hJI
-    subst J
-    refine ⟨hI, ?_⟩
-    rw [Near, intervalGap_eq_zero_of_mem htheta]
-    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-    exact div_pos Real.pi_pos hnR
 
 /-- Subtype-indexed version of `nearIntervals_eq_singleton_of_mem`. -/
 theorem nearBaseIntervals_eq_singleton_of_mem {n : ℕ} (hn : 0 < n)
@@ -8721,14 +8349,10 @@ end
 
 end KernelNearGeometry
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/SineIntegralGrid.lean` -/
 
-section
 namespace SineIntegralGrid
 
-open scoped Interval
 open Real Set MeasureTheory intervalIntegral
 
 noncomputable section
@@ -9555,11 +9179,8 @@ end
 
 end SineIntegralGrid
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/KernelDistantClaim.lean` -/
 
-section
 /-!
 # The distant principal-kernel estimate in BBMST Claim 3
 
@@ -9571,7 +9192,6 @@ separation `pi / n <= intervalGap theta I`.
 
 namespace KernelDistantClaim
 
-open scoped BigOperators Interval
 open Real Set MeasureTheory intervalIntegral
 
 noncomputable section
@@ -10130,11 +9750,8 @@ end
 
 end KernelDistantClaim
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/KernelReplacementMonotone.lean` -/
 
-section
 /-!
 # The removable denominator-replacement amplitude
 
@@ -10397,11 +10014,8 @@ end
 
 end KernelReplacementMonotone
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/KernelReflectedClaim.lean` -/
 
-section
 /-!
 # The reflected-denominator estimate in BBMST Claim 1
 
@@ -10415,7 +10029,6 @@ crosses the turning point, and shortness bounds that contribution directly.
 
 namespace KernelReflectedClaim
 
-open scoped BigOperators Interval
 open Real Set MeasureTheory intervalIntegral
 
 noncomputable section
@@ -11126,11 +10739,8 @@ end
 
 end KernelReflectedClaim
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/ConcreteKernelClaims.lean` -/
 
-section
 /-!
 # Concrete aggregate kernel estimates for Erdős Problem 228
 
@@ -11143,7 +10753,6 @@ then telescope.
 
 namespace ConcreteKernelClaims
 
-open scoped BigOperators Interval
 open Real Set MeasureTheory intervalIntegral
 
 noncomputable section
@@ -11255,19 +10864,6 @@ theorem endpoint_variation_le_of_monotone
           (hord _ (emem ⟨0, hmpos⟩)).le.trans
             (hinside _ (emem ⟨0, hmpos⟩)).2⟩
         (hinside _ (emem ⟨0, hmpos⟩)).1) _)
-
-theorem endpoint_variation_le_of_antitone
-    (s : Finset Interval) (f : ℝ → ℝ) (L U : ℝ)
-    (hord : ∀ I ∈ s, I.1 < I.2)
-    (hLU : L ≤ U)
-    (hinside : ∀ I ∈ s, L ≤ I.1 ∧ I.2 ≤ U)
-    (hsep : Set.Pairwise (↑s : Set Interval)
-      (fun I J ↦ I.2 ≤ J.1 ∨ J.2 ≤ I.1))
-    (hanti : AntitoneOn f (Icc L U)) :
-    ∑ I ∈ s, (f I.1 - f I.2) ≤ f L - f U := by
-  have h := endpoint_variation_le_of_monotone s (-f) L U hord hLU hinside hsep
-    (fun _ hx _ hy hxy ↦ neg_le_neg (hanti hx hy hxy))
-  simpa only [Pi.neg_apply, neg_sub_neg] using h
 
 /-! ## Claim 2: replacement of `sin u` by `u` -/
 
@@ -11739,11 +11335,8 @@ end
 
 end ConcreteKernelClaims
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/OddKernelCertificate.lean` -/
 
-section
 /-!
 # The concrete odd-kernel certificate
 
@@ -11760,7 +11353,6 @@ three concrete kernel estimates.
 
 namespace OddKernelCertificate
 
-open scoped BigOperators Interval
 open Set
 
 noncomputable section
@@ -12226,11 +11818,8 @@ end
 
 end OddKernelCertificate
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/OddRoundingSetup.lean` -/
 
-section
 /-!
 # The explicit second-colouring mesh for the odd sine construction
 
@@ -12241,7 +11830,6 @@ equal subintervals of the first quadrant.
 
 namespace OddSine
 
-open scoped BigOperators Interval
 open Set
 
 noncomputable section
@@ -12256,8 +11844,6 @@ def roundingMeshPoint (n : ℕ) (g : Fin (roundingMeshSize n)) : ℝ :=
 /-- The BBMST parameter attached to derivative order `l`. -/
 def roundingParameter (l : ℕ) : ℝ :=
   14 * Real.sqrt ((9 + l : ℕ) * Real.log 2)
-
-@[simp] theorem roundingMeshSize_eq (n : ℕ) : roundingMeshSize n = 16 * n := rfl
 
 theorem roundingParameter_nonneg (l : ℕ) : 0 ≤ roundingParameter l := by
   exact mul_nonneg (by norm_num) (Real.sqrt_nonneg _)
@@ -12433,8 +12019,6 @@ end
 
 end OddSine
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/CompactEndpoint.lean` -/
 
 section
@@ -12455,8 +12039,6 @@ inequalities are closed, so they pass to the limiting cube point as well.
 -/
 
 open Filter Set
-open scoped BigOperators Topology
-
 noncomputable section
 
 namespace Discrepancy
@@ -13356,8 +12938,6 @@ removes `delta`.
 -/
 
 open Real Set
-open scoped BigOperators
-
 noncomputable section
 
 namespace EdgeWalk
@@ -13990,7 +13570,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228/AnalyticCore.lean` -/
 
-section
 /-!
 # The concrete centered coefficient assembly for Erdős Problem 228
 
@@ -14000,8 +13579,6 @@ are used for the cosine family and antisymmetric pairs for the two sine
 families.  The construction is deliberately independent of the analytic
 proofs which produce the three sign sequences.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -14872,40 +14449,7 @@ theorem eventuallyCenteredPaired : EventuallyCenteredPaired := by
 
 end
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos228.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 228.
-https://www.erdosproblems.com/forum/thread/228
-
-Informal authors:
-- Paul Balister
-- Béla Bollobás
-- Robert Morris
-- Julian Sahasrabudhe
-- Marius Tiba
-
-Statement authors:
-- Formal Conjectures authors
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos228.md
-- https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/228.lean
--/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Erdős Problem 228
@@ -14926,8 +14470,6 @@ theorem erdos_228 :
     ∀ z : ℂ, ‖z‖ = 1 →
     (√n < c₁ * ‖p.eval z‖ ∧ ‖p.eval z‖ < c₂ * √n) := by
   exact target_of_eventually_centered eventuallyCenteredPaired
-
-end
 
 #print axioms erdos_228
 -- 'Erdos228.erdos_228' depends on axioms: [propext, Classical.choice, Quot.sound]

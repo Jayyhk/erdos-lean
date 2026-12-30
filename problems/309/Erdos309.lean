@@ -24,29 +24,19 @@ such sum is at most `∑_{n ≤ N} 1/n`.
 
 The conclusion bundles both parts: the sharp asymptotic `F N / log N → 1` and the requested
 negative answer `¬ (F =o[atTop] log)`.
+
+Declarations that `erdos_309` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/Definitions.lean` -/
 
-section
 namespace UnitFractions
 
 open scoped BigOperators ArithmeticFunction.omega
 open Filter Real Finset Nat
-open _root_.Finset
-
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
-section
-
-variable (A : Set ℕ)
-
-variable {A}
-
-end
-
--- This is R(A) in the paper.
 def rec_sum (A : Finset ℕ) : ℚ := A.sum fun n ↦ (1 : ℚ) / n
 
 lemma rec_sum_bUnion_disjoint {A : Finset (Finset ℕ)}
@@ -167,13 +157,8 @@ lemma mem_ppowers_in_set {A : Finset ℕ} {q : ℕ} :
 lemma zero_not_mem_ppowers_in_set {A : Finset ℕ} : 0 ∉ ppowers_in_set A :=
   fun t ↦ not_isPrimePow_zero (mem_ppowers_in_set.1 t).1
 
-section
-open Nat
-
 private lemma _root_.Nat.pow_eq_one_iff {n k : ℕ} : n ^ k = 1 ↔ n = 1 ∨ k = 0 := by
   exact _root_.pow_eq_one_iff
-
-end
 
 lemma factorization_disjoint_iff {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     Disjoint a.factorization.support b.factorization.support ↔ a.Coprime b := by
@@ -321,14 +306,9 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/IntegralRPow.lean` -/
 
-section
 noncomputable section
-
-open Filter MeasureTheory Set
 
 /-!
 This file is mostly a compatibility layer for the old Lean 3 `for_mathlib/integral_rpow` file.
@@ -336,12 +316,7 @@ All of the main half-line `rpow` lemmas are now available in Mathlib 4 under sta
 -/
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/Misc.lean` -/
-
-section
-open scoped BigOperators
 
 /-!
 This file only reintroduces the pieces of `src/for_mathlib/misc.lean` that are not already
@@ -357,14 +332,6 @@ In particular, Mathlib4 already provides results such as:
 * the add-one interval lemmas in `Finset` and `Set`
 -/
 
-section
-open Int
-
-end
-
-section
-open Finset
-
 private lemma _root_.Finset.Icc_sdiff_Icc_left {x y z : ℕ} (h₁ : z ≤ y) (h₂ : x ≤ z) :
     Finset.Icc x y \ Finset.Icc x z = Finset.Ioc z y := by
   have h₁' := h₁
@@ -372,8 +339,6 @@ private lemma _root_.Finset.Icc_sdiff_Icc_left {x y z : ℕ} (h₁ : z ≤ y) (h
   ext n
   simp [Finset.mem_sdiff]
   omega
-
-end
 
 @[simp] theorem Ico_inter_Icc_consecutive {α : Type*} [LinearOrder α] [LocallyFiniteOrder α]
     (a b c : α) : Finset.Ico a b ∩ Finset.Icc b c = ∅ := by
@@ -386,11 +351,6 @@ theorem one_le_prod {ι R : Type*} [CommMonoidWithZero R] [Preorder R] [ZeroLEOn
     [PosMulMono R] {f : ι → R} {s : Finset ι}
     (h1 : ∀ i ∈ s, 1 ≤ f i) : 1 ≤ (∏ i ∈ s, f i) := by
   simpa using (Finset.one_le_prod (s := s) (f := f) h1)
-
-section
-open Real
-
-end
 
 @[to_additive]
 theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
@@ -408,11 +368,8 @@ theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
   · intro x hx
     rfl
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/BasicEstimates.lean` -/
 
-section
 noncomputable section
 
 open Asymptotics Filter Finset MeasureTheory Real Set
@@ -471,13 +428,8 @@ theorem prime_summatory_eq_summatory (a : ℕ → M) :
 
 end PrimeSummatory
 
-section
-open Nat
-
 private theorem _root_.Nat.cast_floor_eq_cast_int_floor {a : ℝ} (ha : 0 ≤ a) : (⌊a⌋₊ : ℝ) = ⌊a⌋ := by
   exact natCast_floor_eq_intCast_floor ha
-
-end
 
 theorem log_le_log_of_le {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : log x ≤ log y :=
   Real.strictMonoOn_log.monotoneOn (by simpa) (by simpa using lt_of_lt_of_le hx hxy) hxy
@@ -490,8 +442,6 @@ theorem von_mangoldt_upper {n : ℕ} : Λ n ≤ log (n : ℝ) :=
 
 abbrev chebyshev_first : ℝ → ℝ := Chebyshev.theta
 abbrev chebyshev_second : ℝ → ℝ := Chebyshev.psi
-
-scoped[Chebyshev] notation "ϑ" => Erdos309.chebyshev_first
 
 theorem prime_counting_eq_card_primes {x : ℕ} :
     π x = ((Finset.Icc 1 x).filter Nat.Prime).card := by
@@ -508,9 +458,6 @@ theorem prime_counting_eq_card_primes {x : ℕ} :
 
 def partial_euler_product (n : ℕ) : ℝ :=
   ∏ p ∈ (Finset.Icc 1 n).filter Nat.Prime, (1 - (p : ℝ)⁻¹)⁻¹
-
-@[simp] theorem partial_euler_product_zero : partial_euler_product 0 = 1 := by
-  simp [partial_euler_product]
 
 theorem partial_euler_trivial_lower_bound {n : ℕ} : 1 ≤ partial_euler_product n := by
   refine Finset.one_le_prod ?_
@@ -539,15 +486,7 @@ lemma summatory_eq_of_lt_one {k : ℕ} {x : ℝ} (hk : k ≠ 0) (hx : x < k) :
   rw [summatory, Finset.Icc_eq_empty_of_lt, Finset.sum_empty]
   exact (Nat.floor_lt' hk).2 hx
 
-@[simp] lemma summatory_zero {k : ℕ} (hk : k ≠ 0) : summatory a k 0 = 0 := by
-  have hk' : (0 : ℝ) < k := by
-    exact_mod_cast Nat.pos_iff_ne_zero.mpr hk
-  exact summatory_eq_of_lt_one (a := a) hk hk'
-
 @[simp] lemma summatory_self {k : ℕ} : summatory a k k = a k := by
-  simp [summatory]
-
-@[simp] lemma summatory_one : summatory a 1 1 = a 1 := by
   simp [summatory]
 
 lemma abs_summatory_le_sum {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
@@ -592,14 +531,6 @@ lemma abs_summatory_bound {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
   exact measurable_from_nat.comp Nat.measurable_floor
 
 end SummatoryExtra
-
-section
-open ArithmeticFunction
-
-end
-
-section
-open Finset
 
 private lemma _root_.Finset.Icc_eq_insert_Icc_succ {a b : ℕ} (h : a ≤ b) :
     Finset.Icc a b = insert a (Finset.Icc (a + 1) b) := by
@@ -649,17 +580,10 @@ private lemma _root_.Finset.prod_eq_prod_iff_of_le' {ι : Type*}
       intro i hi
       exact hall i (Finset.mem_insert_of_mem hi)
 
-end
-
-section
-open Nat
-
 @[simp] private lemma _root_.Nat.floor_two {R : Type*} [Semiring R] [LinearOrder R] [FloorSemiring R]
     [IsStrictOrderedRing R] :
   ⌊(2 : R)⌋₊ = 2 := by
   simp
-
-end
 
 lemma partial_summation_integrable {𝕜 : Type*} [RCLike 𝕜] (a : ℕ → 𝕜)
     {f : ℝ → 𝕜} {x y : ℝ} {k : ℕ} (hf' : IntegrableOn f (Icc x y)) :
@@ -1325,12 +1249,6 @@ lemma von_mangoldt_floor_sum {x : ℝ} (hx₀ : 0 < x) :
           rw [chebyshev_error, mul_sub, Real.log_div hx₀.ne' two_ne_zero, mul_sub, hx2]
           ring
 
-def chebyshev_first' (x : ℝ) : ℝ := by
-  exact ∑ n ∈ (Finset.range ⌊x⌋₊).filter Nat.Prime, Real.log n
-
-def chebyshev_second' (x : ℝ) : ℝ := by
-  exact Finset.sum (Finset.range ⌊x⌋₊) fun n => Λ n
-
 lemma chebyshev_first_le_chebyshev_second : chebyshev_first ≤ chebyshev_second := by
   intro x
   exact Chebyshev.theta_le_psi x
@@ -1361,18 +1279,6 @@ lemma chebyshev_second_eq_summatory : chebyshev_second = summatory Λ 1 := by
   rw [Finset.Icc_eq_insert_Icc_succ (Nat.zero_le _), Finset.sum_insert]
   · simp
   · simp
-
-@[simp] lemma chebyshev_first_zero : chebyshev_first 0 = 0 := by
-  exact Chebyshev.theta_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_second_zero : chebyshev_second 0 = 0 := by
-  exact Chebyshev.psi_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_first'_zero : chebyshev_first' 0 = 0 := by
-  simp [chebyshev_first']
-
-@[simp] lemma chebyshev_second'_zero : chebyshev_second' 0 = 0 := by
-  simp [chebyshev_second']
 
 lemma chebyshev_lower_aux {x : ℝ} (hx : 0 < x) :
   chebyshev_error x ≤ chebyshev_second x - Real.log 2 * x := by
@@ -1953,15 +1859,6 @@ lemma chebyshev_first_eq_prime_summatory :
   change Chebyshev.theta x = prime_summatory (fun n ↦ Real.log n) 1 x
   rw [Chebyshev.theta_eq_sum_Icc, prime_summatory]
   congr 1
-
-@[simp] lemma prime_counting'_zero : π' 0 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_one : π' 1 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_two : π' 2 = 0 := by
-  rfl
 
 lemma chebyshev_first_trivial_bound (x : ℝ) :
   chebyshev_first x ≤ π ⌊x⌋₊ * log x := by
@@ -2985,25 +2882,12 @@ lemma squarefree_prime_prod {ι : Type*} {s : Finset ι} (f : ι → ℕ)
   · intro i hi
     exact (hs i hi).squarefree
 
-@[simp] lemma to_finset_filter
-  {α : Type*} {l : List α} (p : α → Prop) [DecidableEq α] [DecidablePred p] :
-  (l.filter p).toFinset = l.toFinset.filter p := by
-  ext x
-  simp
-
-@[simp] lemma to_finset_range {n : ℕ} : (List.range n).toFinset = Finset.range n := by
-  simpa using List.toFinset_range n
-
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/AuxiliaryLemmas.lean` -/
 
-section
 namespace UnitFractions
 
 open Filter Finset Real
-open _root_.Finset
 open scoped ArithmeticFunction.omega ArithmeticFunction.Omega BigOperators Nat.Prime Topology
 
 noncomputable section
@@ -7692,17 +7576,11 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/Fourier.lean` -/
 
-section
 namespace UnitFractions
 
-open scoped BigOperators
 open Real Finset
-open _root_.Finset
-
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -10134,14 +10012,10 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/MainResults.lean` -/
 
-section
 namespace UnitFractions
 
-open scoped ArithmeticFunction.omega BigOperators
 open Filter Real
 open _root_.Finset
 
@@ -13666,11 +13540,8 @@ theorem corollary_one :
     exact Nat.not_succ_le_self _ this
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/FinalResults.lean` -/
 
-section
 namespace UnitFractions
 
 open scoped ArithmeticFunction.omega BigOperators
@@ -15979,11 +15850,8 @@ lemma harmonic_filter_smooth :
     _ ≤ C * log N / log (log N) ^ 2 := htail
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ErdosProblems.lean` -/
 
-section
 namespace UnitFractions
 
 open Filter Real
@@ -16508,8 +16376,6 @@ theorem erdos47 :
   exact lt_of_le_of_lt (hN₂ N hN₂') hsum
 
 end UnitFractions
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos309.lean` -/
 

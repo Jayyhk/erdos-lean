@@ -22,16 +22,11 @@ convex-polygon case was done earlier by Altman. It is trivial that `∑ᵢ f(u�
 unordered pairs via `Sym2`, `distanceMultiplicity P u` counts the unordered pairs at
 distance `u`, and `distanceEnergy P` is `∑ u ∈ distances P, distanceMultiplicity P u ^ 2`.
 The constant `C` is chosen after `ε` but before the point set, which is the `≪_ε`.
+
+Declarations that `erdos_95` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/ElekesSharir.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The Elekes--Sharir line construction
@@ -282,16 +277,7 @@ theorem eq_of_intersects_of_translation {a b c d : PlanePoint}
 
 end ES
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SetFamilyBounds.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Bounded-overlap finite set families
@@ -301,8 +287,6 @@ pruning argument.  If every member of a finite set family has at least `A`
 elements and distinct members overlap in at most `B` elements, then the
 family has at most `2|U|/A` members as soon as `A² > 4B|U|`.
 -/
-
-open scoped BigOperators
 
 namespace SetFamilyBounds
 
@@ -542,16 +526,7 @@ theorem large_family_bound
 
 end SetFamilyBounds
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/Algebraic.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Algebraic lemmas for Erdős Problem 95
@@ -561,8 +536,6 @@ argument: a polynomial restricted to an affine line has degree at most the
 total degree of the original polynomial, and therefore a line not contained in
 the zero set has at most that many intersections with it.
 -/
-
-open scoped BigOperators
 
 namespace Algebraic
 
@@ -729,16 +702,7 @@ theorem totalDegree_polynomialOfCoefficients_le
 
 end Algebraic
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/External/Chapter39.lean` -/
-
-section
-/-
-This file incorporates the finite sign-vector and Ky Fan infrastructure from
-`xiangyazi24/proof_in_the_book` (commit `8ccc127c6c0109fa30ac61541420101376b24482`),
-with small compatibility repairs for Lean/Mathlib v4.33.0.
--/
 
 /-!
 # Chapter 39: The chromatic number of Kneser graphs
@@ -780,280 +744,7 @@ either Ky Fan parity frontier implies
 
 namespace ProofsInTheBook.Chapter39
 
-/-- Vertices of the Kneser graph `KG(n,k)`: the `k`-subsets of `[n]`. -/
-abbrev KneserVertex (n k : ℕ) : Type := {s : Finset (Fin n) // s.card = k}
-
-instance (n k : ℕ) : Fintype (KneserVertex n k) := by
-  dsimp [KneserVertex]
-  infer_instance
-
-instance (n k : ℕ) : DecidableEq (KneserVertex n k) := by
-  dsimp [KneserVertex]
-  infer_instance
-
-/-- The Kneser graph: vertices are `k`-subsets, adjacent when disjoint. -/
-def kneserGraph (n k : ℕ) : SimpleGraph (KneserVertex n k) where
-  Adj a b := a ≠ b ∧ Disjoint (a : Finset (Fin n)) (b : Finset (Fin n))
-  symm := ⟨by
-    intro a b h
-    exact ⟨h.1.symm, h.2.symm⟩⟩
-  loopless := ⟨by
-    intro a h
-    exact h.1 rfl⟩
-
-/-- Kneser adjacency is irreflexive: no vertex is adjacent to itself. -/
-@[simp]
-theorem kneserGraph_not_adj_self {n k : ℕ} (a : KneserVertex n k) :
-    ¬ (kneserGraph n k).Adj a a := by
-  intro h
-  exact h.1 rfl
-
-/--
-The minimum element of a k-subset (well-defined since k ≥ 1).
--/
-noncomputable def KneserVertex.min' {n k : ℕ} (hk : 1 ≤ k) (S : KneserVertex n k) : Fin n :=
-  S.1.min' (by rw [Finset.nonempty_iff_ne_empty]; intro h; have := S.2; simp [h] at this; omega)
-
-/--
-The Kneser coloring by minimum element: color each k-subset by its minimum
-when that minimum is ≤ n-2k, otherwise assign the default color n-2k+1.
--/
-noncomputable def kneserColorNat {n k : ℕ} (hk : 1 ≤ k) (S : KneserVertex n k) : ℕ :=
-  let m := (KneserVertex.min' hk S).val
-  if m ≤ n - 2 * k then m else n - 2 * k + 1
-
-theorem kneserColorNat_lt {n k : ℕ} (_hk : 1 ≤ k) (_h2k : 2 * k ≤ n)
-    (S : KneserVertex n k) : kneserColorNat _hk S < n - 2 * k + 2 := by
-  unfold kneserColorNat
-  simp only
-  by_cases h : (KneserVertex.min' _hk S).val ≤ n - 2 * k
-  · simp [h]
-    omega
-  · simp [h]
-
-noncomputable def kneserColor {n k : ℕ} (hk : 1 ≤ k) (h2k : 2 * k ≤ n) :
-    KneserVertex n k → Fin (n - 2 * k + 2) :=
-  fun S => ⟨kneserColorNat hk S, kneserColorNat_lt hk h2k S⟩
-
-private theorem kneserColor_proper {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (a b : KneserVertex n k) (hadj : (kneserGraph n k).Adj a b) :
-    kneserColor hk hn a ≠ kneserColor hk hn b := by
-  intro heq
-  have hdisj : Disjoint a.1 b.1 := hadj.2
-  have hma_mem : KneserVertex.min' hk a ∈ a.1 := Finset.min'_mem _ _
-  have hmb_mem : KneserVertex.min' hk b ∈ b.1 := Finset.min'_mem _ _
-  have hne_min : (KneserVertex.min' hk a).val ≠ (KneserVertex.min' hk b).val := by
-    intro h
-    exact Finset.disjoint_left.mp hdisj hma_mem (by rwa [Fin.ext_iff.mpr h])
-  simp only [kneserColor, Fin.mk.injEq] at heq
-  unfold kneserColorNat at heq
-  by_cases ha : (KneserVertex.min' hk a).val ≤ n - 2 * k <;>
-    by_cases hb : (KneserVertex.min' hk b).val ≤ n - 2 * k <;>
-    simp only [ha, hb, ite_true, ite_false] at heq
-  · exact hne_min heq
-  · omega
-  · omega
-  · have ha_neg := ha; have hb_neg := hb
-    have ha_sub : ∀ x ∈ (↑a : Finset (Fin n)), n - 2 * k < x.val := by
-      intro x hx; by_contra hle; push Not at hle
-      exact ha_neg (Nat.le_trans (Finset.min'_le _ _ hx) hle)
-    have hb_sub : ∀ x ∈ (↑b : Finset (Fin n)), n - 2 * k < x.val := by
-      intro x hx; by_contra hle; push Not at hle
-      exact hb_neg (Nat.le_trans (Finset.min'_le _ _ hx) hle)
-    have hcard_union : ((↑a : Finset (Fin n)) ∪ ↑b).card = 2 * k := by
-      rw [Finset.card_union_of_disjoint hdisj]
-      have := a.2; have := b.2; omega
-    have hsub : (↑a : Finset (Fin n)) ∪ ↑b ⊆ Finset.univ.filter fun i : Fin n => n - 2 * k < i.val := by
-      intro x hx
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-        rcases Finset.mem_union.mp hx with h | h
-        · exact ha_sub x h
-        · exact hb_sub x h⟩
-    have hle := Finset.card_le_card hsub
-    have hfilt_le : (Finset.univ.filter fun i : Fin n => n - 2 * k < i.val).card +
-        (Finset.univ.filter fun i : Fin n => i.val ≤ n - 2 * k).card = n := by
-      have := Finset.card_filter_add_card_filter_not
-        (s := (Finset.univ : Finset (Fin n))) (p := fun i => n - 2 * k < i.val)
-      simp at this; omega
-    have hlow : (Finset.univ.filter fun i : Fin n => i.val ≤ n - 2 * k).card ≥ n - 2 * k + 1 := by
-      have : ∀ j : Fin (n - 2 * k + 1), (⟨j.val, by omega⟩ : Fin n) ∈
-          Finset.univ.filter fun i : Fin n => i.val ≤ n - 2 * k := by
-        intro j; simp; omega
-      calc _ ≥ Fintype.card (Fin (n - 2 * k + 1)) := by
-            exact Finset.card_le_card_of_injOn (fun j => ⟨j.val, by omega⟩)
-              (fun j _ => this j) (fun a _ b _ h => by simp [Fin.ext_iff] at h; exact Fin.ext h)
-        _ = n - 2 * k + 1 := Fintype.card_fin _
-    omega
-
-theorem kneser_chromatic_upper_bound (n k : ℕ) (hk : 1 ≤ k) (hn : 2 * k ≤ n) :
-    ∃ C : KneserVertex n k → Fin (n - 2 * k + 2),
-      ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b :=
-  ⟨kneserColor hk hn, kneserColor_proper hk hn⟩
-
 /-! ### Tucker-lemma route for the hard lower bound -/
-
-/-- A sign vector in `{−1,0,1}^n`, represented by its positive and negative supports. -/
-structure SignedSubset (n : ℕ) where
-  pos : Finset (Fin n)
-  neg : Finset (Fin n)
-  disjoint : Disjoint pos neg
-
-namespace SignedSubset
-
-/-- Antipodal sign vector: swap positive and negative supports. -/
-def antipode {n : ℕ} (X : SignedSubset n) : SignedSubset n where
-  pos := X.neg
-  neg := X.pos
-  disjoint := X.disjoint.symm
-
-/-- The sign vector is not the origin. -/
-def Nonzero {n : ℕ} (X : SignedSubset n) : Prop :=
-  X.pos.Nonempty ∨ X.neg.Nonempty
-
-theorem antipode_nonzero {n : ℕ} (X : SignedSubset n) :
-    X.antipode.Nonzero ↔ X.Nonzero := by
-  simp [Nonzero, antipode, or_comm]
-
-/-- Total support size of a sign vector. -/
-def card {n : ℕ} (X : SignedSubset n) : ℕ :=
-  X.pos.card + X.neg.card
-
-theorem card_antipode {n : ℕ} (X : SignedSubset n) :
-    X.antipode.card = X.card := by
-  simp [card, antipode, Nat.add_comm]
-
-theorem card_pos_of_nonzero {n : ℕ} {X : SignedSubset n} (hX : X.Nonzero) :
-    0 < X.card := by
-  rcases hX with hpos | hneg
-  · simp [card, Finset.card_pos.2 hpos]
-  · simp [card, Finset.card_pos.2 hneg]
-
-/-- The unsigned support of a sign vector. -/
-def support {n : ℕ} (X : SignedSubset n) : Finset (Fin n) :=
-  X.pos ∪ X.neg
-
-theorem support_antipode {n : ℕ} (X : SignedSubset n) :
-    X.antipode.support = X.support := by
-  ext i
-  simp [support, antipode, or_comm]
-
-theorem support_nonempty_iff_nonzero {n : ℕ} (X : SignedSubset n) :
-    X.support.Nonempty ↔ X.Nonzero := by
-  simp [support, Nonzero]
-
-/-- The largest coordinate in the support of a nonzero sign vector. -/
-noncomputable def maxSupport {n : ℕ} (X : SignedSubset n) (hX : X.Nonzero) : Fin n :=
-  X.support.max' ((support_nonempty_iff_nonzero X).mpr hX)
-
-theorem maxSupport_mem_support {n : ℕ} (X : SignedSubset n) (hX : X.Nonzero) :
-    X.maxSupport hX ∈ X.support := by
-  exact Finset.max'_mem _ _
-
-theorem maxSupport_congr_proof {n : ℕ} (X : SignedSubset n)
-    (h₁ h₂ : X.Nonzero) : X.maxSupport h₁ = X.maxSupport h₂ := by
-  unfold maxSupport
-  congr
-
-theorem maxSupport_antipode {n : ℕ} (X : SignedSubset n) (hX : X.Nonzero) :
-    X.antipode.maxSupport ((antipode_nonzero X).mpr hX) = X.maxSupport hX := by
-  apply le_antisymm
-  · apply Finset.max'_le
-    intro y hy
-    have hy' : y ∈ X.support := by
-      simpa [support_antipode] using hy
-    exact Finset.le_max' _ y hy'
-  · apply Finset.max'_le
-    intro y hy
-    have hy' : y ∈ X.antipode.support := by
-      simpa [support_antipode] using hy
-    exact Finset.le_max' _ y hy'
-
-/-- The sign of the largest supported coordinate, used in Matoušek's small-support labels. -/
-noncomputable def maxSupportPositive {n : ℕ} (X : SignedSubset n) (hX : X.Nonzero) : Bool :=
-  decide (X.maxSupport hX ∈ X.pos)
-
-theorem maxSupportPositive_congr_proof {n : ℕ} (X : SignedSubset n)
-    (h₁ h₂ : X.Nonzero) : X.maxSupportPositive h₁ = X.maxSupportPositive h₂ := by
-  unfold maxSupportPositive
-  rw [maxSupport_congr_proof X h₁ h₂]
-
-theorem maxSupportPositive_antipode {n : ℕ} (X : SignedSubset n) (hX : X.Nonzero) :
-    X.antipode.maxSupportPositive ((antipode_nonzero X).mpr hX) =
-      !(X.maxSupportPositive hX) := by
-  unfold maxSupportPositive
-  rw [maxSupport_antipode]
-  change decide (X.maxSupport hX ∈ X.neg) = !decide (X.maxSupport hX ∈ X.pos)
-  by_cases hpos : X.maxSupport hX ∈ X.pos
-  · have hnotneg : X.maxSupport hX ∉ X.neg := by
-      intro hneg
-      exact (Finset.disjoint_left.mp X.disjoint) hpos hneg
-    simp [hpos, hnotneg]
-  · have hneg : X.maxSupport hX ∈ X.neg := by
-      have hmem := X.maxSupport_mem_support hX
-      exact (Finset.mem_union.mp hmem).resolve_left hpos
-    simp [hpos, hneg]
-
-/-- The face order on the cross-polytope boundary, by support inclusion. -/
-def Le {n : ℕ} (X Y : SignedSubset n) : Prop :=
-  X.pos ⊆ Y.pos ∧ X.neg ⊆ Y.neg
-
-/-- Select the positive or negative support of a sign vector. -/
-def side {n : ℕ} (X : SignedSubset n) (positive : Bool) : Finset (Fin n) :=
-  if positive then X.pos else X.neg
-
-@[simp]
-theorem side_true {n : ℕ} (X : SignedSubset n) : X.side true = X.pos := by
-  simp [side]
-
-@[simp]
-theorem side_false {n : ℕ} (X : SignedSubset n) : X.side false = X.neg := by
-  simp [side]
-
-theorem side_antipode_not {n : ℕ} (X : SignedSubset n) (positive : Bool) :
-    X.antipode.side (!positive) = X.side positive := by
-  cases positive <;> simp [side, antipode]
-
-theorem side_disjoint_of_le_not {n : ℕ} {X Y : SignedSubset n}
-    (hXY : Le X Y) (positive : Bool) :
-    Disjoint (X.side positive) (Y.side (!positive)) := by
-  cases positive
-  · simp [side]
-    exact Disjoint.mono hXY.2 (fun _ h => h) Y.disjoint.symm
-  · simp [side]
-    exact Disjoint.mono hXY.1 (fun _ h => h) Y.disjoint
-
-theorem eq_of_le_card_eq {n : ℕ} {X Y : SignedSubset n}
-    (hXY : Le X Y) (hcard : X.card = Y.card) : X = Y := by
-  have hpos_le : X.pos.card ≤ Y.pos.card := Finset.card_le_card hXY.1
-  have hneg_le : X.neg.card ≤ Y.neg.card := Finset.card_le_card hXY.2
-  have hsum : X.pos.card + X.neg.card = Y.pos.card + Y.neg.card := by
-    simpa [card] using hcard
-  have hpos_ge : Y.pos.card ≤ X.pos.card := by omega
-  have hneg_ge : Y.neg.card ≤ X.neg.card := by omega
-  have hpos_eq : X.pos = Y.pos := Finset.eq_of_subset_of_card_le hXY.1 hpos_ge
-  have hneg_eq : X.neg = Y.neg := Finset.eq_of_subset_of_card_le hXY.2 hneg_ge
-  cases X with
-  | mk xpos xneg xdisj =>
-      cases Y with
-      | mk ypos yneg ydisj =>
-          dsimp at hpos_eq hneg_eq
-          subst ypos
-          subst yneg
-          simp
-
-end SignedSubset
-
-/-- Nonzero sign vectors, i.e. vertices/faces of the deleted origin sign complex. -/
-abbrev NonzeroSignedSubset (n : ℕ) :=
-  {X : SignedSubset n // X.Nonzero}
-
-namespace NonzeroSignedSubset
-
-/-- Antipodal map on nonzero sign vectors. -/
-def antipode {n : ℕ} (X : NonzeroSignedSubset n) : NonzeroSignedSubset n :=
-  ⟨X.1.antipode, (SignedSubset.antipode_nonzero X.1).mpr X.2⟩
-
-end NonzeroSignedSubset
 
 /-- A signed label `±i`, with `i : Fin m`. -/
 structure SignedLabel (m : ℕ) where
@@ -1079,721 +770,11 @@ theorem ext {m : ℕ} {L M : SignedLabel m}
 
 end SignedLabel
 
-/-- `k`-subsets contained in a fixed finite support. -/
-abbrev KneserVertexIn (n k : ℕ) (support : Finset (Fin n)) : Type :=
-  {A : KneserVertex n k // (A.1 : Finset (Fin n)) ⊆ support}
-
-instance (n k : ℕ) (support : Finset (Fin n)) :
-    Fintype (KneserVertexIn n k support) := by
-  dsimp [KneserVertexIn, KneserVertex]
-  infer_instance
-
-instance (n k : ℕ) (support : Finset (Fin n)) :
-    DecidableEq (KneserVertexIn n k support) := by
-  dsimp [KneserVertexIn, KneserVertex]
-  infer_instance
-
-theorem KneserVertexIn.nonempty_of_le_card {n k : ℕ} {support : Finset (Fin n)}
-    (hcard : k ≤ support.card) :
-    Nonempty (KneserVertexIn n k support) := by
-  obtain ⟨A, hAsub, hAcard⟩ := Finset.exists_subset_card_eq hcard
-  exact ⟨⟨⟨A, hAcard⟩, hAsub⟩⟩
-
-/-- The set of colors used on `k`-subsets contained in a support. -/
-noncomputable def colorsInSupport {n k q : ℕ} (C : KneserVertex n k → Fin q)
-    (support : Finset (Fin n)) : Finset (Fin q) :=
-  Finset.univ.image fun A : KneserVertexIn n k support => C A.1
-
-theorem colorsInSupport_nonempty {n k q : ℕ} (C : KneserVertex n k → Fin q)
-    {support : Finset (Fin n)} (hcard : k ≤ support.card) :
-    (colorsInSupport C support).Nonempty := by
-  classical
-  obtain ⟨A⟩ := KneserVertexIn.nonempty_of_le_card (n := n) (k := k) hcard
-  exact ⟨C A.1, by simp [colorsInSupport]⟩
-
-/-- The minimum color appearing on a `k`-subset contained in `support`. -/
-noncomputable def minColorInSupport {n k q : ℕ} (C : KneserVertex n k → Fin q)
-    (support : Finset (Fin n)) (hcard : k ≤ support.card) : Fin q :=
-  (colorsInSupport C support).min' (colorsInSupport_nonempty C hcard)
-
-theorem exists_kneserVertexIn_color_eq_minColorInSupport {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) {support : Finset (Fin n)}
-    (hcard : k ≤ support.card) :
-    ∃ A : KneserVertexIn n k support, C A.1 = minColorInSupport C support hcard := by
-  classical
-  have hmem :
-      minColorInSupport C support hcard ∈ colorsInSupport C support :=
-    Finset.min'_mem _ _
-  rcases Finset.mem_image.mp hmem with ⟨A, _hA, hAeq⟩
-  exact ⟨A, hAeq⟩
-
-@[simp]
-theorem minColorInSupport_congr_card {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) (support : Finset (Fin n))
-    (h₁ h₂ : k ≤ support.card) :
-    minColorInSupport C support h₁ = minColorInSupport C support h₂ := by
-  unfold minColorInSupport
-  congr
-
-/--
-Key finite step in Matoušek's Tucker reduction: if two disjoint supports both
-contain a `k`-subset, then a proper Kneser coloring gives different minimum
-colors on the two supports.
--/
-theorem minColorInSupport_ne_of_disjoint {n k q : ℕ} (hk : 1 ≤ k)
-    (C : KneserVertex n k → Fin q)
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    {left right : Finset (Fin n)}
-    (hdisj : Disjoint left right)
-    (hleft : k ≤ left.card) (hright : k ≤ right.card) :
-    minColorInSupport C left hleft ≠ minColorInSupport C right hright := by
-  classical
-  obtain ⟨A, hAcolor⟩ := exists_kneserVertexIn_color_eq_minColorInSupport C hleft
-  obtain ⟨B, hBcolor⟩ := exists_kneserVertexIn_color_eq_minColorInSupport C hright
-  have hABdisj : Disjoint (A.1.1 : Finset (Fin n)) (B.1.1 : Finset (Fin n)) :=
-    Disjoint.mono A.2 B.2 hdisj
-  have hABne : A.1 ≠ B.1 := by
-    intro h
-    have hself : Disjoint (A.1.1 : Finset (Fin n)) (A.1.1 : Finset (Fin n)) := by
-      simpa [h] using hABdisj
-    have hempty : (A.1.1 : Finset (Fin n)) = ∅ := by
-      exact (Finset.disjoint_self_iff_empty _).mp hself
-    have hzero : (A.1.1 : Finset (Fin n)).card = 0 := by simp [hempty]
-    have hAcard : (A.1.1 : Finset (Fin n)).card = k := A.1.2
-    omega
-  intro hmin
-  exact hC A.1 B.1 ⟨hABne, hABdisj⟩ (hAcolor.trans (hmin.trans hBcolor.symm))
-
-/--
-Small-support part of Matoušek's labeling: a nonzero sign vector with total
-support at most `2k - 2` receives label index `|X| - 1`.
--/
-def matousekSmallSupportIndex {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (X : SignedSubset n) (hX : X.Nonzero) (hsmall : X.card ≤ 2 * k - 2) :
-    Fin (n - 1) :=
-  ⟨X.card - 1, by
-    have hpos : 0 < X.card := SignedSubset.card_pos_of_nonzero hX
-    omega⟩
-
-/-- Full small-support signed label in Matoušek's construction. -/
-noncomputable def matousekSmallSupportLabel {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (X : SignedSubset n) (hX : X.Nonzero) (hsmall : X.card ≤ 2 * k - 2) :
-    SignedLabel (n - 1) where
-  positive := X.maxSupportPositive hX
-  index := matousekSmallSupportIndex hk hn X hX hsmall
-
-theorem matousekSmallSupportLabel_antipode {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (X : SignedSubset n) (hX : X.Nonzero) (hsmall : X.card ≤ 2 * k - 2) :
-    matousekSmallSupportLabel hk hn X.antipode ((SignedSubset.antipode_nonzero X).mpr hX)
-        (by simpa [SignedSubset.card_antipode] using hsmall) =
-      (matousekSmallSupportLabel hk hn X hX hsmall).neg := by
-  change SignedLabel.mk
-      (X.antipode.maxSupportPositive ((SignedSubset.antipode_nonzero X).mpr hX))
-      (matousekSmallSupportIndex hk hn X.antipode ((SignedSubset.antipode_nonzero X).mpr hX)
-        (by simpa [SignedSubset.card_antipode] using hsmall)) =
-    SignedLabel.mk (!(X.maxSupportPositive hX)) (matousekSmallSupportIndex hk hn X hX hsmall)
-  have hpositive :
-      X.antipode.maxSupportPositive ((SignedSubset.antipode_nonzero X).mpr hX) =
-        !(X.maxSupportPositive hX) :=
-    SignedSubset.maxSupportPositive_antipode X hX
-  have hindex :
-      matousekSmallSupportIndex hk hn X.antipode ((SignedSubset.antipode_nonzero X).mpr hX)
-          (by simpa [SignedSubset.card_antipode] using hsmall) =
-        matousekSmallSupportIndex hk hn X hX hsmall := by
-    apply Fin.ext
-    simp [matousekSmallSupportIndex, SignedSubset.card_antipode]
-  exact SignedLabel.ext hpositive hindex
-
-theorem matousekSmallSupportIndex_congr_proof {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n) (X : SignedSubset n)
-    (hX₁ hX₂ : X.Nonzero)
-    (hsmall₁ hsmall₂ : X.card ≤ 2 * k - 2) :
-    matousekSmallSupportIndex hk hn X hX₁ hsmall₁ =
-      matousekSmallSupportIndex hk hn X hX₂ hsmall₂ := by
-  apply Fin.ext
-  simp [matousekSmallSupportIndex]
-
-theorem matousekSmallSupportLabel_congr_proof {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n) (X : SignedSubset n)
-    (hX₁ hX₂ : X.Nonzero)
-    (hsmall₁ hsmall₂ : X.card ≤ 2 * k - 2) :
-    matousekSmallSupportLabel hk hn X hX₁ hsmall₁ =
-      matousekSmallSupportLabel hk hn X hX₂ hsmall₂ := by
-  apply SignedLabel.ext
-  · exact SignedSubset.maxSupportPositive_congr_proof X hX₁ hX₂
-  · exact matousekSmallSupportIndex_congr_proof hk hn X hX₁ hX₂ hsmall₁ hsmall₂
-
-theorem matousekSmallSupportLabel_ne_neg_of_le {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n) {X Y : SignedSubset n}
-    (hX : X.Nonzero) (hY : Y.Nonzero)
-    (hXsmall : X.card ≤ 2 * k - 2) (hYsmall : Y.card ≤ 2 * k - 2)
-    (hXY : SignedSubset.Le X Y) :
-    matousekSmallSupportLabel hk hn X hX hXsmall ≠
-      (matousekSmallSupportLabel hk hn Y hY hYsmall).neg := by
-  intro hcomp
-  have hindex :
-      matousekSmallSupportIndex hk hn X hX hXsmall =
-        matousekSmallSupportIndex hk hn Y hY hYsmall := by
-    have := congrArg SignedLabel.index hcomp
-    simpa [matousekSmallSupportLabel, SignedLabel.neg] using this
-  have hindex_val := congrArg Fin.val hindex
-  have hXpos : 0 < X.card := SignedSubset.card_pos_of_nonzero hX
-  have hYpos : 0 < Y.card := SignedSubset.card_pos_of_nonzero hY
-  have hcard : X.card = Y.card := by
-    simp [matousekSmallSupportIndex] at hindex_val
-    omega
-  have hXYeq : X = Y := SignedSubset.eq_of_le_card_eq hXY hcard
-  subst Y
-  have hpositive := congrArg SignedLabel.positive hcomp
-  simp [matousekSmallSupportLabel, SignedLabel.neg] at hpositive
-
-/--
-Large-support color labels occupy the range `2k - 2, …, n - 2`, obtained by
-adding the color value to the offset `2k - 2`.
--/
-def matousekLargeSupportIndex {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (color : Fin (n - 2 * k + 1)) : Fin (n - 1) :=
-  ⟨2 * k - 2 + color.val, by
-    have hcolor := color.isLt
-    omega⟩
-
-/-- If a sign vector has support at least `2k - 1`, then one side has a `k`-subset. -/
-theorem signedSubset_large_support_has_k_side {n k : ℕ} {X : SignedSubset n}
-    (hlarge : 2 * k - 1 ≤ X.card) :
-    k ≤ X.pos.card ∨ k ≤ X.neg.card := by
-  by_contra h
-  push Not at h
-  simp [SignedSubset.card] at hlarge
-  omega
-
-theorem decide_lt_swap_eq_not {α : Type*} [LinearOrder α] [DecidableRel ((· < ·) : α → α → Prop)]
-    {a b : α} (hne : a ≠ b) : decide (b < a) = !decide (a < b) := by
-  by_cases hab : a < b
-  · have hba : ¬ b < a := not_lt_of_ge hab.le
-    simp [hab, hba]
-  · have hba : b < a := lt_of_le_of_ne (le_of_not_gt hab) hne.symm
-    simp [hab, hba]
-
-/--
-Large-support side choice in Matoušek's construction: use the side whose
-contained `k`-subsets have smaller minimum color, breaking one-sided cases by
-choosing the only side that contains a `k`-subset.
--/
-noncomputable def matousekLargeSupportPositive {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) (X : SignedSubset n)
-    (_hlarge : 2 * k - 1 ≤ X.card) : Bool :=
-  if hpos : k ≤ X.pos.card then
-    if hneg : k ≤ X.neg.card then
-      decide (minColorInSupport C X.pos hpos < minColorInSupport C X.neg hneg)
-    else true
-  else false
-
-@[simp]
-theorem matousekLargeSupportPositive_congr_proof {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) (X : SignedSubset n)
-    (hlarge₁ hlarge₂ : 2 * k - 1 ≤ X.card) :
-    matousekLargeSupportPositive C X hlarge₁ =
-      matousekLargeSupportPositive C X hlarge₂ := by
-  rfl
-
-theorem matousekLargeSupportPositive_card {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) (X : SignedSubset n)
-    (hlarge : 2 * k - 1 ≤ X.card) :
-    k ≤ (X.side (matousekLargeSupportPositive C X hlarge)).card := by
-  unfold matousekLargeSupportPositive
-  by_cases hpos : k ≤ X.pos.card
-  · by_cases hneg : k ≤ X.neg.card
-    · by_cases hlt : minColorInSupport C X.pos hpos < minColorInSupport C X.neg hneg
-      · simp [hpos, hneg, hlt]
-      · simp [hpos, hneg, hlt]
-    · simp [hpos, hneg]
-  · have hside := signedSubset_large_support_has_k_side (X := X) hlarge
-    have hneg : k ≤ X.neg.card := hside.resolve_left hpos
-    simp [hpos, hneg]
-
-theorem matousekLargeSupportPositive_antipode {n k q : ℕ} (hk : 1 ≤ k)
-    (C : KneserVertex n k → Fin q)
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    (X : SignedSubset n) (hlarge : 2 * k - 1 ≤ X.card) :
-    matousekLargeSupportPositive C X.antipode
-        (by simpa [SignedSubset.card_antipode] using hlarge) =
-      !(matousekLargeSupportPositive C X hlarge) := by
-  by_cases hpos : k ≤ X.pos.card
-  · by_cases hneg : k ≤ X.neg.card
-    · have hne :
-          minColorInSupport C X.pos hpos ≠ minColorInSupport C X.neg hneg :=
-        minColorInSupport_ne_of_disjoint hk C hC X.disjoint hpos hneg
-      have hswap :
-          decide (minColorInSupport C X.neg hneg < minColorInSupport C X.pos hpos) =
-            !decide (minColorInSupport C X.pos hpos < minColorInSupport C X.neg hneg) :=
-        decide_lt_swap_eq_not hne
-      simpa [matousekLargeSupportPositive, SignedSubset.antipode, hpos, hneg] using hswap
-    · simp [matousekLargeSupportPositive, SignedSubset.antipode, hpos, hneg]
-  · have hside := signedSubset_large_support_has_k_side (X := X) hlarge
-    have hneg : k ≤ X.neg.card := hside.resolve_left hpos
-    simp [matousekLargeSupportPositive, SignedSubset.antipode, hpos, hneg]
-
-/-- The minimum color on the selected large-support side. -/
-noncomputable def matousekLargeSupportColor {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) (X : SignedSubset n)
-    (hlarge : 2 * k - 1 ≤ X.card) : Fin q :=
-  minColorInSupport C (X.side (matousekLargeSupportPositive C X hlarge))
-    (matousekLargeSupportPositive_card C X hlarge)
-
-theorem matousekLargeSupportColor_congr_proof {n k q : ℕ}
-    (C : KneserVertex n k → Fin q) (X : SignedSubset n)
-    (hlarge₁ hlarge₂ : 2 * k - 1 ≤ X.card) :
-    matousekLargeSupportColor C X hlarge₁ =
-      matousekLargeSupportColor C X hlarge₂ := by
-  simp [matousekLargeSupportColor]
-
-theorem matousekLargeSupportColor_antipode {n k q : ℕ} (hk : 1 ≤ k)
-    (C : KneserVertex n k → Fin q)
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    (X : SignedSubset n) (hlarge : 2 * k - 1 ≤ X.card) :
-    matousekLargeSupportColor C X.antipode
-        (by simpa [SignedSubset.card_antipode] using hlarge) =
-      matousekLargeSupportColor C X hlarge := by
-  have hpositive := matousekLargeSupportPositive_antipode hk C hC X hlarge
-  simp [matousekLargeSupportColor, hpositive, SignedSubset.side_antipode_not]
-
-/-- Full large-support signed label in Matoušek's construction. -/
-noncomputable def matousekLargeSupportLabel {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1)) (X : SignedSubset n)
-    (hlarge : 2 * k - 1 ≤ X.card) : SignedLabel (n - 1) where
-  positive := matousekLargeSupportPositive C X hlarge
-  index := matousekLargeSupportIndex hk hn (matousekLargeSupportColor C X hlarge)
-
-theorem matousekLargeSupportLabel_congr_proof {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1)) (X : SignedSubset n)
-    (hlarge₁ hlarge₂ : 2 * k - 1 ≤ X.card) :
-    matousekLargeSupportLabel hk hn C X hlarge₁ =
-      matousekLargeSupportLabel hk hn C X hlarge₂ := by
-  apply SignedLabel.ext
-  · exact matousekLargeSupportPositive_congr_proof C X hlarge₁ hlarge₂
-  · apply Fin.ext
-    simp [matousekLargeSupportLabel, matousekLargeSupportIndex,
-      matousekLargeSupportColor_congr_proof C X hlarge₁ hlarge₂]
-
-theorem matousekLargeSupportLabel_antipode {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1))
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    (X : SignedSubset n) (hlarge : 2 * k - 1 ≤ X.card) :
-    matousekLargeSupportLabel hk hn C X.antipode
-        (by simpa [SignedSubset.card_antipode] using hlarge) =
-      (matousekLargeSupportLabel hk hn C X hlarge).neg := by
-  change SignedLabel.mk
-      (matousekLargeSupportPositive C X.antipode
-        (by simpa [SignedSubset.card_antipode] using hlarge))
-      (matousekLargeSupportIndex hk hn
-        (matousekLargeSupportColor C X.antipode
-          (by simpa [SignedSubset.card_antipode] using hlarge))) =
-    SignedLabel.mk (!(matousekLargeSupportPositive C X hlarge))
-      (matousekLargeSupportIndex hk hn (matousekLargeSupportColor C X hlarge))
-  have hpositive :
-      matousekLargeSupportPositive C X.antipode
-          (by simpa [SignedSubset.card_antipode] using hlarge) =
-        !(matousekLargeSupportPositive C X hlarge) :=
-    matousekLargeSupportPositive_antipode hk C hC X hlarge
-  have hindex :
-      matousekLargeSupportIndex hk hn
-          (matousekLargeSupportColor C X.antipode
-            (by simpa [SignedSubset.card_antipode] using hlarge)) =
-        matousekLargeSupportIndex hk hn (matousekLargeSupportColor C X hlarge) := by
-    rw [matousekLargeSupportColor_antipode hk C hC X hlarge]
-  exact SignedLabel.ext hpositive hindex
-
-theorem matousekLargeSupportLabel_ne_neg_of_le {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1))
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    {X Y : SignedSubset n}
-    (hXlarge : 2 * k - 1 ≤ X.card) (hYlarge : 2 * k - 1 ≤ Y.card)
-    (hXY : SignedSubset.Le X Y) :
-    matousekLargeSupportLabel hk hn C X hXlarge ≠
-      (matousekLargeSupportLabel hk hn C Y hYlarge).neg := by
-  intro hcomp
-  have hpositive :
-      matousekLargeSupportPositive C X hXlarge =
-        !(matousekLargeSupportPositive C Y hYlarge) := by
-    have := congrArg SignedLabel.positive hcomp
-    simpa [matousekLargeSupportLabel, SignedLabel.neg] using this
-  have hindex :
-      matousekLargeSupportIndex hk hn (matousekLargeSupportColor C X hXlarge) =
-        matousekLargeSupportIndex hk hn (matousekLargeSupportColor C Y hYlarge) := by
-    have := congrArg SignedLabel.index hcomp
-    simpa [matousekLargeSupportLabel, SignedLabel.neg] using this
-  have hcolor : matousekLargeSupportColor C X hXlarge =
-      matousekLargeSupportColor C Y hYlarge := by
-    apply Fin.ext
-    have hindex_val := congrArg Fin.val hindex
-    simp [matousekLargeSupportIndex] at hindex_val
-    omega
-  have hdisj :
-      Disjoint
-        (X.side (matousekLargeSupportPositive C X hXlarge))
-        (Y.side (matousekLargeSupportPositive C Y hYlarge)) := by
-    cases hYpos : matousekLargeSupportPositive C Y hYlarge
-    · have hXpos : matousekLargeSupportPositive C X hXlarge = true := by
-        simpa [hYpos] using hpositive
-      simpa [hXpos, hYpos] using SignedSubset.side_disjoint_of_le_not hXY true
-    · have hXpos : matousekLargeSupportPositive C X hXlarge = false := by
-        simpa [hYpos] using hpositive
-      simpa [hXpos, hYpos] using SignedSubset.side_disjoint_of_le_not hXY false
-  have hmin_ne :
-      minColorInSupport C
-          (X.side (matousekLargeSupportPositive C X hXlarge))
-          (matousekLargeSupportPositive_card C X hXlarge) ≠
-        minColorInSupport C
-          (Y.side (matousekLargeSupportPositive C Y hYlarge))
-          (matousekLargeSupportPositive_card C Y hYlarge) :=
-    minColorInSupport_ne_of_disjoint hk C hC hdisj
-      (matousekLargeSupportPositive_card C X hXlarge)
-      (matousekLargeSupportPositive_card C Y hYlarge)
-  exact hmin_ne (by simpa [matousekLargeSupportColor] using hcolor)
-
-theorem matousekSmallSupportLabel_ne_neg_large {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1))
-    {X Y : SignedSubset n}
-    (hX : X.Nonzero) (hXsmall : X.card ≤ 2 * k - 2)
-    (hYlarge : 2 * k - 1 ≤ Y.card) :
-    matousekSmallSupportLabel hk hn X hX hXsmall ≠
-      (matousekLargeSupportLabel hk hn C Y hYlarge).neg := by
-  intro hcomp
-  have hindex :
-      matousekSmallSupportIndex hk hn X hX hXsmall =
-        matousekLargeSupportIndex hk hn (matousekLargeSupportColor C Y hYlarge) := by
-    have := congrArg SignedLabel.index hcomp
-    simpa [matousekSmallSupportLabel, matousekLargeSupportLabel, SignedLabel.neg] using this
-  have hindex_val := congrArg Fin.val hindex
-  have hXpos : 0 < X.card := SignedSubset.card_pos_of_nonzero hX
-  have hcolor := (matousekLargeSupportColor C Y hYlarge).isLt
-  simp [matousekSmallSupportIndex, matousekLargeSupportIndex] at hindex_val
-  omega
-
-theorem matousekLargeSupportLabel_ne_neg_small {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1))
-    {X Y : SignedSubset n}
-    (hXlarge : 2 * k - 1 ≤ X.card)
-    (hY : Y.Nonzero) (hYsmall : Y.card ≤ 2 * k - 2) :
-    matousekLargeSupportLabel hk hn C X hXlarge ≠
-      (matousekSmallSupportLabel hk hn Y hY hYsmall).neg := by
-  intro hcomp
-  have hindex :
-      matousekLargeSupportIndex hk hn (matousekLargeSupportColor C X hXlarge) =
-        matousekSmallSupportIndex hk hn Y hY hYsmall := by
-    have := congrArg SignedLabel.index hcomp
-    simpa [matousekSmallSupportLabel, matousekLargeSupportLabel, SignedLabel.neg] using this
-  have hindex_val := congrArg Fin.val hindex
-  have hYpos : 0 < Y.card := SignedSubset.card_pos_of_nonzero hY
-  have hcolor := (matousekLargeSupportColor C X hXlarge).isLt
-  simp [matousekSmallSupportIndex, matousekLargeSupportIndex] at hindex_val
-  omega
-
-/-- Matoušek's sign-vector label produced by a hypothetical too-small coloring. -/
-noncomputable def matousekTuckerLabel {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1)) :
-    NonzeroSignedSubset n → SignedLabel (n - 1) :=
-  fun X =>
-    if hsmall : X.1.card ≤ 2 * k - 2 then
-      matousekSmallSupportLabel hk hn X.1 X.2 hsmall
-    else
-      matousekLargeSupportLabel hk hn C X.1 (by omega)
-
-theorem matousekTuckerLabel_antipode {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1))
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    (X : NonzeroSignedSubset n) :
-    matousekTuckerLabel hk hn C X.antipode = (matousekTuckerLabel hk hn C X).neg := by
-  unfold matousekTuckerLabel
-  by_cases hsmall : X.1.card ≤ 2 * k - 2
-  · have hsmall_ant : X.antipode.1.card ≤ 2 * k - 2 := by
-      simpa [NonzeroSignedSubset.antipode, SignedSubset.card_antipode] using hsmall
-    rw [dif_pos hsmall, dif_pos hsmall_ant]
-    simpa [NonzeroSignedSubset.antipode,
-      matousekSmallSupportLabel_congr_proof hk hn X.1.antipode] using
-      matousekSmallSupportLabel_antipode hk hn X.1 X.2 hsmall
-  · have hlarge : 2 * k - 1 ≤ X.1.card := by omega
-    have hsmall_ant : ¬ X.antipode.1.card ≤ 2 * k - 2 := by
-      simpa [NonzeroSignedSubset.antipode, SignedSubset.card_antipode] using hsmall
-    rw [dif_neg hsmall, dif_neg hsmall_ant]
-    simpa [NonzeroSignedSubset.antipode,
-      matousekLargeSupportLabel_congr_proof hk hn C X.1,
-      matousekLargeSupportLabel_congr_proof hk hn C X.1.antipode] using
-      matousekLargeSupportLabel_antipode hk hn C hC X.1 hlarge
-
-theorem matousekTuckerLabel_no_complementary {n k : ℕ} (hk : 1 ≤ k)
-    (hn : 2 * k ≤ n)
-    (C : KneserVertex n k → Fin (n - 2 * k + 1))
-    (hC : ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b)
-    (X Y : NonzeroSignedSubset n) :
-    SignedSubset.Le X.1 Y.1 →
-      matousekTuckerLabel hk hn C X ≠ (matousekTuckerLabel hk hn C Y).neg := by
-  intro hXY
-  unfold matousekTuckerLabel
-  by_cases hXsmall : X.1.card ≤ 2 * k - 2
-  · by_cases hYsmall : Y.1.card ≤ 2 * k - 2
-    · simpa [hXsmall, hYsmall] using
-        matousekSmallSupportLabel_ne_neg_of_le hk hn X.2 Y.2 hXsmall hYsmall hXY
-    · have hYlarge : 2 * k - 1 ≤ Y.1.card := by omega
-      simpa [hXsmall, hYsmall, matousekLargeSupportLabel_congr_proof hk hn C Y.1] using
-        matousekSmallSupportLabel_ne_neg_large hk hn C X.2 hXsmall hYlarge
-  · have hXlarge : 2 * k - 1 ≤ X.1.card := by omega
-    by_cases hYsmall : Y.1.card ≤ 2 * k - 2
-    · simpa [hXsmall, hYsmall, matousekLargeSupportLabel_congr_proof hk hn C X.1] using
-        matousekLargeSupportLabel_ne_neg_small hk hn C hXlarge Y.2 hYsmall
-    · have hYlarge : 2 * k - 1 ≤ Y.1.card := by omega
-      simpa [hXsmall, hYsmall, matousekLargeSupportLabel_congr_proof hk hn C X.1,
-        matousekLargeSupportLabel_congr_proof hk hn C Y.1] using
-        matousekLargeSupportLabel_ne_neg_of_le hk hn C hC hXlarge hYlarge hXY
-
-/--
-Tucker's lemma in the octahedral/sign-vector form needed for the Matoušek
-proof of Lovász's theorem.  The remaining proof obligation is supplied by the
-finer `KyFanPrefixParityStatement` below.
--/
-def TuckerLemmaStatement (n : ℕ) : Prop :=
-  ∀ label : NonzeroSignedSubset n → SignedLabel (n - 1),
-    (∀ X, label X.antipode = (label X).neg) →
-      ∃ X Y : NonzeroSignedSubset n,
-        SignedSubset.Le X.1 Y.1 ∧ label X = (label Y).neg
-
-/-- A sign-vector labeling has no complementary comparable pair. -/
-def NoComplementaryComparableLabels {n m : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m) : Prop :=
-  ∀ X Y : NonzeroSignedSubset n,
-    SignedSubset.Le X.1 Y.1 → label X ≠ (label Y).neg
-
-/--
-A signed permutation, i.e. a maximal chain in the face lattice of the
-cross-polytope boundary: reveal the coordinates in `order`, with the prescribed
-sign at each coordinate.
--/
-structure SignedPermutation (n : ℕ) where
-  order : Equiv.Perm (Fin n)
-  positive : Fin n → Bool
-  deriving DecidableEq
-
-def signedPermutationEquiv (n : ℕ) :
-    SignedPermutation n ≃ Equiv.Perm (Fin n) × (Fin n → Bool) where
-  toFun P := (P.order, P.positive)
-  invFun data := { order := data.1, positive := data.2 }
-  left_inv := by
-    intro P
-    cases P
-    rfl
-  right_inv := by
-    intro data
-    cases data
-    rfl
-
-noncomputable instance (n : ℕ) : Fintype (SignedPermutation n) :=
-  Fintype.ofEquiv (Equiv.Perm (Fin n) × (Fin n → Bool)) (signedPermutationEquiv n).symm
-
-namespace SignedPermutation
-
-/-- Antipodal signed permutation: keep the order and flip every sign. -/
-def antipode {n : ℕ} (P : SignedPermutation n) : SignedPermutation n where
-  order := P.order
-  positive := fun i => !P.positive i
-
-/-- Positive coordinates in the `i`th prefix face of a signed permutation. -/
-def prefixPos {n : ℕ} (P : SignedPermutation n) (i : Fin n) : Finset (Fin n) :=
-  Finset.univ.filter fun x => P.order.symm x ≤ i ∧ P.positive (P.order.symm x)
-
-/-- Negative coordinates in the `i`th prefix face of a signed permutation. -/
-def prefixNeg {n : ℕ} (P : SignedPermutation n) (i : Fin n) : Finset (Fin n) :=
-  Finset.univ.filter fun x => P.order.symm x ≤ i ∧ !P.positive (P.order.symm x)
-
-theorem prefix_disjoint {n : ℕ} (P : SignedPermutation n) (i : Fin n) :
-    Disjoint (P.prefixPos i) (P.prefixNeg i) := by
-  rw [Finset.disjoint_left]
-  intro x hxpos hxneg
-  simp [prefixPos, prefixNeg] at hxpos hxneg
-  cases h : P.positive (P.order.symm x) <;> simp [h] at hxpos hxneg
-
-/-- The `i`th prefix face as a sign vector. -/
-def prefixSignedSubset {n : ℕ} (P : SignedPermutation n) (i : Fin n) : SignedSubset n where
-  pos := P.prefixPos i
-  neg := P.prefixNeg i
-  disjoint := P.prefix_disjoint i
-
-theorem prefix_nonzero {n : ℕ} (P : SignedPermutation n) (i : Fin n) :
-    (P.prefixSignedSubset i).Nonzero := by
-  let x : Fin n := P.order i
-  have hxuniv : x ∈ (Finset.univ : Finset (Fin n)) := by simp
-  have hsymm : P.order.symm x = i := by simp [x]
-  have hle : P.order.symm x ≤ i := le_of_eq hsymm
-  by_cases hpos : P.positive (P.order.symm x) = true
-  · left
-    exact ⟨x, by simp [prefixSignedSubset, prefixPos, hxuniv, hle, hpos]⟩
-  · right
-    exact ⟨x, by simp [prefixSignedSubset, prefixNeg, hxuniv, hle, hpos]⟩
-
-/-- The maximal chain associated to a signed permutation. -/
-def prefixChain {n : ℕ} (P : SignedPermutation n) (i : Fin n) : NonzeroSignedSubset n :=
-  ⟨P.prefixSignedSubset i, P.prefix_nonzero i⟩
-
-end SignedPermutation
-
-/--
-Positive-first alternating prefix labels: the absolute label indices strictly
-increase, and the signs alternate `+,-,+,-,...` along the prefix chain.
--/
-def PositiveAlternatingPrefixLabels {n m : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m) (P : SignedPermutation n) : Prop :=
-  (StrictMono fun i => (label (P.prefixChain i)).index) ∧
-    ∀ i : Fin n, (label (P.prefixChain i)).positive = decide (Even i.val)
-
-/-- Negative-first alternating prefix labels, the antipodal partner of the positive-first version. -/
-def NegativeAlternatingPrefixLabels {n m : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m) (P : SignedPermutation n) : Prop :=
-  (StrictMono fun i => (label (P.prefixChain i)).index) ∧
-    ∀ i : Fin n, (label (P.prefixChain i)).positive = !decide (Even i.val)
-
-/-- Signed permutations whose prefix labels are positive-first alternating. -/
-noncomputable def positiveAlternatingPrefixLabelChains {n m : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m) : Finset (SignedPermutation n) :=
-  by
-    classical
-    exact Finset.univ.filter fun P => PositiveAlternatingPrefixLabels label P
-
-/-- Signed permutations whose prefix labels are negative-first alternating. -/
-noncomputable def negativeAlternatingPrefixLabelChains {n m : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m) : Finset (SignedPermutation n) :=
-  by
-    classical
-    exact Finset.univ.filter fun P => NegativeAlternatingPrefixLabels label P
-
-/-- Positive- or negative-first alternating prefix-label chains. -/
-noncomputable def alternatingPrefixLabelChains {n m : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m) : Finset (SignedPermutation n) :=
-  positiveAlternatingPrefixLabelChains label ∪ negativeAlternatingPrefixLabelChains label
-
-/--
-Equivalent mod-four form of the Ky Fan prefix-chain frontier: after both
-orientations are counted, the number of alternating maximal chains is `2`
-modulo `4`.
--/
-def KyFanPrefixModFourStatement (n m : ℕ) : Prop :=
-  ∀ label : NonzeroSignedSubset n → SignedLabel m,
-    (∀ X, label X.antipode = (label X).neg) →
-      NoComplementaryComparableLabels label →
-        ∃ r, (alternatingPrefixLabelChains label).card = 4 * r + 2
-
-/--
-The exact finite parity statement still missing from Mathlib for this chapter:
-under an antipodal labeling with no complementary comparable pair, the number
-of positive-first alternating signed-permutation prefix chains is odd.  This is
-the standard Ky Fan odd-count statement specialized to the cross-polytope
-face-poset model.
--/
-def KyFanPrefixParityStatement (n m : ℕ) : Prop :=
-  ∀ label : NonzeroSignedSubset n → SignedLabel m,
-    (∀ X, label X.antipode = (label X).neg) →
-      NoComplementaryComparableLabels label →
-        Odd (positiveAlternatingPrefixLabelChains label).card
-
 /-! ### Endpoint-count form of the remaining Ky Fan parity frontier -/
-
-/--
-Packaged endpoint data for the Prescott-Su/Fan path proof.  The only
-remaining combinatorial construction is to instantiate this structure for the
-octahedral flag graph of a concrete Tucker labeling.
--/
-structure PathEndpointDecomposition (Positive Negative : Type) [Fintype Positive]
-    [Fintype Negative] where
-  Path : Type
-  Base : Type
-  Endpoint : Path → Type
-  instPath : Fintype Path
-  instBase : Fintype Base
-  instEndpoint : ∀ p : Path, Fintype (Endpoint p)
-  pathAntipode : Path ≃ Path
-  pathAntipode_involutive : Function.Involutive pathAntipode
-  pathAntipode_fixedPointFree : ∀ p : Path, pathAntipode p ≠ p
-  endpoint_card_two : ∀ p : Path, Fintype.card (Endpoint p) = 2
-  classify : (Σ p : Path, Endpoint p) ≃ Base ⊕ (Positive ⊕ Negative)
-  base_card : Fintype.card Base = 2
-
-/--
-Matoušek's bridge from a too-small Kneser coloring to a Tucker counterexample:
-given a proper `(n - 2*k + 1)`-coloring, construct an antipodal sign-vector
-labeling with no complementary comparable pair.
--/
-def KneserColoringProducesTuckerCounterexample (n k : ℕ) : Prop :=
-  ∀ C : KneserVertex n k → Fin (n - 2 * k + 1),
-    (∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b) →
-      ∃ label : NonzeroSignedSubset n → SignedLabel (n - 1),
-        (∀ X, label X.antipode = (label X).neg) ∧
-          ∀ X Y : NonzeroSignedSubset n,
-            SignedSubset.Le X.1 Y.1 → label X ≠ (label Y).neg
-
-theorem kneserColoringProducesTuckerCounterexample_of_matousek (n k : ℕ)
-    (hk : 1 ≤ k) (hn : 2 * k ≤ n) :
-    KneserColoringProducesTuckerCounterexample n k := by
-  intro C hC
-  refine ⟨matousekTuckerLabel hk hn C, ?_, ?_⟩
-  · intro X
-    exact matousekTuckerLabel_antipode hk hn C hC X
-  · intro X Y hXY
-    exact matousekTuckerLabel_no_complementary hk hn C hC X Y hXY
-
-/--
-If Tucker's lemma and Matoušek's coloring-to-labeling bridge are available,
-the hard Kneser lower bound follows immediately.
--/
-theorem kneser_chromatic_lower_bound_from_tucker (n k : ℕ)
-    (htucker : TuckerLemmaStatement n)
-    (hbridge : KneserColoringProducesTuckerCounterexample n k) :
-    ¬ ∃ C : KneserVertex n k → Fin (n - 2 * k + 1),
-      ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b := by
-  rintro ⟨C, hC⟩
-  obtain ⟨label, hantipodal, hno_complementary⟩ := hbridge C hC
-  obtain ⟨X, Y, hXY, hcomp⟩ := htucker label hantipodal
-  exact hno_complementary X Y hXY hcomp
-
-theorem kneser_chromatic_lower_bound_from_tucker_matousek (n k : ℕ)
-    (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (htucker : TuckerLemmaStatement n) :
-    ¬ ∃ C : KneserVertex n k → Fin (n - 2 * k + 1),
-      ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b :=
-  kneser_chromatic_lower_bound_from_tucker n k htucker
-    (kneserColoringProducesTuckerCounterexample_of_matousek n k hk hn)
-
-/--
-Chapter 39 (Lovász's theorem on Kneser graph chromatic number, conditional on
-the discrete Tucker lemma): the upper bound is explicit, and the lower bound
-is derived from Tucker's lemma via the formalized Matoušek labeling above.
-
-Remaining gap to an unconditional theorem in Mathlib: prove
-`TuckerLemmaStatement`.
--/
-theorem chapter39 {n k : ℕ} (hk : 1 ≤ k) (hn : 2 * k ≤ n)
-    (htucker : TuckerLemmaStatement n) :
-    (∃ C : KneserVertex n k → Fin (n - 2 * k + 2),
-        ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b) ∧
-    (¬ ∃ C : KneserVertex n k → Fin (n - 2 * k + 1),
-        ∀ a b, (kneserGraph n k).Adj a b → C a ≠ C b) := by
-  refine ⟨?_, ?_⟩
-  · exact kneser_chromatic_upper_bound n k hk hn
-  · exact kneser_chromatic_lower_bound_from_tucker_matousek n k hk hn htucker
 
 end ProofsInTheBook.Chapter39
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/External/Tucker.lean` -/
-
-section
-/-
-This file incorporates the unconditional octahedral Tucker proof from
-`xiangyazi24/proof_in_the_book` (commit `8ccc127c6c0109fa30ac61541420101376b24482`),
-with small compatibility repairs for Lean/Mathlib v4.33.0.
--/
 
 /-!
 # Chapter 39 (Kneser) — Tucker lemma, sound foundation
@@ -1813,69 +794,7 @@ path argument, now resting on a sound base.
 
 namespace ProofsInTheBook.Chapter39
 
-open SignedPermutation
-
 /-! ## Hemisphere and equator model -/
-
-theorem signedSubset_ext_pos_neg {n : ℕ} {X Y : SignedSubset n}
-    (hpos : X.pos = Y.pos) (hneg : X.neg = Y.neg) : X = Y := by
-  cases X with
-  | mk xpos xneg xdisj =>
-      cases Y with
-      | mk ypos yneg ydisj =>
-          dsimp at hpos hneg
-          subst ypos
-          subst yneg
-          simp
-
-/-- The upper hemisphere `B⁺_{r+1}`: the last coordinate is not negative. -/
-def UpperHemisphere {r : ℕ} (X : NonzeroSignedSubset (r + 1)) : Prop :=
-  Fin.last r ∉ X.1.neg
-
-/-- The equator of `B⁺_{r+1}`: the last coordinate is zero. -/
-def Equator {r : ℕ} (X : NonzeroSignedSubset (r + 1)) : Prop :=
-  Fin.last r ∉ X.1.pos ∧ Fin.last r ∉ X.1.neg
-
-/-- Embed a sign vector on the first `r` coordinates into the equator of
-`{−1,0,1}^{r+1}`. -/
-def signedSubsetEquatorEmbed {r : ℕ} (X : SignedSubset r) : SignedSubset (r + 1) where
-  pos := X.pos.image Fin.castSucc
-  neg := X.neg.image Fin.castSucc
-  disjoint := by
-    rw [Finset.disjoint_left]
-    intro y hypos hyneg
-    rcases Finset.mem_image.mp hypos with ⟨a, ha, rfl⟩
-    rcases Finset.mem_image.mp hyneg with ⟨b, hbmem, hb⟩
-    have hba : b = a := by
-      apply Fin.ext
-      simpa using congrArg Fin.val hb
-    subst b
-    exact (Finset.disjoint_left.mp X.disjoint) ha hbmem
-
-/-- The equator embedding on nonzero sign vectors. -/
-def equatorEmbed {r : ℕ} (X : NonzeroSignedSubset r) : NonzeroSignedSubset (r + 1) :=
-  ⟨signedSubsetEquatorEmbed X.1, by
-    rcases X.2 with hpos | hneg
-    · rcases hpos with ⟨i, hi⟩
-      left
-      exact ⟨Fin.castSucc i, by simp [signedSubsetEquatorEmbed, hi]⟩
-    · rcases hneg with ⟨i, hi⟩
-      right
-      exact ⟨Fin.castSucc i, by simp [signedSubsetEquatorEmbed, hi]⟩⟩
-
-theorem equatorEmbed_mem_equator {r : ℕ} (X : NonzeroSignedSubset r) :
-    Equator (equatorEmbed X) := by
-  constructor
-  · intro hlast
-    rcases Finset.mem_image.mp hlast with ⟨i, _hi, hi⟩
-    have hval := congrArg Fin.val hi
-    simp [Fin.last] at hval
-    omega
-  · intro hlast
-    rcases Finset.mem_image.mp hlast with ⟨i, _hi, hi⟩
-    have hval := congrArg Fin.val hi
-    simp [Fin.last] at hval
-    omega
 
 /-- The predecessor of a non-last coordinate. -/
 def finPredOfNotLast {r : ℕ} (i : Fin (r + 1)) (hi : i ≠ Fin.last r) : Fin r :=
@@ -1892,155 +811,7 @@ theorem castSucc_finPredOfNotLast {r : ℕ} (i : Fin (r + 1)) (hi : i ≠ Fin.la
   apply Fin.ext
   rfl
 
-/-- Drop the last zero coordinate from an equatorial sign vector. -/
-def equatorDropSignedSubset {r : ℕ} (X : NonzeroSignedSubset (r + 1)) : SignedSubset r where
-  pos := Finset.univ.filter fun i : Fin r => Fin.castSucc i ∈ X.1.pos
-  neg := Finset.univ.filter fun i : Fin r => Fin.castSucc i ∈ X.1.neg
-  disjoint := by
-    rw [Finset.disjoint_left]
-    intro i hip hin
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hip hin
-    exact (Finset.disjoint_left.mp X.1.disjoint) hip hin
-
-theorem equatorDrop_nonzero {r : ℕ} (X : NonzeroSignedSubset (r + 1))
-    (hX : Equator X) : (equatorDropSignedSubset X).Nonzero := by
-  rcases X.2 with hpos | hneg
-  · rcases hpos with ⟨i, hi⟩
-    have hine : i ≠ Fin.last r := by
-      intro hlast
-      exact hX.1 (by simpa [hlast] using hi)
-    left
-    exact ⟨finPredOfNotLast i hine, by
-      simp [equatorDropSignedSubset, hi]⟩
-  · rcases hneg with ⟨i, hi⟩
-    have hine : i ≠ Fin.last r := by
-      intro hlast
-      exact hX.2 (by simpa [hlast] using hi)
-    right
-    exact ⟨finPredOfNotLast i hine, by
-      simp [equatorDropSignedSubset, hi]⟩
-
-/-- The inverse map from the equator back to `K_r`. -/
-def equatorDrop {r : ℕ} (X : NonzeroSignedSubset (r + 1)) (hX : Equator X) :
-    NonzeroSignedSubset r :=
-  ⟨equatorDropSignedSubset X, equatorDrop_nonzero X hX⟩
-
-theorem equatorDrop_equatorEmbed {r : ℕ} (X : NonzeroSignedSubset r) :
-    equatorDrop (equatorEmbed X) (equatorEmbed_mem_equator X) = X := by
-  apply Subtype.ext
-  apply signedSubset_ext_pos_neg
-  · ext i
-    simp [equatorDrop, equatorDropSignedSubset, equatorEmbed, signedSubsetEquatorEmbed]
-  · ext i
-    simp [equatorDrop, equatorDropSignedSubset, equatorEmbed, signedSubsetEquatorEmbed]
-
-theorem equatorEmbed_equatorDrop {r : ℕ} (X : NonzeroSignedSubset (r + 1))
-    (hX : Equator X) :
-    equatorEmbed (equatorDrop X hX) = X := by
-  apply Subtype.ext
-  apply signedSubset_ext_pos_neg
-  · ext y
-    constructor
-    · intro hy
-      rcases Finset.mem_image.mp hy with ⟨i, hi, hiy⟩
-      simp only [equatorDrop, equatorDropSignedSubset, Finset.mem_filter, Finset.mem_univ,
-        true_and] at hi
-      simpa [hiy] using hi
-    · intro hy
-      by_cases hlast : y = Fin.last r
-      · exact False.elim (hX.1 (by simpa [hlast] using hy))
-      · refine Finset.mem_image.mpr ⟨finPredOfNotLast y hlast, ?_, ?_⟩
-        · simp [equatorDrop, equatorDropSignedSubset, hy]
-        · exact castSucc_finPredOfNotLast y hlast
-  · ext y
-    constructor
-    · intro hy
-      rcases Finset.mem_image.mp hy with ⟨i, hi, hiy⟩
-      simp only [equatorDrop, equatorDropSignedSubset, Finset.mem_filter, Finset.mem_univ,
-        true_and] at hi
-      simpa [hiy] using hi
-    · intro hy
-      by_cases hlast : y = Fin.last r
-      · exact False.elim (hX.2 (by simpa [hlast] using hy))
-      · refine Finset.mem_image.mpr ⟨finPredOfNotLast y hlast, ?_, ?_⟩
-        · simp [equatorDrop, equatorDropSignedSubset, hy]
-        · exact castSucc_finPredOfNotLast y hlast
-
-/-- The equator of the upper hemisphere in `K_{r+1}` is canonically `K_r`. -/
-noncomputable def equatorEquiv (r : ℕ) :
-    NonzeroSignedSubset r ≃ {X : NonzeroSignedSubset (r + 1) // Equator X} where
-  toFun X := ⟨equatorEmbed X, equatorEmbed_mem_equator X⟩
-  invFun X := equatorDrop X.1 X.2
-  left_inv := by
-    intro X
-    exact equatorDrop_equatorEmbed X
-  right_inv := by
-    intro X
-    cases X with
-    | mk X hX =>
-        apply Subtype.ext
-        exact equatorEmbed_equatorDrop X hX
-
-theorem equatorEmbed_le {r : ℕ} {X Y : NonzeroSignedSubset r}
-    (hXY : SignedSubset.Le X.1 Y.1) :
-    SignedSubset.Le (equatorEmbed X).1 (equatorEmbed Y).1 := by
-  constructor
-  · intro z hz
-    rcases Finset.mem_image.mp hz with ⟨i, hi, rfl⟩
-    exact Finset.mem_image.mpr ⟨i, hXY.1 hi, rfl⟩
-  · intro z hz
-    rcases Finset.mem_image.mp hz with ⟨i, hi, rfl⟩
-    exact Finset.mem_image.mpr ⟨i, hXY.2 hi, rfl⟩
-
-theorem signedSubsetEquatorEmbed_antipode {r : ℕ} (X : SignedSubset r) :
-    signedSubsetEquatorEmbed X.antipode = (signedSubsetEquatorEmbed X).antipode := by
-  apply signedSubset_ext_pos_neg
-  · ext i
-    simp [signedSubsetEquatorEmbed, SignedSubset.antipode]
-  · ext i
-    simp [signedSubsetEquatorEmbed, SignedSubset.antipode]
-
-theorem equatorEmbed_antipode {r : ℕ} (X : NonzeroSignedSubset r) :
-    equatorEmbed X.antipode = (equatorEmbed X).antipode := by
-  apply Subtype.ext
-  exact signedSubsetEquatorEmbed_antipode X.1
-
-noncomputable def equatorRestrictedLabel {d : ℕ}
-    (label : NonzeroSignedSubset (d + 1) → SignedLabel d) :
-    NonzeroSignedSubset d → SignedLabel d :=
-  fun X => label ((equatorEquiv d) X).1
-
-theorem equatorRestrictedLabel_antipodal {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d}
-    (hantipodal : ∀ X, label X.antipode = (label X).neg) :
-    ∀ X, equatorRestrictedLabel label X.antipode =
-      (equatorRestrictedLabel label X).neg := by
-  intro X
-  simpa [equatorRestrictedLabel, equatorEquiv, equatorEmbed_antipode] using
-    hantipodal (equatorEmbed X)
-
-theorem equatorRestrictedLabel_noComplementary {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d}
-    (hno : NoComplementaryComparableLabels label) :
-    NoComplementaryComparableLabels (equatorRestrictedLabel label) := by
-  intro X Y hXY hcomp
-  have hcomp' : label (equatorEmbed X) = (label (equatorEmbed Y)).neg := by
-    simpa [equatorRestrictedLabel, equatorEquiv] using hcomp
-  exact hno (equatorEmbed X) (equatorEmbed Y) (equatorEmbed_le hXY) hcomp'
-
 /-! ## Label-set `A` ridges and the local sigma-degree count -/
-
-/-- The alternating label `α_k = (-1)^k(k+1)` in zero-based `Fin d` notation. -/
-def alternatingLabel (k : Fin d) : SignedLabel d where
-  positive := decide (Even k.val)
-  index := k
-
-@[simp]
-theorem alternatingLabel_index (k : Fin d) : (alternatingLabel k).index = k := rfl
-
-@[simp]
-theorem alternatingLabel_positive (k : Fin d) :
-    (alternatingLabel k).positive = decide (Even k.val) := rfl
 
 /-! ### Alternating labels along an arbitrary increasing index set -/
 
@@ -2050,14 +821,6 @@ def alternatingLabelOf {r m : ℕ} (idx : Fin r → Fin m) (a : Fin r) :
     SignedLabel m where
   positive := decide (Even a.val)
   index := idx a
-
-@[simp]
-theorem alternatingLabelOf_index {r m : ℕ} (idx : Fin r → Fin m) (a : Fin r) :
-    (alternatingLabelOf idx a).index = idx a := rfl
-
-@[simp]
-theorem alternatingLabelOf_positive {r m : ℕ} (idx : Fin r → Fin m) (a : Fin r) :
-    (alternatingLabelOf idx a).positive = decide (Even a.val) := rfl
 
 theorem alternatingLabelOf_inj {r m : ℕ} {idx : Fin r → Fin m}
     (hidx : Function.Injective idx) {a b : Fin r} :
@@ -2110,46 +873,6 @@ theorem alternatingNegLabelSetOf_card {r m : ℕ} {idx : Fin r → Fin m}
   · intro a b h
     exact (alternatingNegLabelOf_inj hidx).mp h
 
-/-- The label set carried by an ordered simplex.  The property below does not
-use the order except to enumerate the finitely many vertices. -/
-noncomputable def simplexLabelSet {k m n : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m)
-    (sigma : Fin k → NonzeroSignedSubset n) : Finset (SignedLabel m) :=
-  Finset.univ.image fun a : Fin k => label (sigma a)
-
-/-- Positive-first alternating simplex, with its index set read off from the
-simplex itself.  The `idx` below is an internal witness, not an external
-summation parameter. -/
-def IsAltPos {k m n : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m)
-    (sigma : Fin k → NonzeroSignedSubset n) : Prop :=
-  ∃ idx : Fin k → Fin m,
-    StrictMono idx ∧ simplexLabelSet label sigma = alternatingLabelSetOf idx
-
-/-- Negative-first alternating simplex, with the same self-contained indexing
-convention as `IsAltPos`. -/
-def IsAltNeg {k m n : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m)
-    (sigma : Fin k → NonzeroSignedSubset n) : Prop :=
-  ∃ idx : Fin k → Fin m,
-    StrictMono idx ∧ simplexLabelSet label sigma = alternatingNegLabelSetOf idx
-
-noncomputable instance isAltPos_decidable {k m n : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m)
-    (sigma : Fin k → NonzeroSignedSubset n) :
-    Decidable (IsAltPos label sigma) := by
-  classical
-  unfold IsAltPos
-  infer_instance
-
-noncomputable instance isAltNeg_decidable {k m n : ℕ}
-    (label : NonzeroSignedSubset n → SignedLabel m)
-    (sigma : Fin k → NonzeroSignedSubset n) :
-    Decidable (IsAltNeg label sigma) := by
-  classical
-  unfold IsAltNeg
-  infer_instance
-
 /-! ### Pure sign-sequence deletion parity -/
 
 def signSeqAltPos {n : ℕ} (s : Fin n → Bool) : Prop :=
@@ -2166,11 +889,6 @@ noncomputable def signSeqDoorSet {k : ℕ} (s : Fin (k + 1) → Bool) :
     Finset (Fin (k + 1)) := by
   classical
   exact Finset.univ.filter (signSeqDoor s)
-
-noncomputable instance signSeqDoor_decidable {k : ℕ} (s : Fin (k + 1) → Bool) :
-    DecidablePred (signSeqDoor s) := by
-  classical
-  exact inferInstance
 
 def signSeqBad {k : ℕ} (s : Fin (k + 1) → Bool) (i : Fin (k + 1)) : Prop :=
   s i = !decide (Even i.val)
@@ -2912,20 +1630,6 @@ theorem labelSeq_deletionParity_of_injective_of_noOpposite {k m : ℕ}
 
 /-! ## Ky Fan parity statement on the non-degenerate range -/
 
-/-- After deleting `j` from a `(d+1)`-vertex sigma, every label in `A` still
-appears.  Since exactly `d` vertices remain, this is the label-set-`A` door
-condition used in the deletion count. -/
-def SigmaDeletionHasAlternatingLabelSet {d : ℕ}
-    (sigmaLabel : Fin (d + 1) → SignedLabel d) (j : Fin (d + 1)) : Prop :=
-  ∀ a : Fin d, ∃ t : Fin (d + 1), t ≠ j ∧ sigmaLabel t = alternatingLabel a
-
-/-- The door set of a sigma: deletions that leave the alternating label set `A`. -/
-noncomputable def sigmaDoorSet {d : ℕ}
-    (sigmaLabel : Fin (d + 1) → SignedLabel d) : Finset (Fin (d + 1)) :=
-  by
-    classical
-    exact Finset.univ.filter fun j => SigmaDeletionHasAlternatingLabelSet sigmaLabel j
-
 /-- The parameterized deletion condition: deleting `j` leaves the alternating
 label set determined by `idx`. -/
 def SigmaDeletionHasAlternatingLabelSetOf {r m : ℕ} (idx : Fin r → Fin m)
@@ -3421,337 +2125,11 @@ theorem boundary_top_parity
 
 end RhoDegreeManifoldData
 
-/-- Maximal chains lying in the upper hemisphere. -/
-def UpperPrefixChain {n : ℕ} (P : SignedPermutation (n + 1)) : Prop :=
-  ∀ i : Fin (n + 1), UpperHemisphere (P.prefixChain i)
-
-/-- A represented codimension-one ridge of the upper hemisphere is boundary
-exactly when the deleted rank is the top rank and the last coordinate has not
-appeared in the retained punctured flag. -/
-def RepresentedUpperRidgeBoundary {n : ℕ}
-    (P : SignedPermutation (n + 1)) (gap : Fin (n + 1)) : Prop :=
-  gap = Fin.last n ∧ P.order.symm (Fin.last n) = Fin.last n
-
-noncomputable instance representedUpperRidgeBoundary_decidable {n : ℕ}
-    (P : SignedPermutation (n + 1)) (gap : Fin (n + 1)) :
-    Decidable (RepresentedUpperRidgeBoundary P gap) := by
-  classical
-  exact inferInstance
-
 /-! ## Actual upper-hemisphere label-set-`A` graph -/
-
-noncomputable instance signedSubset_fintype (n : ℕ) : Fintype (SignedSubset n) := by
-  classical
-  refine Fintype.ofInjective (fun X : SignedSubset n => (X.pos, X.neg)) ?_
-  intro X Y h
-  exact signedSubset_ext_pos_neg (congrArg Prod.fst h) (congrArg Prod.snd h)
-
-noncomputable instance nonzeroSignedSubset_fintype (n : ℕ) :
-    Fintype (NonzeroSignedSubset n) := by
-  classical
-  refine Fintype.ofInjective
-    (fun X : NonzeroSignedSubset n => (X.1.pos, X.1.neg)) ?_
-  intro X Y h
-  apply Subtype.ext
-  exact signedSubset_ext_pos_neg (congrArg Prod.fst h) (congrArg Prod.snd h)
-
-/-- A concrete ordered codimension-one ridge in the upper hemisphere whose
-retained labels are exactly `A`.  The ridge is an actual ordered chain of
-vertices; the existential signed-permutation/gap field only certifies that it
-is a genuine punctured maximal chain. -/
-def ActualHemisphereARidge {d : ℕ}
-    (label : NonzeroSignedSubset (d + 1) → SignedLabel d) :=
-  {rho : Fin d → NonzeroSignedSubset (d + 1) //
-    (∀ a : Fin d, UpperHemisphere (rho a)) ∧
-      (∃ P : SignedPermutation (d + 1), UpperPrefixChain P ∧
-        ∃ gap : Fin (d + 1), ∀ a : Fin d,
-          rho a = P.prefixChain (gap.succAbove a)) ∧
-      ∀ a : Fin d, ∃ t : Fin d, label (rho t) = alternatingLabel a}
-
-noncomputable instance actualHemisphereARidge_fintype {d : ℕ}
-    (label : NonzeroSignedSubset (d + 1) → SignedLabel d) :
-    Fintype (ActualHemisphereARidge label) := by
-  classical
-  dsimp [ActualHemisphereARidge]
-  infer_instance
-
-/-- Upper-hemisphere maximal chains which contain at least one label-set-`A`
-ridge. -/
-def ActualHemisphereAChain {d : ℕ}
-    (label : NonzeroSignedSubset (d + 1) → SignedLabel d) :=
-  {P : SignedPermutation (d + 1) //
-    UpperPrefixChain P ∧
-      ∃ gap : Fin (d + 1), ∀ a : Fin d,
-        ∃ t : Fin d, label (P.prefixChain (gap.succAbove t)) = alternatingLabel a}
-
-noncomputable instance actualHemisphereAChain_fintype {d : ℕ}
-    (label : NonzeroSignedSubset (d + 1) → SignedLabel d) :
-    Fintype (ActualHemisphereAChain label) := by
-  classical
-  dsimp [ActualHemisphereAChain]
-  infer_instance
-
-/-- Incidence between an actual ridge and an upper maximal chain: deleting one
-rank of the chain gives exactly the ordered ridge. -/
-def actualHemisphereAEdge {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d}
-    (rho : ActualHemisphereARidge label) (sigma : ActualHemisphereAChain label) : Prop :=
-  ∃ gap : Fin (d + 1), ∀ a : Fin d,
-    rho.1 a = sigma.1.prefixChain (gap.succAbove a)
-
-noncomputable instance actualHemisphereAEdge_decidable {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d} :
-    DecidableRel (actualHemisphereAEdge (label := label)) := by
-  classical
-  exact inferInstance
-
-/-- Boundary ridges are exactly those whose retained vertices all lie in the
-equator. -/
-def actualHemisphereABoundary {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d}
-    (rho : ActualHemisphereARidge label) : Prop :=
-  ∀ a : Fin d, Equator (rho.1 a)
-
-noncomputable instance actualHemisphereABoundary_decidable {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d} :
-    DecidablePred (actualHemisphereABoundary (label := label)) := by
-  classical
-  exact inferInstance
-
-/-- Unordered maximal label-set-`A` objects on the equator, expressed in the
-same data language as `ActualHemisphereARidge`: the vertices are transported
-through `equatorEquiv`, and the maximal-equator witness is a boundary punctured
-flag in the upper hemisphere. -/
-def EquatorActualARidge {d : ℕ}
-    (label : NonzeroSignedSubset d → SignedLabel d) :=
-  {rho : Fin d → NonzeroSignedSubset d //
-    (∃ P : SignedPermutation (d + 1), UpperPrefixChain P ∧
-      RepresentedUpperRidgeBoundary P (Fin.last d) ∧
-        ∀ a : Fin d,
-          equatorEmbed (rho a) = P.prefixChain ((Fin.last d).succAbove a)) ∧
-      ∀ a : Fin d, ∃ t : Fin d, label (rho t) = alternatingLabel a}
-
-noncomputable instance equatorActualARidge_fintype {d : ℕ}
-    (label : NonzeroSignedSubset d → SignedLabel d) :
-    Fintype (EquatorActualARidge label) := by
-  classical
-  dsimp [EquatorActualARidge]
-  infer_instance
-
-/-- A top chain is one-door when deleting exactly one of its vertices leaves
-the alternating label set `A`. -/
-def actualHemisphereAOneDoor {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d}
-    (sigma : ActualHemisphereAChain label) : Prop :=
-  (sigmaDoorSet (fun i => label (sigma.1.prefixChain i))).card = 1
-
-noncomputable instance actualHemisphereAOneDoor_decidable {d : ℕ}
-    {label : NonzeroSignedSubset (d + 1) → SignedLabel d} :
-    DecidablePred (actualHemisphereAOneDoor (label := label)) := by
-  classical
-  exact inferInstance
 
 /-! ## Actual upper-hemisphere graph for an arbitrary alternating index set -/
 
-def ActualHemisphereIdxRidge {r m : ℕ} (idx : Fin r → Fin m)
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :=
-  {rho : Fin r → NonzeroSignedSubset (r + 1) //
-    (∀ a : Fin r, UpperHemisphere (rho a)) ∧
-      (∃ P : SignedPermutation (r + 1), UpperPrefixChain P ∧
-        ∃ gap : Fin (r + 1), ∀ a : Fin r,
-          rho a = P.prefixChain (gap.succAbove a)) ∧
-      ∀ a : Fin r, ∃ t : Fin r, label (rho t) = alternatingLabelOf idx a}
-
-noncomputable instance actualHemisphereIdxRidge_fintype {r m : ℕ}
-    (idx : Fin r → Fin m)
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :
-    Fintype (ActualHemisphereIdxRidge idx label) := by
-  classical
-  dsimp [ActualHemisphereIdxRidge]
-  infer_instance
-
-def ActualHemisphereIdxChain {r m : ℕ} (idx : Fin r → Fin m)
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :=
-  {P : SignedPermutation (r + 1) //
-    UpperPrefixChain P ∧
-      ∃ gap : Fin (r + 1), ∀ a : Fin r,
-        ∃ t : Fin r,
-          label (P.prefixChain (gap.succAbove t)) = alternatingLabelOf idx a}
-
-noncomputable instance actualHemisphereIdxChain_fintype {r m : ℕ}
-    (idx : Fin r → Fin m)
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :
-    Fintype (ActualHemisphereIdxChain idx label) := by
-  classical
-  dsimp [ActualHemisphereIdxChain]
-  infer_instance
-
-def actualHemisphereIdxEdge {r m : ℕ}
-    {idx : Fin r → Fin m}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m}
-    (rho : ActualHemisphereIdxRidge idx label)
-    (sigma : ActualHemisphereIdxChain idx label) : Prop :=
-  ∃ gap : Fin (r + 1), ∀ a : Fin r,
-    rho.1 a = sigma.1.prefixChain (gap.succAbove a)
-
-noncomputable instance actualHemisphereIdxEdge_decidable {r m : ℕ}
-    {idx : Fin r → Fin m}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m} :
-    DecidableRel (actualHemisphereIdxEdge (idx := idx) (label := label)) := by
-  classical
-  exact inferInstance
-
-def actualHemisphereIdxBoundary {r m : ℕ}
-    {idx : Fin r → Fin m}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m}
-    (rho : ActualHemisphereIdxRidge idx label) : Prop :=
-  ∀ a : Fin r, Equator (rho.1 a)
-
-noncomputable instance actualHemisphereIdxBoundary_decidable {r m : ℕ}
-    {idx : Fin r → Fin m}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m} :
-    DecidablePred (actualHemisphereIdxBoundary (idx := idx) (label := label)) := by
-  classical
-  exact inferInstance
-
-def EquatorActualIdxRidge {r m : ℕ} (idx : Fin r → Fin m)
-    (label : NonzeroSignedSubset r → SignedLabel m) :=
-  {rho : Fin r → NonzeroSignedSubset r //
-    (∃ P : SignedPermutation (r + 1), UpperPrefixChain P ∧
-      RepresentedUpperRidgeBoundary P (Fin.last r) ∧
-        ∀ a : Fin r,
-          equatorEmbed (rho a) = P.prefixChain ((Fin.last r).succAbove a)) ∧
-      ∀ a : Fin r, ∃ t : Fin r, label (rho t) = alternatingLabelOf idx a}
-
-noncomputable instance equatorActualIdxRidge_fintype {r m : ℕ}
-    (idx : Fin r → Fin m)
-    (label : NonzeroSignedSubset r → SignedLabel m) :
-    Fintype (EquatorActualIdxRidge idx label) := by
-  classical
-  dsimp [EquatorActualIdxRidge]
-  infer_instance
-
-abbrev StrictIndexMap (r m : ℕ) :=
-  {idx : Fin r → Fin m // StrictMono idx}
-
-@[implicit_reducible]
-noncomputable def strictIndexMapFintype (r m : ℕ) :
-    Fintype (StrictIndexMap r m) := by
-  classical
-  exact Fintype.ofFinset
-    ((Finset.univ : Finset (Fin r → Fin m)).filter fun idx => StrictMono idx)
-    (by
-      intro idx
-      change idx ∈
-          ((Finset.univ : Finset (Fin r → Fin m)).filter fun idx => StrictMono idx) ↔
-        StrictMono idx
-      simp)
-
-abbrev EquatorActualAnyIdxRidge {r m : ℕ}
-    (label : NonzeroSignedSubset r → SignedLabel m) :=
-  Σ idx : StrictIndexMap r m, EquatorActualIdxRidge idx.1 label
-
-@[implicit_reducible]
-noncomputable def equatorActualAnyIdxRidgeFintype {r m : ℕ}
-    (label : NonzeroSignedSubset r → SignedLabel m) :
-    Fintype (EquatorActualAnyIdxRidge label) := by
-  classical
-  letI : Fintype (StrictIndexMap r m) := strictIndexMapFintype r m
-  infer_instance
-
-def actualHemisphereIdxOneDoor {r m : ℕ}
-    {idx : Fin r → Fin m}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m}
-    (sigma : ActualHemisphereIdxChain idx label) : Prop :=
-  (sigmaDoorSetOf idx (fun i => label (sigma.1.prefixChain i))).card = 1
-
-noncomputable instance actualHemisphereIdxOneDoor_decidable {r m : ℕ}
-    {idx : Fin r → Fin m}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m} :
-    DecidablePred (actualHemisphereIdxOneDoor (idx := idx) (label := label)) := by
-  classical
-  exact inferInstance
-
 /-! ## Actual upper-hemisphere graph with self-contained alternating labels -/
-
-def ActualHemisphereAltRidge {r m : ℕ}
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :=
-  {rho : Fin r → NonzeroSignedSubset (r + 1) //
-    (∀ a : Fin r, UpperHemisphere (rho a)) ∧
-      (∃ P : SignedPermutation (r + 1), UpperPrefixChain P ∧
-        ∃ gap : Fin (r + 1), ∀ a : Fin r,
-          rho a = P.prefixChain (gap.succAbove a)) ∧
-      IsAltPos label rho}
-
-noncomputable instance actualHemisphereAltRidge_fintype {r m : ℕ}
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :
-    Fintype (ActualHemisphereAltRidge label) := by
-  classical
-  dsimp [ActualHemisphereAltRidge]
-  infer_instance
-
-def ActualHemisphereAltChain {r m : ℕ}
-    (_label : NonzeroSignedSubset (r + 1) → SignedLabel m) :=
-  {P : SignedPermutation (r + 1) // UpperPrefixChain P}
-
-noncomputable instance actualHemisphereAltChain_fintype {r m : ℕ}
-    (label : NonzeroSignedSubset (r + 1) → SignedLabel m) :
-    Fintype (ActualHemisphereAltChain label) := by
-  classical
-  dsimp [ActualHemisphereAltChain]
-  infer_instance
-
-def actualHemisphereAltEdge {r m : ℕ}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m}
-    (rho : ActualHemisphereAltRidge label)
-    (sigma : ActualHemisphereAltChain label) : Prop :=
-  ∃ gap : Fin (r + 1), ∀ a : Fin r,
-    rho.1 a = sigma.1.prefixChain (gap.succAbove a)
-
-noncomputable instance actualHemisphereAltEdge_decidable {r m : ℕ}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m} :
-    DecidableRel (actualHemisphereAltEdge (label := label)) := by
-  classical
-  exact inferInstance
-
-def actualHemisphereAltBoundary {r m : ℕ}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m}
-    (rho : ActualHemisphereAltRidge label) : Prop :=
-  ∀ a : Fin r, Equator (rho.1 a)
-
-noncomputable instance actualHemisphereAltBoundary_decidable {r m : ℕ}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m} :
-    DecidablePred (actualHemisphereAltBoundary (label := label)) := by
-  classical
-  exact inferInstance
-
-def actualHemisphereAltTop {r m : ℕ}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m}
-    (sigma : ActualHemisphereAltChain label) : Prop :=
-  IsAltPos label (fun i : Fin (r + 1) => sigma.1.prefixChain i) ∨
-    IsAltNeg label (fun i : Fin (r + 1) => sigma.1.prefixChain i)
-
-noncomputable instance actualHemisphereAltTop_decidable {r m : ℕ}
-    {label : NonzeroSignedSubset (r + 1) → SignedLabel m} :
-    DecidablePred (actualHemisphereAltTop (label := label)) := by
-  classical
-  exact inferInstance
-
-def EquatorActualAltRidge {r m : ℕ}
-    (label : NonzeroSignedSubset r → SignedLabel m) :=
-  {rho : Fin r → NonzeroSignedSubset r //
-    (∃ P : SignedPermutation (r + 1), UpperPrefixChain P ∧
-      RepresentedUpperRidgeBoundary P (Fin.last r) ∧
-        ∀ a : Fin r,
-          equatorEmbed (rho a) = P.prefixChain ((Fin.last r).succAbove a)) ∧
-      IsAltPos label rho}
-
-noncomputable instance equatorActualAltRidge_fintype {r m : ℕ}
-    (label : NonzeroSignedSubset r → SignedLabel m) :
-    Fintype (EquatorActualAltRidge label) := by
-  classical
-  dsimp [EquatorActualAltRidge]
-  infer_instance
 
 /-! ## Antipodal and hemisphere bridges for self-contained alternating chains -/
 
@@ -3782,202 +2160,6 @@ theorem IsAltPosLabelSeq.not_isAltNeg {k m : ℕ} (hk : 0 < k)
   have hi := hsgnNeg i
   simp [signSeqAltNeg, sgn, i] at hi
 
-theorem IsAltPos.not_isAltNeg {k m n : ℕ} (hk : 0 < k)
-    {label : NonzeroSignedSubset n → SignedLabel m}
-    {sigma : Fin k → NonzeroSignedSubset n} :
-    IsAltPos label sigma → IsAltNeg label sigma → False :=
-  IsAltPosLabelSeq.not_isAltNeg hk
-
-@[simp]
-theorem finPredOfNotLast_castSucc {r : ℕ} (i : Fin r)
-    (h : Fin.castSucc i ≠ Fin.last r) :
-    finPredOfNotLast (Fin.castSucc i) h = i := by
-  apply Fin.ext
-  rfl
-
-noncomputable def equatorExtendOrder {r : ℕ} (e : Equiv.Perm (Fin r)) :
-    Equiv.Perm (Fin (r + 1)) where
-  toFun i :=
-    if hi : i = Fin.last r then
-      Fin.last r
-    else
-      Fin.castSucc (e (finPredOfNotLast i hi))
-  invFun i :=
-    if hi : i = Fin.last r then
-      Fin.last r
-    else
-      Fin.castSucc (e.symm (finPredOfNotLast i hi))
-  left_inv := by
-    intro i
-    by_cases hi : i = Fin.last r
-    · subst i
-      simp
-    · have hnot :
-        Fin.castSucc (e (finPredOfNotLast i hi)) ≠ Fin.last r := by
-        exact (Fin.castSucc_lt_last _).ne
-      simp [hi, hnot]
-  right_inv := by
-    intro i
-    by_cases hi : i = Fin.last r
-    · subst i
-      simp
-    · have hnot :
-        Fin.castSucc (e.symm (finPredOfNotLast i hi)) ≠ Fin.last r := by
-        exact (Fin.castSucc_lt_last _).ne
-      simp [hi, hnot]
-
-@[simp]
-theorem equatorExtendOrder_apply_last {r : ℕ} (e : Equiv.Perm (Fin r)) :
-    equatorExtendOrder e (Fin.last r) = Fin.last r := by
-  simp [equatorExtendOrder]
-
-@[simp]
-theorem equatorExtendOrder_symm_apply_last {r : ℕ} (e : Equiv.Perm (Fin r)) :
-    (equatorExtendOrder e).symm (Fin.last r) = Fin.last r := by
-  simp [equatorExtendOrder]
-
-@[simp]
-theorem equatorExtendOrder_apply_castSucc {r : ℕ} (e : Equiv.Perm (Fin r))
-    (i : Fin r) :
-    equatorExtendOrder e (Fin.castSucc i) = Fin.castSucc (e i) := by
-  have h : Fin.castSucc i ≠ Fin.last r := (Fin.castSucc_lt_last i).ne
-  simp [equatorExtendOrder, h]
-
-@[simp]
-theorem equatorExtendOrder_symm_apply_castSucc {r : ℕ} (e : Equiv.Perm (Fin r))
-    (i : Fin r) :
-    (equatorExtendOrder e).symm (Fin.castSucc i) = Fin.castSucc (e.symm i) := by
-  have h : Fin.castSucc i ≠ Fin.last r := (Fin.castSucc_lt_last i).ne
-  simp [equatorExtendOrder, h]
-
-noncomputable def signedPermutationEquatorExtend {r : ℕ}
-    (P : SignedPermutation r) : SignedPermutation (r + 1) where
-  order := equatorExtendOrder P.order
-  positive := fun i =>
-    if hi : i = Fin.last r then true
-    else P.positive (finPredOfNotLast i hi)
-
-@[simp]
-theorem signedPermutationEquatorExtend_positive_last {r : ℕ}
-    (P : SignedPermutation r) :
-    (signedPermutationEquatorExtend P).positive (Fin.last r) = true := by
-  simp [signedPermutationEquatorExtend]
-
-@[simp]
-theorem signedPermutationEquatorExtend_positive_castSucc {r : ℕ}
-    (P : SignedPermutation r) (i : Fin r) :
-    (signedPermutationEquatorExtend P).positive (Fin.castSucc i) = P.positive i := by
-  have h : Fin.castSucc i ≠ Fin.last r := (Fin.castSucc_lt_last i).ne
-  simp [signedPermutationEquatorExtend, h]
-
-theorem perm_apply_last_of_symm_last {r : ℕ}
-    (e : Equiv.Perm (Fin (r + 1)))
-    (hcoord : e.symm (Fin.last r) = Fin.last r) :
-    e (Fin.last r) = Fin.last r := by
-  calc
-    e (Fin.last r) = e (e.symm (Fin.last r)) := by rw [hcoord]
-    _ = Fin.last r := by simp
-
-theorem perm_apply_castSucc_ne_last_of_symm_last {r : ℕ}
-    (e : Equiv.Perm (Fin (r + 1)))
-    (hcoord : e.symm (Fin.last r) = Fin.last r) (i : Fin r) :
-    e (Fin.castSucc i) ≠ Fin.last r := by
-  intro hlast
-  have h := congrArg e.symm hlast
-  have hcast : Fin.castSucc i = Fin.last r := by
-    simpa [hcoord] using h
-  exact (Fin.castSucc_lt_last i).ne hcast
-
-theorem perm_symm_apply_castSucc_ne_last_of_symm_last {r : ℕ}
-    (e : Equiv.Perm (Fin (r + 1)))
-    (hcoord : e.symm (Fin.last r) = Fin.last r) (i : Fin r) :
-    e.symm (Fin.castSucc i) ≠ Fin.last r := by
-  intro hlast
-  have h := congrArg e hlast
-  have hcast : Fin.castSucc i = Fin.last r := by
-    simpa [perm_apply_last_of_symm_last e hcoord] using h
-  exact (Fin.castSucc_lt_last i).ne hcast
-
-noncomputable def equatorDropOrder {r : ℕ} (e : Equiv.Perm (Fin (r + 1)))
-    (hcoord : e.symm (Fin.last r) = Fin.last r) :
-    Equiv.Perm (Fin r) where
-  toFun i :=
-    finPredOfNotLast (e (Fin.castSucc i))
-      (perm_apply_castSucc_ne_last_of_symm_last e hcoord i)
-  invFun i :=
-    finPredOfNotLast (e.symm (Fin.castSucc i))
-      (perm_symm_apply_castSucc_ne_last_of_symm_last e hcoord i)
-  left_inv := by
-    intro i
-    apply Fin.castSucc_injective
-    calc
-      Fin.castSucc
-          (finPredOfNotLast
-            (e.symm
-              (Fin.castSucc
-                (finPredOfNotLast (e (Fin.castSucc i))
-                  (perm_apply_castSucc_ne_last_of_symm_last e hcoord i))))
-            (perm_symm_apply_castSucc_ne_last_of_symm_last e hcoord
-              (finPredOfNotLast (e (Fin.castSucc i))
-                (perm_apply_castSucc_ne_last_of_symm_last e hcoord i)))) =
-        e.symm
-          (Fin.castSucc
-            (finPredOfNotLast (e (Fin.castSucc i))
-              (perm_apply_castSucc_ne_last_of_symm_last e hcoord i))) := by
-          rw [castSucc_finPredOfNotLast]
-      _ = e.symm (e (Fin.castSucc i)) := by
-          rw [castSucc_finPredOfNotLast]
-      _ = Fin.castSucc i := by simp
-  right_inv := by
-    intro i
-    apply Fin.castSucc_injective
-    calc
-      Fin.castSucc
-          (finPredOfNotLast
-            (e
-              (Fin.castSucc
-                (finPredOfNotLast (e.symm (Fin.castSucc i))
-                  (perm_symm_apply_castSucc_ne_last_of_symm_last e hcoord i))))
-            (perm_apply_castSucc_ne_last_of_symm_last e hcoord
-              (finPredOfNotLast (e.symm (Fin.castSucc i))
-                (perm_symm_apply_castSucc_ne_last_of_symm_last e hcoord i)))) =
-        e
-          (Fin.castSucc
-            (finPredOfNotLast (e.symm (Fin.castSucc i))
-              (perm_symm_apply_castSucc_ne_last_of_symm_last e hcoord i))) := by
-          rw [castSucc_finPredOfNotLast]
-      _ = e (e.symm (Fin.castSucc i)) := by
-          rw [castSucc_finPredOfNotLast]
-      _ = Fin.castSucc i := by simp
-
-@[simp]
-theorem equatorDropOrder_apply_castSucc {r : ℕ}
-    (e : Equiv.Perm (Fin (r + 1)))
-    (hcoord : e.symm (Fin.last r) = Fin.last r) (i : Fin r) :
-    Fin.castSucc (equatorDropOrder e hcoord i) = e (Fin.castSucc i) := by
-  dsimp [equatorDropOrder]
-  rw [castSucc_finPredOfNotLast]
-
-@[simp]
-theorem equatorDropOrder_symm_apply_castSucc {r : ℕ}
-    (e : Equiv.Perm (Fin (r + 1)))
-    (hcoord : e.symm (Fin.last r) = Fin.last r) (i : Fin r) :
-    Fin.castSucc ((equatorDropOrder e hcoord).symm i) =
-      e.symm (Fin.castSucc i) := by
-  dsimp [equatorDropOrder]
-  rw [castSucc_finPredOfNotLast]
-
-def FullAltPosChain {r m : ℕ}
-    (label : NonzeroSignedSubset r → SignedLabel m) :=
-  {P : SignedPermutation r // IsAltPos label (fun i : Fin r => P.prefixChain i)}
-
-noncomputable instance fullAltPosChain_fintype {r m : ℕ}
-    (label : NonzeroSignedSubset r → SignedLabel m) :
-    Fintype (FullAltPosChain label) := by
-  classical
-  dsimp [FullAltPosChain]
-  infer_instance
-
 /-! ## Fan parity induction and Tucker reduction, as explicit data interfaces -/
 
 /-- One induction step of Ky Fan parity from the equator count and the two
@@ -4003,16 +2185,7 @@ theorem kyFan_parity_step_from_rho_sigma_data
 
 end ProofsInTheBook.Chapter39
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/Partitioning.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Finite polynomial partitioning for Erdős Problem 95
@@ -4022,8 +2195,6 @@ bookkeeping used by the low-degree incidence induction.  A strict sign cell
 is indexed by a Boolean sign pattern; points on one of the polynomial walls
 belong to no strict cell.
 -/
-
-open scoped BigOperators
 
 namespace Partitioning
 
@@ -4239,16 +2410,7 @@ theorem eval_partitionPolynomial {J : ℕ}
 
 end Partitioning
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/Geometry.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Elementary geometry for the Elekes--Sharir line family
@@ -4402,12 +2564,7 @@ theorem card_lineIndicesInAffinePlane_le (P : Finset PlanePoint)
 
 end ES
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/Hilbert.lean` -/
-
-section
-open scoped BigOperators
 
 namespace Hilbert
 
@@ -5038,16 +3195,7 @@ lemma card_le_of_lines_in_two_surfaces
 
 end Hilbert
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/NonClustering.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Low-degree non-clustering for Elekes--Sharir lines
@@ -5058,8 +3206,6 @@ surface contains a line in the ruling with fixed first endpoint, then the
 directional derivative of its defining polynomial along the ruling field
 contains that line as well.
 -/
-
-open scoped BigOperators
 
 namespace NonClustering
 
@@ -5997,16 +4143,7 @@ lemma card_lineIndicesOnSurface_le_irreducible
 
 end NonClustering
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SurfaceFactors.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Irreducible factors of a partition wall
@@ -6195,16 +4332,7 @@ theorem card_lineIndicesOnSurface_le_degree
 
 end SurfaceFactors
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SignCells.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Sign cells met by an Elekes--Sharir line
@@ -6214,8 +4342,6 @@ sign cells.  The proof assigns to a realized sign pattern the number of wall
 roots below a chosen parameter.  Equal ranks force equal signs by the
 intermediate value theorem.
 -/
-
-open scoped BigOperators
 
 namespace SignCells
 
@@ -6461,16 +4587,7 @@ theorem card_lineSignPatterns_le {J : ℕ} (p : Fin J → Poly3)
 
 end SignCells
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/CellLines.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Lines entering strict polynomial sign cells
@@ -6479,8 +4596,6 @@ This file proves the finite line--cell incidence estimate used in the
 low-degree partitioning induction.  A line contained in the product wall
 enters no strict cell; every other line enters at most `degree + 1` cells.
 -/
-
-open scoped BigOperators
 
 namespace CellLines
 
@@ -6592,16 +4707,7 @@ theorem sum_card_cellLines_le
 
 end CellLines
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/LineFamilies.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Finite families of Elekes--Sharir lines
@@ -6663,11 +4769,6 @@ theorem linesThrough_mono {L M : Finset LineIndex} (hLM : L ⊆ M)
   intro l hl
   exact mem_linesThrough_iff.mpr
     ⟨hLM (mem_linesThrough_iff.mp hl).1, (mem_linesThrough_iff.mp hl).2⟩
-
-theorem card_linesThrough_le (L : Finset LineIndex) (x : Space3) :
-    (linesThrough L x).card ≤ L.card := by
-  classical
-  exact Finset.card_le_card (Finset.filter_subset _ _)
 
 /-- Actual intersection points of distinct lines in `L`. -/
 noncomputable def intersectionPoints (L : Finset LineIndex) : Finset Space3 :=
@@ -6808,16 +4909,7 @@ theorem surfaceLines_mono {L M : Finset LineIndex} (hLM : L ⊆ M)
 
 end LineFamilies
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/WallIncidences.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Incidences with a partition wall
@@ -6827,8 +4919,6 @@ most `degree Q` incidences with any finite point set on the wall.  Combined
 with richness, this bounds wall points which are not already rich in the
 subfamily contained in an irreducible wall component.
 -/
-
-open scoped BigOperators
 
 namespace WallIncidences
 
@@ -7052,16 +5142,7 @@ theorem richness_strict_loss_mul_card_le_degree_mul_lines
 
 end WallIncidences
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SurfaceCollections.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Collections of low-degree irreducible surfaces
@@ -7132,16 +5213,7 @@ theorem card_commonSurfaceLines_le
 
 end SurfaceCollections
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/RichPointCombinatorics.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Combinatorics of rich Elekes--Sharir line points
@@ -7242,16 +5314,7 @@ theorem richness_mul_pred_mul_card_surfaceRichPoints_le
 
 end RichPointCombinatorics
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SurfacePruning.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Pruning collections of algebraic surfaces
@@ -7265,8 +5328,6 @@ namespace SurfacePruning
 
 open Erdos95.ES Erdos95.LineFamilies Erdos95.SurfaceCollections
 open Erdos95.SetFamilyBounds Erdos95.SurfaceFactors
-open Erdos95.RichPointCombinatorics
-
 abbrev LineIndex := PlanePoint × PlanePoint
 abbrev Poly3 := MvPolynomial (Fin 3) ℝ
 
@@ -7364,16 +5425,7 @@ theorem sum_sq_surfaceLines_small_le
 
 end SurfacePruning
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/Barycentric.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Finite barycentric subdivisions
@@ -7612,15 +5664,6 @@ noncomputable def iteratedAntipode (d : ℕ) :
   | 0 => crossPolytopeAntipode d
   | r + 1 => (iteratedAntipode d r).barycentricLift
 
-@[simp] theorem iteratedAntipode_zero_neg (d : ℕ) (v : SignedAtom d) :
-    (iteratedAntipode d 0).neg v = (v.1, !v.2) := rfl
-
-@[simp] theorem iteratedAntipode_succ_neg (d r : ℕ)
-    (F : (iteratedBoundary d (r + 1)).Vertex) :
-    (iteratedAntipode d (r + 1)).neg F =
-      ⟨F.1.image (iteratedAntipode d r).neg,
-        (iteratedAntipode d r).face_neg F.2⟩ := rfl
-
 /-! ## Geometric realization -/
 
 /-- The signed coordinate vector associated with a cross-polytope vertex. -/
@@ -7650,10 +5693,6 @@ noncomputable def realize (d : ℕ) :
 
 @[simp] theorem realize_zero (d : ℕ) (v : SignedAtom d) :
     realize d 0 v = signedBasisVector v := rfl
-
-@[simp] theorem realize_succ (d r : ℕ)
-    (F : (iteratedBoundary d (r + 1)).Vertex) :
-    realize d (r + 1) F = faceAverage (realize d r) F := rfl
 
 theorem faceAverage_image_involution
     {K : FiniteComplex} {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -8017,16 +6056,7 @@ theorem realize_ne_zero (d r : ℕ) (v : (iteratedBoundary d r).Vertex) :
 
 end Barycentric
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/FineTucker.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Tucker parity on iterated barycentric subdivisions
@@ -8035,8 +6065,6 @@ This file proves the refinement-stable Tucker lemma needed for the finite
 Stone--Tukey theorem.  The proof is the mod-two Ky Fan incidence argument:
 alternating boundary ridges are counted against alternating top simplices.
 -/
-
-open scoped BigOperators
 
 namespace FineTucker
 
@@ -8522,12 +6550,6 @@ def BaseUpperVertex (d : ℕ)
 def BaseEquatorVertex (d : ℕ)
     (v : (crossPolytopeBoundary (d + 1)).Vertex) : Prop :=
   v.1 ≠ Fin.last d
-
-noncomputable instance baseUpperVertexDecidable (d : ℕ) :
-    DecidablePred (BaseUpperVertex d) := by
-  classical
-  intro v
-  infer_instance
 
 noncomputable instance baseEquatorVertexDecidable (d : ℕ) :
     DecidablePred (BaseEquatorVertex d) := by
@@ -11022,8 +9044,6 @@ theorem exists_complementary_face_of_antipodal_of_lt
 
 end FineTucker
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/StoneTukey.lean` -/
 
 section
@@ -11526,13 +9546,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/PartitionCells.lean` -/
 
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # Covering a finite point set by strict sign cells and its wall
 
@@ -11601,16 +9614,7 @@ theorem mem_wallPoints_or_exists_mem_signCell
 
 end PartitionCells
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/GuthStructure.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The finite strong incidence statement
@@ -11757,16 +9761,7 @@ theorem exists_minimal_admissible (epsilon : ℝ) (D : ℕ)
 
 end GuthStructure
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/WallFactors.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Rich points on a reducible partition wall
@@ -11776,8 +9771,6 @@ external-line incidence estimate factor by factor bounds wall points not
 already rich in one of the factor line subfamilies.
 -/
 
-open scoped BigOperators
-
 namespace WallFactors
 
 open Erdos95.ES Erdos95.LineFamilies Erdos95.SurfaceFactors
@@ -11785,9 +9778,6 @@ open Erdos95.RichPointCombinatorics Erdos95.WallIncidences
 
 abbrev LineIndex := PlanePoint × PlanePoint
 abbrev Poly3 := MvPolynomial (Fin 3) ℝ
-
-noncomputable local instance : StrongNormalizationMonoid Poly3 :=
-  UniqueFactorizationMonoid.strongNormalizationMonoid
 
 /-- Selected points on one irreducible factor wall. -/
 noncomputable def pointsOnFactor (S : Finset Space3) (R : Poly3) :
@@ -11853,16 +9843,7 @@ theorem strict_loss_mul_card_le_wall_degree_mul_lines
 
 end WallFactors
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SpecialFamily.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Low-degree walls for subfamilies of an Elekes--Sharir family
@@ -11933,16 +9914,7 @@ theorem card_linesThrough_le_points
 
 end SpecialFamily
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/PartitionStep.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Elementary facts for one polynomial-partitioning step
@@ -12062,16 +10034,7 @@ theorem root_pair_mul_card_small_surfaceRichPoints_le
 
 end PartitionStep
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/PartitionBookkeeping.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Cardinality bookkeeping for a partitioning step
@@ -12229,16 +10192,7 @@ theorem two_mul_card_badCellPoints_le
 
 end PartitionBookkeeping
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/RpowBookkeeping.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Real-power estimates for cell line counts
@@ -12246,8 +10200,6 @@ Authors: OpenAI Codex
 This file contains the elementary maximum-times-sum estimate used to sum
 the inductive contribution of the good cells.
 -/
-
-open scoped BigOperators
 
 namespace RpowBookkeeping
 
@@ -12302,16 +10254,7 @@ theorem sum_natCast_rpow_le_of_mul_le
 
 end RpowBookkeeping
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/GuthParameters.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Fixed parameters for Guth's partitioning recurrence
@@ -12320,8 +10263,6 @@ For every positive loss `η ≤ 1/4` we choose a finite sequence of box
 degrees.  Its number of sign cells dominates both the bad-cell loss and the
 `(3/2+η)` moment of the good cell line counts.
 -/
-
-open scoped BigOperators
 
 namespace GuthParameters
 
@@ -12515,16 +10456,7 @@ theorem exists_parameters {η : ℝ} (hη : 0 < η)
 
 end GuthParameters
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/ScaleBounds.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Large-scale real-power bounds
@@ -12553,16 +10485,7 @@ theorem exists_pos_nat_forall_le_rpow {a : ℝ} (ha : 0 < a) (C : ℝ) :
 
 end ScaleBounds
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/PruneAdmissible.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Pruning a temporary surface collection
@@ -12680,16 +10603,7 @@ theorem admissible_largeSurfaces
 
 end PruneAdmissible
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/PartitionRemainders.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Pointwise decomposition after one partitioning step
@@ -12880,16 +10794,7 @@ theorem subset_partition_remainders
 
 end PartitionRemainders
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/RemainderBounds.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Cardinality bounds for the partition remainders
@@ -13012,16 +10917,7 @@ theorem root_pair_mul_card_wallRemainder_le
 
 end RemainderBounds
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/TemporarySurfaces.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Structural properties of the temporary surface collection
@@ -13127,16 +11023,7 @@ theorem card_temporary_le
 
 end TemporarySurfaces
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/IncidenceArithmetic.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Real-power arithmetic for the strong incidence induction
@@ -13279,16 +11166,7 @@ theorem sixteen_mul_sum_low_cell_rpow_le
 
 end IncidenceArithmetic
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/GuthInduction.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The strong low-degree incidence induction
@@ -13997,16 +11875,7 @@ theorem exists_certificate_constant
 
 end GuthInduction
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95/SpecialRichPoints.lean` -/
-
-section
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Rich points of the Elekes--Sharir family
@@ -14214,33 +12083,7 @@ theorem full_family_rich_point_bound :
 
 end SpecialRichPoints
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos95.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 95.
-https://www.erdosproblems.com/forum/thread/95
-
-Informal authors:
-- Larry Guth
-- Nets Hawk Katz
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos95.md
--/
-/-
-Copyright (c) 2026 The Leanprovers contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Erdős Problem 95
@@ -14257,18 +12100,12 @@ positive real `ε`, the second moment is at most a constant depending only on
 `ε` times `|P|^(3+ε)`.
 -/
 
-open scoped BigOperators
-
 /-- The Euclidean plane. -/
 abbrev Point := EuclideanSpace ℝ (Fin 2)
 
 /-- Euclidean distance, regarded as a function of an unordered pair. -/
 noncomputable def pairDistance : Sym2 Point → ℝ :=
   Sym2.lift ⟨fun p q ↦ dist p q, dist_comm⟩
-
-@[simp]
-theorem pairDistance_mk (p q : Point) : pairDistance s(p, q) = dist p q :=
-  rfl
 
 /-- The finset of unordered pairs of distinct points of `P`. -/
 noncomputable def pointPairs (P : Finset Point) : Finset (Sym2 Point) :=
@@ -14285,12 +12122,6 @@ noncomputable def distanceMultiplicity (P : Finset Point) (u : ℝ) : ℕ :=
 /-- The second moment of the distance multiplicities of `P`. -/
 noncomputable def distanceEnergy (P : Finset Point) : ℕ :=
   ∑ u ∈ distances P, distanceMultiplicity P u ^ 2
-
-@[simp]
-theorem card_pointPairs (P : Finset Point) :
-    (pointPairs P).card = P.card.choose 2 := by
-  classical
-  exact Sym2.card_image_offDiag P
 
 /-! ## Ordered segments and the factor of four -/
 
@@ -14473,11 +12304,6 @@ noncomputable def intersectingLinePairs (P : Finset Point) :
   exact ((lineIndices P).product (lineIndices P)).filter fun l ↦
     l.1 ≠ l.2 ∧ ES.Intersects l.1.1 l.1.2 l.2.1 l.2.2
 
-@[simp]
-theorem card_lineIndices (P : Finset Point) :
-    (lineIndices P).card = P.card ^ 2 := by
-  simp [lineIndices, pow_two]
-
 /-! ### Rich points of the line family -/
 
 /-- The unique common point selected for an intersecting pair of normalized
@@ -14517,12 +12343,6 @@ noncomputable def linesThrough (P : Finset Point) (x : ES.Space3) :
 noncomputable def intersectionPoints (P : Finset Point) : Finset ES.Space3 := by
   classical
   exact (intersectingLinePairs P).image linePairIntersection
-
-theorem mem_linesThrough_iff {P : Finset Point} {x : ES.Space3}
-    {l : Point × Point} :
-    l ∈ linesThrough P x ↔ l ∈ lineIndices P ∧ ES.OnLine l.1 l.2 x := by
-  classical
-  simp [linesThrough]
 
 /-- At a fixed rigid-motion parameter there is at most one indexed line for
 each first endpoint.  Consequently every rich point of the Elekes--Sharir
@@ -15094,8 +12914,6 @@ theorem erdos_95 :
   intro P k hk
   rw [richIntersectionPoints_eq_lineFamilyRichPoints]
   exact hrich P k hk
-
-end
 
 #print axioms erdos_95
 -- 'Erdos95.erdos_95' depends on axioms: [propext, Classical.choice, Quot.sound]

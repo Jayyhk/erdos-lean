@@ -23,29 +23,19 @@ cardinalities over `(Finset.Icc 1 N).powerset.filter AvoidsOne`. That family is 
 — the empty set is admissible, as `rec_sum ∅ = 0 ≠ 1` — so the supremum is a genuine
 maximum rather than a default `0`; `card_le_erdos300Max` records that it dominates every
 admissible set.
+
+Declarations that `erdos_300` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/Definitions.lean` -/
 
-section
 namespace UnitFractions
 
 open scoped BigOperators ArithmeticFunction.omega
 open Filter Real Finset Nat
-open _root_.Finset
-
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
-section
-
-variable (A : Set ℕ)
-
-variable {A}
-
-end
-
--- This is R(A) in the paper.
 def rec_sum (A : Finset ℕ) : ℚ := A.sum fun n ↦ (1 : ℚ) / n
 
 lemma rec_sum_disjoint {A B : Finset ℕ} (h : Disjoint A B) :
@@ -53,12 +43,6 @@ lemma rec_sum_disjoint {A B : Finset ℕ} (h : Disjoint A B) :
   simpa [rec_sum] using (Finset.sum_union h (f := fun n : ℕ ↦ (1 : ℚ) / n))
 
 @[simp] lemma rec_sum_empty : rec_sum ∅ = 0 := by simp [rec_sum]
-
-lemma rec_sum_nonneg {A : Finset ℕ} : 0 ≤ rec_sum A :=
-  by
-    simpa [rec_sum] using
-      (sum_nonneg fun i (_hi : i ∈ A) ↦
-        div_nonneg zero_le_one (show 0 ≤ (i : ℚ) by exact_mod_cast Nat.zero_le i))
 
 lemma rec_sum_mono {A₁ A₂ : Finset ℕ} (h : A₁ ⊆ A₂) : rec_sum A₁ ≤ rec_sum A₂ :=
   by
@@ -126,13 +110,8 @@ lemma mem_ppowers_in_set {A : Finset ℕ} {q : ℕ} :
 lemma zero_not_mem_ppowers_in_set {A : Finset ℕ} : 0 ∉ ppowers_in_set A :=
   fun t ↦ not_isPrimePow_zero (mem_ppowers_in_set.1 t).1
 
-section
-open Nat
-
 private lemma _root_.Nat.pow_eq_one_iff {n k : ℕ} : n ^ k = 1 ↔ n = 1 ∨ k = 0 := by
   exact _root_.pow_eq_one_iff
-
-end
 
 lemma factorization_disjoint_iff {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     Disjoint a.factorization.support b.factorization.support ↔ a.Coprime b := by
@@ -265,14 +244,9 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/IntegralRPow.lean` -/
 
-section
 noncomputable section
-
-open Filter MeasureTheory Set
 
 /-!
 This file is mostly a compatibility layer for the old Lean 3 `for_mathlib/integral_rpow` file.
@@ -280,12 +254,7 @@ All of the main half-line `rpow` lemmas are now available in Mathlib 4 under sta
 -/
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/Misc.lean` -/
-
-section
-open scoped BigOperators
 
 /-!
 This file only reintroduces the pieces of `src/for_mathlib/misc.lean` that are not already
@@ -301,16 +270,6 @@ In particular, Mathlib4 already provides results such as:
 * the add-one interval lemmas in `Finset` and `Set`
 -/
 
-section
-open Int
-
-end
-
-section
-open Finset
-
-end
-
 @[simp] theorem Ico_inter_Icc_consecutive {α : Type*} [LinearOrder α] [LocallyFiniteOrder α]
     (a b c : α) : Finset.Ico a b ∩ Finset.Icc b c = ∅ := by
   apply Finset.eq_empty_iff_forall_notMem.2
@@ -322,11 +281,6 @@ theorem one_le_prod {ι R : Type*} [CommMonoidWithZero R] [Preorder R] [ZeroLEOn
     [PosMulMono R] {f : ι → R} {s : Finset ι}
     (h1 : ∀ i ∈ s, 1 ≤ f i) : 1 ≤ (∏ i ∈ s, f i) := by
   simpa using (Finset.one_le_prod (s := s) (f := f) h1)
-
-section
-open Real
-
-end
 
 @[to_additive]
 theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
@@ -344,11 +298,8 @@ theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
   · intro x hx
     rfl
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/BasicEstimates.lean` -/
 
-section
 noncomputable section
 
 open Asymptotics Filter Finset MeasureTheory Real Set
@@ -407,13 +358,8 @@ theorem prime_summatory_eq_summatory (a : ℕ → M) :
 
 end PrimeSummatory
 
-section
-open Nat
-
 private theorem _root_.Nat.cast_floor_eq_cast_int_floor {a : ℝ} (ha : 0 ≤ a) : (⌊a⌋₊ : ℝ) = ⌊a⌋ := by
   exact natCast_floor_eq_intCast_floor ha
-
-end
 
 theorem log_le_log_of_le {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : log x ≤ log y :=
   Real.strictMonoOn_log.monotoneOn (by simpa) (by simpa using lt_of_lt_of_le hx hxy) hxy
@@ -423,8 +369,6 @@ theorem von_mangoldt_upper {n : ℕ} : Λ n ≤ log (n : ℝ) :=
 
 abbrev chebyshev_first : ℝ → ℝ := Chebyshev.theta
 abbrev chebyshev_second : ℝ → ℝ := Chebyshev.psi
-
-scoped[Chebyshev] notation "ϑ" => Erdos300.chebyshev_first
 
 theorem prime_counting_eq_card_primes {x : ℕ} :
     π x = ((Finset.Icc 1 x).filter Nat.Prime).card := by
@@ -441,9 +385,6 @@ theorem prime_counting_eq_card_primes {x : ℕ} :
 
 def partial_euler_product (n : ℕ) : ℝ :=
   ∏ p ∈ (Finset.Icc 1 n).filter Nat.Prime, (1 - (p : ℝ)⁻¹)⁻¹
-
-@[simp] theorem partial_euler_product_zero : partial_euler_product 0 = 1 := by
-  simp [partial_euler_product]
 
 theorem partial_euler_trivial_lower_bound {n : ℕ} : 1 ≤ partial_euler_product n := by
   refine Finset.one_le_prod ?_
@@ -472,15 +413,7 @@ lemma summatory_eq_of_lt_one {k : ℕ} {x : ℝ} (hk : k ≠ 0) (hx : x < k) :
   rw [summatory, Finset.Icc_eq_empty_of_lt, Finset.sum_empty]
   exact (Nat.floor_lt' hk).2 hx
 
-@[simp] lemma summatory_zero {k : ℕ} (hk : k ≠ 0) : summatory a k 0 = 0 := by
-  have hk' : (0 : ℝ) < k := by
-    exact_mod_cast Nat.pos_iff_ne_zero.mpr hk
-  exact summatory_eq_of_lt_one (a := a) hk hk'
-
 @[simp] lemma summatory_self {k : ℕ} : summatory a k k = a k := by
-  simp [summatory]
-
-@[simp] lemma summatory_one : summatory a 1 1 = a 1 := by
   simp [summatory]
 
 lemma abs_summatory_le_sum {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
@@ -526,29 +459,14 @@ lemma abs_summatory_bound {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
 
 end SummatoryExtra
 
-section
-open ArithmeticFunction
-
-end
-
-section
-open Finset
-
 private lemma _root_.Finset.Icc_eq_insert_Icc_succ {a b : ℕ} (h : a ≤ b) :
     Finset.Icc a b = insert a (Finset.Icc (a + 1) b) := by
   simpa using (Finset.insert_Icc_succ_left_eq_Icc h).symm
-
-end
-
-section
-open Nat
 
 @[simp] private lemma _root_.Nat.floor_two {R : Type*} [Semiring R] [LinearOrder R] [FloorSemiring R]
     [IsStrictOrderedRing R] :
   ⌊(2 : R)⌋₊ = 2 := by
   simp
-
-end
 
 lemma partial_summation_integrable {𝕜 : Type*} [RCLike 𝕜] (a : ℕ → 𝕜)
     {f : ℝ → 𝕜} {x y : ℝ} {k : ℕ} (hf' : IntegrableOn f (Icc x y)) :
@@ -1214,12 +1132,6 @@ lemma von_mangoldt_floor_sum {x : ℝ} (hx₀ : 0 < x) :
           rw [chebyshev_error, mul_sub, Real.log_div hx₀.ne' two_ne_zero, mul_sub, hx2]
           ring
 
-def chebyshev_first' (x : ℝ) : ℝ := by
-  exact ∑ n ∈ (Finset.range ⌊x⌋₊).filter Nat.Prime, Real.log n
-
-def chebyshev_second' (x : ℝ) : ℝ := by
-  exact Finset.sum (Finset.range ⌊x⌋₊) fun n => Λ n
-
 lemma chebyshev_first_le_chebyshev_second : chebyshev_first ≤ chebyshev_second := by
   intro x
   exact Chebyshev.theta_le_psi x
@@ -1250,18 +1162,6 @@ lemma chebyshev_second_eq_summatory : chebyshev_second = summatory Λ 1 := by
   rw [Finset.Icc_eq_insert_Icc_succ (Nat.zero_le _), Finset.sum_insert]
   · simp
   · simp
-
-@[simp] lemma chebyshev_first_zero : chebyshev_first 0 = 0 := by
-  exact Chebyshev.theta_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_second_zero : chebyshev_second 0 = 0 := by
-  exact Chebyshev.psi_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_first'_zero : chebyshev_first' 0 = 0 := by
-  simp [chebyshev_first']
-
-@[simp] lemma chebyshev_second'_zero : chebyshev_second' 0 = 0 := by
-  simp [chebyshev_second']
 
 lemma chebyshev_lower_aux {x : ℝ} (hx : 0 < x) :
   chebyshev_error x ≤ chebyshev_second x - Real.log 2 * x := by
@@ -1842,15 +1742,6 @@ lemma chebyshev_first_eq_prime_summatory :
   change Chebyshev.theta x = prime_summatory (fun n ↦ Real.log n) 1 x
   rw [Chebyshev.theta_eq_sum_Icc, prime_summatory]
   congr 1
-
-@[simp] lemma prime_counting'_zero : π' 0 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_one : π' 1 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_two : π' 2 = 0 := by
-  rfl
 
 lemma chebyshev_first_trivial_bound (x : ℝ) :
   chebyshev_first x ≤ π ⌊x⌋₊ * log x := by
@@ -2836,25 +2727,12 @@ lemma two_pow_card_distinct_divisors_le_divisor_count {n : ℕ} (hn : n ≠ 0) :
     Nat.pos_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hp)
   omega
 
-@[simp] lemma to_finset_filter
-  {α : Type*} {l : List α} (p : α → Prop) [DecidableEq α] [DecidablePred p] :
-  (l.filter p).toFinset = l.toFinset.filter p := by
-  ext x
-  simp
-
-@[simp] lemma to_finset_range {n : ℕ} : (List.range n).toFinset = Finset.range n := by
-  simpa using List.toFinset_range n
-
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/AuxiliaryLemmas.lean` -/
 
-section
 namespace UnitFractions
 
 open Filter Finset Real
-open _root_.Finset
 open scoped ArithmeticFunction.omega ArithmeticFunction.Omega BigOperators Nat.Prime Topology
 
 noncomputable section
@@ -7541,17 +7419,11 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/Fourier.lean` -/
 
-section
 namespace UnitFractions
 
-open scoped BigOperators
 open Real Finset
-open _root_.Finset
-
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -8661,17 +8533,11 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/MainResults.lean` -/
 
-section
 namespace UnitFractions
 
-open scoped ArithmeticFunction.omega BigOperators
 open Filter Real
-open _root_.Finset
-
 /-!
 This file ports the front compatibility surface of `src/main_results.lean`.
 
@@ -10999,11 +10865,8 @@ lemma large_enough_N :
   · exact hotheraux' hT3
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/FinalResults.lean` -/
 
-section
 namespace UnitFractions
 
 open scoped ArithmeticFunction.omega BigOperators
@@ -11792,65 +11655,12 @@ lemma filter_smooth (D : ℝ) (hD : 0 < D) :
           ring
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos298.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 298.
-https://www.erdosproblems.com/forum/thread/298
-
-Informal authors:
-- Thomas Bloom
-
-Formal authors:
-- Bhavik Mehta
-- Thomas Bloom
-
-URLs:
-- https://github.com/b-mehta/unit-fractions
--/
-
-namespace Erdos298
-
-open UnitFractions
-
-end Erdos298
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos299.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 299.
-https://www.erdosproblems.com/forum/thread/299
-
-Informal authors:
-- Thomas Bloom
-
-Formal authors:
-- Bhavik Mehta
-- Thomas Bloom
-
-URLs:
-- https://github.com/b-mehta/unit-fractions
--/
-
-namespace Erdos299
-
-open UnitFractions
-
-end Erdos299
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Modular.lean` -/
 
-section
 /-!
 # The modular subset-sum core of Martin's construction
 
@@ -11866,30 +11676,7 @@ as a subset sum.  Keeping the indices separate is essential in the application
 to distinct Egyptian-fraction denominators.
 -/
 
-namespace Erdos285.Modular
-
-open scoped BigOperators
-open Finset
-
-noncomputable section
-
-/-- Residues obtained by summing inverses of a subset of the indexed integers. -/
-def inverseSubsetSums (n : ℕ) (M : Finset ℕ) : Finset (ZMod n) :=
-  M.powerset.image fun K : Finset ℕ ↦ K.sum fun m ↦ ((m : ZMod n)⁻¹)
-
-@[simp] theorem inverseSubsetSums_empty (n : ℕ) : inverseSubsetSums n ∅ = {0} := by
-  simp [inverseSubsetSums]
-
-end
-
-end Erdos285.Modular
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos297/WeightedFourier.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Weighted finite Fourier inversion for Erdős Problem 297
@@ -11906,11 +11693,7 @@ frequency contributes one, a norm bound for the sum of the nonzero modes
 gives a pointwise lower bound for the mass of every prescribed residue.
 -/
 
-open scoped BigOperators
-
 namespace Erdos297.WeightedFourier
-
-open Complex Finset
 
 noncomputable section
 
@@ -11938,20 +11721,12 @@ def coefficient {ι : Type*} [DecidableEq ι] {n : ℕ} [NeZero n]
   I.prod fun i =>
     ((1 - p i : ℝ) : ℂ) + (p i : ℂ) * ZMod.stdAddChar (-(step i * h))
 
-@[simp] theorem coefficient_zero {ι : Type*} [DecidableEq ι] {n : ℕ} [NeZero n]
-    (I : Finset ι) (step : ι → ZMod n) (p : ι → ℝ) :
-    coefficient I step p 0 = 1 := by
-  simp [coefficient]
-
 end
 
 end Erdos297.WeightedFourier
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/PrimePowers.lean` -/
 
-section
 /-!
 # Prime-power infrastructure for Erdős Problem 285
 
@@ -11965,59 +11740,7 @@ bounds for `π⋆`, reduced-rational denominator descent, and the exponential LC
 bound already available in the unit-fractions development.
 -/
 
-namespace Erdos285.PrimePowers
-
-open Filter Finset
-open scoped BigOperators Topology
-
-noncomputable section
-
-/-- The exact prime-power parts of `n`.  For example, the parts of
-`12 = 2^2 * 3` are `4` and `3`, rather than `2`, `4`, and `3`. -/
-def primePowerParts (n : ℕ) : Finset ℕ :=
-  n.divisors.filter fun q ↦ IsPrimePow q ∧ Nat.Coprime q (n / q)
-
-/-- Martin's `P*(n)`, with the harmless convention `P*(0) = P*(1) = 0`. -/
-def largestPrimePowerPart (n : ℕ) : ℕ :=
-  (primePowerParts n).sup id
-
-/-- A natural-number formulation of smoothness in terms of exact prime-power
-parts. -/
-def PrimePowerSmooth (y n : ℕ) : Prop :=
-  ∀ q ∈ primePowerParts n, q ≤ y
-
-/-- The finite set of prime powers in `[2,y]`. -/
-def primePowersUpTo (y : ℕ) : Finset ℕ :=
-  (Icc 2 y).filter IsPrimePow
-
-/-- Martin's prime-power counting function `π*(y)`. -/
-def piStar (y : ℕ) : ℕ :=
-  (primePowersUpTo y).card
-
-/-- `lcm(1,2,...,y)`. -/
-def initialLcm (y : ℕ) : ℕ :=
-  (Icc 1 y).lcm id
-
-@[simp] lemma mem_primePowersUpTo {y q : ℕ} :
-    q ∈ primePowersUpTo y ↔ IsPrimePow q ∧ q ≤ y := by
-  constructor
-  · intro h
-    rcases Finset.mem_filter.mp h with ⟨hqIcc, hqpp⟩
-    exact ⟨hqpp, (Finset.mem_Icc.mp hqIcc).2⟩
-  · rintro ⟨hqpp, hqy⟩
-    exact Finset.mem_filter.mpr
-      ⟨Finset.mem_Icc.mpr ⟨hqpp.one_lt, hqy⟩, hqpp⟩
-
-end
-
-end Erdos285.PrimePowers
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos297/GoodFactorization.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős Problem 297: good denominators and denominator clearing
@@ -12042,61 +11765,15 @@ the minor-arc argument.
 
 namespace Erdos297.GoodFactorization
 
-open Finset Real
-open scoped ArithmeticFunction.Omega BigOperators
-
 noncomputable section
 
-open Erdos285.PrimePowers
-
 attribute [local instance] Classical.propDecidable
-
-/-- Liu--Sawhney's bound `floor (5 log log N)` for the largest exponent in a
-prime factorization. -/
-def exponentBound (N : ℕ) : ℕ :=
-  ⌊5 * Real.log (Real.log (N : ℝ))⌋₊
-
-/-- Liu--Sawhney's bound `floor (10 log log N)` for the total number of prime
-factors, counted with multiplicity. -/
-def factorBound (N : ℕ) : ℕ :=
-  ⌊10 * Real.log (Real.log (N : ℝ))⌋₊
-
-/-- The largest exponent appearing in the prime factorization of `n`, with
-value zero at `n = 0,1`. -/
-def maxPrimeExponent (n : ℕ) : ℕ :=
-  n.factorization.support.sup fun p ↦ n.factorization p
-
-/-- The finite good set in the simplified Liu--Sawhney proposition. -/
-def goodDenominators (N M S : ℕ) : Finset ℕ :=
-  (Icc M N).filter fun n ↦
-    PrimePowerSmooth S n ∧
-      maxPrimeExponent n ≤ exponentBound N ∧
-      Ω n ≤ factorBound N
-
-/-- The common denominator `Q(S) = lcm(1,2,...,S)`. -/
-abbrev smoothLcm (S : ℕ) : ℕ := initialLcm S
-
-/-- The subfamily of `A` consisting of multiples of `d`; this is the source's
-notation `A_d`. -/
-def divisiblePart (A : Finset ℕ) (d : ℕ) : Finset ℕ :=
-  A.filter fun n ↦ d ∣ n
 
 /-- The exact `q`-part of `A`: denominators whose full prime-power part at
 the prime below `q` is exactly `q`.  This is the local decomposition already
 used throughout the unit-fraction library. -/
 abbrev exactLocalPart (A : Finset ℕ) (q : ℕ) : Finset ℕ :=
   UnitFractions.local_part A q
-
-@[simp] lemma mem_goodDenominators {N M S n : ℕ} :
-    n ∈ goodDenominators N M S ↔
-      M ≤ n ∧ n ≤ N ∧ PrimePowerSmooth S n ∧
-        maxPrimeExponent n ≤ exponentBound N ∧
-        Ω n ≤ factorBound N := by
-  simp [goodDenominators, and_assoc]
-
-@[simp] lemma mem_divisiblePart {A : Finset ℕ} {d n : ℕ} :
-    n ∈ divisiblePart A d ↔ n ∈ A ∧ d ∣ n := by
-  simp [divisiblePart]
 
 @[simp] lemma mem_exactLocalPart {A : Finset ℕ} {q n : ℕ} :
     n ∈ exactLocalPart A q ↔
@@ -12109,31 +11786,13 @@ abbrev exactLocalPart (A : Finset ℕ) (q : ℕ) : Finset ℕ :=
 
 /-! ## Prime-power divisor incidence and double counting -/
 
-/-- The prime-power divisors of `n`, including all intermediate powers.  For
-nonzero `n` its cardinality is exactly `Ω(n)`. -/
-def primePowerDivisors (n : ℕ) : Finset ℕ :=
-  n.divisors.filter IsPrimePow
-
-@[simp] lemma mem_primePowerDivisors {n q : ℕ} (hn : n ≠ 0) :
-    q ∈ primePowerDivisors n ↔ IsPrimePow q ∧ q ∣ n := by
-  simp [primePowerDivisors, Nat.mem_divisors, hn, and_comm]
-
 /-! ## LCM decomposition for omitted prime powers -/
 
 end
 
 end Erdos297.GoodFactorization
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos297/Parameters.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI
--/
 
 /-!
 # Parameters for the Liu--Sawhney lower bound in Erdős problem 297
@@ -12151,48 +11810,8 @@ below are eventual statements, so the harmless values of `Real.log` before its
 arguments enter the positive range never play a role.
 -/
 
-open Filter Asymptotics
-open scoped Topology
-
-namespace Erdos297
-
-/-- `log N`, regarded as a function on natural numbers. -/
-noncomputable def logScale (N : ℕ) : ℝ := Real.log (N : ℝ)
-
-/-- `log log N`, regarded as a function on natural numbers. -/
-noncomputable def logLogScale (N : ℕ) : ℝ := Real.log (logScale N)
-
-/-- `log log log N`, regarded as a function on natural numbers. -/
-noncomputable def logLogLogScale (N : ℕ) : ℝ := Real.log (logLogScale N)
-
-/-- The smoothness scale `M = N / sqrt (log log log N)`. -/
-noncomputable def MReal (N : ℕ) : ℝ :=
-  (N : ℝ) / Real.sqrt (logLogLogScale N)
-
-/-- The small-prime-power cutoff `S = N / (log N)^4`. -/
-noncomputable def SReal (N : ℕ) : ℝ :=
-  (N : ℝ) / logScale N ^ 4
-
-/-- The factorization scale `K = 10⁻⁷ N / log N`. -/
-noncomputable def KReal (N : ℕ) : ℝ :=
-  (N : ℝ) / ((10 : ℝ) ^ 7 * logScale N)
-
-/-- The integer version of `MReal`. -/
-noncomputable def M (N : ℕ) : ℕ := ⌊MReal N⌋₊
-
-/-- The integer version of `SReal`. -/
-noncomputable def S (N : ℕ) : ℕ := ⌊SReal N⌋₊
-
-/-- The integer version of `KReal`. -/
-noncomputable def K (N : ℕ) : ℕ := ⌊KReal N⌋₊
-
-end Erdos297
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/ExactCorrection.lean` -/
 
-section
 /-!
 # Exact finite correction and cardinality padding
 
@@ -12209,9 +11828,6 @@ displayed-fraction cancellation identities used by those lemmas.
 
 namespace Erdos285.ExactCorrection
 
-open Finset
-open scoped BigOperators
-
 noncomputable section
 
 /-! ## The inverse-pair core of the odd-prime case -/
@@ -12222,11 +11838,8 @@ end
 
 end Erdos285.ExactCorrection
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma14.lean` -/
 
-section
 /-!
 # Martin's two-inverse lemma
 
@@ -12240,11 +11853,8 @@ For primes at least five we reuse the finite pigeonhole proof in
 `Erdos285.ExactCorrection`.
 -/
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma15.lean` -/
 
-section
 /-!
 # Martin's prime-power elimination lemma
 
@@ -12253,24 +11863,8 @@ denominator correction used in the exact-correction stage of the proof of
 Erdős Problem 285.
 -/
 
-namespace Erdos285.MartinCorrection
-
-open Finset
-open scoped BigOperators
-
-noncomputable section
-
-open PrimePowers
-
-end
-
-end Erdos285.MartinCorrection
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma16.lean` -/
 
-section
 /-!
 # Martin's small-prime-power elimination lemma
 
@@ -12283,24 +11877,8 @@ additional factor of `p`; all other prime-power parts were already strictly
 smaller than `q`.
 -/
 
-namespace Erdos285.Lemma16
-
-open Finset
-open scoped BigOperators
-
-noncomputable section
-
-open PrimePowers
-
-end
-
-end Erdos285.Lemma16
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/LcmTelescope.lean` -/
 
-section
 /-!
 # LCM increments and the small-prime-power telescope
 
@@ -12310,25 +11888,7 @@ the least common multiple is unchanged.  These two facts turn the cost of
 Martin's small-prime-power eliminations into an exact telescoping sum.
 -/
 
-namespace Erdos285.LcmTelescope
-
-open Finset
-open scoped BigOperators
-
-noncomputable section
-
-open PrimePowers
-
-end
-
-end Erdos285.LcmTelescope
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/RoughCounts.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős Problem 285: rough-denominator counting
@@ -12346,43 +11906,9 @@ has the elementary logarithmic calculation for `y = x / log(x)^A`.
 
 namespace Erdos285.RoughCounts
 
-open Filter Finset Real
-open scoped BigOperators Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
-
-open Erdos285.PrimePowers
-
-/-- Prime powers in the half-open interval `(y,x]`. -/
-def largePrimePowers (x y : ℕ) : Finset ℕ :=
-  (Icc (y + 1) x).filter IsPrimePow
-
-/-- Integers in `[L,x]` whose largest exact prime-power part is larger than `y`. -/
-def roughNumbersIn (L x y : ℕ) : Finset ℕ :=
-  (Icc L x).filter fun n ↦ y < largestPrimePowerPart n
-
-/-- Multiples of `q` in `[1,x]`. -/
-def multiplesUpTo (x q : ℕ) : Finset ℕ :=
-  (Icc 1 x).filter fun n ↦ q ∣ n
-
-@[simp] lemma mem_largePrimePowers {x y q : ℕ} :
-    q ∈ largePrimePowers x y ↔ y < q ∧ q ≤ x ∧ IsPrimePow q := by
-  simp only [largePrimePowers, Finset.mem_filter, Finset.mem_Icc]
-  constructor
-  · rintro ⟨⟨hyq, hqx⟩, hq⟩
-    exact ⟨Nat.lt_of_succ_le hyq, hqx, hq⟩
-  · rintro ⟨hyq, hqx, hq⟩
-    exact ⟨⟨hyq, hqx⟩, hq⟩
-
-@[simp] lemma mem_roughNumbersIn {L x y n : ℕ} :
-    n ∈ roughNumbersIn L x y ↔ L ≤ n ∧ n ≤ x ∧ y < largestPrimePowerPart n := by
-  simp [roughNumbersIn, and_assoc]
-
-@[simp] lemma mem_multiplesUpTo {x q n : ℕ} :
-    n ∈ multiplesUpTo x q ↔ 1 ≤ n ∧ n ≤ x ∧ q ∣ n := by
-  simp [multiplesUpTo, and_assoc]
 
 /-! ## The cutoff `x / log(x)^A` -/
 
@@ -12394,11 +11920,8 @@ end
 
 end Erdos285.RoughCounts
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Proposition7.lean` -/
 
-section
 /-!
 # Martin's Proposition 7: descent and cardinality bookkeeping
 
@@ -12418,34 +11941,11 @@ sum, and gives an explicit square bound for every new denominator.
 
 namespace Erdos285.Proposition7
 
-open Finset
-open scoped BigOperators
-
 noncomputable section
-
-open PrimePowers
 
 /-! ## Strict growth of the prime-power counting function -/
 
 /-! ## A generic Lemma 15/16 step -/
-
-/--
-The common output needed from Martin's Lemmas 15 and 16 at a rational `r`.
-
-The concrete lemmas additionally provide interval and exponential estimates.
-Those estimates imply `le_bound`; the recursion itself needs only the fields
-below.  `tagged` is what makes denominators introduced at different stages
-automatically distinct.
--/
-structure EliminationStep (B : ℕ) (r : ℚ) (U : Finset ℕ) : Prop where
-  card_le_two : U.card ≤ 2
-  zero_not_mem : 0 ∉ U
-  le_bound : ∀ n ∈ U, n ≤ B
-  tagged : ∀ n ∈ U,
-    largestPrimePowerPart n = largestPrimePowerPart r.den
-  descends :
-    largestPrimePowerPart (r - UnitFractions.rec_sum U).den <
-      largestPrimePowerPart r.den
 
 /-! ## Scheduling Lemma 15 through all large prime powers -/
 
@@ -12459,12 +11959,7 @@ end
 
 end Erdos285.Proposition7
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Proposition7Mass.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The terminal mass estimate in Martin's Proposition 7
@@ -12482,12 +11977,7 @@ bound: that bound is obtained here from the two proved estimates above.
 
 namespace Erdos285.Proposition7Mass
 
-open Filter Finset Real
-open scoped BigOperators Topology
-
 noncomputable section
-
-open PrimePowers RoughCounts
 
 /-! ## The exact small-prime-power telescope -/
 
@@ -12499,12 +11989,7 @@ end
 
 end Erdos285.Proposition7Mass
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos297/FiniteHoeffding.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # A finite Hoeffding inequality for Bernoulli subset sums
@@ -12524,9 +12009,6 @@ most `2 * exp (-t^2 / (2 * sum_i (x i)^2))`.  This is sufficient for the
 Liu--Sawhney argument and gives the reciprocal specialization
 `2 * exp (-M^2 / (2N))` for denominators in `[M,N]`.
 -/
-
-open Filter Finset
-open scoped BigOperators
 
 namespace Erdos297.FiniteHoeffding
 
@@ -12883,8 +12365,6 @@ theorem abs_reciprocal_sum_sub_mean_tail {I : Finset ℕ} (p : ℕ → ℝ)
 end
 
 end Erdos297.FiniteHoeffding
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos300.lean` -/
 
