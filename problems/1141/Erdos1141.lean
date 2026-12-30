@@ -13,6 +13,8 @@ set_option linter.flexible false
   `backward.isDefEq.respectTransparency.types false` option set below is the same
   4.32-compatibility option Mathlib itself uses for these `ArithmeticFunction`
   proofs; it is what lets the BoundedGaps half build under 4.33.
+
+Declarations that `erdos_1141` does not depend on have been removed.
 -/
 
 namespace Erdos1141
@@ -20,8 +22,6 @@ namespace Erdos1141
 set_option backward.isDefEq.respectTransparency.types false
 
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticCoefficients.lean` -/
-
-section
 
 /-!
 # Nonnegative divisor coefficients of quadratic characters
@@ -163,11 +163,7 @@ theorem hasSum_divisorCoefficient_of_neg_one (χ : DirichletCharacter ℂ m)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessEnergyArithmetic.lean` -/
-
-section
 
 /-!
 # Elementary collision estimates for Burgess averaging
@@ -178,8 +174,6 @@ estimate and apply to every modulus with coprime denominators.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 lemma sum_Icc_inv_natCast_le_one_add_log (n : ℕ) :
     (∑ r ∈ Finset.Icc 1 n, ((r : ℝ)⁻¹)) ≤ 1 + Real.log n := by
@@ -562,11 +556,7 @@ lemma burgessIntervalCollision_card_le_of_coprime
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveConductorFibers.lean` -/
-
-section
 
 /-!
 # Primitive-character conductor fibers
@@ -579,35 +569,7 @@ fiber is equivalent to the primitive characters at that conductor. The later
 deliberately outside this finite module.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-noncomputable section
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PositiveDivisorPairReindex.lean` -/
-
-section
 
 /-!
 # Positive divisor-pair reindexing
@@ -621,8 +583,6 @@ are deliberately not built into this generic finite layer.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -758,11 +718,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/DivisorHyperbola.lean` -/
-
-section
 
 /-!
 # A truncated hyperbola estimate for quadratic divisor coefficients
@@ -770,7 +726,6 @@ section
 
 namespace Pollack17
 
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem divisor_sum_hyperbola (f : ℕ → ℝ) {X Y : ℕ} (hYX : Y ≤ X) :
@@ -899,11 +854,7 @@ theorem abs_divisor_sum_sub_truncated_main_le (f : ℕ → ℝ) (hf : ∀ n, |f 
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovBox.lean` -/
-
-section
 
 /-!
 # Nonvanishing for the quadratic Stepanov construction
@@ -919,8 +870,6 @@ the auxiliary polynomial used to estimate quadratic character sums.
 namespace Pollack17.Stepanov
 
 open Polynomial
-open scoped BigOperators
-
 variable {K : Type*} [Field K] {p A : ℕ}
 
 /-- All nonzero coefficients occur at exponents with small residue modulo `p`. -/
@@ -1074,11 +1023,7 @@ theorem box_auxiliary_ne_zero [Fact p.Prime] [CharP K p]
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovDerivative.lean` -/
-
-section
 
 /-!
 # Reduced derivatives for the quadratic Stepanov polynomial
@@ -1171,11 +1116,7 @@ theorem eval_pow_mul_iterate_derivative_frobenius {p : ℕ} [CharP K p]
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovConditions.lean` -/
-
-section
 
 /-!
 # The linear conditions in the quadratic Stepanov argument
@@ -1188,8 +1129,6 @@ inequality holds, so a nonzero coefficient family exists.
 namespace Pollack17.Stepanov
 
 open Polynomial
-open scoped BigOperators
-
 variable {K : Type*} [Field K] {p A B D : ℕ}
 
 abbrev BoxPair (K : Type*) (A B : ℕ) :=
@@ -1328,11 +1267,7 @@ theorem eval_conditionPolynomial {p : ℕ} [CharP K p]
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovRootCount.lean` -/
-
-section
 
 /-!
 # Root counting for the quadratic Stepanov polynomial
@@ -1341,8 +1276,6 @@ section
 namespace Pollack17.Stepanov
 
 open Polynomial
-open scoped BigOperators
-
 variable {K : Type*} [Field K]
 
 theorem le_rootMultiplicity_of_derivatives {p D : ℕ} [Fact p.Prime] [CharP K p]
@@ -1431,11 +1364,7 @@ theorem quadratic_fiber_card_bound {p A B D t : ℕ} [Fact p.Prime] [CharP K p]
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovParameters.lean` -/
-
-section
 
 /-!
 # Parameters for the quadratic Stepanov construction
@@ -1505,11 +1434,7 @@ theorem quadratic_fiber_card_bound_small_square
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovCharacterSum.lean` -/
-
-section
 
 /-!
 # Quadratic character sums of polynomials with a simple root
@@ -1521,8 +1446,6 @@ to `f` and to a nonsquare scalar multiple of `f`.
 namespace Pollack17.Stepanov
 
 open Polynomial
-open scoped BigOperators
-
 variable {p : ℕ} [Fact p.Prime]
 
 noncomputable def residueFiber (f : (ZMod p)[X]) : Finset (ZMod p) :=
@@ -1631,11 +1554,7 @@ theorem abs_polynomialCharacterSum_le_card (f : (ZMod p)[X]) :
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/StepanovSqrt.lean` -/
-
-section
 
 /-!
 # A square-root bound with a degree-dependent constant
@@ -1758,11 +1677,7 @@ theorem abs_polynomialCharacterSum_le_sqrt
 
 end Pollack17.Stepanov
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessMoments.lean` -/
-
-section
 
 /-!
 # Arbitrary moments of shifted quadratic character sums
@@ -1771,8 +1686,6 @@ section
 namespace Pollack17.Burgess
 
 open Polynomial
-open scoped BigOperators
-
 variable {p : ℕ} [Fact p.Prime]
 
 noncomputable def qchar (x : ZMod p) : ℝ := (quadraticChar (ZMod p) x : ℝ)
@@ -1827,11 +1740,7 @@ theorem correlation_le_of_singleton {n : ℕ} (v : Fin n → ZMod p)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/RepeatedTuples.lean` -/
-
-section
 
 /-!
 # Counting tuples with no singleton entry
@@ -1842,8 +1751,6 @@ labels gives a bound valid for every moment order.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 def RepeatedTuple {α : Type*} {n : ℕ} (v : Fin n → α) : Prop :=
   ∀ i : Fin n, ∃ j : Fin n, j ≠ i ∧ v j = v i
@@ -1907,31 +1814,13 @@ theorem repeatedTuples_card_le (α : Type*) [Fintype α] (r : ℕ) :
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessPrimeMoment.lean` -/
-
-section
 
 /-!
 # The complete prime-field Burgess moment estimate for every order
 -/
 
-namespace Pollack17.Burgess
-
-open scoped BigOperators
-
-variable {p : ℕ} [Fact p.Prime]
-
-
-
-end Pollack17.Burgess
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticCRT.lean` -/
-
-section
 
 /-!
 # Products of local quadratic characters
@@ -1940,8 +1829,6 @@ The Chinese remainder interface is independent of the moment order.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 def primeModulus (s : Finset ℕ) : ℕ := ∏ p ∈ s, p
 
@@ -2028,11 +1915,7 @@ theorem prod_prime_gcd (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (d : ℕ) :
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessSubpower.lean` -/
-
-section
 
 /-!
 # Subpower losses from the number of prime factors
@@ -2043,8 +1926,6 @@ The factorial argument is extracted from `Erdos587.NVDevelopment`.
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 lemma factorial_card_le_prod_of_one_le (s : Finset ℕ)
     (hs : ∀ x ∈ s, 1 ≤ x) :
     Nat.factorial s.card ≤ ∏ x ∈ s, x := by
@@ -2213,11 +2094,7 @@ theorem eventually_const_mul_pow_primeFactors_le (K : ℝ) (b : ℕ) (hb : 1 ≤
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessPowerScales.lean` -/
-
-section
 
 /-!
 # Elementary estimates for the power scales in Burgess averaging
@@ -2276,19 +2153,13 @@ theorem eventually_one_add_log_le_rpow {δ : ℝ} (hδ : 0 < δ) :
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessGcdAverage.lean` -/
-
-section
 
 /-!
 # Averaging the gcd losses in composite-modulus correlations
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem gcd_le_divisor_sum {q : ℕ} (hq : q ≠ 0) (n : ℕ) :
     q.gcd n ≤ ∑ d ∈ q.divisors, if d ∣ n then d else 0 := by
@@ -2374,11 +2245,7 @@ theorem modEq_iff_dvd_dist (p a b : ℕ) : a ≡ b [MOD p] ↔ p ∣ Nat.dist a 
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessCompositeCorrelation.lean` -/
-
-section
 
 /-!
 # Complete composite correlations with gcd losses
@@ -2389,8 +2256,6 @@ factors are bounded trivially and charged to these gcds.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem simpleRootConstant_one_le (n : ℕ) : 1 ≤ Stepanov.simpleRootConstant n := by
   unfold Stepanov.simpleRootConstant
@@ -2468,19 +2333,13 @@ theorem product_correlation_le_gcd (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessStarWeights.lean` -/
-
-section
 
 /-!
 # Summing independent difference weights around a distinguished tuple entry
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 noncomputable def starWeight {α : Type*} {n : ℕ} (w : α → α → ℝ)
     (v : Fin n → α) (i : Fin n) : ℝ :=
@@ -2530,19 +2389,13 @@ theorem sum_starWeight_le {α : Type*} [Fintype α] {n : ℕ}
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessTupleBound.lean` -/
-
-section
 
 /-!
 # An arbitrary-order moment bound from singleton correlation estimates
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem sum_tuple_correlations_le {α : Type*} [Fintype α] (r : ℕ)
     (corr : (Fin (2 * r) → α) → ℝ) (w : α → α → ℝ)
@@ -2595,11 +2448,7 @@ theorem sum_tuple_correlations_le {α : Type*} [Fintype α] (r : ℕ)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessEnergy.lean` -/
-
-section
 
 /-!
 # Ratio energy with arbitrary coprime natural denominators
@@ -2609,8 +2458,6 @@ does not require every small integer to be coprime to the modulus.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 def naturalRatioWeight (q M H : ℕ) (D : Finset ℕ) (x : ZMod q) : ℕ :=
   ((Finset.range H ×ˢ D).filter fun iu =>
@@ -2750,19 +2597,13 @@ theorem naturalRatioEnergy_le {q M H U : ℕ} [NeZero q] (D : Finset ℕ)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessHolder.lean` -/
-
-section
 
 /-!
 # Weighted Hölder in the integer-power form for Burgess amplification
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem weighted_power_sum_le {ι : Type*} (S : Finset ι) (w z : ι → ℝ)
     (hw : ∀ i ∈ S, 0 ≤ w i) (hz : ∀ i ∈ S, 0 ≤ z i) (k : ℕ) :
@@ -2831,11 +2672,7 @@ theorem weighted_even_power_sum_le {ι : Type*} (S : Finset ι) (w z : ι → �
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessAmplifier.lean` -/
-
-section
 
 /-!
 # Interval averaging for real multiplicative characters
@@ -2845,8 +2682,6 @@ The amplification below allows any finite family of coprime denominators.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 lemma abs_sum_range_shift_sub_le (f : ℕ → ℝ)
     (hf : ∀ n, |f n| ≤ 1) (M H h : ℕ) (hh : h ≤ H) :
@@ -3066,11 +2901,7 @@ theorem amplifierNumerator_even_power_le {q : ℕ} [NeZero q]
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessCompositeMoment.lean` -/
-
-section
 
 /-!
 # The complete Burgess moment for squarefree quadratic characters
@@ -3080,8 +2911,6 @@ the prime-field square-root estimate is a fixed power of the divisor count.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem productChar_prod (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
     {ι : Type*} [Fintype ι] (f : ι → ZMod (primeModulus s)) :
@@ -3156,11 +2985,7 @@ theorem productChar_even_moment_le (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessMomentAsymptotics.lean` -/
-
-section
 
 /-!
 # Absorbing composite moment losses into an arbitrarily small power
@@ -3169,8 +2994,6 @@ section
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 theorem composite_moment_second_term (C w V n : ℕ) (hn : 0 < n) (q : ℝ) :
     (C : ℝ) ^ w * q * n * V * (2 * V * (2 : ℝ) ^ w) ^ (n - 1) =
       ((n : ℝ) * 2 ^ (n - 1)) * ((C * 2 ^ (n - 1) : ℕ) : ℝ) ^ w * q * (V : ℝ) ^ n := by
@@ -3223,19 +3046,13 @@ theorem eventually_productChar_moment_le (r : ℕ) (hr : 0 < r)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessScaleEstimates.lean` -/
-
-section
 
 /-!
 # Finite power-scale estimates for the Burgess amplifier
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem pow_le_scaled_rpow {x q C a : ℝ} (hx : 0 ≤ x) (hq : 0 ≤ q)
     (h : x ≤ C * q ^ a) (k : ℕ) : x ^ k ≤ C ^ k * q ^ (a * k) := by
@@ -3308,11 +3125,7 @@ theorem moment_scale_le {q : ℕ} (hq : 0 < q) {V r : ℕ} {v δ : ℝ}
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessDenominators.lean` -/
-
-section
 
 /-!
 # Counting the admissible Burgess denominators
@@ -3322,8 +3135,6 @@ in `Erdos587.NVDevelopment`, independently of its fourth-moment results.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 def coprimeDenominators (s : Finset ℕ) (U : ℕ) : Finset ℕ :=
   (Finset.Icc 1 U).filter fun u ↦ u.Coprime (primeModulus s)
@@ -3552,11 +3363,7 @@ lemma card_coprimeDenominators_lower
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessDenominatorAsymptotics.lean` -/
-
-section
 
 /-!
 # A subpower lower bound for the admissible amplifier denominators
@@ -3610,19 +3417,13 @@ theorem eventually_coprimeDenominators_lower {u δ : ℝ} (hu : 0 < u) (hδ : 0 
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessCompositeAmplifier.lean` -/
-
-section
 
 /-!
 # The Burgess amplifier on power scales
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem abs_productChar_natCast_of_coprime (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
     (u : ℕ) (hu : u.Coprime (primeModulus s)) : |productChar s hs u| = 1 := by
@@ -3702,11 +3503,7 @@ theorem amplifier_scale_le {q : ℕ} [NeZero q] (hq : 1 ≤ q)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessBlocks.lean` -/
-
-section
 
 /-!
 # Burgess cancellation on a fixed positive-power block length
@@ -3718,8 +3515,6 @@ will be instantiated with arbitrarily small positive slack above one quarter.
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 theorem eventually_power_block_bound (k : ℕ) {c u v δ η : ℝ}
     (hc : 0 < c) (hu : 0 < u) (hv : 0 ≤ v) (hδ : 0 < δ) (hη : 0 < η)
     (hu1 : u ≤ 1) (huδ : u ≤ c + δ) (huv : u + v < c - η) (huc : u + c < 1)
@@ -3846,11 +3641,7 @@ theorem eventually_power_block_bound (k : ℕ) {c u v δ η : ℝ}
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessQuarter.lean` -/
-
-section
 
 /-!
 # Quadratic-character cancellation above the quarter-power scale
@@ -3859,8 +3650,6 @@ section
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 theorem eventually_quarter_block_cancellation {c : ℝ}
     (hc : 1 / 4 < c) (hc' : c < 1 / 2) :
     ∃ η : ℝ, 0 < η ∧ ∀ᶠ q : ℕ in atTop,
@@ -3909,11 +3698,7 @@ theorem eventually_quarter_block_cancellation {c : ℝ}
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessLongIntervals.lean` -/
-
-section
 
 /-!
 # Extending fixed-block cancellation to every longer interval
@@ -3922,8 +3707,6 @@ section
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 theorem abs_sum_range_multiple_le (f : ℕ → ℝ) (H : ℕ) {B : ℝ}
     (hblock : ∀ M : ℕ, |∑ i ∈ Finset.range H, f (M + i)| ≤ B) (t M : ℕ) :
     |∑ i ∈ Finset.range (t * H), f (M + i)| ≤ (t : ℝ) * B := by
@@ -4039,11 +3822,7 @@ theorem eventually_squarefree_burgess {d : ℝ} (hd : 1 / 4 < d) :
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticFieldClassification.lean` -/
-
-section
 
 /-!
 # Classifying quadratic characters on finite fields
@@ -4098,19 +3877,13 @@ theorem quadratic_field_eq_quadraticChar {F : Type*} [Field F] [Fintype F] [Deci
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticCharacterProducts.lean` -/
-
-section
 
 /-!
 # Quadratic characters on a finite product of unit groups
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 noncomputable def pullbackUnitChar {R S : Type*} [CommMonoid R] [CommMonoid S]
     (χ : MulChar R ℂ) (f : Sˣ →* Rˣ) : MulChar S ℂ :=
@@ -4182,19 +3955,13 @@ theorem character_eq_prod_components {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticPrimePowerComponents.lean` -/
-
-section
 
 /-!
 # Prime-power components of an arbitrary quadratic Dirichlet character
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 noncomputable def primePowerCRT (m : ℕ) (hm : m ≠ 0) :
     ZMod m ≃+* (∀ p : m.primeFactors, ZMod ((p : ℕ) ^ m.factorization p)) := by
@@ -4240,11 +4007,7 @@ theorem exists_quadratic_primePower_components {m : ℕ} (hm : m ≠ 0)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticPrimePowerSquares.lean` -/
-
-section
 
 /-!
 # Squares in the principal congruence subgroups of prime-power units
@@ -4294,11 +4057,7 @@ theorem isSquare_zmod_two_pow_of_one_mod_eight (a : ℤ) (n : ℕ)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticPrimePowerReduction.lean` -/
-
-section
 
 /-!
 # Reducing quadratic characters at prime powers
@@ -4401,11 +4160,7 @@ theorem quadratic_two_power_small_level (n : ℕ)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticDecomposition.lean` -/
-
-section
 
 /-!
 # Decomposing every quadratic Dirichlet character on the units
@@ -4416,8 +4171,6 @@ character. Values away from the units will be handled by inclusion-exclusion.
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 noncomputable def quadraticPrimeValue (p a : ℕ) : ℂ := by
   classical
@@ -4497,19 +4250,13 @@ theorem quadratic_character_decomposition {m : ℕ} (hm : m ≠ 0)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticRealCharacter.lean` -/
-
-section
 
 /-!
 # Real-valued quadratic characters and the product-character interface
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 theorem quadratic_apply_im_zero {R : Type*} [CommMonoid R]
     (χ : MulChar R ℂ) (hχ : χ.IsQuadratic) (x : R) : (χ x).im = 0 := by
@@ -4575,11 +4322,7 @@ theorem quadratic_character_real_decomposition {m : ℕ} (hm : m ≠ 0)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/BurgessProgressions.lean` -/
-
-section
 
 /-!
 # The short two-adic factor and arithmetic progressions
@@ -4588,8 +4331,6 @@ section
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 theorem sum_range_mul_eq_progressions (f : ℕ → ℝ) (h t M : ℕ) :
     (∑ i ∈ Finset.range (t * h), f (M + i)) =
       ∑ a ∈ Finset.range h, ∑ j ∈ Finset.range t, f (M + a + h * j) := by
@@ -4746,19 +4487,13 @@ theorem eventually_twisted_squarefree_burgess {d : ℝ} (hd : 1 / 4 < d) :
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticProductCharacters.lean` -/
-
-section
 
 /-!
 # Dirichlet-character structures for the reduced product characters
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 noncomputable def transportMulChar {R S T : Type*} [CommMonoid R] [CommMonoid S]
     [CommMonoidWithZero T] (χ : MulChar S T) (e : R ≃* S) : MulChar R T where
@@ -4823,19 +4558,13 @@ theorem tensorDirichletChar_natCast {a b : ℕ} (hab : a.Coprime b)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/QuadraticReducedCharacter.lean` -/
-
-section
 
 /-!
 # A reduced conductor dividing the original modulus
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 theorem pow_two_coprime_primeModulus {s : Finset ℕ} (hs : ∀ p ∈ s, p.Prime)
     (hodd : 2 ∉ s) (e : ℕ) : (2 ^ e).Coprime (Burgess.primeModulus s) := by
@@ -4894,20 +4623,13 @@ theorem quadraticRealChar_eq_one_iff {R : Type*} [CommMonoid R]
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/CharacterIntervalBounds.lean` -/
-
-section
 
 /-!
 # Elementary interval bounds and reduced characters
 -/
 
 namespace Pollack17.Burgess
-
-open Filter
-open scoped BigOperators
 
 theorem abs_quadratic_interval_le_length {q : ℕ}
     (χ : DirichletCharacter ℝ q) (hχ : χ.IsQuadratic) (M H : ℕ) :
@@ -4966,11 +4688,7 @@ theorem interval_bound_extend_to_short {q : ℕ}
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/DivisibleIntervals.lean` -/
-
-section
 
 /-!
 # Divisibility classes in translated intervals
@@ -4979,8 +4697,6 @@ The enumeration argument is extracted from `Erdos587.NVDevelopment`.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 def residueClassLength (H d a : ℕ) : ℕ :=
   if a < H then (H + d - 1 - a) / d else 0
@@ -5129,11 +4845,7 @@ lemma exists_divisible_sum_factorization
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/CharacterUnitSieve.lean` -/
-
-section
 
 /-!
 # Inclusion-exclusion for an induced character
@@ -5143,8 +4855,6 @@ intervals. This argument is uniform in both the conductor and the modulus.
 -/
 
 namespace Pollack17.Burgess
-
-open scoped BigOperators
 
 theorem prod_divisibility_indicator (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (n : ℕ) :
     (∏ p ∈ s, (if p ∣ n then (1 : ℝ) else 0)) =
@@ -5243,11 +4953,7 @@ theorem abs_changeLevel_sum_le {d m : ℕ} (hm : m ≠ 0) (hd : d ∣ m)
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/GeneralBurgess.lean` -/
-
-section
 
 /-!
 # Burgess cancellation for every quadratic character
@@ -5260,8 +4966,6 @@ restores all prime factors of the original modulus with a subpower loss.
 namespace Pollack17.Burgess
 
 open Filter
-open scoped BigOperators
-
 theorem real_quadratic_of_changeLevel {m d : ℕ} [NeZero m] (hd : d ∣ m)
     (φ : DirichletCharacter ℝ d) (hφ : (DirichletCharacter.changeLevel hd φ).IsQuadratic) :
     φ.IsQuadratic := by
@@ -5402,19 +5106,13 @@ theorem eventually_quadratic_burgess {d : ℝ} (hd : 1 / 4 < d) :
 
 end Pollack17.Burgess
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/ReciprocalIntervals.lean` -/
-
-section
 
 /-!
 # Discrete partial summation for reciprocal character sums
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 theorem abs_reciprocal_interval_le (f : ℕ → ℝ) {x y : ℕ} (hx : 0 < x) (hxy : x ≤ y)
     {b : ℝ} (hb : 0 ≤ b)
@@ -5500,11 +5198,7 @@ theorem abs_reciprocal_interval_le (f : ℕ → ℝ) {x y : ℕ} (hx : 0 < x) (h
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldCrossLevelCharacters.lean` -/
-
-section
 
 /-!
 # Cross-level characters in Goldfeld's argument
@@ -5598,11 +5292,7 @@ theorem goldfeldCrossLevelMul_ne_one
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/InducingEulerProduct.lean` -/
-
-section
 
 /-!
 # The inducing Dirichlet Euler product
@@ -5708,11 +5398,7 @@ theorem inducingEulerProduct_ne_zero_of_re_pos
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/FixedStripGammaRatio.lean` -/
-
-section
 
 /-!
 # Fixed-strip Dirichlet Gamma-factor ratio
@@ -6050,11 +5736,7 @@ theorem exists_norm_gammaFactor_ratio_fixedStrip_le :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveGaussSum.lean` -/
-
-section
 
 /-!
 # Primitive Gauss sums on `ZMod`
@@ -6066,8 +5748,6 @@ sum product theorem.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 open AddChar Finset
 
@@ -6208,11 +5888,7 @@ theorem primitive_fourier_expansion_div {q : ℕ} [NeZero q]
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveFunctionalEquation.lean` -/
-
-section
 
 /-!
 # Primitive Dirichlet functional equation
@@ -6224,8 +5900,6 @@ and Theorem 11.1; see semantic review SEM-475.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 private lemma gammaFactor_inv_one_sub_ne_zero
     {q : ℕ} (chi : DirichletCharacter ℂ q) {s : ℂ}
@@ -6307,8 +5981,6 @@ theorem norm_LFunction_eq_functionalEquation_of_isPrimitive
   norm_num
 
 end BoundedGaps.Maynard
-
-end
 
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/DirichletLFunctionAbelContinuation.lean` -/
 
@@ -6508,8 +6180,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/StandardAddCharInterval.lean` -/
 
-section
-
 /-!
 # Standard additive characters on translated integer intervals
 
@@ -6519,10 +6189,6 @@ frequencies remains a separate theorem.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-open AddChar Finset
 
 private theorem sum_Ioc_int_eq_sum_range_add_succ
     {A : Type*} [AddCommMonoid A] (f : ℤ → A) (M : ℤ) (N : ℕ) :
@@ -6642,11 +6308,7 @@ theorem norm_sum_stdAddChar_Ioc_le_inv_sin
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveCharacterInterval.lean` -/
-
-section
 
 /-!
 # Primitive character sums on translated integer intervals
@@ -6657,10 +6319,6 @@ left to a later owner.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-open AddChar Finset
 
 private theorem sum_zmod_erase_zero_eq_sum_Ico_val
     {q : ℕ} [NeZero q]
@@ -6847,11 +6505,7 @@ theorem norm_sum_dirichletCharacter_Ioc_le_reciprocalSineSum
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/ReciprocalSineAggregate.lean` -/
-
-section
 
 /-!
 # The sharp reciprocal-sine aggregate
@@ -6862,10 +6516,6 @@ sharp elementary bounds for harmonic numbers.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-open Finset
 
 private theorem harmonic_cast_le_log_two_mul_add_one (n : ℕ) :
     (harmonic n : ℝ) ≤ Real.log (2 * (n : ℝ) + 1) := by
@@ -7109,11 +6759,7 @@ theorem sum_reciprocalSine_Ico_lt_mul_log {q : ℕ} (hq : 1 < q) :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitivePolyaVinogradov.lean` -/
-
-section
 
 /-!
 # Primitive Polya--Vinogradov interval bound
@@ -7123,8 +6769,6 @@ strict reciprocal-sine estimate in DavenportMNTCh23PV1980, printed p. 136.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- Primitive Polya--Vinogradov on an arbitrary translated integer interval. -/
 theorem norm_sum_dirichletCharacter_Ioc_lt_sqrt_mul_log
@@ -7155,34 +6799,11 @@ theorem norm_sum_dirichletCharacter_Ioc_lt_sqrt_mul_log
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Statement.lean` -/
-
-section
 
 /-! # Bombieri--Vinogradov statement surface -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-
-
-
-
-
-
-
-
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/WeightedStatement.lean` -/
-
-section
 
 /-!
 # Weighted Bombieri--Vinogradov statement layer
@@ -7193,26 +6814,7 @@ only finite sums, discrepancies, and a proposition contract. It proves no
 Siegel--Walfisz, large-sieve, or Bombieri--Vinogradov theorem.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
-
-
-
-
-
-
-
-
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/CharacterOrthogonality.lean` -/
-
-section
 
 /-!
 # Character orthogonality for weighted progression sums
@@ -7222,23 +6824,7 @@ expresses a von Mangoldt progression sum as an average of complex character
 twists. It contains no character-sum estimate or asymptotic theorem.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
-
-
-
-
-
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/VaughanConvolutionIdentity.lean` -/
-
-section
 
 /-!
 # Vaughan's convolution identity
@@ -7248,32 +6834,7 @@ Vaughan decomposition in Akbary--Hambrook2013v2, Section 6, pp. 18--19. The
 explicit pair and triple source-index expansions remain separate.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction ArithmeticFunction.Moebius
-  ArithmeticFunction.zeta BigOperators
-
-noncomputable section
-
-
-
-
-
-
-
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/VaughanSourceReindex.lean` -/
-
-section
 
 /-!
 # Vaughan source reindexing
@@ -7283,25 +6844,7 @@ the exact finite sums displayed in Akbary--Hambrook2013v2, Section 6,
 pp. 18--19. It contains no character or analytic estimate.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction ArithmeticFunction.Moebius
-  ArithmeticFunction.zeta BigOperators
-
-noncomputable section
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/VaughanTwistedDecomposition.lean` -/
-
-section
 
 /-!
 # Vaughan's character-twisted decomposition
@@ -7312,27 +6855,7 @@ character and the finite natural endpoint sum. It contains no character-sum
 estimate.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
-noncomputable section
-
-
-
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermReindex.lean` -/
-
-section
 
 /-!
 # Vaughan's second-term factor reindex
@@ -7341,27 +6864,7 @@ This file reindexes the second twisted Vaughan term from its endpoint and
 factor-antidiagonal form to `AkbaryHambrook2013v2`, Section 6, p. 19.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-noncomputable section
-
-
-
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermReduction.lean` -/
-
-section
 
 /-!
 # Vaughan's second-term finite reduction
@@ -7371,8 +6874,6 @@ equation (6.8), at natural endpoints. It stops before Pólya--Vinogradov.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7393,11 +6894,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermPolyaVinogradov.lean` -/
-
-section
 
 /-!
 # Polya--Vinogradov bound for Vaughan's second term
@@ -7408,8 +6905,6 @@ modulus-one estimate and the aggregate equation (6.10) remain separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- Primitive Polya--Vinogradov on an inclusive natural interval. -/
 theorem norm_dirichletCharacterIntervalSum_lt_sqrt_mul_log
@@ -7465,8 +6960,6 @@ theorem norm_dirichletCharacterIntervalSum_lt_sqrt_mul_log
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionCentralStrip.lean` -/
 
 section
@@ -7485,8 +6978,6 @@ Polya--Vinogradov inequality, Theorem 10.6. Semantic review: `SEM-474`.
 -/
 
 open Asymptotics Complex Filter MeasureTheory Set
-open scoped BigOperators Real Topology
-
 namespace BoundedGaps.Maynard
 
 private lemma polyaVinogradovScale_pos {q : ℕ} (hq : 1 < q) :
@@ -7664,8 +7155,6 @@ end BoundedGaps.Maynard
 end
 
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionFixedStrip.lean` -/
-
-section
 
 /-!
 # Primitive Dirichlet L-functions on a fixed left strip
@@ -7862,11 +7351,7 @@ theorem exists_norm_LFunction_fixedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/DirichletLFunctionClosedStripGrowth.lean` -/
-
-section
 
 /-!
 # Dirichlet L-functions on the Goldfeld strip
@@ -8046,11 +7531,7 @@ theorem exists_norm_LFunction_closedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldCoefficient.lean` -/
-
-section
 
 /-!
 # Goldfeld's four-factor coefficient
@@ -8371,11 +7852,7 @@ theorem goldfeldCoefficient_LSeriesHasSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinInversion.lean` -/
-
-section
 
 /-!
 # Smooth Mellin inversion for an absolutely convergent L-series
@@ -8553,11 +8030,7 @@ theorem smoothMellinLSeriesInversion
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldPlateauMellin.lean` -/
-
-section
 
 /-!
 # Goldfeld's smooth plateau and Mellin boundary
@@ -8955,11 +8428,7 @@ noncomputable def goldfeldMellinContinuationData_of_decay
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldPlateauMellinDecay.lean` -/
-
-section
 
 /-!
 # Vertical decay for the Goldfeld Mellin candidate
@@ -9163,11 +8632,7 @@ noncomputable def goldfeldMellinContinuationData :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinPositiveLine.lean` -/
-
-section
 
 /-!
 # Positive-line integrability of the Goldfeld Mellin transform
@@ -9329,11 +8794,7 @@ theorem goldfeldRawMellin_verticalIntegrable
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldSmoothedSum.lean` -/
-
-section
 
 /-!
 # Goldfeld's smoothed four-factor sum
@@ -9488,8 +8949,6 @@ theorem goldfeldSmoothedSum_eq_verticalIntegral_two
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/FarRightLFunctionCenter.lean` -/
 
 section
@@ -9576,8 +9035,6 @@ end BoundedGaps.Maynard
 end
 
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaAbel.lean` -/
-
-section
 
 /-!
 # An Abel representation for regularized zeta
@@ -9887,11 +9344,7 @@ theorem norm_riemannZeta₁_le_abel
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaRadiusFour.lean` -/
-
-section
 
 /-!
 # Regularized zeta growth on radius-four spheres
@@ -10197,11 +9650,7 @@ theorem exists_nat_norm_riemannZeta₁_radiusFourSphere_le :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaClosedStripGrowth.lean` -/
-
-section
 
 /-!
 # Riemann zeta on the Goldfeld strip
@@ -10274,11 +9723,7 @@ theorem exists_norm_riemannZeta_closedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldFourFactorClosedStrip.lean` -/
-
-section
 
 /-!
 # Goldfeld's four-factor function on the contour strip
@@ -10292,9 +9737,6 @@ Semantic review: `SEM-556`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
-
 
 /-- One absolute natural exponent controls Goldfeld's complete four-factor
 function uniformly across the high-ordinate closed contour strip. -/
@@ -10402,11 +9844,7 @@ theorem exists_norm_goldfeldFourFactorLFunction_closedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLeftLineBounds.lean` -/
-
-section
 
 /-!
 # Goldfeld bounds on the left contour line
@@ -10632,11 +10070,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLeftLineIntegral.lean` -/
-
-section
 
 /-!
 # Goldfeld's complete left-line integral
@@ -10835,11 +10269,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLocalCancellation.lean` -/
-
-section
 
 /-!
 # Goldfeld local cancellation and shifted-zeta residue
@@ -10854,9 +10284,6 @@ Source: `KoukoulopoulosDistributionPrimesPrelim2022`, printed pp. 55--56,
 -/
 
 noncomputable section
-
-open Complex Set Filter
-open scoped Topology
 
 namespace BoundedGaps.Maynard
 
@@ -11035,11 +10462,7 @@ theorem goldfeldContourNumerator_apply_shiftedZetaPole
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinStripDecay.lean` -/
-
-section
 
 /-!
 # Uniform Mellin decay on Goldfeld's contour strip
@@ -11483,11 +10906,7 @@ theorem goldfeldMellinContinuation_decay_on_closedStrip
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldHorizontalEdge.lean` -/
-
-section
 
 /-!
 # Goldfeld horizontal-edge decay
@@ -11506,8 +10925,6 @@ Semantic review: `SEM-557`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set Filter
-open scoped Interval Topology
-
 noncomputable section
 
 private lemma goldfeld_mul_decay_bound
@@ -11809,11 +11226,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/RectangleReciprocalWedgeIntegral.lean` -/
-
-section
 
 /-!
 # Reciprocal integrals on rectangle boundaries
@@ -12041,11 +11454,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldContourRectangle.lean` -/
-
-section
 
 /-!
 # Goldfeld's finite contour rectangle
@@ -12063,8 +11472,6 @@ especially (5.13) and the proof of Theorem 12.9. Semantic review: `SEM-559`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 /-- The entire remainder after subtracting the shifted-zeta principal part. -/
@@ -12485,11 +11892,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldHorizontalEdgeLimit.lean` -/
-
-section
 
 /-!
 # Goldfeld horizontal-edge integral limits
@@ -12658,11 +12061,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldContourLimit.lean` -/
-
-section
 
 /-!
 # Goldfeld's complete contour displacement
@@ -12974,11 +12373,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/ImprimitivePolyaVinogradovPrefix.lean` -/
-
-section
 
 /-!
 # Polya--Vinogradov for imprimitive prefixes
@@ -12990,8 +12385,6 @@ of the modulus by the conductor; the source states only an absolute constant.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 private theorem card_divisors_le_two_mul_sqrt
     {n : ℕ} (hn : 0 < n) :
@@ -13335,8 +12728,6 @@ theorem norm_dirichletCharacterPrefixSum_le_two_mul_sqrt_mul_log
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/CharacterPartialSummation.lean` -/
 
 section
@@ -13351,8 +12742,6 @@ printed p. 125. The finite statements and their endpoints are reviewed in
 -/
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 private noncomputable def characterCumulative
@@ -13907,8 +13296,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/NearOneLFunction.lean` -/
 
-section
-
 /-!
 # Nonprincipal Dirichlet L-functions near one
 
@@ -13924,8 +13311,6 @@ Lemma 11.2, and printed p. 124, equation (12.11).  Semantic review:
 noncomputable section
 
 open Complex MeasureTheory Metric Set
-open scoped BigOperators Real Topology
-
 namespace BoundedGaps.Maynard
 
 private lemma three_le_modulus_of_character_ne_one
@@ -14305,11 +13690,7 @@ theorem norm_deriv_LFunction_ofReal_near_one_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/DirichletLZeroDivisor.lean` -/
-
-section
 
 /-!
 # The zero divisor of a nontrivial Dirichlet L-function
@@ -14333,8 +13714,6 @@ Semantic review: `SEM-470`.
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 private theorem analyticOnNhd_LFunction_of_nontrivial
     {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
@@ -14387,8 +13766,6 @@ theorem divisor_LFunction_closedBall_support_finite
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/FixedDiskLogDerivative.lean` -/
 
 section
@@ -14400,8 +13777,6 @@ Lemma 8.6(a). Semantic review: `SEM-472`.
 -/
 
 open Filter Function Metric Set
-open scoped Topology
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -14889,8 +14264,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionRadiusTwelve.lean` -/
 
-section
-
 /-!
 # Primitive Dirichlet L-functions on radius-twelve spheres
 
@@ -15097,11 +14470,7 @@ theorem exists_nat_norm_LFunction_radiusTwelveSphere_le_exp_mul_center :
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionFixedDisk.lean` -/
-
-section
 
 /-!
 # Primitive Dirichlet L-functions on a fixed disk
@@ -15242,11 +14611,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionSelectedSubdivisor.lean` -/
-
-section
 
 /-!
 # Selected subdivisors of primitive Dirichlet L-functions
@@ -15438,11 +14803,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionNontrivialSelection.lean` -/
-
-section
 
 /-!
 # Primitive Dirichlet L-function nontrivial-zero selections
@@ -15608,11 +14969,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/ImprimitiveLFunctionTransport.lean` -/
-
-section
 
 /-!
 # Imprimitive Dirichlet L-function transport
@@ -15627,35 +14984,7 @@ equation (11.2), pp. 112--114, and p. 119, equation (12.1) and Lemma 12.2.
 Semantic review: `SEM-483`.
 -/
 
-noncomputable section
-
-namespace BoundedGaps.Maynard
-
-open Complex Filter
-open scoped Topology
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-end BoundedGaps.Maynard
-
-end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/DirichletLFunctionConjugation.lean` -/
-
-section
 
 /-!
 # Conjugation symmetry of Dirichlet L-functions
@@ -15746,11 +15075,7 @@ theorem LFunction_conj_of_sq_eq_one
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticLValueCutoff.lean` -/
-
-section
 
 /-!
 # Explicit cutoff arithmetic for the quadratic L-value bound
@@ -15960,11 +15285,7 @@ theorem sqrt_quadraticLValueCutoff_le {q : ℕ} (hq : 1 < q) :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaEulerMaclaurin.lean` -/
-
-section
 
 /-!
 # The finite Euler--Maclaurin cutoff
@@ -15981,8 +15302,6 @@ Semantic review: `SEM-545`.
 noncomputable section
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 private lemma integrableOn_fract_Icc (a b : ℝ) :
@@ -16086,11 +15405,7 @@ theorem sum_linear_cutoff_eq_half_sub_fractIntegral
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaConvolutionSquare.lean` -/
-
-section
 
 /-!
 # Quadratic zeta-convolution coefficients at squares
@@ -16143,11 +15458,7 @@ theorem one_le_zetaMul_sq
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaSmoothedSquareLower.lean` -/
-
-section
 
 /-!
 # A smoothed quadratic convolution lower bound
@@ -16234,11 +15545,7 @@ theorem sum_square_linearCutoff_le_quadraticZetaLinearSmoothedSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaDirectEulerRemainder.lean` -/
-
-section
 
 /-!
 # Direct Euler remainder for the quadratic zeta cutoff
@@ -16254,8 +15561,6 @@ pp. 124--125.  Semantic review: `SEM-545`.
 noncomputable section
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 private theorem mem_positiveFactorPairs_quadratic
@@ -16433,11 +15738,7 @@ theorem quadraticZetaLinearSmoothedSum_eq_directEulerRemainder
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaSwappedEulerRemainder.lean` -/
-
-section
 
 /-!
 # Swapping the fractional-part Euler remainder
@@ -16453,8 +15754,6 @@ Semantic review: `SEM-546`.
 noncomputable section
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 /-- The source cutoff, with an arbitrary representative at the omitted zero. -/
@@ -16863,11 +16162,7 @@ theorem norm_quadraticZetaSwappedEulerRemainder_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaLFunctionComparison.lean` -/
-
-section
 
 /-!
 # Comparison with the ordered value at one
@@ -16882,8 +16177,6 @@ Semantic review: `SEM-546`.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 namespace BoundedGaps.Maynard
 
@@ -16943,11 +16236,7 @@ theorem norm_quadraticZetaLinearSmoothedSum_sub_half_LFunction_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaSquareScaleLower.lean` -/
-
-section
 
 /-!
 # Square-root scale of the smoothed square sum
@@ -17079,11 +16368,7 @@ theorem three_eighths_mul_real_sqrt_le_quadraticZetaLinearSmoothedSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticLValueLowerBound.lean` -/
-
-section
 
 /-!
 # Effective lower bound for quadratic L-values at one
@@ -17215,11 +16500,7 @@ theorem effectiveQuadraticLValueLowerBound
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/QuadraticRealZeroGap.lean` -/
-
-section
 
 /-!
 # Effective real-zero gap for quadratic Dirichlet L-functions
@@ -17377,11 +16658,7 @@ theorem effectiveQuadraticLFunction_ofReal_ne_zero
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLValueUpper.lean` -/
-
-section
 
 /-!
 # The equation-(12.11) L-value upper bound
@@ -17454,11 +16731,7 @@ theorem norm_LFunction_one_of_real_zero_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinPositiveBound.lean` -/
-
-section
 
 /-!
 # Goldfeld Mellin transform on the positive real axis
@@ -17551,11 +16824,7 @@ theorem norm_goldfeldMellinContinuationData_Phi_ofReal_le_two_div
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldSmoothedSumLowerBound.lean` -/
-
-section
 
 /-!
 # Goldfeld's smoothed-sum lower bound
@@ -17646,11 +16915,7 @@ theorem one_le_goldfeldSmoothedSum
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldQuantitativeResidue.lean` -/
-
-section
 
 /-!
 # Quantitative bounds for Goldfeld's contour residue
@@ -17665,7 +16930,6 @@ Semantic review: `SEM-560`.
 
 noncomputable section
 
-open Complex
 open scoped ComplexOrder
 
 namespace BoundedGaps.Maynard
@@ -17818,11 +17082,7 @@ theorem norm_goldfeldContourResidue_le
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldDistinctLValueLower.lean` -/
-
-section
 
 /-!
 # Goldfeld's distinct-character L-value lower bound
@@ -17837,8 +17097,6 @@ Semantic review: `SEM-560`.
 -/
 
 noncomputable section
-
-open Complex
 
 namespace BoundedGaps.Maynard
 
@@ -18001,11 +17259,7 @@ theorem exists_goldfeldDistinctLValueLowerBound :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/GoldfeldExceptionalCharacter.lean` -/
-
-section
 
 /-!
 # Goldfeld's global exceptional character
@@ -18020,8 +17274,6 @@ pp. 125--127. Semantic review: `SEM-561`.
 -/
 
 noncomputable section
-
-open Complex Set
 
 namespace BoundedGaps.Maynard
 
@@ -18327,11 +17579,7 @@ theorem exists_goldfeldPrimitiveExceptionalCharacter :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `BoundedGaps/BombieriVinogradov/Analytic/SiegelZeroFreeRegion.lean` -/
-
-section
 
 /-!
 # Siegel's real-character zero-free region
@@ -18346,8 +17594,6 @@ p. 127, and equation (11.2), printed p. 110. Semantic review: `SEM-562`.
 -/
 
 noncomputable section
-
-open Complex
 
 namespace BoundedGaps.Maynard
 
@@ -18528,11 +17774,7 @@ theorem exists_siegelRealCharacterZeroFree :
 end BoundedGaps.Maynard
 
 end
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/SiegelNearOne.lean` -/
-
-section
 
 /-!
 # A small quadratic L-value forces a nearby real zero
@@ -19119,11 +18361,7 @@ theorem exists_real_zero_of_LFunction_one_re_lt
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/SiegelLowerBound.lean` -/
-
-section
 
 /-!
 # Siegel's lower bound with an arbitrary positive exponent
@@ -19185,11 +18423,7 @@ theorem eventually_quadratic_LFunction_one_re_ge_rpow {δ : ℝ} (hδ : 0 < δ) 
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/CharacterLValueApproximation.lean` -/
-
-section
 
 /-!
 # Approximating the real L-value by a reciprocal prefix
@@ -19198,7 +18432,6 @@ section
 namespace Pollack17
 
 open Filter
-open scoped BigOperators
 open BoundedGaps.Maynard
 
 theorem sum_Icc_one_eq_sum_range (f : ℕ → ℝ) (n : ℕ) :
@@ -19267,19 +18500,13 @@ theorem abs_reciprocal_prefix_sub_LFunction_re_le {m : ℕ} [NeZero m]
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/DivisorLValueComparison.lean` -/
-
-section
 
 /-!
 # Finite comparison of the divisor sum with its L-value main term
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 theorem divisorCoefficient_eq_sum {m : ℕ} (χ : DirichletCharacter ℂ m) (n : ℕ) :
     divisorCoefficient χ n = ∑ d ∈ n.divisors, (χ (d : ℕ)).re := by
@@ -19328,11 +18555,7 @@ theorem abs_divisor_sum_sub_LFunction_main_le {m X Y R : ℕ} [NeZero m]
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/DivisorErrorScales.lean` -/
-
-section
 
 /-!
 # Absorbing the three hyperbola error terms
@@ -19400,11 +18623,7 @@ theorem eventually_divisor_error_le {c a σ : ℝ} (hc : 0 < c) (ha : a < c) (h�
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/DivisorComparisonAsymptotics.lean` -/
-
-section
 
 /-!
 # The divisor-sum asymptotic above the quarter-power scale
@@ -19413,8 +18632,6 @@ section
 namespace Pollack17
 
 open Filter
-open scoped BigOperators
-
 theorem divisor_comparison_error_le_scales {m X Y : ℕ} (hm : 1 ≤ m) (hX : 0 < X)
     {c a σ : ℝ} (hc : 0 < c) (hXu : (X : ℝ) ≤ (m : ℝ) ^ c)
     (hYu : (Y : ℝ) ≤ 2 * (m : ℝ) ^ a) :
@@ -19516,11 +18733,7 @@ theorem eventually_divisor_sum_asymptotic {c : ℝ} (hc : 1 / 4 < c) :
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/DivisorSumLowerBound.lean` -/
-
-section
 
 /-!
 # Uniform lower bounds for the quadratic divisor sum
@@ -19529,8 +18742,6 @@ section
 namespace Pollack17
 
 open Filter
-open scoped BigOperators
-
 theorem one_le_principal_divisorCoefficient {m n : ℕ} (hn : 0 < n) :
     1 ≤ divisorCoefficient (1 : DirichletCharacter ℂ m) n := by
   rw [divisorCoefficient_eq_sum]
@@ -19598,11 +18809,7 @@ theorem eventually_divisor_sum_lower_bound {c δ : ℝ} (hc : 1 / 4 < c) (hδ : 
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/Definitions.lean` -/
-
-section
 
 namespace Pollack17
 
@@ -19626,11 +18833,7 @@ noncomputable def residuePrimesUpTo (m : ℕ) (χ : DirichletCharacter ℂ m) (�
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/FiniteEulerProduct.lean` -/
-
-section
 
 /-!
 # A finite Rankin inequality for quadratic divisor coefficients
@@ -19641,8 +18844,6 @@ plane where Rankin's parameter will be chosen.
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 variable {m : ℕ}
 
@@ -19742,11 +18943,7 @@ theorem sum_divisorCoefficient_le_finiteEulerProduct
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/PrimeSetBounds.lean` -/
-
-section
 
 /-!
 # A cardinality bound for the Rankin mass of a finite prime set
@@ -19756,8 +18953,6 @@ controls the sum of their negative powers by a function of that cardinality.
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 theorem sum_Icc_rpow_sub_one_le (K : ℕ) {δ : ℝ} (hδ : 0 ≤ δ) :
     (∑ n ∈ Finset.Icc 1 K, (n : ℝ) ^ (δ - 1)) ≤
@@ -19831,11 +19026,7 @@ theorem sum_rpow_sub_one_le_card (S : Finset ℕ)
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/SparseEulerProduct.lean` -/
-
-section
 
 /-!
 # Sparse exceptional primes in a quadratic Euler product
@@ -19847,8 +19038,6 @@ cardinality.
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 noncomputable def eulerLogConstant : ℝ := (1 - (2 : ℝ) ^ (-(1 / 2 : ℝ)))⁻¹
 
@@ -20013,11 +19202,7 @@ theorem sum_divisorCoefficient_le_sparse_bound
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/ExceptionalPrimes.lean` -/
-
-section
 
 /-!
 # Connecting the sparse Euler product to the exact residue-prime set
@@ -20028,8 +19213,6 @@ which the character is `1`.  The latter are counted by the unchanged
 -/
 
 namespace Pollack17
-
-open scoped BigOperators
 
 theorem mem_residuePrimesUpTo_iff {m p : ℕ} {ε : ℝ}
     {χ : DirichletCharacter ℂ m} :
@@ -20086,11 +19269,7 @@ theorem primeFactors_card_le_log {m : ℕ} (hm : 0 < m) :
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/SparseAsymptotics.lean` -/
-
-section
 
 /-!
 # Absorbing a sparse Euler product into a small power
@@ -20103,8 +19282,6 @@ every positive power of `m`, after choosing the Rankin exponent small enough.
 namespace Pollack17
 
 open Filter
-open scoped BigOperators
-
 theorem eventually_const_mul_rpow_le {C d a b : ℝ} (hd : 0 < d) (hab : a < b) :
     ∀ᶠ x : ℝ in atTop, C * x ^ a ≤ d * x ^ b := by
   have hlarge := (tendsto_rpow_atTop (sub_pos.mpr hab)).eventually
@@ -20242,11 +19419,7 @@ theorem eventually_sparse_divisor_sum {c B : ℝ} (hc : 0 < c) (hB : 0 < B) :
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/SparseResiduePrimes.lean` -/
-
-section
 
 /-!
 # The counting half of Pollack's residue-prime argument
@@ -20260,8 +19433,6 @@ imprimitive characters and the principal character.
 namespace Pollack17
 
 open Filter
-open scoped BigOperators
-
 theorem eventually_few_residue_primes_divisor_sum
     (ε A : ℝ) (hε : 0 < ε) (hA : 0 < A) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ m : ℕ in atTop,
@@ -20299,11 +19470,7 @@ theorem eventually_few_residue_primes_divisor_sum
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/ResiduePrimeTheorem.lean` -/
-
-section
 
 /-!
 # Pollack's uniform lower bound for prime quadratic residues
@@ -20317,8 +19484,6 @@ residue primes. Both bounds are uniform over all quadratic characters.
 namespace Pollack17
 
 open Filter
-open scoped BigOperators
-
 theorem residue_prime_count (ε A : ℝ) (hε : 0 < ε) (hA : 0 < A) :
     ∃ m0 : ℕ, ∀ m : ℕ, m > m0 →
       ∀ χ : DirichletCharacter ℂ m, MulChar.IsQuadratic χ →
@@ -20346,11 +19511,7 @@ theorem residue_prime_count (ε A : ℝ) (hε : 0 < ε) (hA : 0 < A) :
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/PollackTheorem.lean` -/
-
-section
 
 namespace Pollack17
 
@@ -20369,11 +19530,7 @@ theorem theorem_1_3
 
 end Pollack17
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos1141/AttachedCharacter.lean` -/
-
-section
 
 /-!
 # Jacobi characters at arbitrary multiple moduli
@@ -20599,8 +19756,6 @@ def attachedQuadraticCharacter (d m : ℕ) (hdvd : 4 * d ∣ m) :
   simp [attachedQuadraticCharacter, hn]
 
 
-end
-
 /-! ### Upstream module `Util/MertensThird.lean` -/
 
 section
@@ -20620,8 +19775,6 @@ The formalization of Mertens third theorem was obtained by Aristotle from Harmon
 -/
 
 open Finset ArithmeticFunction Real
-open scoped BigOperators
-
 set_option maxRecDepth 4000
 
 /-- ψ(n) = Σ_{m=1}^{n} Λ(m), the first Chebyshev function. -/
@@ -21450,7 +20603,6 @@ Given `n`, write `a*n = u^2*d` with `d` squarefree.
     `n - a = m^2 - v^2 = (m-v)(m+v)`, which is composite for all sufficiently large `n`.
 -/
 
-open scoped BigOperators
 open Finset Real
 
 /-! ## Basic definitions -/
@@ -22720,13 +21872,6 @@ The property that $n-k^2$ is prime for all $k$ with $(n,k)=1$ and $k^2 < n$.
 -/
 def Erdos1141Prop (n : ℕ) : Prop :=
   ∀ k, k ^ 2 < n → Coprime n k → (n - k ^ 2).Prime
-
-instance (n : ℕ) : Decidable (Erdos1141Prop n) :=
-  decidable_of_iff (∀ k ≤ .sqrt (n - 1), Coprime n k → (n - k ^ 2).Prime) <| by
-    cases n with
-    | zero => simp [Erdos1141Prop]
-    | succ n' =>
-      simp [Erdos1141Prop, Nat.le_sqrt, pow_two]
 
 theorem erdos1141Prop_iff_pa_one_ne_one (n : ℕ) :
     Erdos1141Prop n ↔ Pa 1 n ∧ n ≠ 1 := by
