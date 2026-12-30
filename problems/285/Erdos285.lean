@@ -7,9 +7,6 @@ set_option linter.style.setOption false
 
 namespace Erdos285
 
-attribute [local fun_prop] Real.continuous_fourierChar
-attribute [local fun_prop] measurable_coe_nnreal_ennreal
-
 /-
 # Problem Description
 
@@ -30,12 +27,12 @@ with their project-internal imports removed so that `Mathlib` is the only import
 module's contents kept in a `section` carrying its own `open` lines, and the whole wrapped
 once in `namespace Erdos285` with the upstream trust-base print line removed. No mathematical
 content is changed.
+
+Declarations that `erdos_285` does not depend on have been removed.
 -/
 
+attribute [local fun_prop] Real.continuous_fourierChar
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Analytic.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Analytic infrastructure for Erdős Problem 285
@@ -46,9 +43,6 @@ in the proof of the formal-conjectures statement.
 -/
 
 namespace Analytic
-
-open Filter Finset Real
-open scoped BigOperators Topology
 
 noncomputable section
 
@@ -97,29 +91,14 @@ end
 
 end Analytic
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/Definitions.lean` -/
 
-section
 namespace UnitFractions
 
-open scoped BigOperators ArithmeticFunction.omega
 open Filter Real Finset Nat
-open _root_.Finset
-
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
-section
-
-variable (A : Set ℕ)
-
-variable {A}
-
-end
-
--- This is R(A) in the paper.
 def rec_sum (A : Finset ℕ) : ℚ := A.sum fun n ↦ (1 : ℚ) / n
 
 lemma rec_sum_disjoint {A B : Finset ℕ} (h : Disjoint A B) :
@@ -178,13 +157,8 @@ lemma mem_ppowers_in_set {A : Finset ℕ} {q : ℕ} :
     rw [mem_filter, Nat.mem_divisors]
     exact ⟨⟨hqdiv, hn0⟩, hpp, hcop⟩
 
-section
-open Nat
-
 private lemma _root_.Nat.pow_eq_one_iff {n k : ℕ} : n ^ k = 1 ↔ n = 1 ∨ k = 0 := by
   exact _root_.pow_eq_one_iff
-
-end
 
 lemma factorization_disjoint_iff {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
     Disjoint a.factorization.support b.factorization.support ↔ a.Coprime b := by
@@ -245,28 +219,11 @@ lemma ppowers_in_set_nonempty {A : Finset ℕ} (hA : ∃ n ∈ A, 2 ≤ n) :
 
 def is_smooth (y : ℝ) (n : ℕ) : Prop := ∀ q : ℕ, IsPrimePow q → q ∣ n → (q : ℝ) ≤ y
 
-def arith_regular (N : ℕ) (A : Finset ℕ) : Prop :=
-  ∀ n ∈ A, ((99 : ℝ) / 100) * log (log N) ≤ ω n ∧ (ω n : ℝ) ≤ 2 * log (log N)
-
-lemma arith_regular.subset {N : ℕ} {A A' : Finset ℕ} (hA : arith_regular N A) (hA' : A' ⊆ A) :
-    arith_regular N A' :=
-  fun n hn ↦ hA n (hA' hn)
-
--- This is the set D_I
-
--- This is the awkward condition that 'bridges' the hypothesis of the Fourier stuff
--- with the conclusion of the combinatorial bits
-
 end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Approximation.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős 285: Martin's approximate-representation interface
@@ -292,9 +249,6 @@ Martin's argument (modular subset sums and smooth-number estimates).  Once those
 blocks are supplied, all cardinality, reciprocal-sum, interval, and non-reuse
 claims are proved below.
 -/
-
-open Filter Finset Real
-open scoped BigOperators Topology
 
 noncomputable section
 
@@ -418,29 +372,11 @@ lemma ApproximationStep.Valid.rec_sum_balance
 
 /-! ## Finite epsilon/asymptotic interface -/
 
-/-- The expected density of denominators in Martin's theorem. -/
-def martinDensity (r : ℚ) : ℝ := 1 - Real.exp (-(r : ℝ))
-
-/-- Proposition 6 at one finite scale, with an epsilon cardinality error. -/
-def MartinApproximationAt (r : ℚ) (x : ℕ) (eps : ℝ) : Prop :=
-  ∃ R : ℕ, Nonempty (ApproximationCertificate r x R) ∧
-    |(R : ℝ) / x - martinDensity r| < eps
-
-/-- The epsilon form of Martin's approximate-representation proposition. -/
-def HasMartinApproximation (r : ℚ) : Prop :=
-  ∀ eps : ℝ, 0 < eps → ∃ X : ℕ, ∀ x : ℕ, X ≤ x →
-    MartinApproximationAt r x eps
-
-end
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/IntegralRPow.lean` -/
 
-section
 noncomputable section
-
-open Filter MeasureTheory Set
 
 /-!
 This file is mostly a compatibility layer for the old Lean 3 `for_mathlib/integral_rpow` file.
@@ -448,12 +384,7 @@ All of the main half-line `rpow` lemmas are now available in Mathlib 4 under sta
 -/
 
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/Misc.lean` -/
-
-section
-open scoped BigOperators
 
 /-!
 This file only reintroduces the pieces of `src/for_mathlib/misc.lean` that are not already
@@ -468,33 +399,6 @@ In particular, Mathlib4 already provides results such as:
 * `Real.self_le_rpow_of_le_one`
 * the add-one interval lemmas in `Finset` and `Set`
 -/
-
-section
-open Int
-
-end
-
-section
-open Finset
-
-end
-
-@[simp] theorem Ico_inter_Icc_consecutive {α : Type*} [LinearOrder α] [LocallyFiniteOrder α]
-    (a b c : α) : Finset.Ico a b ∩ Finset.Icc b c = ∅ := by
-  apply Finset.eq_empty_iff_forall_notMem.2
-  intro x hx
-  rcases Finset.mem_inter.mp hx with ⟨hx₁, hx₂⟩
-  exact (not_lt_of_ge (Finset.mem_Icc.mp hx₂).1) (Finset.mem_Ico.mp hx₁).2
-
-theorem one_le_prod {ι R : Type*} [CommMonoidWithZero R] [Preorder R] [ZeroLEOneClass R]
-    [PosMulMono R] {f : ι → R} {s : Finset ι}
-    (h1 : ∀ i ∈ s, 1 ≤ f i) : 1 ≤ (∏ i ∈ s, f i) := by
-  simpa using (Finset.one_le_prod (s := s) (f := f) h1)
-
-section
-open Real
-
-end
 
 @[to_additive]
 theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
@@ -512,11 +416,8 @@ theorem prod_powerset_compl {α β : Type*} [DecidableEq α] [CommMonoid β]
   · intro x hx
     rfl
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/ForMathlib/BasicEstimates.lean` -/
 
-section
 noncomputable section
 
 open Asymptotics Filter Finset MeasureTheory Real Set
@@ -572,13 +473,8 @@ theorem prime_summatory_eq_summatory (a : ℕ → M) :
 
 end PrimeSummatory
 
-section
-open Nat
-
 private theorem _root_.Nat.cast_floor_eq_cast_int_floor {a : ℝ} (ha : 0 ≤ a) : (⌊a⌋₊ : ℝ) = ⌊a⌋ := by
   exact natCast_floor_eq_intCast_floor ha
-
-end
 
 theorem log_le_log_of_le {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : log x ≤ log y :=
   Real.strictMonoOn_log.monotoneOn (by simpa) (by simpa using lt_of_lt_of_le hx hxy) hxy
@@ -588,8 +484,6 @@ theorem von_mangoldt_upper {n : ℕ} : Λ n ≤ log (n : ℝ) :=
 
 abbrev chebyshev_first : ℝ → ℝ := Chebyshev.theta
 abbrev chebyshev_second : ℝ → ℝ := Chebyshev.psi
-
-scoped[Chebyshev] notation "ϑ" => Erdos285.chebyshev_first
 
 theorem prime_counting_eq_card_primes {x : ℕ} :
     π x = ((Finset.Icc 1 x).filter Nat.Prime).card := by
@@ -603,12 +497,6 @@ theorem prime_counting_eq_card_primes {x : ℕ} :
     exact ⟨hp2.one_le, hp1, hp2⟩
   · rintro ⟨hp1, hp2, hp3⟩
     exact ⟨hp2, hp3⟩
-
-def partial_euler_product (n : ℕ) : ℝ :=
-  ∏ p ∈ (Finset.Icc 1 n).filter Nat.Prime, (1 - (p : ℝ)⁻¹)⁻¹
-
-@[simp] theorem partial_euler_product_zero : partial_euler_product 0 = 1 := by
-  simp [partial_euler_product]
 
 theorem my_mul_thing : ∀ {n : ℕ}, (0 : ℝ) ≤ (n - 1) * n
   | 0 => by norm_num
@@ -624,15 +512,7 @@ lemma summatory_eq_of_lt_one {k : ℕ} {x : ℝ} (hk : k ≠ 0) (hx : x < k) :
   rw [summatory, Finset.Icc_eq_empty_of_lt, Finset.sum_empty]
   exact (Nat.floor_lt' hk).2 hx
 
-@[simp] lemma summatory_zero {k : ℕ} (hk : k ≠ 0) : summatory a k 0 = 0 := by
-  have hk' : (0 : ℝ) < k := by
-    exact_mod_cast Nat.pos_iff_ne_zero.mpr hk
-  exact summatory_eq_of_lt_one (a := a) hk hk'
-
 @[simp] lemma summatory_self {k : ℕ} : summatory a k k = a k := by
-  simp [summatory]
-
-@[simp] lemma summatory_one : summatory a 1 1 = a 1 := by
   simp [summatory]
 
 lemma abs_summatory_le_sum {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
@@ -678,29 +558,9 @@ lemma abs_summatory_bound {M : Type*} [SeminormedAddCommGroup M] (a : ℕ → M)
 
 end SummatoryExtra
 
-section
-open ArithmeticFunction
-
-end
-
-section
-open Finset
-
 private lemma _root_.Finset.Icc_eq_insert_Icc_succ {a b : ℕ} (h : a ≤ b) :
     Finset.Icc a b = insert a (Finset.Icc (a + 1) b) := by
   simpa using (Finset.insert_Icc_succ_left_eq_Icc h).symm
-
-end
-
-section
-open Nat
-
-@[simp] private lemma _root_.Nat.floor_two {R : Type*} [Semiring R] [LinearOrder R] [FloorSemiring R]
-    [IsStrictOrderedRing R] :
-  ⌊(2 : R)⌋₊ = 2 := by
-  simp
-
-end
 
 lemma partial_summation_integrable {𝕜 : Type*} [RCLike 𝕜] (a : ℕ → 𝕜)
     {f : ℝ → 𝕜} {x y : ℝ} {k : ℕ} (hf' : IntegrableOn f (Icc x y)) :
@@ -1063,12 +923,6 @@ lemma von_mangoldt_floor_sum {x : ℝ} (hx₀ : 0 < x) :
           rw [chebyshev_error, mul_sub, Real.log_div hx₀.ne' two_ne_zero, mul_sub, hx2]
           ring
 
-def chebyshev_first' (x : ℝ) : ℝ := by
-  exact ∑ n ∈ (Finset.range ⌊x⌋₊).filter Nat.Prime, Real.log n
-
-def chebyshev_second' (x : ℝ) : ℝ := by
-  exact Finset.sum (Finset.range ⌊x⌋₊) fun n => Λ n
-
 lemma chebyshev_first_le_chebyshev_second : chebyshev_first ≤ chebyshev_second := by
   intro x
   exact Chebyshev.theta_le_psi x
@@ -1096,18 +950,6 @@ lemma chebyshev_second_eq_summatory : chebyshev_second = summatory Λ 1 := by
   rw [Finset.Icc_eq_insert_Icc_succ (Nat.zero_le _), Finset.sum_insert]
   · simp
   · simp
-
-@[simp] lemma chebyshev_first_zero : chebyshev_first 0 = 0 := by
-  exact Chebyshev.theta_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_second_zero : chebyshev_second 0 = 0 := by
-  exact Chebyshev.psi_eq_zero_of_lt_two (show (0 : ℝ) < 2 by norm_num)
-
-@[simp] lemma chebyshev_first'_zero : chebyshev_first' 0 = 0 := by
-  simp [chebyshev_first']
-
-@[simp] lemma chebyshev_second'_zero : chebyshev_second' 0 = 0 := by
-  simp [chebyshev_second']
 
 lemma chebyshev_upper_aux {x : ℝ} (hx : 0 < x) :
   chebyshev_second x - chebyshev_second (x / 2) - Real.log 2 * x ≤ chebyshev_error x := by
@@ -1660,15 +1502,6 @@ lemma chebyshev_first_eq_prime_summatory :
   change Chebyshev.theta x = prime_summatory (fun n ↦ Real.log n) 1 x
   rw [Chebyshev.theta_eq_sum_Icc, prime_summatory]
   congr 1
-
-@[simp] lemma prime_counting'_zero : π' 0 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_one : π' 1 = 0 := by
-  rfl
-
-@[simp] lemma prime_counting'_two : π' 2 = 0 := by
-  rfl
 
 lemma prime_counting_eq_prime_summatory {x : ℕ} :
   π x = prime_summatory (fun _ ↦ 1) 1 x := by
@@ -2321,27 +2154,12 @@ lemma prime_power_reciprocal : ∃ b,
   refine ⟨meissel_mertens + c, ?_⟩
   exact (hc.add prime_reciprocal).congr_left fun x ↦ by ring_nf
 
-@[simp] lemma to_finset_filter
-  {α : Type*} {l : List α} (p : α → Prop) [DecidableEq α] [DecidablePred p] :
-  (l.filter p).toFinset = l.toFinset.filter p := by
-  ext x
-  simp
-
-@[simp] lemma to_finset_range {n : ℕ} : (List.range n).toFinset = Finset.range n := by
-  simpa using List.toFinset_range n
-
 end
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/AuxiliaryLemmas.lean` -/
 
-section
 namespace UnitFractions
 
 open Filter Finset Real
-open _root_.Finset
-open scoped ArithmeticFunction.omega ArithmeticFunction.Omega BigOperators Nat.Prime Topology
-
 noncomputable section
 
 /-!
@@ -2365,12 +2183,6 @@ theorem tendsto_mul_add_div_pow_log_at_top (b c : ℝ) (n : ℕ) (hb : 0 < b) :
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
     simp [Real.exp_log hx]
 
-section
-
-variable {M : Type*} [AddCommMonoid M] [LinearOrder M] [IsOrderedAddMonoid M]
-
-end
-
 theorem sum_le_card_mul_real {A : Finset ℕ} {M : ℝ} {f : ℕ → ℝ}
     (h : ∀ n ∈ A, f n ≤ M) :
     A.sum f ≤ A.card * M := by
@@ -2393,30 +2205,15 @@ Theorems already available directly from Mathlib, such as `sum_pow`, `sum_pow'`,
 `sum_add_sum`, are not duplicated here.
 -/
 
-private theorem _root_.ArithmeticFunction.IsMultiplicative.prod {ι : Type*} (g : ι → ℕ) {f : ArithmeticFunction ℝ}
-    (hf : f.IsMultiplicative) (s : Finset ι)
-    (hs : (s : Set ι).Pairwise fun i j ↦ Nat.Coprime (g i) (g j)) :
-    s.prod (fun i ↦ f (g i)) = f (s.prod g) := by
-  simpa using (hf.map_prod g s hs).symm
-
-@[simp] theorem card_distinct_factors_apply_is_prime_pow {q : ℕ} (hq : IsPrimePow q) : ω q = 1 := by
-  exact ArithmeticFunction.cardDistinctFactors_eq_one_iff.mpr hq
-
 end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/UnitFractions/Fourier.lean` -/
 
-section
 namespace UnitFractions
 
-open scoped BigOperators
 open Real Finset
-open _root_.Finset
-
 noncomputable section
 attribute [local instance] Classical.propDecidable
 
@@ -2435,41 +2232,12 @@ exponential/trigonometric identities around:
 /-- Lean 3 used a local notation `[A]` for `A.lcm id`; we use an explicit alias in Lean 4. -/
 abbrev lcmA (A : Finset ℕ) : ℕ := A.lcm id
 
-/-- Useful for def 4.2 and in other statements. -/
-def valid_sum_range (t : ℕ) : Finset ℤ :=
-  Finset.Ioc ((-(t : ℤ)) / 2) ((t : ℤ) / 2)
-
 lemma lcm_ne_zero_of_zero_not_mem {A : Finset ℕ} (hA : 0 ∉ A) : A.lcm id ≠ 0 := by
   intro h
   rw [Finset.lcm_eq_zero_iff] at h
   rcases h with ⟨x, hx, hx0⟩
   subst hx0
   exact hA hx
-
-/-- Def 4.2. -/
-def j (A : Finset ℕ) : Finset ℤ :=
-  (valid_sum_range (A.lcm id)).erase 0
-
-def e (x : ℝ) : ℂ :=
-  Complex.exp (x * (2 * Real.pi * Complex.I))
-
-lemma e_int (z : ℤ) : e z = 1 := by
-  simpa [e, mul_assoc, mul_left_comm, mul_comm] using Complex.exp_int_mul_two_pi_mul_I z
-
-@[simp] lemma e_nat (n : ℕ) : e n = 1 := by
-  simpa using e_int (n : ℤ)
-
-@[simp] lemma e_zero : e 0 = 1 := by
-  simpa using e_nat 0
-
-/-- Centred at `x`, width `2 * y`. -/
-def integer_range (x y : ℝ) : Finset ℤ := Finset.Icc ⌈x - y⌉ ⌊x + y⌋
-
-def I (h : ℤ) (K : ℝ) (k : ℕ) : Finset ℤ := integer_range (h * k) (K / 2)
-
-lemma factorization_lcm {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) :
-    (x.lcm y).factorization = x.factorization ⊔ y.factorization := by
-  exact Nat.factorization_lcm hx hy
 
 private lemma _root_.Finset.sup_eq_mem {α β : Type*} {s : Finset α} (f : α → β)
     [LinearOrder β] [OrderBot β] (hs : s.Nonempty) :
@@ -2581,11 +2349,8 @@ end
 
 end UnitFractions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/PrimePowers.lean` -/
 
-section
 /-!
 # Prime-power infrastructure for Erdős Problem 285
 
@@ -2602,8 +2367,6 @@ bound already available in the unit-fractions development.
 namespace PrimePowers
 
 open Filter Finset
-open scoped BigOperators Topology
-
 noncomputable section
 
 /-- The exact prime-power parts of `n`.  For example, the parts of
@@ -2727,8 +2490,6 @@ lemma piStar_le (y : ℕ) : piStar y ≤ y := by
       exact Finset.card_le_card (Finset.filter_subset _ _)
     _ ≤ y := by simp
 
-lemma den_pos (r : ℚ) : 0 < r.den := r.den_pos
-
 lemma den_eq_one_iff_primePowerParts_empty (r : ℚ) :
     r.den = 1 ↔ primePowerParts r.den = ∅ := by
   rw [primePowerParts_empty_iff]
@@ -2762,11 +2523,8 @@ end
 
 end PrimePowers
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Modular.lean` -/
 
-section
 /-!
 # The modular subset-sum core of Martin's construction
 
@@ -2784,14 +2542,9 @@ to distinct Egyptian-fraction denominators.
 
 namespace Modular
 
-open scoped BigOperators
 open Finset
 
 noncomputable section
-
-/-- The least-absolute-value representative of `h / m (mod n)`. -/
-def centeredInverse (n h m : ℕ) : ℤ :=
-  ((h : ZMod n) * (m : ZMod n)⁻¹).valMinAbs
 
 /-- Multiplicity of a residue among all indexed inverse subset sums, embedded
 in `ℂ` for Fourier inversion. -/
@@ -3103,11 +2856,8 @@ end
 
 end Modular
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Dispersion.lean` -/
 
-section
 /-!
 # Martin's modular-inverse dispersion lemma
 
@@ -3121,8 +2871,6 @@ value of `ZMod.valMinAbs`.
 namespace Dispersion
 
 open Filter Finset Real
-open scoped BigOperators Topology
-
 noncomputable section
 
 /-- `m` is a product of exactly `k` distinct primes, none dividing `n`. -/
@@ -3693,11 +3441,8 @@ end
 
 end Dispersion
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/FourierBound.lean` -/
 
-section
 /-!
 # Exponential tail estimates for Martin's modular Fourier argument
 
@@ -3708,9 +3453,6 @@ frequencies by the zero frequency.
 -/
 
 namespace FourierBound
-
-open scoped BigOperators
-open Finset Real
 
 noncomputable section
 
@@ -3833,11 +3575,8 @@ end
 
 end FourierBound
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/SubsetSum.lean` -/
 
-section
 /-!
 # Martin's sparse modular subset-sum lemma
 
@@ -3856,7 +3595,6 @@ modulo `n` is a sum of inverses of a subset of `M`.
 
 namespace SubsetSum
 
-open scoped BigOperators Real
 open Finset
 open Filter
 
@@ -4231,8 +3969,6 @@ end
 
 end SubsetSum
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean` -/
 
 section
@@ -4276,8 +4012,6 @@ structure W1 (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] wh
 
 abbrev W21 := W1 2 ℂ
 
-section lemmas
-
 noncomputable def funscale {E : Type*} (g : ℝ → E) (R x : ℝ) : E := g (R⁻¹ • x)
 
 lemma contDiff_ofReal : ContDiff ℝ ∞ ofReal := by
@@ -4290,8 +4024,6 @@ omit [NormedSpace ℝ E] in
 lemma tendsto_funscale {f : ℝ → E} (hf : ContinuousAt f 0) (x : ℝ) :
     Tendsto (fun R => funscale f R x) atTop (𝓝 (f 0)) :=
   hf.tendsto.comp (by simpa using tendsto_inv_atTop_zero.mul_const x)
-
-end lemmas
 
 namespace CS
 
@@ -4635,10 +4367,6 @@ section
 open FourierTransform Real Complex MeasureTheory Filter Topology BoundedContinuousFunction
   SchwartzMap VectorFourier BigOperators
 
-local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
-
-section lemmas
-
 @[simp]
 theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
   NNReal.coe_eq_one.mp z.norm_coe
@@ -4646,22 +4374,6 @@ theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
 @[simp]
 theorem nnnorm_circle_smul (z : Circle) (s : ℂ) : ‖z • s‖₊ = ‖s‖₊ := by
   simp [show z • s = z.val * s from rfl]
-
-noncomputable def e (u : ℝ) : ℝ →ᵇ ℂ where
-  toFun v := 𝐞 (-v * u)
-  map_bounded' :=
-    ⟨2, fun x y => (dist_le_norm_add_norm _ _).trans (by
-      simp only [Circle.norm_coe, one_add_one_eq_two]
-      exact le_rfl)⟩
-
-@[simp] lemma e_apply (u : ℝ) (v : ℝ) : e u v = 𝐞 (-v * u) := rfl
-
-set_option backward.isDefEq.respectTransparency false in
-theorem hasDerivAt_e {u x : ℝ} : HasDerivAt (e u) (-2 * π * u * I * e u x) x := by
-  have l2 : HasDerivAt (fun v => -v * u) (-u) x := by
-    simpa only [neg_mul_comm] using hasDerivAt_mul_const (-u)
-  simpa [Function.comp_def, e, mul_assoc, mul_left_comm, mul_comm] using
-    (hasDerivAt_fourierChar (-x * u)).scomp x l2
 
 @[simp] lemma F_neg {f : ℝ → ℂ} {u : ℝ} : 𝓕 (fun x => -f x) u = - 𝓕 f u := by
   simp [fourier_eq, integral_neg]
@@ -4682,8 +4394,6 @@ set_option backward.isDefEq.respectTransparency false in
   simp [fourier_real_eq, ← integral_const_mul, Real.fourierChar, Circle.exp,
     ← smul_mul_assoc, mul_smul_comm]
 
-end lemmas
-
 theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
     (1 + u ^ 2) * 𝓕 (f : ℝ → ℂ) u =
       𝓕 (fun u : ℝ => (f u - (1 / (4 * π ^ 2)) * deriv^[2] f u : ℂ)) u := by
@@ -4694,103 +4404,16 @@ theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
   simp [f.hf, l1, add_mul, Real.fourier_deriv f.hf' l5 f.hf'', Real.fourier_deriv f.hf l4 f.hf']
   field_simp [pi_ne_zero] ; ring_nf ; simp
 
-@[simp] lemma deriv_ofReal : deriv ofReal = fun _ => 1 := by
-  ext x ; exact ((hasDerivAt_id x).ofReal_comp).deriv
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Defs.lean` -/
 
 section
 
-open ArithmeticFunction hiding log
-open Nat hiding log
 open Finset Topology
-open BigOperators Filter Real Asymptotics
-open MeasureTheory intervalIntegral
 open scoped ArithmeticFunction.Moebius
-open scoped ArithmeticFunction.Omega Chebyshev
-
-noncomputable abbrev Psi (x : ℝ) : ℝ := ψ x
-
 noncomputable def M (x : ℝ) : ℝ :=
   ∑ n ∈ Iic ⌊x⌋₊, (μ n : ℝ)
-
-noncomputable def pi (x : ℝ) : ℝ :=
-  Nat.primeCounting ⌊x⌋₊
-
-noncomputable def pi_star (x : ℝ) : ℝ :=
-  ∑ n ∈ Finset.Ioc 1 ⌊x⌋₊, (Λ n : ℝ) / n
-
-noncomputable def Li (x : ℝ) : ℝ := ∫ t in 2..x, 1 / log t
-
-noncomputable def Eψ (x : ℝ) : ℝ := |ψ x - x| / x
-
-noncomputable def admissible_bound (A B C R : ℝ) (x : ℝ) :=
-  A * (log x / R) ^ B * exp (-C * (log x / R) ^ ((1 : ℝ) / (2 : ℝ)))
-
-def Eψ.bound (ε x₀ : ℝ) : Prop := ∀ x ≥ x₀, Eψ x ≤ ε
-
-noncomputable def Eπ (x : ℝ) : ℝ :=
-  |pi x - Li x| / (x / log x)
-
-noncomputable def Eπ_star (x : ℝ) : ℝ :=
-  |pi_star x - Li x| / (x / log x)
-
-def Eπ.bound (ε x₀ : ℝ) : Prop := ∀ x ≥ x₀, Eπ x ≤ ε
-
-def Eπ_star.bound (ε x₀ : ℝ) : Prop :=
-  ∀ x ≥ x₀, Eπ_star x ≤ ε
-
-lemma admissible_bound.mono
-    (A B C R : ℝ) (hA : 0 < A) (hB : 0 < B)
-    (hC : 0 < C) (hR : 0 < R) :
-    AntitoneOn (admissible_bound A B C R)
-      (Set.Ici (exp (R * (2 * B / C) ^ 2))) := by
-  intro a ha b _ hab
-  simp only [admissible_bound, mul_assoc]
-  have hua : (2 * B / C) ^ 2 ≤ log a / R := by
-    rw [le_div_iff₀ hR, mul_comm ((2 * B / C) ^ 2), ← log_exp (R * (2 * B / C) ^ 2)]
-    exact log_le_log (exp_pos _) (Set.mem_Ici.mp ha)
-  have huab : log a / R ≤ log b / R :=
-    div_le_div_of_nonneg_right
-      (log_le_log ((exp_pos _).trans_le (Set.mem_Ici.mp ha)) hab) hR.le
-  have hua₀ : 0 < log a / R :=
-    lt_of_lt_of_le (by positivity) hua
-  apply mul_le_mul_of_nonneg_left _ hA.le
-  rw [rpow_def_of_pos (hua₀.trans_le huab), rpow_def_of_pos hua₀,
-    ← exp_add, ← exp_add, exp_le_exp]
-  let sa := (log a / R) ^ ((1 : ℝ) / 2)
-  let sb := (log b / R) ^ ((1 : ℝ) / 2)
-  rw [show log (log b / R) = 2 * log sb from by
-      grind [log_rpow (hua₀.trans_le huab) ((1 : ℝ) / 2)],
-    show log (log a / R) = 2 * log sa from by
-      grind [log_rpow hua₀ ((1 : ℝ) / 2)]]
-  have hsab : sa ≤ sb :=
-    rpow_le_rpow (le_trans (by positivity) hua) huab (by positivity)
-  have : 2 * B / C ≤ sa := by
-    rw [show (2 * B / C : ℝ) = ((2 * B / C) ^ 2) ^ ((1 : ℝ) / 2) from by
-      rw [← rpow_natCast _ 2, ← rpow_mul (by positivity)]
-      norm_num [rpow_one]]
-    exact rpow_le_rpow (by positivity) hua (by positivity)
-  suffices h : AntitoneOn (fun t ↦ 2 * B * log t - C * t) (Set.Ici (2 * B / C)) by
-    grind [h (Set.mem_Ici.mpr this) (Set.mem_Ici.mpr (this.trans hsab)) hsab]
-  apply antitoneOn_of_deriv_nonpos (convex_Ici _)
-  · exact ((continuousOn_const.mul (continuousOn_log.mono fun t ht ↦
-        ne_of_gt ((div_pos (by positivity) hC).trans_le ht))).sub
-      (continuousOn_const.mul continuousOn_id))
-  · intro t ht
-    rw [interior_Ici] at ht
-    exact (((hasDerivAt_log ((div_pos (by positivity) hC).trans ht).ne').const_mul _).sub
-      ((hasDerivAt_id t).const_mul C)).differentiableAt.differentiableWithinAt
-  · intro t ht
-    rw [interior_Ici] at ht
-    have hdt : HasDerivAt (fun t ↦ 2 * B * log t - C * t) (2 * B * t⁻¹ - C * 1) t :=
-      ((hasDerivAt_log ((div_pos (by positivity) hC).trans ht).ne').const_mul _).sub
-        ((hasDerivAt_id t).const_mul C)
-    rw [hdt.deriv, mul_one, sub_nonpos, ← div_eq_mul_inv,
-      div_le_iff₀ ((div_pos (by positivity) hC).trans ht)]
-    linarith [(div_lt_iff₀ hC).mp ht, mul_comm C t]
 
 end
 
@@ -4809,18 +4432,6 @@ variable {α : Type*} {β : Type*} {E : Type*} {F : Type*} {G : Type*} {E' : Typ
 
 variable [Norm E] [Norm F] [Norm G]
 
-variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddCommGroup G']
-  [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
-  [SeminormedRing R']
-
--- to replace existing `isLittleO_const_id_atTop`
-
--- to replace existing `isLittleO_const_id_atBot`
-
-private theorem _root_.Filter.Eventually.natCast {f : ℝ → Prop} (hf : ∀ᶠ x in atTop, f x) :
-    ∀ᶠ n : ℕ in atTop, f n :=
-  tendsto_natCast_atTop_atTop.eventually hf
-
 private theorem _root_.Asymptotics.IsBigO.natCast {f g : ℝ → E} (h : f =O[atTop] g) :
     (fun n : ℕ => f n) =O[atTop] fun n : ℕ => g n :=
   h.comp_tendsto tendsto_natCast_atTop_atTop
@@ -4830,23 +4441,6 @@ end
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Mathlib/Algebra/Notation/Support.lean` -/
-
-section
-
-section
-open Function
-
-variable {α : Type*} [Zero α]
-
-private theorem _root_.Function.support_id : support (id : α → α) = {0}ᶜ := by
-  ext; simp
-
-private theorem _root_.Function.support_id' {α : Type*} [Zero α] : support (fun x : α ↦ x) = {0}ᶜ :=
-  support_id
-
-end
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/SmoothExistence.lean` -/
 
@@ -4890,54 +4484,6 @@ lemma smooth_urysohn_support_Ioo {a b c d : ℝ} (h1 : a < b) (h3 : c < d) :
   · ext x
     simp only [Function.mem_support, ne_eq, mem_Ioo, ← hΨ0, not_or, not_le]
 
-lemma SmoothExistence :
-    ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-    ν.support ⊆ Icc (1 / 2) 2 ∧ ∫ x in Ici 0, ν x / x = 1 := by
-  suffices h : ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-      ν.support ⊆ Set.Icc (1 / 2) 2 ∧ 0 < ∫ x in Set.Ici 0, ν x / x by
-    obtain ⟨ν, hν, hνnonneg, hνsupp, hνpos⟩ := h
-    let c := (∫ x in Ici 0, ν x / x)
-    use fun y ↦ ν y / c
-    refine ⟨hν.div_const c, fun y ↦ div_nonneg (hνnonneg y) (le_of_lt hνpos), ?_, ?_⟩
-    · rw [Function.support_div, Function.support_const (ne_of_lt hνpos).symm, inter_univ]
-      convert hνsupp
-    · simp only [div_right_comm _ c _, integral_div c, div_self <| ne_of_gt hνpos, c]
-  have := smooth_urysohn_support_Ioo (a := 1 / 2) (b := 1) (c := 3 / 2) (d := 2)
-    (by linarith) (by linarith)
-  obtain ⟨ν, hνContDiff, _, hν0, hν1, hνSupport⟩ := this
-  use ν, hνContDiff
-  unfold indicator at hν0 hν1
-  simp only [mem_Icc, Pi.one_apply, Pi.le_def, mem_Ioo] at hν0 hν1
-  simp only [hνSupport, subset_def, mem_Ioo, mem_Icc, and_imp]
-  split_ands
-  · exact fun x ↦ le_trans (by simp [apply_ite]) (hν0 x)
-  · exact fun y hy hy' ↦ ⟨by linarith, by linarith⟩
-  · rw [integral_pos_iff_support_of_nonneg]
-    · simp only [Function.support_div, measurableSet_Ici, Measure.restrict_apply',
-        hνSupport, Function.support_id']
-      have : (Ioo (1 / 2 : ℝ) 2 ∩ {0}ᶜ ∩ Ici 0) = Ioo (1 / 2) 2 := by
-        ext x
-        simp only [one_div, mem_inter_iff, mem_Ioo, mem_compl_iff, mem_singleton_iff, mem_Ici]
-        bound
-      simp only [this, volume_Ioo, ENNReal.ofReal_pos, sub_pos, gt_iff_lt]
-      linarith
-    · simp_rw [Pi.le_def, Pi.zero_apply]
-      intro y
-      by_cases h : y ∈ Function.support ν
-      · apply div_nonneg <| le_trans (by simp [apply_ite]) (hν0 y)
-        rw [hνSupport, mem_Ioo] at h
-        linarith [h.left]
-      · simp only [Function.mem_support, ne_eq, not_not] at h
-        simp [h]
-    · have : (fun x ↦ ν x / x).support ⊆ Icc (1 / 2) 2 := by
-        rw [Function.support_div, hνSupport]
-        exact (inter_subset_left).trans Ioo_subset_Icc_self
-      apply (integrableOn_iff_integrable_of_support_subset this).mp
-      apply ContinuousOn.integrableOn_compact isCompact_Icc
-      apply hνContDiff.continuous.continuousOn.div continuousOn_id ?_
-      simp only [mem_Icc, ne_eq, and_imp, id_eq]
-      intros; linarith
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Wiener.lean` -/
@@ -4955,14 +4501,10 @@ open Real BigOperators ArithmeticFunction MeasureTheory Filter Set FourierTransf
 open Complex hiding log
 open scoped Topology
 open scoped ContDiff
-open scoped ComplexConjugate
-
 variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : ℂ → ℂ} {f : ℕ → ℂ} {𝕜 : Type}
   [RCLike 𝕜]
 
 @[simp] lemma W21.ofCS2_toFun (ψ : CS 2 ℂ) : (W21.ofCS2 ψ).toFun = ψ.toFun := rfl
-
-@[simp] lemma W21.ofCS2_apply (ψ : CS 2 ℂ) (x : ℝ) : (W21.ofCS2 ψ : W21) x = ψ x := rfl
 
 @[simp] lemma W21.sub_toFun (f g : W21) : (f - g).toFun = f.toFun - g.toFun := rfl
 
@@ -5295,10 +4837,6 @@ lemma cumsum_nonneg {u : ℕ → ℝ} (hu : 0 ≤ u) : 0 ≤ cumsum u :=
 
 omit [Sub α] in
 lemma neg_nabla [Ring E] {u : α → E} : -(nabla u) = nnabla u := by ext n ; simp [nabla, nnabla]
-
-omit [Sub α] in
-@[simp] lemma nabla_mul [Ring E] {u : α → E} {c : E} : nabla (fun n => c * u n) = c • nabla u := by
-  ext n ; simp [nabla, mul_sub]
 
 omit [Sub α] in
 @[simp] lemma nnabla_mul [Ring E] {u : α → E} {c : E} :
@@ -6630,10 +6168,6 @@ lemma wiener_ikehara_smooth' (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm 
 
 local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
 
-@[norm_cast]
-theorem set_integral_ofReal {f : ℝ → ℝ} {s : Set ℝ} : ∫ x in s, (f x : ℂ) = ∫ x in s, f x :=
-  integral_ofReal
-
 lemma wiener_ikehara_smooth_real {f : ℕ → ℝ} {Ψ : ℝ → ℝ}
     (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
@@ -7028,1395 +6562,6 @@ theorem WeakPNT : Tendsto (fun N ↦ cumsum Λ N / N) atTop (𝓝 1) := by
   have l5 (σ' : ℝ) (hσ' : 1 < σ') : Summable (nterm Λ σ') := by
     simpa only [← nterm_eq_norm_term] using (@ArithmeticFunction.LSeriesSummable_vonMangoldt σ' hσ').norm
   apply WienerIkeharaTheorem' l1 l5 l4 l3 l2
-
-section auto_cheby
-
-variable {f : ℕ → ℝ}
-
-lemma norm_x_cpow_it (x t : ℝ) (hx : 0 < x) : ‖(x : ℂ) ^ (t * I)‖ = 1 := by
-  rw [cpow_def_of_ne_zero <| ofReal_ne_zero.mpr hx.ne', ← ofReal_log hx.le]
-  convert norm_exp_ofReal_mul_I (t * x.log) using 2
-  push_cast; ring_nf
-
-set_option backward.isDefEq.respectTransparency false in
-lemma limiting_fourier_aux_gt_zero (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
-    (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (ψ : CS 2 ℂ) (hx : 0 < x) (σ' : ℝ) (hσ' : 1 < σ') :
-    ∑' n, term f σ' n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * π) * log (n / x)) -
-    A * (x ^ (1 - σ') : ℝ) * ∫ u in Ici (- log x), rexp (-u * (σ' - 1)) * 𝓕 (ψ : ℝ → ℂ) (u / (2 * π)) =
-    ∫ t : ℝ, G (σ' + t * I) * ψ t * x ^ (t * I) := by
-  have hint : Integrable ψ := ψ.h1.continuous.integrable_of_hasCompactSupport ψ.h2
-  have l8 : Continuous fun t : ℝ ↦ (x : ℂ) ^ (t * I) :=
-    continuous_const.cpow (continuous_ofReal.mul continuous_const) (by simp [hx])
-  have l4 : Integrable fun t : ℝ ↦ LSeries f (↑σ' + ↑t * I) * ψ t * ↑x ^ (↑t * I) :=
-    (((continuous_LSeries_aux (hf _ hσ')).mul ψ.h1.continuous).mul l8).integrable_of_hasCompactSupport
-      ψ.h2.mul_left.mul_right
-  have e2 (u : ℝ) : σ' + u * I - 1 ≠ 0 := fun h ↦ by
-    have := congrArg Complex.re (sub_eq_zero.mp h); simp at this; linarith
-  have l5 : Integrable fun a ↦ A * ↑(x ^ (1 - σ')) *
-      (↑(x ^ (σ' - 1)) * (1 / (σ' + a * I - 1) * ψ a * x ^ (a * I))) := by
-    have : Continuous fun a ↦ A * ↑(x ^ (1 - σ')) *
-        (↑(x ^ (σ' - 1)) * (1 / (σ' + a * I - 1) * ψ a * x ^ (a * I))) := by
-      simp only [one_div, ← mul_assoc]
-      exact ((continuous_const.mul (Continuous.inv₀ (by fun_prop) e2)).mul ψ.h1.continuous).mul l8
-    exact this.integrable_of_hasCompactSupport ψ.h2.mul_left.mul_right.mul_left.mul_left
-  simp_rw [first_fourier hf hint hx hσ', second_fourier ψ.h1.continuous.measurable hint hx hσ',
-    ← integral_const_mul, ← integral_sub l4 l5]
-  refine integral_congr_ae (.of_forall fun u ↦ ?_)
-  have e1 : 1 < ((σ' : ℂ) + (u : ℂ) * I).re := by simp [hσ']
-  simp_rw [hG' e1, sub_mul, ← mul_assoc]
-  simp only [one_div, sub_right_inj, mul_eq_mul_right_iff, cpow_eq_zero_iff, ofReal_eq_zero, ne_eq,
-    mul_eq_zero, I_ne_zero, or_false]
-  field_simp [e2]; norm_cast; simp [mul_assoc, ← rpow_add hx]
-
-theorem limiting_fourier_lim2_gt_zero (A : ℝ) (ψ : W21) (hx : 0 < x) :
-    Tendsto (fun σ' ↦ A * ↑(x ^ (1 - σ')) *
-      ∫ u in Ici (-Real.log x), rexp (-u * (σ' - 1)) * 𝓕 (ψ : ℝ → ℂ) (u / (2 * π)))
-        (𝓝[>] 1) (𝓝 (A * ∫ u in Ici (-Real.log x), 𝓕 (ψ : ℝ → ℂ) (u / (2 * π)))) := by
-  obtain ⟨C, hC⟩ := decay_bounds_cor ψ
-  refine Tendsto.mul ?_ (tendsto_integral_filter_of_dominated_convergence _
-    (.of_forall fun _ ↦ (by continuity : Continuous _).aestronglyMeasurable) ?_
-    (limiting_fourier_lim2_aux x C) (.of_forall fun u ↦ ?_))
-  · suffices Tendsto (fun σ' : ℝ ↦ x ^ (1 - σ')) (𝓝[>] 1) (𝓝 1) by
-      simpa using ((continuous_ofReal.tendsto 1).comp this).const_mul ↑A
-    have : Tendsto (fun σ' : ℝ ↦ 1 - σ') (𝓝[>] 1) (𝓝 0) :=
-      tendsto_nhdsWithin_of_tendsto_nhds (by simpa using (continuous_id.tendsto (1 : ℝ)).const_sub 1)
-    simpa using tendsto_const_nhds.rpow this (Or.inl hx.ne')
-  · refine eventually_of_mem (Ioo_mem_nhdsGT_of_mem (by norm_num : (1 : ℝ) ∈ Set.Ico 1 2)) fun σ' hσ' ↦ ?_
-    obtain ⟨h1, h2⟩ := hσ'
-    rw [ae_restrict_iff' measurableSet_Ici]
-    refine .of_forall fun t ht ↦ ?_
-    simp only [norm_mul, neg_mul, ofReal_exp, ofReal_neg, ofReal_mul, ofReal_sub, ofReal_one,
-      norm_exp, neg_re, mul_re, ofReal_re, sub_re, one_re, ofReal_im, sub_im, one_im,
-      sub_self, mul_zero, sub_zero]
-    refine mul_le_mul ?_ (hC _) (norm_nonneg _) ((abs_nonneg x).trans (le_max_left _ _))
-    have hα0 : 0 ≤ σ' - 1 := by linarith
-    have hα1 : σ' - 1 ≤ 1 := by linarith
-    have hmul1 : (-x.log) * (σ' - 1) ≤ t * (σ' - 1) := mul_le_mul_of_nonneg_right ht hα0
-    calc Real.exp (-(t * (σ' - 1)))
-        ≤ Real.exp (x.log * (σ' - 1)) := Real.exp_monotone (by linarith)
-      _ ≤ max |x| 1 := by
-          by_cases hx1 : 1 ≤ x
-          · calc _ ≤ Real.exp x.log :=
-                Real.exp_monotone (mul_le_of_le_one_right (Real.log_nonneg hx1) hα1)
-              _ = |x| := by rw [Real.exp_log hx, abs_of_pos hx]
-              _ ≤ _ := le_max_left _ _
-          · calc _ ≤ 1 := (Real.exp_monotone (mul_nonpos_of_nonpos_of_nonneg
-                  ((Real.log_neg_iff hx).2 (by linarith)).le hα0)).trans_eq Real.exp_zero
-              _ ≤ _ := le_max_right _ _
-  · suffices Tendsto (fun n ↦ ((rexp (-u * (n - 1))) : ℂ)) (𝓝[>] 1) (𝓝 1) by simpa using this.mul_const _
-    refine Tendsto.mono_left ?_ nhdsWithin_le_nhds
-    have : Continuous (fun n ↦ ((rexp (-u * (n - 1))) : ℂ)) := by continuity
-    simpa using this.tendsto 1
-
-theorem limiting_fourier_lim3_gt_zero
-    (hG : ContinuousOn G {s | 1 ≤ s.re}) (ψ : CS 2 ℂ) (hx : 0 < x) :
-    Tendsto (fun σ' : ℝ ↦ ∫ t : ℝ, G (σ' + t * I) * ψ t * x ^ (t * I)) (𝓝[>] 1)
-      (𝓝 (∫ t : ℝ, G (1 + t * I) * ψ t * x ^ (t * I))) := by
-  by_cases hh : tsupport ψ = ∅
-  · simp [tsupport_eq_empty_iff.mp hh]
-  obtain ⟨a₀, ha₀⟩ := Set.nonempty_iff_ne_empty.mpr hh
-  let S : Set ℂ := reProdIm (Icc 1 2) (tsupport ψ)
-  have l1 : IsCompact S := Metric.isCompact_iff_isClosed_bounded.mpr
-    ⟨isClosed_Icc.reProdIm (isClosed_tsupport ψ), (Metric.isBounded_Icc 1 2).reProdIm ψ.h2.isBounded⟩
-  have l2 : S ⊆ {s : ℂ | 1 ≤ s.re} := fun z hz => (mem_reProdIm.mp hz).1.1
-  obtain ⟨z, -, hmax⟩ := l1.exists_isMaxOn ⟨1 + a₀ * I, by simp [S, mem_reProdIm, ha₀]⟩ (hG.mono l2).norm
-  have hxC : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
-  refine tendsto_integral_filter_of_dominated_convergence (bound := fun a ↦ ‖G z‖ * ‖ψ a‖)
-    (eventually_of_mem (Icc_mem_nhdsGT_of_mem (by norm_num : (1 : ℝ) ∈ Set.Ico 1 2)) fun u hu ↦
-      ((hG.comp_continuous (by fun_prop) (by simp [hu.1])).mul ψ.h1.continuous).mul
-        (by simpa using Continuous.const_cpow (by fun_prop) (Or.inl hxC)) |>.aestronglyMeasurable)
-    (eventually_of_mem (Icc_mem_nhdsGT_of_mem (by norm_num : (1 : ℝ) ∈ Set.Ico 1 2)) fun u hu ↦
-      .of_forall fun v ↦ ?_)
-    ((continuous_const.mul ψ.h1.continuous.norm).integrable_of_hasCompactSupport ψ.h2.norm.mul_left)
-    (.of_forall fun t ↦ ?_)
-  · by_cases h : v ∈ tsupport ψ
-    · simp_rw [norm_mul, norm_x_cpow_it x v hx, mul_one]
-      exact mul_le_mul_of_nonneg_right (isMaxOn_iff.mp hmax _ (by simp [S, mem_reProdIm, hu.1, hu.2, h])) (norm_nonneg _)
-    · have : v ∉ Function.support ψ := fun a ↦ h (subset_tsupport ψ a)
-      simp [Function.notMem_support.mp this]
-  · exact ((hG (1 + t * I) (by simp)).tendsto.comp <| tendsto_nhdsWithin_iff.mpr
-      ⟨((continuous_ofReal.tendsto _).add tendsto_const_nhds).mono_left nhdsWithin_le_nhds,
-       eventually_nhdsWithin_of_forall fun _ hx' ↦ by simp [(Set.mem_Ioi.mp hx').le]⟩).mul_const _ |>.mul_const _
-
-lemma tendsto_tsum_of_monotone_convergence
-    {β : Type*} {f : ℕ → β → ENNReal} {g : β → ENNReal}
-    (hmono : ∀ k, Monotone (fun n => f n k))
-    (hlim : ∀ k, Tendsto (fun n => f n k) atTop (𝓝 (g k))) :
-    Tendsto (fun n => ∑' k, f n k) atTop (𝓝 (∑' k, g k)) := by
-  let : MeasurableSpace β := ⊤
-  let μ : Measure β := Measure.count
-  have hg_iSup (k : β) : (⨆ n : ℕ, f n k) = g k := iSup_eq_of_tendsto (hmono k) (hlim k)
-  have h_tend_lint : Tendsto (fun n => ∫⁻ k, f n k ∂μ) atTop (𝓝 (∫⁻ k, (⨆ n, f n k) ∂μ)) := by
-    have hmeas : ∀ n, Measurable fun k : β => f n k := fun _ _ _ ↦ trivial
-    have hmono_fn : Monotone (fun n => fun k : β => f n k) := fun _ _ hnm k ↦ hmono k hnm
-    simpa [lintegral_iSup hmeas hmono_fn] using
-      tendsto_atTop_iSup fun _ _ hmn ↦ lintegral_mono fun k ↦ hmono k hmn
-  simpa [μ, lintegral_count, hg_iSup] using h_tend_lint
-
-lemma tendsto_tsum_of_monotone_convergence_nhdsGT_one
-    {F : ℝ → ℕ → ℝ}
-    (hF_nonneg : ∀ σ n, 0 ≤ F σ n)
-    (hF_antitone : ∀ n, AntitoneOn (fun σ : ℝ => F σ n) (Set.Ioi (1 : ℝ)))
-    (hF_tend : ∀ n, Tendsto (fun σ : ℝ => F σ n) (𝓝[>] (1 : ℝ)) (𝓝 (F 1 n)))
-    (hSumm : ∀ σ, 1 < σ → Summable (fun n : ℕ => F σ n))
-    (hbounded :
-      BoundedAtFilter (𝓝[>] (1 : ℝ)) (fun σ : ℝ => (∑' n : ℕ, F σ n))) :
-    Tendsto (fun σ : ℝ => ∑' n : ℕ, F σ n) (𝓝[>] (1 : ℝ)) (𝓝 (∑' n : ℕ, F 1 n)) := by
-  let T : ℝ → ℝ := fun σ => ∑' n : ℕ, F σ n
-  have hT_antitone : AntitoneOn T (Set.Ioi (1 : ℝ)) := fun a ha b hb hab ↦
-    (hSumm b hb).tsum_le_tsum_of_inj (fun n ↦ n) (fun _ _ h ↦ h) (fun c hc ↦ (hc ⟨c, rfl⟩).elim)
-      (fun n ↦ hF_antitone n ha hb hab) (hSumm a ha)
-  have hT_bdd : BddAbove (T '' Set.Ioi (1 : ℝ)) := by
-    obtain ⟨C, hC⟩ := isBigO_iff.1 hbounded
-    have hC' : ∀ᶠ σ : ℝ in 𝓝[>] (1 : ℝ), T σ ≤ C := by
-      filter_upwards [hC] with σ hσ
-      calc T σ ≤ |T σ| := le_abs_self _
-        _ = ‖T σ‖ := (Real.norm_eq_abs _).symm
-        _ ≤ C * ‖(1 : ℝ → ℝ) σ‖ := hσ
-        _ = C := by simp
-    obtain ⟨U, hU, V, hV, hUV⟩ := Filter.mem_inf_iff_superset.1 hC'
-    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hU
-    have hIoi_sub : Set.Ioi (1 : ℝ) ⊆ V := Filter.mem_principal.mp hV
-    have hUsub : U ∩ Set.Ioi (1 : ℝ) ⊆ {σ : ℝ | T σ ≤ C} := fun σ hσ ↦ hUV ⟨hσ.1, hIoi_sub hσ.2⟩
-    have hσ0_Ioi : 1 + ε / 2 ∈ Set.Ioi (1 : ℝ) := by simp [half_pos hε]
-    have hσ0_leC : T (1 + ε / 2) ≤ C :=
-      hUsub ⟨hball (by simp only [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left,
-        abs_of_pos (half_pos hε)]; exact half_lt_self hε), hσ0_Ioi⟩
-    refine ⟨C, ?_⟩
-    rintro _ ⟨σ, hσIoi, rfl⟩
-    by_cases hσlt : σ < 1 + ε / 2
-    · exact hUsub ⟨hball (by
-        simp only [Metric.mem_ball, Real.dist_eq]
-        rw [abs_of_pos (sub_pos.2 (Set.mem_Ioi.mp hσIoi))]
-        linarith [half_lt_self hε]), hσIoi⟩
-    · exact (hT_antitone hσ0_Ioi hσIoi (le_of_not_gt hσlt)).trans hσ0_leC
-  have hT_tend_sup : Tendsto T (𝓝[>] (1 : ℝ)) (𝓝 (sSup (T '' Set.Ioi (1 : ℝ)))) :=
-    hT_antitone.tendsto_nhdsGT hT_bdd
-  let σseq : ℕ → ℝ := fun k => 1 + 1 / (k + 1 : ℝ)
-  have hσseq_mem (k) : σseq k ∈ Set.Ioi (1 : ℝ) := by
-    simp only [σseq, Set.mem_Ioi, lt_add_iff_pos_right]
-    positivity
-  have hσseq_tend_nhds : Tendsto σseq atTop (𝓝 (1 : ℝ)) := by
-    have : Tendsto (fun k : ℕ => (1 : ℝ) + ((k + 1 : ℕ) : ℝ)⁻¹) atTop (𝓝 ((1 : ℝ) + 0)) :=
-      tendsto_const_nhds.add (tendsto_inv_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1))
-    simp only [add_zero] at this
-    convert this using 1; ext k; simp [σseq, one_div]
-  have hσseq_tend_nhdsWithin : Tendsto σseq atTop (𝓝[>] (1 : ℝ)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hσseq_tend_nhds
-      (.of_forall hσseq_mem)
-  have hσseq_antitone : Antitone σseq := fun k₁ k₂ hk ↦ by simp only [σseq]; gcongr
-  have hmono_seq (n) : Monotone (fun k => F (σseq k) n) := fun k₁ k₂ hk ↦
-    hF_antitone n (hσseq_mem k₂) (hσseq_mem k₁) (hσseq_antitone hk)
-  have htend_seq (n) : Tendsto (fun k => F (σseq k) n) atTop (𝓝 (F 1 n)) :=
-    (hF_tend n).comp hσseq_tend_nhdsWithin
-  have hTseq : Tendsto (fun k : ℕ => T (σseq k)) atTop (𝓝 (T 1)) := by
-    have hsum1 : Summable (fun n : ℕ => F (1 : ℝ) n) := by
-      obtain ⟨C, hC⟩ := hT_bdd
-      refine summable_of_sum_range_le (hF_nonneg 1) fun m ↦ le_of_tendsto
-        (tendsto_finsetSum _ fun i _ ↦ hF_tend i)
-        (eventually_of_mem self_mem_nhdsWithin fun σ hσ ↦
-          ((hSumm σ hσ).sum_le_tsum _ (fun n _ ↦ hF_nonneg σ n)).trans (hC ⟨σ, hσ, rfl⟩))
-    have hg_ne_top : (∑' n : ℕ, ENNReal.ofReal (F 1 n)) ≠ ⊤ := hsum1.tsum_ofReal_ne_top
-    have hENN : Tendsto (fun k => ∑' n, ENNReal.ofReal (F (σseq k) n)) atTop
-        (𝓝 (∑' n, ENNReal.ofReal (F 1 n))) :=
-      tendsto_tsum_of_monotone_convergence (fun n _ _ hk ↦ ENNReal.ofReal_le_ofReal (hmono_seq n hk))
-        (fun n ↦ ENNReal.tendsto_ofReal (htend_seq n))
-    have hrew (σ) : (∑' n, ENNReal.ofReal (F σ n)).toReal = ∑' n, F σ n := by
-      rw [ENNReal.tsum_toReal_eq (fun n ↦ by simp)]
-      exact tsum_congr fun n ↦ by simp [hF_nonneg σ n]
-    simp only [T, ← hrew]; exact (ENNReal.tendsto_toReal hg_ne_top).comp hENN
-  have hsSup_eq : sSup (T '' Set.Ioi (1 : ℝ)) = T 1 :=
-    tendsto_nhds_unique (hT_tend_sup.comp hσseq_tend_nhdsWithin) hTseq
-  simpa [T, hsSup_eq] using hT_tend_sup
-
-lemma limiting_fourier_variant_lim1_aux
-    {f : ℕ → ℝ} {x : ℝ} (ψ : CS 2 ℂ)
-    (hpos : 0 ≤ f)
-    (hf : ∀ (σ : ℝ), 1 < σ → Summable (nterm f σ))
-    (hψpos : ∀ y, 0 ≤ (𝓕 (ψ : ℝ → ℂ) y).re ∧ (𝓕 (ψ : ℝ → ℂ) y).im = 0) :
-    ∀ (σ : ℝ), 1 < σ →
-      Summable (fun n : ℕ =>
-        (if n = 0 then 0 else f n / ((n : ℝ) ^ σ)) *
-          (𝓕 ψ.toFun (1 / (2 * π) * Real.log ((n : ℝ) / x))).re) := by
-  intro σ hσ
-  let y : ℕ → ℝ := fun n => (1 / (2 * π)) * Real.log ((n : ℝ) / x)
-  let W : ℕ → ℝ := fun n => (𝓕 ψ.toFun (y n)).re
-  let base : ℕ → ℝ := fun n => if n = 0 then 0 else f n / ((n : ℝ) ^ σ)
-  obtain ⟨C, hC⟩ := decay_bounds_cor (W21.ofCS2 ψ)
-  have hC_nonneg : 0 ≤ C := (norm_nonneg _).trans ((hC 0).trans (by simp))
-  have hW_nonneg (n : ℕ) : 0 ≤ W n := (hψpos (y n)).1
-  have hnorm_four (n : ℕ) : ‖𝓕 ψ.toFun (y n)‖ = W n := by
-    have him0 : (𝓕 ψ.toFun (y n)).im = 0 := (hψpos (y n)).2
-    rw [show 𝓕 ψ.toFun (y n) = W n by exact Complex.ext rfl him0]
-    simp [abs_of_nonneg (hW_nonneg n)]
-  have hW_le_C (n : ℕ) : W n ≤ C := by
-    rw [← hnorm_four]; exact (hC (y n)).trans (div_le_self hC_nonneg (by nlinarith [sq_nonneg (y n)]))
-  have hbase_summ : Summable base := by
-    convert hf σ hσ using 1; ext n
-    by_cases hn : n = 0 <;> simp [nterm, base, hn, Real.norm_eq_abs, abs_of_nonneg (hpos n)]
-  refine (hbase_summ.mul_left C).of_norm_bounded fun n ↦ ?_
-  by_cases hn : n = 0
-  · simp [base, hn]
-  · have hnpos : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-    have hbase_nonneg : 0 ≤ base n := by
-      simp only [base, hn, if_false]
-      exact div_nonneg (hpos n) (Real.rpow_pos_of_pos hnpos σ).le
-    calc |base n * W n| = base n * W n := abs_of_nonneg (mul_nonneg hbase_nonneg (hW_nonneg n))
-      _ ≤ base n * C := mul_le_mul_of_nonneg_left (hW_le_C n) hbase_nonneg
-      _ = C * base n := mul_comm _ _
-
-theorem limiting_fourier_variant_lim1
-    {f : ℕ → ℝ} {x : ℝ} {ψ : CS 2 ℂ}
-    (hpos : 0 ≤ f)
-    (hψpos : ∀ y, 0 ≤ (𝓕 (ψ : ℝ → ℂ) y).re ∧ (𝓕 (ψ : ℝ → ℂ) y).im = 0)
-    (S : ℝ → ℂ)
-    (hSdef :
-      ∀ σ' : ℝ,
-        S σ' =
-          ∑' n : ℕ,
-            term (fun n ↦ (f n : ℂ)) (σ' : ℝ) n *
-              𝓕 ψ.toFun (π⁻¹ * 2⁻¹ * Real.log ((n : ℝ) / x)))
-    (hbounded : BoundedAtFilter (𝓝[>] (1 : ℝ)) (fun σ' : ℝ => ‖S σ'‖))
-    (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) :
-    Tendsto
-      (fun σ' : ℝ =>
-        ∑' n : ℕ,
-          term (fun n ↦ (f n : ℂ)) (σ' : ℝ) n *
-            𝓕 ψ.toFun (π⁻¹ * 2⁻¹ * Real.log ((n : ℝ) / x)))
-      (𝓝[>] (1 : ℝ))
-      (𝓝
-        (∑' n : ℕ,
-          (f n : ℂ) / (n : ℂ) *
-            𝓕 ψ.toFun (π⁻¹ * 2⁻¹ * Real.log ((n : ℝ) / x)))) := by
-
-  let y : ℕ → ℝ := fun n => (π⁻¹ * 2⁻¹) * Real.log ((n : ℝ) / x)
-  let w : ℕ → ℝ := fun n => (𝓕 ψ.toFun (y n)).re
-
-  have hw_nonneg : ∀ n, 0 ≤ w n := by
-    intro n
-    exact (hψpos (y n)).1
-
-  have hFour_eq_ofReal : ∀ n, 𝓕 ψ.toFun (y n) = Complex.ofReal (w n) := by
-    intro n
-    have h := hψpos (y n)
-    refine Complex.ext ?_ ?_
-    · simp [w]
-    · simp [w, h.2]
-
-  let rterm : ℝ → ℕ → ℝ :=
-    fun σ n =>
-      if h0 : n = 0 then 0 else (f n) / ((n : ℝ) ^ σ) * (w n)
-
-  have summand_eq_ofReal :
-      ∀ (σ : ℝ) (n : ℕ),
-        term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n)
-          = Complex.ofReal (rterm σ n) := by
-    intro σ n
-    by_cases hn : n = 0
-    · subst hn
-      simp [rterm, y]
-    · have hnpos : (0 : ℝ) < (n : ℝ) := by
-        exact_mod_cast (Nat.pos_of_ne_zero hn)
-      have hn0 : 0 ≤ (n : ℝ) := le_of_lt hnpos
-      have hcpow :
-          ( (n : ℂ) ^ ((σ : ℝ) : ℂ) ) = ( ( (n : ℝ) ^ σ : ℝ) : ℂ ) := by
-        simpa using (Complex.ofReal_cpow hn0 σ).symm
-      have hpow_ne : ((n : ℝ) ^ σ) ≠ 0 := by
-        exact (ne_of_gt (Real.rpow_pos_of_pos hnpos σ))
-      calc
-        term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n)
-            =
-          ((f n : ℂ) / ((n : ℂ) ^ ((σ : ℝ) : ℂ))) * ( (w n : ℝ) : ℂ ) := by
-            simp [term, LSeries.term, hn, hFour_eq_ofReal]
-        _ =
-          ((f n : ℂ) / (((n : ℝ) ^ σ : ℝ) : ℂ)) * ((w n : ℝ) : ℂ) := by
-            simp [hcpow]
-        _ =
-          (( (f n : ℝ) : ℂ) / (((n : ℝ) ^ σ : ℝ) : ℂ)) * ((w n : ℝ) : ℂ) := by
-            simp
-        _ =
-          ( ( (f n : ℝ) / ((n : ℝ) ^ σ) : ℝ) : ℂ ) * ((w n : ℝ) : ℂ) := by
-            simp [Complex.ofReal_div]
-        _ =
-          ( ( (f n : ℝ) / ((n : ℝ) ^ σ) * (w n) : ℝ ) : ℂ ) := by
-            simp [Complex.ofReal_mul]
-        _ =
-          Complex.ofReal (rterm σ n) := by
-            simp [rterm, hn]
-
-  let T : ℝ → ℝ := fun σ => ∑' n, rterm σ n
-
-  have tsum_eq_ofReal_T : ∀ σ : ℝ,
-      (∑' n : ℕ, term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n))
-        = Complex.ofReal (T σ) := by
-    intro σ
-    have hcongr :
-        (∑' n : ℕ, term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n))
-          = ∑' n : ℕ, (Complex.ofReal (rterm σ n)) := by
-      refine tsum_congr ?_
-      intro n
-      simpa using (summand_eq_ofReal σ n)
-
-    calc
-      (∑' n : ℕ, term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n))
-          = ∑' n : ℕ, (Complex.ofReal (rterm σ n)) := hcongr
-      _ = Complex.ofReal (∑' n : ℕ, rterm σ n) := by
-            simpa using (Complex.ofReal_tsum (fun n : ℕ => rterm σ n)).symm
-      _ = Complex.ofReal (T σ) := by rfl
-
-  have hS_ofReal_T : ∀ σ : ℝ, S σ = Complex.ofReal (T σ) := by
-    intro σ
-    simpa [hSdef σ, y] using (tsum_eq_ofReal_T σ)
-
-  have rterm_nonneg : ∀ σ n, 0 ≤ rterm σ n := by
-    intro σ n
-    by_cases hn : n = 0
-    · subst hn; simp [rterm]
-    · have hf : 0 ≤ f n := hpos n
-      have hw : 0 ≤ w n := hw_nonneg n
-      have hnpos : 0 < (n : ℝ) := by
-        exact_mod_cast (Nat.pos_of_ne_zero hn)
-      have hden : 0 < (n : ℝ) ^ σ := Real.rpow_pos_of_pos hnpos σ
-      have : 0 ≤ (f n) / ((n : ℝ) ^ σ) := div_nonneg hf (le_of_lt hden)
-      simp [rterm, hn, mul_nonneg this hw]
-
-  have T_nonneg : ∀ σ, 0 ≤ T σ := by
-    intro σ
-    exact tsum_nonneg (fun n => rterm_nonneg σ n)
-
-  have hT_eq_normS : ∀ σ, T σ = ‖S σ‖ := by
-    intro σ
-    have := hS_ofReal_T σ
-    calc
-      T σ = ‖Complex.ofReal (T σ)‖ := by simp [abs_of_nonneg (T_nonneg σ)]
-      _ = ‖S σ‖ := by simp [this]
-
-  have hboundedT : BoundedAtFilter (𝓝[>] (1 : ℝ)) (fun σ : ℝ => T σ) := by
-    have : (fun σ : ℝ => T σ) = (fun σ : ℝ => ‖S σ‖) := by
-      funext σ; exact hT_eq_normS σ
-    simpa [this] using hbounded
-
-  have rterm_antitone : ∀ n, AntitoneOn (fun σ => rterm σ n) (Set.Ioi 1) := by
-    intro n σ₁ hσ₁ σ₂ hσ₂ hσ₁₂
-    by_cases hn : n = 0
-    · subst hn; simp [rterm]
-    · have hf : 0 ≤ f n := hpos n
-      have hw : 0 ≤ w n := hw_nonneg n
-      have hnpos : 0 < (n : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero hn)
-      have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
-        exact_mod_cast (Nat.one_le_iff_ne_zero.mpr hn)
-      have hpow : (n : ℝ) ^ σ₁ ≤ (n : ℝ) ^ σ₂ :=
-        Real.rpow_le_rpow_of_exponent_le hn1 hσ₁₂
-      have hinv :
-      (1 / ((n : ℝ) ^ σ₂)) ≤ (1 / ((n : ℝ) ^ σ₁)) := by
-        have hpos1 : 0 < (n : ℝ) ^ σ₁ := Real.rpow_pos_of_pos hnpos σ₁
-        exact one_div_le_one_div_of_le hpos1 hpow
-      have hinv_inv : ((n : ℝ) ^ σ₂)⁻¹ ≤ ((n : ℝ) ^ σ₁)⁻¹ := by
-        simpa [one_div] using hinv
-      have hmul1 :
-          (f n) * (((n : ℝ) ^ σ₂)⁻¹) ≤ (f n) * (((n : ℝ) ^ σ₁)⁻¹) :=
-        mul_le_mul_of_nonneg_left hinv_inv hf
-      have hmul2 :
-          ((f n) * (((n : ℝ) ^ σ₂)⁻¹)) * (w n)
-            ≤ ((f n) * (((n : ℝ) ^ σ₁)⁻¹)) * (w n) :=
-        mul_le_mul_of_nonneg_right hmul1 hw
-      simpa [rterm, hn, div_eq_mul_inv, mul_assoc] using hmul2
-
-  have rterm_tend : ∀ n, Tendsto (fun σ : ℝ => rterm σ n) (𝓝[>] (1 : ℝ)) (𝓝 (rterm 1 n)) := by
-    intro n
-    have hterm :
-        Tendsto (fun σ : ℝ => term (fun n ↦ (f n : ℂ)) (σ : ℝ) n)
-          (𝓝[>] (1 : ℝ)) (𝓝 ((f n : ℂ) / (n : ℂ))) := by
-      by_cases hn : n = 0
-      · subst hn
-        simp [term, LSeries.term]
-      · have hden :
-            Tendsto (fun σ : ℝ => ((n : ℂ) ^ ((σ : ℝ) : ℂ))) (𝓝[>] (1 : ℝ)) (𝓝 ((n : ℂ) ^ (1 : ℂ))) := by
-          simpa using ((continuous_ofReal.tendsto (1 : ℝ)).mono_left nhdsWithin_le_nhds).const_cpow
-
-        have hden' :
-            Tendsto (fun σ : ℝ => ((n : ℂ) ^ ((σ : ℝ) : ℂ))) (𝓝[>] (1 : ℝ)) (𝓝 (n : ℂ)) := by
-          simpa using hden
-
-        have hnC : (n : ℂ) ≠ 0 := by
-          exact_mod_cast hn
-
-        have hterm :
-            Tendsto (fun σ : ℝ => term (fun n ↦ (f n : ℂ)) (σ : ℝ) n)
-              (𝓝[>] (1 : ℝ)) (𝓝 ((f n : ℂ) / (n : ℂ))) := by
-          have hnC : (n : ℂ) ≠ 0 := by
-            exact_mod_cast hn
-          simp only [term, LSeries.term, hn, ↓reduceIte]
-          change Tendsto (((fun _ : ℝ => (f n : ℂ)) /
-              fun σ : ℝ => (n : ℂ) ^ ((σ : ℝ) : ℂ)))
-            (𝓝[>] (1 : ℝ)) (𝓝 ((f n : ℂ) / (n : ℂ)))
-          exact tendsto_const_nhds.div hden' hnC
-        exact hterm
-
-    have hsummand :
-        Tendsto
-          (fun σ : ℝ =>
-            term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n))
-          (𝓝[>] (1 : ℝ))
-          (𝓝 (((f n : ℂ) / (n : ℂ)) * 𝓕 ψ.toFun (y n))) := by
-      simpa [mul_assoc, mul_left_comm, mul_comm] using (hterm.mul_const (𝓕 ψ.toFun (y n)))
-
-    have hre : ∀ σ, rterm σ n =
-        (term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n)).re := by
-      intro σ
-      have := congrArg Complex.re (summand_eq_ofReal σ n)
-      simpa [Complex.ofReal_re] using this.symm
-
-    have hRe : Tendsto
-        (fun σ : ℝ =>
-          (term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n)).re)
-        (𝓝[>] (1 : ℝ))
-        (𝓝 ((((f n : ℂ) / (n : ℂ)) * 𝓕 ψ.toFun (y n)).re)) :=
-      (continuous_re.tendsto _).comp hsummand
-
-    have hlimit_re :
-      (f n / (n : ℝ)) * (𝓕 ψ.toFun (y n)).re = rterm 1 n := by
-      have h0 :
-          (term (fun n ↦ (f n : ℂ)) (1 : ℝ) n * 𝓕 ψ.toFun (y n)).re = rterm 1 n := by
-        have := congrArg Complex.re (summand_eq_ofReal (σ := (1 : ℝ)) n)
-        simpa [Complex.ofReal_re] using this
-
-      by_cases hn : n = 0
-      · subst hn
-        simp [rterm, y]
-      · have h1 :
-            (term (fun n ↦ (f n : ℂ)) (1 : ℝ) n * 𝓕 ψ.toFun (y n)).re
-              = (f n / (n : ℝ)) * (𝓕 ψ.toFun (y n)).re := by
-          simp [Complex.mul_re, term, LSeries.term, hn, y,
-                (hψpos (y n)).2]
-
-        exact (h1.symm.trans h0)
-
-    simpa [hre, hlimit_re] using hRe
-
-  have hSumm_rterm : ∀ σ : ℝ, 1 < σ → Summable (fun n : ℕ => rterm σ n) := by
-    simpa [rterm] using limiting_fourier_variant_lim1_aux (ψ := ψ)
-      (f := f) (x := x) hpos hf hψpos
-
-  have hT_tend :
-      Tendsto T (𝓝[>] (1 : ℝ)) (𝓝 (T 1)) := by
-    have :
-        Tendsto (fun σ : ℝ => ∑' n : ℕ, rterm σ n)
-          (𝓝[>] (1 : ℝ))
-          (𝓝 (∑' n : ℕ, rterm (1 : ℝ) n)) := by
-      refine tendsto_tsum_of_monotone_convergence_nhdsGT_one
-        (F := rterm)
-        (hF_nonneg := rterm_nonneg)
-        (hF_antitone := rterm_antitone)
-        (hF_tend := rterm_tend)
-        (hSumm := hSumm_rterm)
-        (hbounded := hboundedT)
-
-    simpa [T] using this
-
-  have hToReal :
-      Tendsto (fun σ => Complex.ofReal (T σ)) (𝓝[>] (1 : ℝ)) (𝓝 (Complex.ofReal (T 1))) :=
-    (continuous_ofReal.tendsto _).comp hT_tend
-
-  have hsource :
-      (fun σ : ℝ =>
-        ∑' n : ℕ,
-          term (fun n ↦ (f n : ℂ)) (σ : ℝ) n * 𝓕 ψ.toFun (y n))
-        = fun σ : ℝ => Complex.ofReal (T σ) := by
-    funext σ
-    exact (tsum_eq_ofReal_T σ)
-
-  have hσ1 :
-    (∑' n : ℕ, term (fun n ↦ (f n : ℂ)) (↑(1:ℝ)) n * 𝓕 ψ.toFun (y n))
-      = (↑(T 1) : ℂ) :=
-    by simpa using (tsum_eq_ofReal_T (σ := (1:ℝ)))
-  have hterm1 :
-      ∀ n : ℕ, term (fun n ↦ (f n : ℂ)) (1 : ℂ) n = (f n : ℂ) / (n : ℂ) := by
-    intro n
-    by_cases hn : n = 0
-    · subst hn
-      simp [term, LSeries.term]
-    · simp [term, LSeries.term, hn]
-
-  have hrewrite :
-      (∑' n : ℕ,
-        term (fun n ↦ (f n : ℂ)) (1 : ℂ) n * 𝓕 ψ.toFun (y n))
-        =
-      (∑' n : ℕ,
-        (f n : ℂ) / (n : ℂ) * 𝓕 ψ.toFun (y n)) := by
-    refine tsum_congr ?_
-    intro n
-    simp [hterm1 n]
-
-  have htarget :
-      (∑' n : ℕ,
-        (f n : ℂ) / (n : ℂ) * 𝓕 ψ.toFun (y n))
-        = (↑(T 1) : ℂ) := by
-    exact (hrewrite.symm.trans hσ1)
-
-  simpa [hsource, htarget, y] using hToReal
-
-lemma limiting_fourier_variant
-    (hpos : 0 ≤ f)
-    (hG : ContinuousOn G {s | 1 ≤ s.re})
-    (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
-    (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
-    (ψ : CS 2 ℂ)
-    (hψpos : ∀ y, 0 ≤ (𝓕 (ψ : ℝ → ℂ) y).re ∧ (𝓕 (ψ : ℝ → ℂ) y).im = 0)
-    (hx : 0 < x) :
-    ∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * π) * log (n / x)) -
-      A * ∫ u in Set.Ici (-log x), 𝓕 (ψ : ℝ → ℂ) (u / (2 * π)) =
-      ∫ (t : ℝ), (G (1 + t * I)) * (ψ t) * x ^ (t * I) := by
-
-  have l2 := limiting_fourier_lim2_gt_zero (A := A) (x := x) ψ hx
-  have l3 := limiting_fourier_lim3_gt_zero (G := G) (x := x) hG ψ hx
-
-  let S : ℝ → ℂ := fun σ' =>
-    ∑' n : ℕ,
-      term (fun n ↦ (f n : ℂ)) σ' n *
-        𝓕 ψ.toFun (1 / (2 * π) * Real.log ((n : ℝ) / x))
-  let Pole : ℝ → ℂ := fun σ' =>
-    (A : ℂ) * ((x ^ (1 - σ') : ℝ) : ℂ) *
-      ∫ u in Set.Ici (-Real.log x),
-        (rexp (-u * (σ' - 1)) : ℂ) *
-          𝓕 (W21.ofCS2 ψ).toFun (u / (2 * π))
-  let RHS : ℝ → ℂ := fun σ' =>
-    ∫ t : ℝ, G (σ' + t * I) * ψ.toFun t * (x : ℂ) ^ (t * I)
-
-  have haux :
-    (fun σ' ↦
-        ∑' (n : ℕ),
-          term (fun n ↦ (f n : ℂ)) (σ' : ℂ) n *
-            𝓕 ψ.toFun (π⁻¹ * 2⁻¹ * Real.log ((n : ℝ) / x))
-        - (A : ℂ) * ((x ^ (1 - σ') : ℝ) : ℂ) *
-          ∫ (u : ℝ) in Ici (-Real.log x),
-            cexp (-( (u : ℂ) * ((σ' : ℂ) - 1))) *
-              𝓕 (W21.ofCS2 ψ).toFun (u / (2 * π)))
-      =ᶠ[𝓝[>] (1 : ℝ)]
-    (fun σ' ↦
-      ∫ (t : ℝ), G ((σ' : ℂ) + (t : ℂ) * I) * ψ.toFun t * (x : ℂ) ^ ((t : ℂ) * I)) := by
-    rw [Filter.EventuallyEq]
-
-    refine eventually_nhdsWithin_of_forall ?_
-    intro σ' hσ'
-    have hσ' : (1 : ℝ) < σ' := by
-      simpa [Set.mem_Ioi] using hσ'
-    simpa using (limiting_fourier_aux_gt_zero (G := G) (f := f) (A := A) hG' hf ψ hx σ' hσ')
-
-  have haux' :
-    (fun σ' : ℝ => S σ') =ᶠ[𝓝[>] (1 : ℝ)] (fun σ' : ℝ => RHS σ' + Pole σ') := by
-    rw [Filter.EventuallyEq] at haux ⊢
-    filter_upwards [haux] with σ' hσ'
-    have hσ'' : S σ' - Pole σ' = RHS σ' := by
-      simpa [S, Pole, RHS] using hσ'
-    have hadd : (S σ' - Pole σ') + Pole σ' = RHS σ' + Pole σ' :=
-      congrArg (fun z : ℂ => z + Pole σ') hσ''
-    simpa [sub_eq_add_neg, add_assoc, add_left_comm, add_comm] using hadd
-
-  let Pole₁ : ℂ := (A : ℂ) * ∫ u in Set.Ici (-Real.log x), 𝓕 (W21.ofCS2 ψ).toFun (u / (2 * π))
-  let RHS₁ : ℂ := ∫ t : ℝ, G (1 + (t : ℂ) * I) * ψ.toFun t * (x : ℂ) ^ ((t : ℂ) * I)
-
-  have hRHS_le :
-      ∀ᶠ σ' : ℝ in 𝓝[>] (1 : ℝ), ‖RHS σ'‖ ≤ ‖RHS₁‖ + 1 := by
-    have hball : Metric.ball RHS₁ (1 : ℝ) ∈ 𝓝 RHS₁ := by
-      simpa using (Metric.ball_mem_nhds (x := RHS₁) (ε := (1 : ℝ)) (by norm_num))
-    have hpre : {σ' : ℝ | RHS σ' ∈ Metric.ball RHS₁ (1 : ℝ)} ∈ (𝓝[>] (1 : ℝ)) :=
-      l3 hball
-    filter_upwards [hpre] with σ' hmem
-    have hdist' : dist (RHS σ') RHS₁ < (1 : ℝ) := by
-      simpa [Metric.mem_ball] using hmem
-    have hdist : ‖RHS σ' - RHS₁‖ < (1 : ℝ) := by
-      simpa [dist_eq_norm] using hdist'
-    have htri : ‖RHS σ'‖ ≤ ‖RHS₁‖ + ‖RHS σ' - RHS₁‖ := by
-      have h := norm_add_le (RHS σ' - RHS₁) RHS₁
-      simpa [sub_add_cancel, add_comm, add_left_comm, add_assoc] using h
-    have hle : ‖RHS₁‖ + ‖RHS σ' - RHS₁‖ ≤ ‖RHS₁‖ + (1 : ℝ) := by
-      exact add_le_add_right (le_of_lt hdist) ‖RHS₁‖
-    exact htri.trans hle
-
-  have hPole_le :
-    ∀ᶠ σ' : ℝ in 𝓝[>] (1 : ℝ), ‖Pole σ'‖ ≤ ‖Pole₁‖ + 1 := by
-    have hball : Metric.ball Pole₁ 1 ∈ 𝓝 Pole₁ := by
-      simpa using (Metric.ball_mem_nhds Pole₁ (by norm_num : (0 : ℝ) < 1))
-    have hpre : {σ' : ℝ | Pole σ' ∈ Metric.ball Pole₁ 1} ∈ (𝓝[>] (1 : ℝ)) := l2 hball
-    filter_upwards [hpre] with σ' hmem
-    have hdist : ‖Pole σ' - Pole₁‖ < 1 := by
-      simpa [Metric.mem_ball, dist_eq_norm] using hmem
-    have htri : ‖Pole σ'‖ ≤ ‖Pole₁‖ + ‖Pole σ' - Pole₁‖ := by
-      have hdecomp : Pole σ' = Pole₁ + (Pole σ' - Pole₁) := by abel
-      have hnorm_eq : ‖Pole σ'‖ = ‖Pole₁ + (Pole σ' - Pole₁)‖ := by
-        simp [congrArg (fun z : ℂ => ‖z‖) hdecomp]
-      calc
-        ‖Pole σ'‖ = ‖Pole₁ + (Pole σ' - Pole₁)‖ := hnorm_eq
-        _ ≤ ‖Pole₁‖ + ‖Pole σ' - Pole₁‖ := norm_add_le _ _
-    have hdist_le : ‖Pole σ' - Pole₁‖ ≤ 1 := le_of_lt hdist
-    have hsum : ‖Pole₁‖ + ‖Pole σ' - Pole₁‖ ≤ ‖Pole₁‖ + 1 := by
-      simpa [add_comm, add_left_comm, add_assoc] using (add_le_add_left hdist_le ‖Pole₁‖)
-    exact htri.trans hsum
-
-  have hS_le :
-      ∀ᶠ σ' : ℝ in 𝓝[>] (1 : ℝ),
-        ‖S σ'‖ ≤ (‖RHS₁‖ + 1) + (‖Pole₁‖ + 1) := by
-    rw [Filter.EventuallyEq] at haux'
-    filter_upwards [haux', hRHS_le, hPole_le] with σ' hEq hR hP
-    calc
-      ‖S σ'‖ = ‖RHS σ' + Pole σ'‖ := by simp [hEq]
-      _ ≤ ‖RHS σ'‖ + ‖Pole σ'‖ := norm_add_le _ _
-      _ ≤ (‖RHS₁‖ + 1) + (‖Pole₁‖ + 1) := by
-        exact add_le_add hR hP
-
-  have hbounded : BoundedAtFilter (𝓝[>] (1 : ℝ)) (fun σ' : ℝ => ‖S σ'‖) := by
-    let C : ℝ := ‖RHS₁‖ + 1 + (‖Pole₁‖ + 1)
-    simp only [BoundedAtFilter, Asymptotics.IsBigO, Asymptotics.IsBigOWith]
-    refine ⟨C, ?_⟩
-    filter_upwards [hS_le] with σ' hσ'
-    simpa [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg (S σ'))] using hσ'
-
-  have hcoef : (1 / (2 * π) : ℝ) = (π⁻¹ * 2⁻¹ : ℝ) := by field_simp [pi_ne_zero]
-
-  have l1 :=
-    limiting_fourier_variant_lim1
-      (f := f) (x := x) (ψ := ψ)
-      hpos hψpos
-      (S := S)
-      (hSdef := by
-        intro σ
-        simp [S, hcoef] )
-      hbounded
-      hf
-  have l1S :
-    Tendsto S (𝓝[>] (1 : ℝ))
-      (𝓝 (∑' n : ℕ, (f n : ℂ) / (n : ℂ) * 𝓕 ψ.toFun (1 / (2 * π) * Real.log (↑n / x)))) := by
-    simpa [S, hcoef] using l1
-
-  have l12 : Tendsto (fun σ' : ℝ => S σ' - Pole σ') (𝓝[>] (1 : ℝ))
-    (𝓝 ((∑' n : ℕ, (f n : ℂ) / (n : ℂ) * 𝓕 ψ.toFun (1 / (2 * π) * Real.log (↑n / x))) - Pole₁)) :=
-  l1S.sub l2
-
-  have hPole : (Pole : ℝ → ℂ) =ᶠ[𝓝[>] (1 : ℝ)] Pole := by simp
-  have haux_sub :
-    (fun σ' : ℝ => S σ' - Pole σ') =ᶠ[𝓝[>] (1 : ℝ)] RHS := by
-    filter_upwards [haux'] with σ' hσ'
-    calc
-      S σ' - Pole σ'
-          = (RHS σ' + Pole σ') - Pole σ' := by simp [hσ']
-      _   = RHS σ' := by simp
-  have hlim :=
-    tendsto_nhds_unique_of_eventuallyEq (l1S.sub l2) l3 haux_sub
-
-  simpa [Pole₁, RHS₁] using hlim
-
-lemma norm_mul_integral_Ici_le_integral_norm
-    (A : ℂ) (F : ℝ → ℂ) (a : ℝ)
-    (hF : IntegrableOn F (Set.Ici a))
-    (hnorm : Integrable (fun u : ℝ => ‖F u‖)) :
-    ‖A * (∫ u in Set.Ici a, F u)‖ ≤ ‖A‖ * (∫ u : ℝ, ‖F u‖) := by
-  have hmul : ‖A * (∫ u in Set.Ici a, F u)‖ = ‖A‖ * ‖∫ u in Set.Ici a, F u‖ := by
-    simp
-  have hnormI :
-      ‖∫ u in Set.Ici a, F u‖ ≤ ∫ u in Set.Ici a, ‖F u‖ := by
-    have _ : Integrable F (Measure.restrict volume (Set.Ici a)) := hF
-    have h :
-        ‖∫ u, F u ∂Measure.restrict volume (Set.Ici a)‖
-          ≤ ∫ u, ‖F u‖ ∂Measure.restrict volume (Set.Ici a) :=
-      norm_integral_le_integral_norm (μ := Measure.restrict volume (Set.Ici a)) (f := F)
-    simpa using h
-
-  have hdom :
-      (∫ u in Set.Ici a, ‖F u‖) ≤ ∫ u : ℝ, ‖F u‖ := by
-    have hEq :
-        (∫ u in Set.Ici a, ‖F u‖) =
-          ∫ u : ℝ, Set.indicator (Set.Ici a) (fun u => ‖F u‖) u := by
-      have h := (integral_indicator (μ := (volume : Measure ℝ))
-        (s := Set.Ici a) (f := fun u => ‖F u‖))
-      have h' := h measurableSet_Ici
-      simpa using h'.symm
-    have hind_int :
-        Integrable (Set.indicator (Set.Ici a) (fun u => ‖F u‖)) :=
-      hnorm.indicator measurableSet_Ici
-    have hpoint :
-        Set.indicator (Set.Ici a) (fun u => ‖F u‖)
-            ≤ᵐ[volume] (fun u : ℝ => ‖F u‖) := by
-      filter_upwards with u
-      by_cases hu : u ∈ Set.Ici a
-      · simp [Set.indicator_of_mem hu]
-      · simp [Set.indicator_of_notMem hu]
-    have hmono :=
-        integral_mono_ae (μ := (volume : Measure ℝ))
-          hind_int hnorm hpoint
-    simpa [hEq] using hmono
-
-  calc
-    ‖A * (∫ u in Set.Ici a, F u)‖
-        = ‖A‖ * ‖∫ u in Set.Ici a, F u‖ := hmul
-    _   ≤ ‖A‖ * (∫ u in Set.Ici a, ‖F u‖) :=
-      mul_le_mul_of_nonneg_left hnormI (by simp)
-    _   ≤ ‖A‖ * (∫ u : ℝ, ‖F u‖) :=
-      mul_le_mul_of_nonneg_left hdom (by simp)
-
-lemma fourier_decay_of_CS2
-    (ψ : CS 2 ℂ) :
-    ∃ C : ℝ, ∀ u : ℝ, ‖𝓕 (ψ : ℝ → ℂ) u‖ ≤ C / (1 + u ^ 2) := by
-  let ψ' : W21 := (ψ : W21)
-  obtain ⟨C, hC⟩ :
-      ∃ C : ℝ, ∀ u : ℝ, ‖𝓕 (ψ' : ℝ → ℂ) u‖ ≤ C / (1 + u ^ 2) := by
-    simpa using (decay_bounds_cor (ψ := ψ'))
-  refine ⟨C, ?_⟩
-  intro u
-  simpa [ψ'] using (hC u)
-
-lemma integrable_norm_fourier_scaled_of_CS2
-    (ψ : CS 2 ℂ) :
-    Integrable (fun u : ℝ => ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) := by
-  obtain ⟨C, hdecay⟩ := fourier_decay_of_CS2 (ψ := ψ)
-  have hC_nonneg : 0 ≤ C := by
-    have h0 := hdecay 0
-    have hnorm : 0 ≤ ‖𝓕 (ψ : ℝ → ℂ) 0‖ := norm_nonneg _
-    have hC' : ‖𝓕 (ψ : ℝ → ℂ) 0‖ ≤ C := by simpa using h0
-    exact hnorm.trans hC'
-  have hmaj_int : Integrable (fun u : ℝ => (C : ℝ) / (1 + (u / (2 * Real.pi))^2)) := by
-    have hbase : Integrable (fun u : ℝ => (1 + u ^ 2)⁻¹) := integrable_inv_one_add_sq
-    have hscale :
-        Integrable (fun u : ℝ => (1 + (u / (2 * Real.pi)) ^ 2)⁻¹) :=
-      hbase.comp_div (by nlinarith [Real.pi_pos])
-    simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc, pow_two] using
-      hscale.const_mul C
-  have hle :
-      (fun u : ℝ => ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖)
-        ≤ᵐ[volume]
-      (fun u : ℝ => (C : ℝ) / (1 + (u / (2 * Real.pi))^2)) := by
-    refine Filter.Eventually.of_forall ?_
-    intro u
-    simpa using (hdecay (u / (2 * Real.pi)))
-  have hle_norm :
-      (fun u : ℝ => ‖‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖‖)
-        ≤ᵐ[volume]
-      (fun u : ℝ => ‖(C : ℝ) / (1 + (u / (2 * Real.pi))^2)‖) := by
-    refine hle.mono ?_
-    intro u hu
-    have hden_pos : 0 < 1 + (u / (2 * Real.pi)) ^ 2 := by nlinarith
-    have hnonneg : 0 ≤ (C : ℝ) / (1 + (u / (2 * Real.pi))^2) :=
-      div_nonneg hC_nonneg hden_pos.le
-    have hleft_nonneg : 0 ≤ ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖ := norm_nonneg _
-    have hbound : ‖‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖‖ ≤
-        (C : ℝ) / (1 + (u / (2 * Real.pi))^2) := by
-      simpa [Real.norm_eq_abs, abs_of_nonneg hleft_nonneg] using hu
-    have hC_abs : |C| = C := abs_of_nonneg hC_nonneg
-    have hden_abs : |1 + (u / (2 * Real.pi))^2| = 1 + (u / (2 * Real.pi))^2 := by
-      have : 0 ≤ 1 + (u / (2 * Real.pi))^2 := by nlinarith
-      simpa using abs_of_nonneg this
-    have hnorm :
-        ‖(C : ℝ) / (1 + (u / (2 * Real.pi))^2)‖ =
-          (C : ℝ) / (1 + (u / (2 * Real.pi))^2) := by
-      have hrec :
-          ‖(C : ℝ) / (1 + (u / (2 * Real.pi))^2)‖ =
-            |C| / |1 + (u / (2 * Real.pi))^2| := by
-        simp [Real.norm_eq_abs]
-      simp [hC_abs, hden_abs, hrec]
-    simpa [hnorm] using hbound
-  have hmaj_int_norm :
-      Integrable (fun u : ℝ => ‖(C : ℝ) / (1 + (u / (2 * Real.pi))^2)‖) :=
-    hmaj_int.norm
-  have hmeas :
-      AEStronglyMeasurable (fun u : ℝ => ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) := by
-    have hcont : Continuous fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) u := by
-      simpa using continuous_FourierIntegral (ψ : W21)
-    have hcont_scaled : Continuous fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi)) :=
-      hcont.comp (by continuity)
-    exact hcont_scaled.aestronglyMeasurable.norm
-  exact hmaj_int_norm.mono' hmeas hle_norm
-
-lemma exists_bound_norm_G_on_tsupport
-    (hG : ContinuousOn G {s : ℂ | 1 ≤ s.re})
-    (ψ : CS 2 ℂ) :
-    ∃ K : ℝ, ∀ t : ℝ, t ∈ tsupport (ψ : ℝ → ℂ) →
-      ‖G (1 + t * Complex.I)‖ ≤ K := by
-  let s : Set ℝ := tsupport (ψ : ℝ → ℂ)
-  have hscompact : IsCompact s := by
-    simpa [s] using (ψ.h2.isCompact : IsCompact (tsupport (ψ : ℝ → ℂ)))
-  have hphi_cont : Continuous (fun t : ℝ => (1 : ℂ) + t * Complex.I) := by continuity
-  have hphi_maps :
-      Set.MapsTo (fun t : ℝ => (1 : ℂ) + t * Complex.I) s {z : ℂ | 1 ≤ z.re} := by
-    intro t ht
-    simp
-  have hGcomp : ContinuousOn (fun t : ℝ => G ((1 : ℂ) + t * Complex.I)) s :=
-    hG.comp hphi_cont.continuousOn hphi_maps
-  have hnorm_contOn : ContinuousOn (fun t : ℝ => ‖G ((1 : ℂ) + t * Complex.I)‖) s := hGcomp.norm
-  have hbdd : BddAbove ((fun t : ℝ => ‖G ((1 : ℂ) + t * Complex.I)‖) '' s) :=
-    (hscompact.image_of_continuousOn hnorm_contOn).bddAbove
-  refine ⟨sSup ((fun t : ℝ => ‖G ((1 : ℂ) + t * Complex.I)‖) '' s), ?_⟩
-  intro t ht
-  have : ‖G ((1 : ℂ) + t * Complex.I)‖ ∈
-      (fun t : ℝ => ‖G ((1 : ℂ) + t * Complex.I)‖) '' s := ⟨t, ht, rfl⟩
-  exact le_csSup hbdd this
-
-lemma norm_integrand_le_K_mul_norm_psi
-    {x K : ℝ}
-    (hx : 0 < x)
-    (hK : ∀ t : ℝ, t ∈ Function.support ψ → ‖G (1 + t * Complex.I)‖ ≤ K) :
-    ∀ t : ℝ,
-      ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖ ≤ K * ‖ψ t‖ := by
-  intro t
-  by_cases ht : t ∈ Function.support ψ
-  · have hxnorm : ‖((x : ℂ) ^ (t * Complex.I))‖ = 1 := norm_x_cpow_it x t hx
-    calc
-      ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖
-          = ‖G (1 + t * Complex.I)‖ * ‖ψ t‖ * ‖((x : ℂ) ^ (t * Complex.I))‖ := by
-              simp [mul_left_comm, mul_comm]
-      _   = ‖G (1 + t * Complex.I)‖ * ‖ψ t‖ * 1 := by simp [hxnorm]
-      _   ≤ K * ‖ψ t‖ := by
-            have hGle : ‖G (1 + t * Complex.I)‖ ≤ K := hK t ht
-            have : ‖G (1 + t * Complex.I)‖ * ‖ψ t‖ ≤ K * ‖ψ t‖ :=
-              mul_le_mul_of_nonneg_right hGle (norm_nonneg _)
-            simpa [mul_assoc, mul_left_comm, mul_comm] using this
-  · have hψ0 : ψ t = 0 := by
-      by_contra hψ0
-      exact ht (by simpa [Function.support] using hψ0)
-    simp [hψ0, mul_comm]
-
-lemma norm_error_integral_le
-    (ψ : ℝ → ℂ) (x K : ℝ)
-    (hGline_meas : Measurable (fun t : ℝ => G (1 + t * I)))
-    (hψ_meas : AEStronglyMeasurable ψ)
-    (hx : 0 < x)
-    (hK : ∀ t : ℝ, t ∈ Function.support ψ → ‖G (1 + t * Complex.I)‖ ≤ K)
-    (hψ : Integrable (fun t : ℝ => ‖ψ t‖) ) :
-    ‖∫ t : ℝ, (G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖
-      ≤ K * (∫ t : ℝ, ‖ψ t‖) := by
-  have h1 : ‖∫ t : ℝ, (G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖
-        ≤ ∫ t : ℝ, ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖ := by
-    simpa using (norm_integral_le_integral_norm
-        (f := fun t : ℝ => (G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))))
-  have hmeas_main : AEStronglyMeasurable
-        (fun t : ℝ => (G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))) := by
-    have hG' : AEMeasurable fun t : ℝ => G (1 + t * Complex.I) := hGline_meas.aemeasurable
-    have hψ_meas' : AEMeasurable ψ := hψ_meas.aemeasurable
-    have hx_ne : (x : ℂ) ≠ 0 := by exact_mod_cast (ne_of_gt hx)
-    have hx_ne' : NeZero (x : ℂ) := ⟨hx_ne⟩
-    have hxpow_meas : AEMeasurable fun t : ℝ => ((x : ℂ) ^ (t * Complex.I)) := by
-      have hcontℂ : Continuous fun z : ℂ => ((x : ℂ) ^ z) :=
-        continuous_const_cpow (z := (x : ℂ))
-      have hcont : Continuous fun t : ℝ => ((x : ℂ) ^ ((t : ℂ) * Complex.I)) :=
-        hcontℂ.comp (by
-          have h : Continuous fun t : ℝ => (t : ℂ) * Complex.I := by
-            exact (continuous_ofReal.mul continuous_const).congr fun t => rfl
-          simpa [mul_comm] using h)
-      exact hcont.measurable.aemeasurable
-    have hGψ_meas : AEMeasurable fun t : ℝ => (G (1 + t * Complex.I)) * (ψ t) := hG'.mul hψ_meas'
-    have htotal : AEMeasurable (fun t : ℝ =>
-            (G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))) :=
-      hGψ_meas.mul hxpow_meas
-    exact htotal.aestronglyMeasurable
-  have hpt : (fun t : ℝ =>
-          ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖)
-        ≤ᵐ[volume] (fun t : ℝ => K * ‖ψ t‖) := by
-    refine Eventually.of_forall ?_
-    intro t
-    exact norm_integrand_le_K_mul_norm_psi (hx := hx) (hK := hK) t
-  have hR : Integrable (fun t : ℝ => K * ‖ψ t‖) := hψ.const_mul K
-  have hL : Integrable (fun t : ℝ =>
-        ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖) := by
-      have hpt_norm :
-          (fun t : ℝ => ‖‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖‖)
-            ≤ᵐ[volume] (fun t : ℝ => K * ‖ψ t‖) := hpt.mono (by
-          intro t ht
-          simpa [norm_mul, mul_comm, mul_left_comm, mul_assoc] using ht)
-      exact hR.mono' hmeas_main.norm hpt_norm
-  have h2 : (∫ t : ℝ, ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖)
-        ≤ ∫ t : ℝ, K * ‖ψ t‖ := integral_mono_ae (μ := (volume : Measure ℝ)) hL hR hpt
-  have h3 : (∫ t : ℝ, K * ‖ψ t‖) = K * (∫ t : ℝ, ‖ψ t‖) := by
-    simp [integral_const_mul]
-  calc
-    ‖∫ t : ℝ, (G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖
-        ≤ ∫ t : ℝ, ‖(G (1 + t * Complex.I)) * (ψ t) * ((x : ℂ) ^ (t * Complex.I))‖ := h1
-    _   ≤ ∫ t : ℝ, K * ‖ψ t‖ := h2
-    _   = K * (∫ t : ℝ, ‖ψ t‖) := h3
-
-lemma crude_upper_bound
-    (hpos : 0 ≤ f)
-    (hG : ContinuousOn G {s | 1 ≤ s.re})
-    (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
-    (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
-    (ψ : CS 2 ℂ)
-    (hψpos : ∀ y, 0 ≤ (𝓕 (ψ : ℝ → ℂ) y).re ∧ (𝓕 (ψ : ℝ → ℂ) y).im = 0) :
-    ∃ B : ℝ, ∀ x : ℝ, 0 < x → ‖∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * π) * log (n / x))‖ ≤ B := by
-
-  -- Integrability of ψ
-  have hψ_int : MeasureTheory.Integrable (ψ : ℝ → ℂ) := by
-    simpa using (ψ.h1.continuous.integrable_of_hasCompactSupport ψ.h2)
-  have hψ_norm_int : MeasureTheory.Integrable (fun t : ℝ => ‖(ψ : ℝ → ℂ) t‖) :=
-    hψ_int.norm
-  have hψ_meas : MeasureTheory.AEStronglyMeasurable (ψ : ℝ → ℂ) :=
-    hψ_int.aestronglyMeasurable
-
-  -- Uniform bound K for ‖G(1+it)‖ on support ψ
-  rcases exists_bound_norm_G_on_tsupport (G := G) hG ψ with ⟨K, hK_ts⟩
-  have hK_support :
-      ∀ t : ℝ, t ∈ Function.support (ψ : ℝ → ℂ) → ‖G (1 + t * Complex.I)‖ ≤ K := by
-    have hbnG (hKts : ∀ t : ℝ, t ∈ tsupport ψ → ‖G (1 + t * Complex.I)‖ ≤ K) :
-      ∀ t : ℝ, t ∈ Function.support ψ → ‖G (1 + t * Complex.I)‖ ≤ K := by
-      intro t ht
-      exact hKts t ((subset_tsupport ψ) ht)
-    exact hbnG hK_ts
-
-  -- Measurability of the line restriction t ↦ G(1 + t I) from continuity-on
-  have hGline_meas : Measurable (fun t : ℝ => G (1 + t * Complex.I)) := by
-    have hline_cont : Continuous (fun t : ℝ => (1 : ℂ) + t * Complex.I) := by
-      continuity
-    have hmem : ∀ t : ℝ, ((1 : ℂ) + t * Complex.I) ∈ {s : ℂ | 1 ≤ s.re} := by
-      intro t
-      simp
-    have hcont : Continuous (G ∘ fun t : ℝ => (1 : ℂ) + t * Complex.I) :=
-      hG.comp_continuous hline_cont hmem
-    simpa [Function.comp_def] using hcont.measurable
-
-  -- L¹ bound for the scaled Fourier transform norm
-  have hF_norm_int :
-      MeasureTheory.Integrable (fun u : ℝ => ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) :=
-    integrable_norm_fourier_scaled_of_CS2 ψ
-  have hF_meas :
-      MeasureTheory.AEStronglyMeasurable
-        (fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))) := by
-    have hcont : Continuous fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) u := by
-      simpa using continuous_FourierIntegral (ψ : W21)
-    have hcont_scaled : Continuous fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi)) :=
-      hcont.comp (by continuity)
-    exact hcont_scaled.aestronglyMeasurable
-  have hF_int :
-      MeasureTheory.Integrable (fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))) :=
-    by
-      have hfin_norm :
-          MeasureTheory.HasFiniteIntegral
-            (fun u : ℝ => ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) :=
-        hF_norm_int.hasFiniteIntegral
-      have hfin :
-          MeasureTheory.HasFiniteIntegral
-            (fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))) := by
-        simpa [MeasureTheory.hasFiniteIntegral_iff_norm] using hfin_norm
-      exact ⟨hF_meas, hfin⟩
-  refine ⟨K * (∫ t : ℝ, ‖(ψ : ℝ → ℂ) t‖)
-            + ‖A‖ * (∫ u : ℝ, ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖), ?_⟩
-  intro x hx
-  set I : ℂ := ∫ u in Set.Ici (-Real.log x), 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi)) with hI
-
-  -- Lemma 12
-  have hlim :=
-    limiting_fourier_variant (f := f) (A := A) (G := G)
-      hpos hG hG' hf ψ hψpos hx
-  have hlim' :
-      (∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * Real.pi) * Real.log (n / x)))
-        - A * I
-      = ∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I) := by
-    simpa [hI] using hlim
-
-  -- express the tsum as RHS + A*I
-  have htsum :
-      (∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * Real.pi) * Real.log (n / x)))
-      = (∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)) + A * I := by
-    have h' :
-        (∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * Real.pi) * Real.log (n / x)))
-          = (∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)) + A * I :=
-      eq_add_of_sub_eq hlim'
-    simpa [add_comm, mul_comm, mul_left_comm, mul_assoc] using h'
-
-  -- bound the RHS integral
-  have hRHS_bound :
-      ‖∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)‖
-        ≤ K * (∫ t : ℝ, ‖(ψ : ℝ → ℂ) t‖) :=
-    norm_error_integral_le (G := G) (ψ := (ψ : ℝ → ℂ)) (x := x) (K := K)
-      hGline_meas hψ_meas hx hK_support hψ_norm_int
-
-  -- bound the A * I term
-  have hA_bound :
-      ‖A * I‖ ≤ ‖A‖ * (∫ u : ℝ, ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) := by
-    have hF_on : MeasureTheory.IntegrableOn
-        (fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi)))
-        (Set.Ici (-Real.log x)) :=
-      hF_int.integrableOn
-    simpa [hI] using
-      norm_mul_integral_Ici_le_integral_norm (A := A)
-        (F := fun u : ℝ => 𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi)))
-        (a := -Real.log x) hF_on hF_norm_int
-
-  -- combine bounds
-  have htsum_std :
-      (∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ) (1 / (2 * Real.pi) * Real.log ((n : ℝ) / x)))
-        = (∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)) + A * I := by
-    simpa [one_div, mul_comm, mul_left_comm, mul_assoc] using htsum
-
-  -- bound in the normalized form
-  have hbound :
-      ‖∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ)
-          (1 / (2 * Real.pi) * Real.log ((n : ℝ) / x))‖
-        ≤ K * (∫ t : ℝ, ‖(ψ : ℝ → ℂ) t‖)
-          + ‖A‖ * (∫ u : ℝ, ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) := by
-    have hnorm :
-        ‖∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ)
-            (1 / (2 * Real.pi) * Real.log ((n : ℝ) / x))‖ =
-          ‖(∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)) + A * I‖ :=
-      congrArg norm htsum_std
-    calc
-      ‖∑' n, f n / n * 𝓕 (ψ : ℝ → ℂ)
-          (1 / (2 * Real.pi) * Real.log ((n : ℝ) / x))‖
-          = ‖(∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)) + A * I‖ := hnorm
-      _ ≤ ‖∫ (t : ℝ), (G (1 + t * Complex.I)) * (ψ t) * x ^ (t * Complex.I)‖ + ‖A * I‖ :=
-            norm_add_le _ _
-      _ ≤ K * (∫ t : ℝ, ‖(ψ : ℝ → ℂ) t‖)
-          + ‖A‖ * (∫ u : ℝ, ‖𝓕 (ψ : ℝ → ℂ) (u / (2 * Real.pi))‖) :=
-            add_le_add hRHS_bound hA_bound
-  exact hbound
-
-set_option backward.isDefEq.respectTransparency false in
-private lemma _root_.Real.fourierIntegral_convolution {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) :
-    𝓕 (convolution f g (ContinuousLinearMap.mul ℝ ℂ) volume) = 𝓕 f * 𝓕 g := by
-  ext y
-  simp only [Pi.mul_apply, FourierTransform.fourier, MeasureTheory.convolution,
-    VectorFourier.fourierIntegral, ContinuousLinearMap.mul_apply']
-  have h_int : Integrable (fun p : ℝ × ℝ ↦ 𝐞 (-(y * p.1)) • (f p.2 * g (p.1 - p.2))) := by
-    simp only [Circle.smul_def, smul_eq_mul]
-    refine (Integrable.convolution_integrand (ContinuousLinearMap.mul ℝ ℂ) hf hg).bdd_mul
-      (c := 1) ?_ ?_
-    · exact (by continuity : Continuous _).aestronglyMeasurable
-    · filter_upwards with p; simp
-  calc ∫ v, 𝐞 (-(y * v)) • ∫ t, f t * g (v - t)
-      = ∫ v, ∫ t, 𝐞 (-(y * v)) • (f t * g (v - t)) := by
-        simp only [Circle.smul_def, smul_eq_mul, ← integral_const_mul]
-    _ = ∫ t, ∫ v, 𝐞 (-(y * v)) • (f t * g (v - t)) := integral_integral_swap h_int
-    _ = ∫ t, f t • ∫ v, 𝐞 (-(y * v)) • g (v - t) := by
-        simp only [Circle.smul_def, smul_eq_mul, mul_left_comm, integral_const_mul]
-    _ = ∫ t, f t • ∫ u, 𝐞 (-(y * (u + t))) • g u := by
-        congr 1; ext t
-        rw [← integral_add_right_eq_self (fun v ↦ 𝐞 (-(y * v)) • g (v - t)) t]; simp
-    _ = ∫ t, f t • ∫ u, (𝐞 (-(y * t)) * 𝐞 (-(y * u))) • g u := by
-        congr 2 with t; congr 1
-        simp only [mul_add, neg_add, mul_comm, Real.fourierChar.map_add_eq_mul]
-    _ = ∫ t, 𝐞 (-(y * t)) • f t • ∫ u, 𝐞 (-(y * u)) • g u := by
-        congr 1; ext t
-        simp only [mul_smul, Circle.smul_def, smul_eq_mul, integral_const_mul]; ring
-    _ = (∫ t, 𝐞 (-(y * t)) • f t) * ∫ u, 𝐞 (-(y * u)) • g u := by
-        simp only [Circle.smul_def, smul_eq_mul, ← mul_assoc, integral_mul_const]
-
-private lemma _root_.Real.fourierIntegral_conj_neg {f : ℝ → ℂ} (y : ℝ) :
-    𝓕 (fun x ↦ conj (f (-x))) y = conj (𝓕 f y) := by
-  simp only [fourier_real_eq]
-  have h_conj : ∀ x, 𝐞 (-(x * y)) • conj (f (-x)) = conj (𝐞 (x * y) • f (-x)) := fun x ↦ by
-    simp only [Circle.smul_def, Real.fourierChar_apply, map_mul, smul_eq_mul, neg_mul,
-      Complex.ofReal_neg, mul_neg]
-    congr 1
-    rw [← Complex.exp_conj]
-    simp only [map_mul, Complex.conj_I, Complex.conj_ofReal, mul_neg]
-  calc ∫ x, 𝐞 (-(x * y)) • conj (f (-x))
-      = ∫ x, conj (𝐞 (x * y) • f (-x)) := by congr 1; ext x; exact h_conj x
-    _ = conj (∫ x, 𝐞 (x * y) • f (-x)) := integral_conj
-    _ = conj (∫ x, 𝐞 (-(x * y)) • f x) := by
-        rw [← integral_neg_eq_self (fun x => 𝐞 (-(x * y)) • f x)]
-        congr 2 with x; ring_nf
-
-/-- Smooth compactly supported function with non-negative Fourier transform via self-convolution. -/
-lemma auto_cheby_exists_smooth_nonneg_fourier_kernel :
-    ∃ (ψ : ℝ → ℂ), ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧
-    (∀ y, 0 ≤ (𝓕 ψ y).re ∧ (𝓕 ψ y).im = 0) ∧ 0 < (𝓕 ψ 0).re := by
-  obtain ⟨φ_real, hφSmooth, hφCompact, hφIcc, _, hφsupp⟩ :=
-    smooth_urysohn_support_Ioo (a := 1/2) (b := 1) (c := 1) (d := 2) (by norm_num) (by norm_num)
-  let φ : ℝ → ℂ := Complex.ofReal ∘ φ_real
-  let φ_rev : ℝ → ℂ := fun x ↦ conj (φ (-x))
-  let ψ_fun : ℝ → ℂ := convolution φ φ_rev (ContinuousLinearMap.mul ℝ ℂ) volume
-  have hφSmooth' : ContDiff ℝ ∞ φ := contDiff_ofReal.comp hφSmooth
-  have hφCompact' : HasCompactSupport φ := hφCompact.comp_left rfl
-  have hφRevSmooth : ContDiff ℝ ∞ φ_rev := Complex.conjCLE.contDiff.comp (hφSmooth'.comp contDiff_neg)
-  have hφRevCompact : HasCompactSupport φ_rev := (hφCompact'.comp_homeomorph (Homeomorph.neg ℝ)).comp_left (by simp)
-  have hφInt : Integrable φ := hφSmooth'.continuous.integrable_of_hasCompactSupport hφCompact'
-  have hφRevInt : Integrable φ_rev := hφRevSmooth.continuous.integrable_of_hasCompactSupport hφRevCompact
-  have hψSmooth : ContDiff ℝ ∞ ψ_fun := by
-    convert hφRevCompact.contDiff_convolution_right (ContinuousLinearMap.mul ℝ ℂ)
-      (hφSmooth'.continuous.locallyIntegrable (μ := volume)) hφRevSmooth
-  have hψCompact : HasCompactSupport ψ_fun :=
-    HasCompactSupport.convolution (ContinuousLinearMap.mul ℝ ℂ) hφCompact' hφRevCompact
-  refine ⟨ψ_fun, hψSmooth, hψCompact, fun y ↦ ?_, ?_⟩
-  · rw [Real.fourierIntegral_convolution hφInt hφRevInt, Pi.mul_apply,
-      Real.fourierIntegral_conj_neg y, mul_comm, ← Complex.normSq_eq_conj_mul_self]
-    exact ⟨Complex.normSq_nonneg _, rfl⟩
-  · have hφ_nonneg : ∀ x, 0 ≤ φ_real x := fun x ↦ by
-      have hx := hφIcc x; by_cases h : x ∈ Set.Icc (1:ℝ) 1
-      · simp only [Set.indicator_of_mem h, Pi.one_apply] at hx; linarith
-      · simp only [Set.indicator_of_notMem h] at hx; exact hx
-    have hvol_supp : (1 : ENNReal) ≤ volume (Function.support φ_real) := by
-      have hsub : Set.Ico (1:ℝ) 2 ⊆ Function.support φ_real := fun x hx ↦
-        hφsupp.symm ▸ Set.mem_Ioo.mpr ⟨by linarith [hx.1], hx.2⟩
-      calc _ = volume (Set.Ico (1:ℝ) 2) := by simp [Real.volume_Ico]; norm_num
-           _ ≤ _ := volume.mono hsub
-    have hφint_pos : 0 < ∫ x, φ_real x :=
-      (integral_pos_iff_support_of_nonneg_ae (.of_forall hφ_nonneg)
-        (hφSmooth.continuous.integrable_of_hasCompactSupport hφCompact)).2
-        (lt_of_lt_of_le (by simp) hvol_supp)
-    have hFφ0_re : 0 < (𝓕 φ 0).re := by
-      simp only [φ, fourier_real_eq, mul_zero, neg_zero, AddChar.map_zero_eq_one, one_smul,
-        Function.comp_apply]
-      have hint : Integrable (fun x => (φ_real x : ℂ)) :=
-        (hφSmooth.continuous.integrable_of_hasCompactSupport hφCompact).ofReal
-      calc (∫ x, (φ_real x : ℂ)).re = ∫ x, (φ_real x : ℂ).re := (integral_re hint).symm
-        _ = ∫ x, φ_real x := by simp only [Complex.ofReal_re]
-        _ > 0 := hφint_pos
-    rw [Real.fourierIntegral_convolution hφInt hφRevInt, Pi.mul_apply,
-      Real.fourierIntegral_conj_neg 0, mul_comm, ← Complex.normSq_eq_conj_mul_self]
-    exact Complex.normSq_pos.2 (fun h ↦ (ne_of_gt hFφ0_re) (by simp [h]))
-
-/-- The series `∑ f(n)/n · 𝓕ψ(log(n/x)/(2π))` is summable for `x ≥ 1`. -/
-lemma auto_cheby_fourier_summable (hpos : 0 ≤ f) (hf : ∀ σ', 1 < σ' → Summable (nterm f σ'))
-    (hG : ContinuousOn G {s | 1 ≤ s.re})
-    (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
-    (ψ : ℝ → ℂ) (hψSmooth : ContDiff ℝ ∞ ψ) (hψCompact : HasCompactSupport ψ)
-    (hψpos : ∀ y, 0 ≤ (𝓕 ψ y).re ∧ (𝓕 ψ y).im = 0) (x : ℝ) (hx : 1 ≤ x) :
-    Summable fun n ↦ (f n : ℂ) / n * 𝓕 ψ (1 / (2 * π) * Real.log (n / x)) := by
-  let ψCS : CS 2 ℂ := ⟨ψ, hψSmooth.of_le (by norm_cast), hψCompact⟩
-  let S : ℝ → ℂ := fun σ' ↦ ∑' n, term (f · : ℕ → ℂ) σ' n * 𝓕 ψCS.toFun (1 / (2 * π) * Real.log (n / x))
-  let Pole : ℝ → ℂ := fun σ' ↦ (A : ℂ) * (x ^ (1 - σ') : ℝ) *
-    ∫ u in Set.Ici (-Real.log x), (rexp (-u * (σ' - 1)) : ℂ) * 𝓕 (W21.ofCS2 ψCS).toFun (u / (2 * π))
-  let RHS : ℝ → ℂ := fun σ' ↦ ∫ t : ℝ, G (σ' + t * I) * ψCS.toFun t * (x : ℂ) ^ (t * I)
-  have l2 := limiting_fourier_lim2 (A := A) (x := x) ψCS hx
-  have l3 := limiting_fourier_lim3 (G := G) hG ψCS hx
-  have haux : (fun σ' ↦ S σ' - Pole σ') =ᶠ[𝓝[>] 1] RHS := eventually_nhdsWithin_of_forall fun σ' hσ' ↦ by
-    simpa [S, Pole, RHS] using limiting_fourier_aux hG' hf ψCS hx σ' hσ'
-  have hS_tendsto : Tendsto S (𝓝[>] 1) (𝓝 (RHS 1 + A * ∫ u in Set.Ici (-Real.log x),
-      𝓕 (W21.ofCS2 ψCS).toFun (u / (2 * π)))) := by
-    have hS_decomp :
-        (fun σ' : ℝ => (S σ' - Pole σ') + Pole σ') =ᶠ[𝓝[>] 1] S := by
-      exact Eventually.of_forall fun σ' => by simp
-    simpa [Pole, RHS] using ((l3.congr' haux.symm).add l2).congr' hS_decomp
-  have hbounded : BoundedAtFilter (𝓝[>] 1) (fun σ' ↦ ‖S σ'‖) := by
-    simp only [BoundedAtFilter]
-    let L := ‖RHS 1 + A * ∫ u in Set.Ici (-Real.log x), 𝓕 (W21.ofCS2 ψCS).toFun (u / (2 * π))‖
-    have : ∀ᶠ σ' in 𝓝[>] 1, ‖S σ'‖ < L + 1 :=
-      hS_tendsto.norm.eventually_lt tendsto_const_nhds (lt_add_one L)
-    exact Asymptotics.IsBigO.of_bound (L + 1) (by filter_upwards [this] with σ h; simpa using h.le)
-  let y : ℕ → ℝ := fun n ↦ (1 / (2 * π)) * Real.log (n / x)
-  let w : ℕ → ℝ := fun n ↦ (𝓕 ψCS.toFun (y n)).re
-  have hw : ∀ n, 0 ≤ w n := fun n ↦ (hψpos (y n)).1
-  let rt : ℝ → ℕ → ℝ := fun σ n ↦ if n = 0 then 0 else f n / (n : ℝ) ^ σ * w n
-  have rt_nn σ n : 0 ≤ rt σ n := by
-    simp only [rt]; split_ifs with hn
-    · rfl
-    · exact mul_nonneg (div_nonneg (hpos n) (Real.rpow_pos_of_pos (Nat.cast_pos.mpr
-        (Nat.pos_of_ne_zero hn)) σ).le) (hw n)
-  have hS_eq σ' (hσ' : 1 < σ') : S σ' = ↑(∑' n, rt σ' n) := by
-    rw [Complex.ofReal_tsum]; apply tsum_congr; intro n
-    simp only [rt, term, LSeries.term, y, w, one_div, mul_inv_rev]
-    split_ifs with hn <;> simp only [hn, CharP.cast_eq_zero, Complex.ofReal_zero, zero_mul,
-      Complex.ofReal_mul, Complex.ofReal_div]
-    rw [Complex.ofReal_cpow (Nat.cast_nonneg n)]; congr 1
-    exact Complex.ext rfl (hψpos _).2
-  have hMono n : AntitoneOn (fun σ ↦ rt σ n) (Set.Ioi 1) := fun σ₁ _ σ₂ _ h ↦ by
-    simp only [rt]; split_ifs with hn; · rfl
-    apply mul_le_mul_of_nonneg_right _ (hw n)
-    apply div_le_div_of_nonneg_left (hpos n) (Real.rpow_pos_of_pos (Nat.cast_pos.mpr
-      (Nat.pos_of_ne_zero hn)) σ₁)
-    exact Real.rpow_le_rpow_of_exponent_le (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hn)) h
-  have hT_bdd : BoundedAtFilter (𝓝[>] 1) fun σ ↦ ∑' n, rt σ n := by
-    rw [BoundedAtFilter, Asymptotics.isBigO_iff] at hbounded ⊢
-    obtain ⟨C, hC⟩ := hbounded
-    refine ⟨C, ?_⟩
-    filter_upwards [hC, self_mem_nhdsWithin] with σ hnorm hσ
-    rw [hS_eq σ hσ] at hnorm; simpa using hnorm
-  have hSumm σ (hσ : 1 < σ) : Summable (rt σ ·) := by
-    simpa [rt, w, y] using limiting_fourier_variant_lim1_aux ψCS hpos hf hψpos σ hσ
-  have hSumm_1 : Summable (rt 1 ·) := by
-    let σ_seq : ℕ → ℝ := fun k ↦ 1 + 1 / ((k : ℝ) + 1)
-    have hσ_gt k : 1 < σ_seq k := by simp only [σ_seq, lt_add_iff_pos_right, one_div]; positivity
-    have h_tendsto : Tendsto σ_seq atTop (𝓝[>] 1) := by
-      rw [tendsto_nhdsWithin_iff]
-      refine ⟨?_, by filter_upwards with k; exact hσ_gt k⟩
-      have : Tendsto (fun k : ℕ ↦ 1 / ((k : ℝ) + 1)) atTop (𝓝 0) := by
-        simp only [one_div]; exact (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).inv_tendsto_atTop
-      simpa [σ_seq] using tendsto_const_nhds.add this
-    have h_ptwise n : Tendsto (fun k ↦ rt (σ_seq k) n) atTop (𝓝 (rt 1 n)) := by
-      simp only [rt]; split_ifs with hn; · exact tendsto_const_nhds
-      refine ((tendsto_const_nhds.rpow (tendsto_nhdsWithin_iff.mp h_tendsto).1 (Or.inl ?_)).inv₀
-        (by simp [hn])).const_mul (f n) |>.mul_const (w n)
-      exact (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)).ne'
-    obtain ⟨C, hC⟩ := Asymptotics.isBigO_iff.mp (hT_bdd.comp_tendsto h_tendsto)
-    refine summable_of_sum_range_le (c := C) (rt_nn 1) fun m ↦ le_of_tendsto (tendsto_finsetSum _
-        fun i _ ↦ h_ptwise i) ?_
-    filter_upwards [h_tendsto.eventually self_mem_nhdsWithin, hC] with k hk hCk
-    calc ∑ i ∈ Finset.range m, rt (σ_seq k) i
-        ≤ ∑' n, rt (σ_seq k) n := (hSumm _ hk).sum_le_tsum _ fun n _ ↦ rt_nn _ n
-      _ ≤ |∑' n, rt (σ_seq k) n| := le_abs_self _
-      _ ≤ C := by simpa using hCk
-  rw [show (fun n ↦ (f n : ℂ) / n * 𝓕 ψ (1 / (2 * π) * Real.log (n / x))) =
-      Complex.ofRealCLM ∘ (rt 1 ·) from ?_]
-  · exact hSumm_1.map Complex.ofRealCLM Complex.ofRealCLM.continuous
-  ext n; simp only [rt, Real.rpow_one, one_div, w, y, Function.comp_apply]
-  split_ifs with hn; · simp [hn]
-  have him0 : (𝓕 ψCS.toFun ((2 * π)⁻¹ * Real.log (n / x))).im = 0 := (hψpos _).2
-  have hre_eq : 𝓕 ψCS.toFun ((2 * π)⁻¹ * Real.log (n / x)) =
-      Complex.ofReal ((𝓕 ψCS.toFun ((2 * π)⁻¹ * Real.log (n / x))).re) := by
-    rw [← Complex.re_add_im (𝓕 ψCS.toFun _), him0]; simp
-  conv_lhs => rw [show ψ = ψCS.toFun from rfl, hre_eq]
-  simp only [Complex.ofRealCLM_apply, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_natCast]
-
-/-- Short interval bound from global filtered bound: if `∑ f(n)/n · 𝓕ψ(log(n/x)) ≤ B`,
-then `∑_{(1-ε)x < n ≤ x} f(n) ≤ Cx` for some `ε, C > 0`. -/
-lemma auto_cheby_short_interval_bound (hpos : 0 ≤ f)
-    (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
-    (hG : ContinuousOn G {s | 1 ≤ s.re})
-    (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
-    (B : ℝ) (ψ : ℝ → ℂ) (hψSmooth : ContDiff ℝ ∞ ψ) (hψCompact : HasCompactSupport ψ)
-    (hψpos : ∀ y, 0 ≤ (𝓕 ψ y).re ∧ (𝓕 ψ y).im = 0) (hψ0 : 0 < (𝓕 ψ 0).re)
-    (hB_bound : ∀ x ≥ 1, ‖∑' n, f n / n * 𝓕 ψ (1 / (2 * Real.pi) * Real.log (n / x))‖ ≤ B) :
-    ∃ (ε : ℝ) (C : ℝ), ε > 0 ∧ ε < 1 ∧ C > 0 ∧ ∀ x ≥ 1,
-      ∑' n, (f n) * (Set.indicator (Set.Ioc ((1 - ε) * x) x) (fun _ ↦ 1) (n : ℝ)) ≤ C * x := by
-  have hF : Continuous (𝓕 ψ) := VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-    (by continuity) (hψSmooth.continuous.integrable_of_hasCompactSupport hψCompact)
-  have hg : Continuous fun y ↦ (𝓕 ψ y).re := Complex.continuous_re.comp hF
-  obtain ⟨δ, hδpos, hball⟩ := Metric.mem_nhds_iff.1 <|
-    hg.continuousAt.preimage_mem_nhds (IsOpen.mem_nhds isOpen_Ioi (half_lt_self hψ0))
-  let c := (𝓕 ψ 0).re / 2
-  have hcpos : 0 < c := by dsimp only [c]; linarith
-  have h_psi_ge_c : ∀ y, |y| < δ → c ≤ (𝓕 ψ y).re := fun y hy ↦ (hball (mem_ball_zero_iff.mpr hy)).le
-  let ε := 1 - Real.exp (-2 * π * δ)
-  have hε : 0 < ε ∧ ε < 1 := by
-    have h1 : Real.exp (-2 * π * δ) < 1 := Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos])
-    exact ⟨by simp only [ε]; linarith, by simp only [ε]; linarith [Real.exp_pos (-2 * π * δ)]⟩
-  have hB_nonneg : 0 ≤ B := (norm_nonneg _).trans (hB_bound 1 le_rfl)
-  refine ⟨ε, B / c + 1, hε.1, hε.2, by positivity, fun x hx ↦ ?_⟩
-  have h_summable : Summable fun n ↦ (f n : ℂ) / n * 𝓕 ψ (1 / (2 * π) * Real.log (n / x)) :=
-    auto_cheby_fourier_summable hpos hf hG hG' ψ hψSmooth hψCompact hψpos x hx
-  have hx_pos : 0 < x := by linarith
-  have h_sum_lower : c / x * ∑' n, f n * Set.indicator (Set.Ioc ((1 - ε) * x) x) 1 (n : ℝ)
-      ≤ ∑' n, f n / n * (𝓕 ψ (1 / (2 * π) * Real.log (n / x))).re := by
-    rw [← tsum_mul_left]
-    refine Summable.tsum_le_tsum (fun n ↦ ?_) ?_ ?_
-    · by_cases hn : (n : ℝ) ∈ Set.Ioc ((1 - ε) * x) x
-      · rw [Set.indicator_of_mem hn, Pi.one_apply, mul_one]
-        have hn_pos : 0 < (n : ℝ) := by nlinarith [hn.1, hε.2]
-        let y := (1 / (2 * π)) * Real.log (n / x)
-        have h_arg_small : |y| < δ := by
-          have h2pi : 0 < 2 * π := by linarith [Real.pi_pos]
-          simp only [y, abs_mul, abs_div, abs_one, abs_of_pos h2pi]
-          field_simp [ne_of_gt h2pi]; rw [mul_comm, abs_lt]
-          have h_log_lower : -2 * π * δ < Real.log (n / x) := by
-            rw [← Real.log_exp (-2 * π * δ), Real.log_lt_log_iff (Real.exp_pos _) (by positivity)]
-            have : Real.exp (-2 * π * δ) = 1 - ε := by simp only [ε]; ring
-            rw [this]; field_simp; exact hn.1
-          have h_log_upper : Real.log (n / x) ≤ 0 :=
-            Real.log_nonpos (by positivity) (div_le_one_of_le₀ hn.2 hx_pos.le)
-          constructor <;> nlinarith [Real.pi_pos]
-        have h1 : x⁻¹ ≤ (n : ℝ)⁻¹ := by rw [inv_le_inv₀ hx_pos hn_pos]; exact hn.2
-        have h2 : c ≤ (𝓕 ψ y).re := h_psi_ge_c y h_arg_small
-        have hfn : 0 ≤ f n := hpos n
-        have hre : 0 ≤ (𝓕 ψ y).re := (hψpos y).1
-        have hn_inv : 0 ≤ (n : ℝ)⁻¹ := inv_nonneg.mpr hn_pos.le
-        calc c / x * f n = c * x⁻¹ * f n := by rw [div_eq_mul_inv]
-          _ ≤ c * (n : ℝ)⁻¹ * f n := by gcongr
-          _ ≤ (𝓕 ψ y).re * (n : ℝ)⁻¹ * f n := by gcongr
-          _ = (n : ℝ)⁻¹ * (𝓕 ψ y).re * f n := by ring
-          _ = f n / n * (𝓕 ψ y).re := by ring
-      · rw [Set.indicator_of_notMem hn, mul_zero, mul_zero]
-        exact mul_nonneg (div_nonneg (hpos n) (Nat.cast_nonneg n)) (hψpos _).1
-    · refine summable_of_hasFiniteSupport <| (Set.finite_le_nat ⌊x⌋₊).subset fun n hn ↦ ?_
-      simp only [Function.mem_support, ne_eq, mul_eq_zero, not_or, Set.indicator_apply_ne_zero] at hn
-      exact Nat.le_floor hn.2.2.1.2
-    · rw [← Complex.summable_ofReal]; convert h_summable using 1; ext n
-      rw [Complex.ofReal_mul, Complex.ofReal_div]
-      norm_cast
-      rw [Complex.ofReal_mul]
-      congr 1
-      apply Complex.ext
-      · simp only [Complex.ofReal_re]
-      · simp only [Complex.ofReal_im]; exact (hψpos _).2.symm
-  have h_real_eq : ∑' n, f n / n * (𝓕 ψ (1 / (2 * π) * Real.log (n / x))).re =
-      (∑' n, (f n : ℂ) / n * 𝓕 ψ (1 / (2 * π) * Real.log (n / x))).re := by
-    rw [Complex.re_tsum h_summable]; congr with n
-    rw [Complex.mul_re]; norm_cast; simp only [zero_mul, sub_zero]
-  calc ∑' n, f n * Set.indicator (Set.Ioc ((1 - ε) * x) x) 1 (n : ℝ)
-      = x / c * (c / x * ∑' n, f n * Set.indicator (Set.Ioc ((1 - ε) * x) x) 1 (n : ℝ)) := by
-        field_simp [ne_of_gt hcpos, ne_of_gt hx_pos]
-    _ ≤ x / c * B := by
-        gcongr; rw [h_real_eq] at h_sum_lower
-        exact h_sum_lower.trans ((Complex.re_le_norm _).trans (hB_bound x hx))
-    _ = (B / c) * x := by field_simp [ne_of_gt hcpos]
-    _ ≤ (B / c + 1) * x := by nlinarith
-
-/-- Bootstraps short interval bounds to global Chebyshev bound via strong induction.
-If `∑_{(1-ε)x < n ≤ x} f(n) ≤ Cx` for all `x ≥ 1`, then `∑_{n ≤ x} f(n) = O(x)`. -/
-lemma auto_cheby_bootstrap_induction (hpos : 0 ≤ f)
-    (h_short : ∃ (ε : ℝ) (C : ℝ), ε > 0 ∧ ε < 1 ∧ C > 0 ∧ ∀ x ≥ 1,
-      ∑' n, (f n) * (Set.indicator (Set.Ioc ((1 - ε) * x) x) (fun _ ↦ 1) (n : ℝ)) ≤ C * x) :
-    cheby f := by
-  obtain ⟨ε, C₀, hε, hε1, hC₀, h_bound⟩ := h_short
-  let C := C₀ / ε + f 0 + 1
-  have hf0 : (0 : ℝ) ≤ f 0 := hpos 0
-  have hdiv : 0 ≤ C₀ / ε := div_nonneg hC₀.le hε.le
-  have hC : 0 ≤ C := by linarith
-  refine ⟨C, fun n ↦ ?_⟩
-  induction n using Nat.strong_induction_on with | h n ih =>
-  rcases lt_or_ge n 2 with hn | hn
-  · interval_cases n
-    · simp [cumsum]
-    · simp only [cumsum, Finset.sum_range_one, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hf0,
-        Nat.cast_one, mul_one, C]
-      linarith
-  let x := (n : ℝ) - 1
-  have hx : x ≥ 1 := by simp only [x, ge_iff_le, le_sub_iff_add_le]; norm_cast
-  let m := ⌊(1 - ε) * x⌋₊ + 1
-  have hm_lt : m < n := by
-    simp only [m, x]
-    have h1 : (1 - ε) * (n - 1 : ℝ) < (n - 1 : ℕ) := by
-      calc (1 - ε) * (↑n - 1) < 1 * (↑n - 1) := by gcongr; linarith
-        _ = ↑n - 1 := by ring
-        _ = ↑(n - 1) := by simp [Nat.cast_sub (by omega : 1 ≤ n)]
-    have h2 : ⌊(1 - ε) * (n - 1 : ℝ)⌋₊ < n - 1 :=
-      (Nat.floor_lt (mul_nonneg (by linarith) (by linarith : (0 : ℝ) ≤ n - 1))).mpr h1
-    omega
-  have hm_gt : (m : ℝ) > (1 - ε) * x := by
-    simp only [m, Nat.cast_add, Nat.cast_one, gt_iff_lt]
-    exact Nat.lt_floor_add_one ((1 - ε) * x)
-  have h_decomp : cumsum (fun k ↦ ‖(f k : ℂ)‖) n = cumsum (fun k ↦ ‖(f k : ℂ)‖) m + ∑ k ∈ Finset.Ico m n, f k := by
-    simp only [cumsum, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hpos _),
-      Finset.sum_range_add_sum_Ico _ (by omega : m ≤ n)]
-  have h_Ico : ∑ k ∈ Finset.Ico m n, f k ≤ C₀ * x := by
-    calc ∑ k ∈ Finset.Ico m n, f k
-        = ∑ k ∈ Finset.Ico m n, f k * Set.indicator (Set.Ioc ((1 - ε) * x) x) 1 (k : ℝ) := by
-          refine Finset.sum_congr rfl fun k hk ↦ ?_
-          have ⟨hkm, hkn⟩ := Finset.mem_Ico.mp hk
-          have hk_gt : (k : ℝ) > (1 - ε) * x := by linarith [hm_gt, (Nat.cast_le (α := ℝ)).mpr hkm]
-          have hk_le : (k : ℝ) ≤ x := by
-            have h1 : k ≤ n - 1 := Nat.le_pred_of_lt hkn
-            have h2 : (k : ℝ) ≤ (n - 1 : ℕ) := by exact_mod_cast h1
-            simp only [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one, x] at h2 ⊢; exact h2
-          simp only [Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hk_gt, hk_le⟩), Pi.one_apply, mul_one]
-      _ ≤ ∑' k, f k * Set.indicator (Set.Ioc ((1 - ε) * x) x) 1 (k : ℝ) := by
-          refine Summable.sum_le_tsum _ (fun k _ ↦ mul_nonneg (hpos k) (Set.indicator_nonneg (by simp) _)) ?_
-          refine summable_of_hasFiniteSupport <| (Set.finite_le_nat ⌊x⌋₊).subset fun k hk ↦ ?_
-          simp only [Function.mem_support, ne_eq, mul_eq_zero, not_or, Set.indicator_apply_ne_zero] at hk
-          exact Nat.le_floor hk.2.1.2
-      _ ≤ C₀ * x := h_bound x hx
-  have hm_le : (m : ℝ) ≤ (1 - ε) * x + 1 := by
-    have hpos' : 0 ≤ (1 - ε) * x := mul_nonneg (by linarith) (by linarith : (0 : ℝ) ≤ x)
-    simp only [m, Nat.cast_add, Nat.cast_one]
-    linarith [Nat.floor_le hpos']
-  have hnorm : ∀ k, ‖(f k : ℂ)‖ = f k := fun k ↦ by simp [abs_of_nonneg (hpos k)]
-  simp only [hnorm] at h_decomp ih ⊢
-  calc cumsum f n = cumsum f m + ∑ k ∈ Finset.Ico m n, f k := h_decomp
-    _ ≤ C * m + C₀ * x := by linarith [ih m hm_lt, h_Ico]
-    _ ≤ C * ((1 - ε) * x + 1) + C₀ * x := by nlinarith [hC]
-    _ = (C * (1 - ε) + C₀) * x + C := by ring
-    _ ≤ C * x + C := by
-        have : C₀ ≤ C * ε := by
-          calc C₀ = (C₀ / ε) * ε := by field_simp [ne_of_gt hε]
-            _ ≤ (C₀ / ε + f 0 + 1) * ε := by gcongr; linarith [hpos 0]
-            _ = C * ε := by simp only [C]
-        nlinarith [hε, hε1, hx]
-    _ ≤ C * n := by simp only [x]; ring_nf; linarith [hC]
-
-lemma auto_cheby (hpos : 0 ≤ f) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
-    (hG : ContinuousOn G {s | 1 ≤ s.re})
-    (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) : cheby f := by
-  obtain ⟨ψ_fun, hψSmooth, hψCompact, hψpos, hψ0⟩ := auto_cheby_exists_smooth_nonneg_fourier_kernel
-  obtain ⟨B, hB⟩ := crude_upper_bound hpos hG hG' hf ⟨ψ_fun, hψSmooth.of_le ENat.LEInfty.out, hψCompact⟩ hψpos
-  exact auto_cheby_bootstrap_induction hpos <| auto_cheby_short_interval_bound hpos hf hG hG' B ψ_fun
-    hψSmooth hψCompact hψpos hψ0 fun x hx ↦ hB x (by linarith)
-
-end auto_cheby
 
 end
 
@@ -9114,13 +7259,10 @@ theorem pi_alt : ∃ c : ℝ → ℝ, c =o[atTop] (fun _ ↦ (1 : ℝ)) ∧
     have : log x ≠ 0 := by simp_all
     field
 
-noncomputable def R (x : ℝ) : ℝ := Psi x - x
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma12Candidates.lean` -/
 
-section
 /-!
 # The four-prime candidate family in Martin's Lemma 12
 
@@ -9140,8 +7282,6 @@ the prime-number-theorem count.
 namespace Lemma12Candidates
 
 open Filter Finset Real Asymptotics
-open scoped BigOperators Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -9640,11 +7780,8 @@ end
 
 end Lemma12Candidates
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma12.lean` -/
 
-section
 /-!
 # Martin's large-prime-power elimination step
 
@@ -9663,8 +7800,6 @@ prime-power part of the reduced residual denominator.
 
 namespace Lemma12
 
-open Filter Finset
-open scoped BigOperators
 open Erdos285.PrimePowers
 
 noncomputable section
@@ -10204,11 +8339,8 @@ end
 
 end Lemma12
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma12Numerics.lean` -/
 
-section
 /-!
 # Uniform numerical estimates for Martin's Lemma 12
 
@@ -10226,8 +8358,6 @@ The exponent `30` leaves enough slack to use the explicit PNT lower bound in
 namespace Lemma12Numerics
 
 open Filter Finset Real
-open scoped Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -10835,8 +8965,6 @@ end
 
 end Lemma12Numerics
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/SmoothReservoir.lean` -/
 
 section
@@ -10857,8 +8985,6 @@ in `(y^5/2,y^5]` and every prime-power divisor is at most `y`.
 -/
 
 open Filter Finset Real Asymptotics
-open scoped BigOperators Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -11147,8 +9273,6 @@ existence theorem used to instantiate this recursion.
 -/
 
 open Filter Finset Real
-open scoped BigOperators Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -12458,20 +10582,6 @@ theorem exists_approximationCertificate_one_of_budget
     hmainCard hcapacity hyRoot
     hlowerPositive hlowerNeeded hupperNeeded
 
-/--
-A concrete elimination stage: the finite-set step is valid and strictly lowers
-the largest exact prime-power part of the reduced residual denominator.
--/
-def ApproximationStep.EliminatesLargestPrimePower {r : ℚ}
-    (s : ResidualApproximationState r) (d : ApproximationStep) : Prop :=
-  ∃ hd : d.Valid s.terms,
-    (s.applyStep d hd).primePowerMeasure < s.primePowerMeasure
-
-lemma ApproximationStep.EliminatesLargestPrimePower.valid {r : ℚ}
-    {s : ResidualApproximationState r} {d : ApproximationStep}
-    (h : d.EliminatesLargestPrimePower s) : d.Valid s.terms := by
-  exact h.choose
-
 /-! ## Concrete initialization -/
 
 end
@@ -12479,9 +10589,6 @@ end
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/RoughCounts.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős Problem 285: rough-denominator counting
@@ -13364,8 +11471,6 @@ end
 
 end RoughCounts
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Proposition6Asymptotic.lean` -/
 
 section
@@ -13802,7 +11907,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/ExactCorrection.lean` -/
 
-section
 /-!
 # Exact finite correction and cardinality padding
 
@@ -13820,18 +11924,7 @@ displayed-fraction cancellation identities used by those lemmas.
 namespace ExactCorrection
 
 open Finset
-open scoped BigOperators
-
 noncomputable section
-
-/-- The elementary two-term split used to increase the cardinality of an
-Egyptian representation by one. -/
-theorem unitFraction_split (n : ℕ) (hn : 0 < n) :
-    (1 : ℚ) / n = 1 / (n + 1 : ℕ) + 1 / (n * (n + 1) : ℕ) := by
-  have hn0 : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hn10 : (n : ℚ) + 1 ≠ 0 := by positivity
-  push_cast
-  field_simp
 
 /-- A finite version of the telescoping split.
 
@@ -14055,11 +12148,8 @@ end
 
 end ExactCorrection
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma14.lean` -/
 
-section
 /-!
 # Martin's two-inverse lemma
 
@@ -14185,11 +12275,8 @@ theorem martin_lemma14 {p q ν : ℕ} (hp : p.Prime) (hν : 0 < ν)
 
 end MartinCorrection
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma15.lean` -/
 
-section
 /-!
 # Martin's prime-power elimination lemma
 
@@ -14199,9 +12286,6 @@ Erdős Problem 285.
 -/
 
 namespace MartinCorrection
-
-open Finset
-open scoped BigOperators
 
 noncomputable section
 
@@ -14719,11 +12803,8 @@ end
 
 end MartinCorrection
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Lemma16.lean` -/
 
-section
 /-!
 # Martin's small-prime-power elimination lemma
 
@@ -14739,8 +12820,6 @@ smaller than `q`.
 namespace Lemma16
 
 open Finset
-open scoped BigOperators
-
 noncomputable section
 
 open PrimePowers
@@ -15027,11 +13106,8 @@ end
 
 end Lemma16
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/LcmTelescope.lean` -/
 
-section
 /-!
 # LCM increments and the small-prime-power telescope
 
@@ -15042,9 +13118,6 @@ Martin's small-prime-power eliminations into an exact telescoping sum.
 -/
 
 namespace LcmTelescope
-
-open Finset
-open scoped BigOperators
 
 noncomputable section
 
@@ -15275,11 +13348,8 @@ end
 
 end LcmTelescope
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Proposition7.lean` -/
 
-section
 /-!
 # Martin's Proposition 7: descent and cardinality bookkeeping
 
@@ -15300,8 +13370,6 @@ sum, and gives an explicit square bound for every new denominator.
 namespace Proposition7
 
 open Finset
-open scoped BigOperators
-
 noncomputable section
 
 open PrimePowers
@@ -15452,19 +13520,6 @@ theorem exists_smallEliminationStep_of_lemma16
       card_le_one := by simp
       rec_sum_le_cost := by simpa [UnitFractions.rec_sum, q] using hcost }
 
-/--
-The result of running all elimination steps.  The final residual is an integer;
-`tag_le` remembers enough information to prove disjointness at the preceding
-recursive stage.
--/
-structure EliminationResult (B : ℕ) (r : ℚ) (E : Finset ℕ) : Prop where
-  zero_not_mem : 0 ∉ E
-  le_bound : ∀ n ∈ E, n ≤ B
-  card_le : E.card ≤ 2 * piStar (largestPrimePowerPart r.den)
-  tag_le : ∀ n ∈ E,
-    largestPrimePowerPart n ≤ largestPrimePowerPart r.den
-  residual_isInt : ∃ z : ℤ, r - UnitFractions.rec_sum E = z
-
 /-- The Lemma 16 descent with the reciprocal cost retained.  Since Lemma 16
 adds one denominator at each visited prime power, its cost is bounded by the
 exact LCM telescope below the initial largest part. -/
@@ -15582,14 +13637,6 @@ lemma eq_zero_of_isInt_of_abs_lt_one {r : ℚ} (hint : ∃ z : ℤ, r = z)
   have habs : |z| = 0 := by omega
   simp only [abs_eq_zero] at habs
   simp [habs]
-
-/-- The terminal integer residual is zero as soon as the independent size
-estimate places it in `(-1,1)`. -/
-lemma EliminationResult.residual_eq_zero {B : ℕ} {r : ℚ} {E : Finset ℕ}
-    (h : EliminationResult B r E)
-    (hsmall : |r - UnitFractions.rec_sum E| < 1) :
-    r - UnitFractions.rec_sum E = 0 :=
-  eq_zero_of_isInt_of_abs_lt_one h.residual_isInt hsmall
 
 /-! ## Scheduling Lemma 15 through all large prime powers -/
 
@@ -16344,12 +14391,7 @@ end
 
 end Proposition7
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/UpperAssembly.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős 285: Martin's upper-bound assembly
@@ -16370,9 +14412,6 @@ cutoff.  `propositionFour_upperAssembly_eventually` is the filter-level form
 used by an asymptotic proof.  The final two lemmas turn the quantitative
 choice of the cutoff into convergence of its ratio to the number of terms.
 -/
-
-open Filter Finset
-open scoped BigOperators Topology
 
 /-- The real reciprocal sum of a finite set of natural denominators. -/
 noncomputable def reciprocalSum (A : Finset ℕ) : ℝ :=
@@ -16486,26 +14525,7 @@ theorem PropositionFourInput.assemble
     h.correction_sum h.large_lower h.large_upper h.correction_upper
     h.cutoffs_separated h.correctionCutoff_le
 
-/--
-Apply the two arithmetic constructions eventually and assemble their union at
-every sufficiently large number of terms.
--/
-theorem propositionFour_upperAssembly_eventually
-    (r : ℝ) (y R lower x : ℕ → ℕ) (residual : ℕ → ℝ)
-    (large correction : ℕ → Finset ℕ)
-    (hinput : ∀ᶠ t in atTop,
-      PropositionFourInput r t (y t) (R t) (lower t) (x t) (residual t)
-        (large t) (correction t)) :
-    ∀ᶠ t in atTop, UpperWitness r t (x t) (large t ∪ correction t) := by
-  filter_upwards [hinput] with t ht
-  exact ht.assemble.2
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Proposition4.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Martin's Proposition 4 for Erdős Problem 285
@@ -16520,8 +14540,6 @@ integer rounding does not change the limiting constant.
 namespace Proposition4
 
 open Filter Finset Real
-open scoped BigOperators Topology
-
 noncomputable section
 
 /-- The integer fifth-root scale used for the exact correction. -/
@@ -16539,29 +14557,15 @@ def largeLowerCutoff (x : ℕ) : ℕ :=
 def separationThreshold : ℕ :=
   max 2 ⌈6 * Real.exp 1⌉₊
 
-/-- A linearly scaled cutoff with an arbitrary vanishing relative buffer. -/
-def bufferedCutoff (error : ℕ → ℝ) (t : ℕ) : ℕ :=
-  ⌈(Analytic.densityConstant + error t) * (t : ℝ)⌉₊
-
 /-- Martin's explicit vanishing displacement of the lower endpoint.  The
 square-root logarithm is slow enough to dominate all quantitative errors in
 the filtered initial block, but still tends to zero. -/
 def martinMargin (t : ℕ) : ℝ :=
   (Real.sqrt (Real.log (t : ℝ)))⁻¹
 
-/-- A fixed coefficient strictly larger than the square of the limiting
-cutoff ratio.  This makes the displaced interval contain a positive
-`martinMargin t * t` surplus of terms. -/
-def cutoffBufferConstant : ℝ :=
-  Analytic.densityConstant ^ 2 + 1
-
 /-- The moving lower endpoint ratio in the final Proposition 6 invocation. -/
 def martinLowerRatio (t : ℕ) : ℝ :=
   Real.exp (-1) + martinMargin t
-
-/-- The concrete cutoff used in the final assembly. -/
-def martinCutoff (t : ℕ) : ℕ :=
-  bufferedCutoff (fun t ↦ cutoffBufferConstant * martinMargin t) t
 
 /-- The full moving initial block used in the last-crossing construction. -/
 def martinInitialBlock (x : ℕ) : Finset ℕ :=
@@ -16719,40 +14723,6 @@ lemma approximationCertificate_residual_lt_one
   rw [← hcast] at hu
   exact_mod_cast hu
 
-lemma bufferedCutoff_ratio_tendsto {error : ℕ → ℝ}
-    (herror : Tendsto error atTop (nhds 0)) :
-    Tendsto (fun t : ℕ ↦ (bufferedCutoff error t : ℝ) / (t : ℝ)) atTop
-      (nhds Analytic.densityConstant) := by
-  let coefficient : ℕ → ℝ := fun t ↦ Analytic.densityConstant + error t
-  let scale : ℕ → ℝ := fun t ↦ coefficient t * (t : ℝ)
-  have hcoefficient : Tendsto coefficient atTop (nhds Analytic.densityConstant) := by
-    simpa [coefficient] using tendsto_const_nhds.add herror
-  have hscale : Tendsto scale atTop atTop := by
-    have hmul := tendsto_natCast_atTop_atTop.atTop_mul_pos
-      Analytic.densityConstant_pos hcoefficient
-    apply hmul.congr'
-    filter_upwards [] with t
-    simp [scale, mul_comm]
-  have hround : Tendsto (fun t : ℕ ↦ (⌈scale t⌉₊ : ℝ) / scale t)
-      atTop (nhds 1) := tendsto_nat_ceil_div_atTop.comp hscale
-  have hprod := hround.mul hcoefficient
-  have hprod' : Tendsto
-      (fun t : ℕ ↦ (⌈scale t⌉₊ : ℝ) / scale t * coefficient t)
-      atTop (nhds Analytic.densityConstant) := by simpa using hprod
-  apply hprod'.congr'
-  filter_upwards [hscale.eventually (eventually_gt_atTop (0 : ℝ)),
-    eventually_gt_atTop (0 : ℕ)] with t hscalePos ht
-  have hscaleNe : scale t ≠ 0 := hscalePos.ne'
-  have htNe : (t : ℝ) ≠ 0 := by positivity
-  have hcoefficientNe : coefficient t ≠ 0 := by
-    intro hzero
-    simp [scale, hzero] at hscalePos
-  dsimp [bufferedCutoff]
-  change (⌈scale t⌉₊ : ℝ) / scale t * coefficient t =
-    (⌈(coefficient t) * (t : ℝ)⌉₊ : ℝ) / (t : ℝ)
-  rw [show scale t = coefficient t * (t : ℝ) by rfl]
-  field_simp
-
 lemma martinMargin_tendsto_zero :
     Tendsto martinMargin atTop (nhds 0) := by
   exact tendsto_inv_atTop_zero.comp
@@ -16802,12 +14772,6 @@ lemma eventually_martinLowerRatio_bounds :
     (Iio_mem_nhds hexp)
   filter_upwards [martinMargin_pos, hup] with t hmargin halpha
   exact ⟨by simp [martinLowerRatio, hmargin], halpha⟩
-
-lemma martinCutoff_ratio_tendsto :
-    Tendsto (fun t : ℕ ↦ (martinCutoff t : ℝ) / (t : ℝ)) atTop
-      (nhds Analytic.densityConstant) := by
-  apply bufferedCutoff_ratio_tendsto
-  simpa using martinMargin_tendsto_zero.const_mul cutoffBufferConstant
 
 lemma martinLowerEndpoint_floor_ratio_tendsto :
     Tendsto
@@ -17371,8 +15335,6 @@ end
 
 end Proposition4
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/MovingBounds.lean` -/
 
 section
@@ -17389,8 +15351,6 @@ quantitative moving estimates used by the final Proposition 6 invocation.
 -/
 
 open Filter Finset Real
-open scoped BigOperators Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -17960,9 +15920,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/LastCrossing.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 /-!
 # Erdős 285: exact-cardinality scale selection
 
@@ -17978,8 +15935,6 @@ the alternative variable-endpoint implementation of Proposition 4.
 namespace LastCrossing
 
 open Filter Finset Real Asymptotics
-open scoped Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -18341,12 +16296,7 @@ end
 
 end LastCrossing
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/ScoreCrossing.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős 285: the concrete last-crossing score
@@ -18359,8 +16309,6 @@ defined in `Proposition4.lean`.
 namespace ScoreCrossing
 
 open Filter Finset Real Asymptotics
-open scoped Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -18640,8 +16588,6 @@ end
 
 end ScoreCrossing
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Proposition6Final.lean` -/
 
 section
@@ -18665,8 +16611,6 @@ stream of finite approximation certificates used directly by Proposition 4.
 -/
 
 open Filter Finset Real
-open scoped Topology
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -18754,9 +16698,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/MartinUpperFinal.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 /-!
 # Erdős 285: unconditional final upper construction
 
@@ -18769,8 +16710,6 @@ uses the selected scale for the requested cardinality `k + 1`.
 namespace MartinUpperFinal
 
 open Filter
-open scoped Topology
-
 noncomputable section
 
 /-- Martin's selected denominator cutoff for the formal problem's `k + 1`
@@ -18812,12 +16751,7 @@ end
 
 end MartinUpperFinal
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Basic.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős Problem 285: elementary representation infrastructure
@@ -18828,9 +16762,6 @@ operation for Egyptian fractions.  The analytic and number-theoretic estimates i
 Martin's theorem are intentionally kept out of this file.
 -/
 
-open Filter
-open scoped BigOperators Topology Real
-
 noncomputable section
 
 attribute [local instance] Classical.propDecidable
@@ -18840,40 +16771,11 @@ distinct unit fractions.  This is the predicate used in the upstream statement. 
 def Representation (k : ℕ) (n : Fin k.succ → ℕ) : Prop :=
   StrictMono n ∧ 0 ∉ Set.range n ∧ 1 = ∑ i, (1 : ℝ) / n i
 
-/-- The set of indices `k` for which a representation with `k + 1` terms exists. -/
-def ValidIndices : Set ℕ :=
-  {k | ∃ n : Fin k.succ → ℕ, Representation k n}
-
-/-- The possible final (and therefore largest) denominators of `k + 1`-term
-representations.  Its syntax matches the set minimized in the upstream theorem. -/
-def LastDenominators (k : ℕ) : Set ℕ :=
-  {n (Fin.last k) |
-    (n : Fin k.succ → ℕ) (_ : StrictMono n) (_ : 0 ∉ Set.range n)
-      (_ : 1 = ∑ i, (1 : ℝ) / n i)}
-
-@[simp] theorem mem_validIndices {k : ℕ} :
-    k ∈ ValidIndices ↔ ∃ n : Fin k.succ → ℕ, Representation k n :=
-  Iff.rfl
-
-@[simp] theorem mem_lastDenominators {k m : ℕ} :
-    m ∈ LastDenominators k ↔
-      ∃ n : Fin k.succ → ℕ, Representation k n ∧ n (Fin.last k) = m := by
-  simp only [LastDenominators, Representation, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨n, hnmono, hnzero, hnsum, rfl⟩
-    exact ⟨n, ⟨hnmono, hnzero, hnsum⟩, rfl⟩
-  · rintro ⟨n, ⟨hnmono, hnzero, hnsum⟩, rfl⟩
-    exact ⟨n, hnmono, hnzero, hnsum, rfl⟩
-
 /-! ## Conversion to finite sets -/
 
 /-- The finite set of denominators occurring in an indexed family. -/
 def denominatorFinset {k : ℕ} (n : Fin k.succ → ℕ) : Finset ℕ :=
   Finset.image n Finset.univ
-
-@[simp] theorem mem_denominatorFinset {k : ℕ} {n : Fin k.succ → ℕ} {m : ℕ} :
-    m ∈ denominatorFinset n ↔ m ∈ Set.range n := by
-  simp [denominatorFinset]
 
 theorem sum_denominatorFinset {k : ℕ} {n : Fin k.succ → ℕ}
     (hn : StrictMono n) :
@@ -18918,35 +16820,9 @@ theorem representation_enumerate {k : ℕ} {A : Finset ℕ}
 
 /-! ## Splitting the largest denominator -/
 
-/-- Replace the final denominator `m` by `m+1` and `m(m+1)`, retaining all
-earlier denominators. -/
-def splitLast {k : ℕ} (n : Fin k.succ → ℕ) : Fin k.succ.succ → ℕ :=
-  let m := n (Fin.last k)
-  Fin.snoc (Fin.snoc (Fin.init n) (m + 1)) (m * (m + 1))
-
-@[simp] theorem splitLast_last {k : ℕ} (n : Fin k.succ → ℕ) :
-    splitLast n (Fin.last k.succ) =
-      n (Fin.last k) * (n (Fin.last k) + 1) := by
-  simp [splitLast]
-
-@[simp] theorem splitLast_penultimate {k : ℕ} (n : Fin k.succ → ℕ) :
-    splitLast n (Fin.castSucc (Fin.last k)) = n (Fin.last k) + 1 := by
-  simp [splitLast]
-
-@[simp] theorem splitLast_castSucc_castSucc {k : ℕ} (n : Fin k.succ → ℕ)
-    (i : Fin k) :
-    splitLast n (Fin.castSucc (Fin.castSucc i)) = n (Fin.castSucc i) := by
-  simp [splitLast]
-  rfl
-
-end
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/Erdos285Lower.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Erdős 285: the elementary lower bound
@@ -18963,9 +16839,6 @@ is negligible after division by `k + 1`.
 -/
 
 namespace Erdos285Lower
-
-open Filter Finset Real Set
-open scoped BigOperators Topology
 
 private lemma strictMono_gap {k : ℕ} {n : Fin (k + 1) → ℕ} (hn : StrictMono n)
     (i : ℕ) (hi : i ≤ k) :
@@ -19094,8 +16967,6 @@ theorem lower_bound_of_isLeast (f : ℕ → ℕ) (S : Set ℕ)
   simpa only [Nat.succ_eq_add_one] using max_denominator_lower_bound hn hn0 hsum
 
 end Erdos285Lower
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos285/RatioBridge.lean` -/
 
@@ -19365,8 +17236,6 @@ open Filter
 open scoped BigOperators Topology Real
 
 noncomputable section
-
-attribute [local instance] Classical.propDecidable
 
 /-- Erdős Problem 285: the least possible largest denominator in a
 `k + 1`-term representation of `1` by distinct unit fractions is asymptotic

@@ -13,9 +13,6 @@ set_option linter.unusedVariables false
 
 namespace Erdos659
 
-attribute [local fun_prop] Real.continuous_fourierChar
-attribute [local fun_prop] measurable_coe_nnreal_ennreal
-
 /-
 # Problem Description
 
@@ -44,16 +41,16 @@ upstream names; those that upstream declares into Mathlib's own `Set` namespace 
 with explicit `_root_.Set.` prefixes. The outer `Erdos659` namespace is stripped from the
 modules that carry it, since the whole file is wrapped in it once. No mathematical content
 is changed.
+
+Declarations that `erdos_659` does not depend on have been removed.
 -/
 
+attribute [local fun_prop] Real.continuous_fourierChar
 /-! ### Upstream module `Util/Bernays/FiniteCutoffError.lean` -/
 
-section
 /-!
 # A finite sharp-cutoff error bound for complex coefficients
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -104,42 +101,7 @@ theorem finite_cutoff_error {α : Type*} [DecidableEq α] (A B S : Finset α) (h
 
 end Bernays
 
-end
-
 /-! ### Upstream module `PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics/Asymptotics.lean` -/
-
-section
-
-open Filter Topology
-
-section
-open Asymptotics
-
-variable {α : Type*} {β : Type*} {E : Type*} {F : Type*} {G : Type*} {E' : Type*}
-  {F' : Type*} {G' : Type*} {E'' : Type*} {F'' : Type*} {G'' : Type*} {R : Type*}
-  {R' : Type*} {𝕜 : Type*} {𝕜' : Type*}
-
-variable [Norm E] [Norm F] [Norm G]
-
-variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddCommGroup G']
-  [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
-  [SeminormedRing R']
-
--- to replace existing `isLittleO_const_id_atTop`
-
--- to replace existing `isLittleO_const_id_atBot`
-
-private theorem _root_.Filter.Eventually.natCast {f : ℝ → Prop} (hf : ∀ᶠ x in atTop, f x) :
-    ∀ᶠ n : ℕ in atTop, f n :=
-  tendsto_natCast_atTop_atTop.eventually hf
-
-theorem IsBigO.natCast {f g : ℝ → E} (h : f =O[atTop] g) :
-    (fun n : ℕ => f n) =O[atTop] fun n : ℕ => g n :=
-  h.comp_tendsto tendsto_natCast_atTop_atTop
-
-end
-
-end
 
 /-! ### Upstream module `PrimeNumberTheoremAnd/Sobolev.lean` -/
 
@@ -166,8 +128,6 @@ structure W1 (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] wh
 
 abbrev W21 := W1 2 ℂ
 
-section lemmas
-
 noncomputable def funscale {E : Type*} (g : ℝ → E) (R x : ℝ) : E := g (R⁻¹ • x)
 
 lemma contDiff_ofReal : ContDiff ℝ ∞ ofReal := by
@@ -180,8 +140,6 @@ omit [NormedSpace ℝ E] in
 lemma tendsto_funscale {f : ℝ → E} (hf : ContinuousAt f 0) (x : ℝ) :
     Tendsto (fun R => funscale f R x) atTop (𝓝 (f 0)) :=
   hf.tendsto.comp (by simpa using tendsto_inv_atTop_zero.mul_const x)
-
-end lemmas
 
 namespace CS
 
@@ -525,10 +483,6 @@ section
 open FourierTransform Real Complex MeasureTheory Filter Topology BoundedContinuousFunction
   SchwartzMap VectorFourier BigOperators
 
-local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
-
-section lemmas
-
 @[simp]
 theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
   NNReal.coe_eq_one.mp z.norm_coe
@@ -536,22 +490,6 @@ theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
 @[simp]
 theorem nnnorm_circle_smul (z : Circle) (s : ℂ) : ‖z • s‖₊ = ‖s‖₊ := by
   simp [show z • s = z.val * s from rfl]
-
-noncomputable def e (u : ℝ) : ℝ →ᵇ ℂ where
-  toFun v := 𝐞 (-v * u)
-  map_bounded' :=
-    ⟨2, fun x y => (dist_le_norm_add_norm _ _).trans (by
-      simp only [Circle.norm_coe, one_add_one_eq_two]
-      exact le_rfl)⟩
-
-@[simp] lemma e_apply (u : ℝ) (v : ℝ) : e u v = 𝐞 (-v * u) := rfl
-
-set_option backward.isDefEq.respectTransparency false in
-theorem hasDerivAt_e {u x : ℝ} : HasDerivAt (e u) (-2 * π * u * I * e u x) x := by
-  have l2 : HasDerivAt (fun v => -v * u) (-u) x := by
-    simpa only [neg_mul_comm] using hasDerivAt_mul_const (-u)
-  simpa [Function.comp_def, e, mul_assoc, mul_left_comm, mul_comm] using
-    (hasDerivAt_fourierChar (-x * u)).scomp x l2
 
 @[simp] lemma F_neg {f : ℝ → ℂ} {u : ℝ} : 𝓕 (fun x => -f x) u = - 𝓕 f u := by
   simp [fourier_eq, integral_neg]
@@ -572,8 +510,6 @@ set_option backward.isDefEq.respectTransparency false in
   simp [fourier_real_eq, ← integral_const_mul, Real.fourierChar, Circle.exp,
     ← smul_mul_assoc, mul_smul_comm]
 
-end lemmas
-
 theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
     (1 + u ^ 2) * 𝓕 (f : ℝ → ℂ) u =
       𝓕 (fun u : ℝ => (f u - (1 / (4 * π ^ 2)) * deriv^[2] f u : ℂ)) u := by
@@ -584,29 +520,9 @@ theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
   simp [f.hf, l1, add_mul, Real.fourier_deriv f.hf' l5 f.hf'', Real.fourier_deriv f.hf l4 f.hf']
   field_simp [pi_ne_zero] ; ring_nf ; simp
 
-@[simp] lemma deriv_ofReal : deriv ofReal = fun _ => 1 := by
-  ext x ; exact ((hasDerivAt_id x).ofReal_comp).deriv
-
 end
 
 /-! ### Upstream module `PrimeNumberTheoremAnd/Mathlib/Algebra/Notation/Support.lean` -/
-
-section
-
-section
-open Function
-
-variable {α : Type*} [Zero α]
-
-private theorem _root_.Function.support_id : support (id : α → α) = {0}ᶜ := by
-  ext; simp
-
-private theorem _root_.Function.support_id' {α : Type*} [Zero α] : support (fun x : α ↦ x) = {0}ᶜ :=
-  support_id
-
-end
-
-end
 
 /-! ### Upstream module `PrimeNumberTheoremAnd/SmoothExistence.lean` -/
 
@@ -650,54 +566,6 @@ lemma smooth_urysohn_support_Ioo {a b c d : ℝ} (h1 : a < b) (h3 : c < d) :
   · ext x
     simp only [Function.mem_support, ne_eq, mem_Ioo, ← hΨ0, not_or, not_le]
 
-lemma SmoothExistence :
-    ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-    ν.support ⊆ Icc (1 / 2) 2 ∧ ∫ x in Ici 0, ν x / x = 1 := by
-  suffices h : ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-      ν.support ⊆ Set.Icc (1 / 2) 2 ∧ 0 < ∫ x in Set.Ici 0, ν x / x by
-    obtain ⟨ν, hν, hνnonneg, hνsupp, hνpos⟩ := h
-    let c := (∫ x in Ici 0, ν x / x)
-    use fun y ↦ ν y / c
-    refine ⟨hν.div_const c, fun y ↦ div_nonneg (hνnonneg y) (le_of_lt hνpos), ?_, ?_⟩
-    · rw [Function.support_div, Function.support_const (ne_of_lt hνpos).symm, inter_univ]
-      convert hνsupp
-    · simp only [div_right_comm _ c _, integral_div c, div_self <| ne_of_gt hνpos, c]
-  have := smooth_urysohn_support_Ioo (a := 1 / 2) (b := 1) (c := 3 / 2) (d := 2)
-    (by linarith) (by linarith)
-  obtain ⟨ν, hνContDiff, _, hν0, hν1, hνSupport⟩ := this
-  use ν, hνContDiff
-  unfold indicator at hν0 hν1
-  simp only [mem_Icc, Pi.one_apply, Pi.le_def, mem_Ioo] at hν0 hν1
-  simp only [hνSupport, subset_def, mem_Ioo, mem_Icc, and_imp]
-  split_ands
-  · exact fun x ↦ le_trans (by simp [apply_ite]) (hν0 x)
-  · exact fun y hy hy' ↦ ⟨by linarith, by linarith⟩
-  · rw [integral_pos_iff_support_of_nonneg]
-    · simp only [Function.support_div, measurableSet_Ici, Measure.restrict_apply',
-        hνSupport, Function.support_id']
-      have : (Ioo (1 / 2 : ℝ) 2 ∩ {0}ᶜ ∩ Ici 0) = Ioo (1 / 2) 2 := by
-        ext x
-        simp only [one_div, mem_inter_iff, mem_Ioo, mem_compl_iff, mem_singleton_iff, mem_Ici]
-        bound
-      simp only [this, volume_Ioo, ENNReal.ofReal_pos, sub_pos, gt_iff_lt]
-      linarith
-    · simp_rw [Pi.le_def, Pi.zero_apply]
-      intro y
-      by_cases h : y ∈ Function.support ν
-      · apply div_nonneg <| le_trans (by simp [apply_ite]) (hν0 y)
-        rw [hνSupport, mem_Ioo] at h
-        linarith [h.left]
-      · simp only [Function.mem_support, ne_eq, not_not] at h
-        simp [h]
-    · have : (fun x ↦ ν x / x).support ⊆ Icc (1 / 2) 2 := by
-        rw [Function.support_div, hνSupport]
-        exact (inter_subset_left).trans Ioo_subset_Icc_self
-      apply (integrableOn_iff_integrable_of_support_subset this).mp
-      apply ContinuousOn.integrableOn_compact isCompact_Icc
-      apply hνContDiff.continuous.continuousOn.div continuousOn_id ?_
-      simp only [mem_Icc, ne_eq, and_imp, id_eq]
-      intros; linarith
-
 end
 
 /-! ### Upstream module `PrimeNumberTheoremAnd/Wiener.lean` -/
@@ -721,8 +589,6 @@ variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : �
   [RCLike 𝕜]
 
 @[simp] lemma W21.ofCS2_toFun (ψ : CS 2 ℂ) : (W21.ofCS2 ψ).toFun = ψ.toFun := rfl
-
-@[simp] lemma W21.ofCS2_apply (ψ : CS 2 ℂ) (x : ℝ) : (W21.ofCS2 ψ : W21) x = ψ x := rfl
 
 @[simp] lemma W21.sub_toFun (f g : W21) : (f - g).toFun = f.toFun - g.toFun := rfl
 
@@ -1055,10 +921,6 @@ lemma cumsum_nonneg {u : ℕ → ℝ} (hu : 0 ≤ u) : 0 ≤ cumsum u :=
 
 omit [Sub α] in
 lemma neg_nabla [Ring E] {u : α → E} : -(nabla u) = nnabla u := by ext n ; simp [nabla, nnabla]
-
-omit [Sub α] in
-@[simp] lemma nabla_mul [Ring E] {u : α → E} {c : E} : nabla (fun n => c * u n) = c • nabla u := by
-  ext n ; simp [nabla, mul_sub]
 
 omit [Sub α] in
 @[simp] lemma nnabla_mul [Ring E] {u : α → E} {c : E} :
@@ -2389,10 +2251,6 @@ lemma wiener_ikehara_smooth' (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm 
   tendsto_sub_nhds_zero_iff.mp <| wiener_ikehara_smooth hf hcheby hG hG' hsmooth hsupp hplus
 
 local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
-
-@[norm_cast]
-theorem set_integral_ofReal {f : ℝ → ℝ} {s : Set ℝ} : ∫ x in s, (f x : ℂ) = ∫ x in s, f x :=
-  integral_ofReal
 
 lemma wiener_ikehara_smooth_real {f : ℕ → ℝ} {Ψ : ℝ → ℝ}
     (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
@@ -4264,8 +4122,6 @@ statement is assumed in this module.
 -/
 
 open Filter Topology
-open scoped Classical
-
 namespace Bernays
 
 theorem character_sum_by_residues {q : ℕ} [NeZero q]
@@ -5185,8 +5041,6 @@ section
 -/
 
 open Filter Topology Real
-open scoped Classical
-
 namespace Bernays
 
 theorem ordinarySum_eq_cumsum_succ {a : ℕ → ℝ} (ha₀ : a 0 = 0) (N : ℕ) :
@@ -5318,10 +5172,6 @@ end
 
 /-! ### Upstream module `ErdosProblems/Erdos448/PrimePowerConvolution448.lean` -/
 
-section
-open scoped BigOperators
-open Finset
-
 namespace PrimePowerConvolution448
 
 lemma log_eq_sum_primeFactors (n : ℕ) :
@@ -5361,11 +5211,8 @@ lemma weighted_log_eq_sum_primeFactors
 
 end PrimePowerConvolution448
 
-end
-
 /-! ### Upstream module `Util/Bernays/PrimePowerReindex.lean` -/
 
-section
 /-!
 # Reindexing logarithmic prime-power convolutions
 
@@ -5526,8 +5373,6 @@ theorem primePower_divisor_sum (N : ℕ) (w : ℕ → ℕ → ℕ → ℝ) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/LocalParity.lean` -/
 
 section
@@ -5678,7 +5523,6 @@ The exact prime-power convolution generalizes the corresponding argument in
 Erdős 1081 to any set of obstruction primes.
 -/
 
-open Filter Topology Real
 open scoped Classical
 
 namespace Bernays
@@ -5810,7 +5654,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/LocalLogConvolution.lean` -/
 
-section
 /-!
 # Exact logarithmic convolution for the local norm indicator
 -/
@@ -5869,8 +5712,6 @@ theorem localParity_logarithmic_convolution (S : ℕ → Prop) (N : ℕ) :
       simp only [localLogMass, Finset.mul_sum]
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/LocalKernelBounds.lean` -/
 
@@ -6149,8 +5990,6 @@ section
 -/
 
 open Filter Topology Real
-open scoped Classical
-
 namespace Bernays
 
 noncomputable def ramifiedPrimes (N : ℕ) : Finset Nat.Primes :=
@@ -6311,7 +6150,6 @@ Squaring the local norm series gives the product of zeta, a quadratic
 Dirichlet L-function, and the convergent inert and ramified corrections.
 -/
 
-open Filter Topology Real
 open scoped Classical
 
 namespace Bernays
@@ -6409,8 +6247,6 @@ L-function give the positive constant needed by the Tauberian theorem.
 -/
 
 open Filter Topology Real
-open scoped Classical
-
 namespace Bernays
 
 theorem tendsto_real_one_add_zero :
@@ -6696,7 +6532,6 @@ end
 
 /-! ### Upstream module `Util/BinQuadForm.lean` -/
 
-section
 /-!
 # Integral binary quadratic forms and their represented-value count
 
@@ -6742,40 +6577,6 @@ noncomputable def B (f : BinQuadForm) (x : ℝ) : ℕ :=
 theorem eval_zero_zero (f : BinQuadForm) : f.eval 0 0 = 0 := by
   simp [eval]
 
-/-- Completing the square in integral coordinates. -/
-theorem four_mul_a_mul_eval (f : BinQuadForm) (u v : ℤ) :
-    4 * f.a * f.eval u v = (2 * f.a * u + f.b * v) ^ 2 - f.discr * v ^ 2 := by
-  simp only [eval, discr]
-  ring
-
-theorem PosDef.eval_nonneg {f : BinQuadForm} (hf : f.PosDef) (u v : ℤ) :
-    0 ≤ f.eval u v := by
-  have h := f.four_mul_a_mul_eval u v
-  have hprod : 0 ≤ -f.discr * v ^ 2 := mul_nonneg (neg_nonneg.mpr hf.2.le) (sq_nonneg v)
-  have ha : 0 < 4 * f.a := mul_pos (by norm_num) hf.1
-  have hnonneg : 0 ≤ 4 * f.a * f.eval u v := by
-    rw [h]
-    linarith [sq_nonneg (2 * f.a * u + f.b * v)]
-  exact (mul_nonneg_iff_of_pos_left ha).mp hnonneg
-
-theorem PosDef.eval_eq_zero_iff {f : BinQuadForm} (hf : f.PosDef) (u v : ℤ) :
-    f.eval u v = 0 ↔ u = 0 ∧ v = 0 := by
-  constructor
-  · intro hzero
-    have h := f.four_mul_a_mul_eval u v
-    rw [hzero, mul_zero] at h
-    have hv : v = 0 := by
-      by_contra hv
-      have hpos : 0 < -f.discr * v ^ 2 :=
-        mul_pos (neg_pos.mpr hf.2) (sq_pos_of_ne_zero hv)
-      linarith [sq_nonneg (2 * f.a * u + f.b * v)]
-    refine ⟨?_, hv⟩
-    have hu : (2 * f.a * u) ^ 2 = 0 := by simpa [hv] using h.symm
-    have hmul : 2 * f.a * u = 0 := sq_eq_zero_iff.mp hu
-    exact (mul_eq_zero.mp hmul).resolve_left (mul_ne_zero (by norm_num) hf.1.ne')
-  · rintro ⟨rfl, rfl⟩
-    exact f.eval_zero_zero
-
 open scoped Classical in
 /-- A finite-set presentation of the exact counting function. -/
 theorem B_eq_card_filter (f : BinQuadForm) {x : ℝ} (hx : 0 ≤ x) :
@@ -6793,8 +6594,6 @@ theorem B_eq_card_filter (f : BinQuadForm) {x : ℝ} (hx : 0 ≤ x) :
 
 end BinQuadForm
 
-end
-
 /-! ### Upstream module `Util/Bernays/Normalization.lean` -/
 
 section
@@ -6807,8 +6606,6 @@ asymptotic, with the same constant, to the statement over `ℝ`.
 -/
 
 open Filter Asymptotics
-open scoped Topology
-
 namespace BinQuadForm
 
 theorem B_natFloor (f : BinQuadForm) {x : ℝ} (hx : 0 ≤ x) :
@@ -7728,7 +7525,6 @@ section
 # Uniform bounds for the smoothed Dirichlet functional
 -/
 
-open Set Filter Topology MeasureTheory
 open scoped FourierTransform
 
 namespace Bernays
@@ -7820,13 +7616,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/LogKernelCutoffs.lean` -/
 
-section
 /-!
 # Splitting the logarithmic kernel at the square root of the endpoint
 -/
-
-open Set Filter Topology MeasureTheory
-open scoped Classical
 
 namespace Bernays
 
@@ -7908,11 +7700,8 @@ theorem normUpperPart_cheby_logBound {a : ℕ → ℂ} {C : ℝ} (hC : 0 ≤ C)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/SpatialCountBounds.lean` -/
 
-section
 /-!
 # Uniform counting bounds on fixed multiples of a moving endpoint
 -/
@@ -7982,11 +7771,8 @@ theorem ceil_mul_add_one_le {b x : ℝ} (hb : 0 ≤ b) (hx : 1 ≤ x) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/DirichletUntwisting.lean` -/
 
-section
 /-!
 # Uniform removal of a small real Dirichlet twist
 -/
@@ -8049,8 +7835,6 @@ theorem dirichletTwist_sub_bound (a : ℕ → ℂ) {δ L : ℝ} (hδ : 0 < δ)
   exact mul_le_mul_of_nonneg_left hlog hδ.le
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/LogarithmicTestFunctions.lean` -/
 
@@ -8132,8 +7916,6 @@ section
 -/
 
 open Set Filter Topology
-open scoped Classical ContDiff
-
 namespace Bernays
 
 theorem spatial_untwist_error_le {a : ℕ → ℂ} {Ψ : ℝ → ℂ}
@@ -8217,40 +7999,6 @@ section
 open scoped nonZeroDivisors
 
 namespace Erdos1081
-
-noncomputable def zsqrtdLinearEquiv (d : ℤ) :
-    Zsqrtd d ≃ₗ[ℤ] (Fin 2 → ℤ) where
-  toFun z := ![z.re, z.im]
-  invFun x := ⟨x 0, x 1⟩
-  left_inv z := by ext <;> rfl
-  right_inv x := by funext i; fin_cases i <;> rfl
-  map_add' x y := by funext i; fin_cases i <;> rfl
-  map_smul' n x := by funext i; fin_cases i <;> simp
-
-noncomputable def zsqrtdBasis (d : ℤ) : Module.Basis (Fin 2) ℤ (Zsqrtd d) :=
-  Module.Basis.ofEquivFun (zsqrtdLinearEquiv d)
-
-noncomputable local instance (d : ℤ) : Module.Free ℤ (Zsqrtd d) :=
-  Module.Free.of_basis (zsqrtdBasis d)
-
-noncomputable local instance (d : ℤ) : Module.Finite ℤ (Zsqrtd d) :=
-  Module.Finite.of_basis (zsqrtdBasis d)
-
-def zsqrtdNoZeroDivisors (d : ℤ) (hd : d < 0) :
-    NoZeroDivisors (Zsqrtd d) where
-  eq_zero_or_eq_zero_of_mul_eq_zero := by
-    intro a b hab
-    have hnorm : a.norm * b.norm = 0 := by
-      rw [← Zsqrtd.norm_mul]
-      simp [hab]
-    rcases mul_eq_zero.mp hnorm with ha | hb
-    · exact Or.inl ((Zsqrtd.norm_eq_zero_iff hd a).mp ha)
-    · exact Or.inr ((Zsqrtd.norm_eq_zero_iff hd b).mp hb)
-
-def zsqrtdIsDomain (d : ℤ) (hd : d < 0) : IsDomain (Zsqrtd d) := by
-  letI : NoZeroDivisors (Zsqrtd d) := zsqrtdNoZeroDivisors d hd
-  exact NoZeroDivisors.to_isDomain _
-
 
 section General
 
@@ -8391,8 +8139,6 @@ theorem cardQuot_ratio_of_principal_mul_eq
   rw [← cardQuot_span_singleton_mul_of_ne_bot b I hI ha,
     h, cardQuot_span_singleton_mul_of_ne_bot b J hJ hc]
 
-open TensorProduct
-
 /-- The subtype of an integral ideal is linearly equivalent to the subtype
 of its image in the fraction field. -/
 noncomputable def idealSubtypeEquivCoeFractionalIdeal (J : Ideal S) :
@@ -8458,8 +8204,6 @@ theorem exists_integralUnitRep
   exact FractionalIdeal.den_mul_self_eq_num' S⁰ (FractionRing S) I
 
 section Approximation
-
-open Module Ring
 
 variable {R S K L : Type*} [EuclideanDomain R] [CommRing S] [IsDomain S]
 variable [Field K] [Field L]
@@ -8654,15 +8398,12 @@ end
 
 /-! ### Upstream module `Util/Bernays/QuadraticOrder.lean` -/
 
-section
 /-!
 # Negative-discriminant quadratic orders
 
 The order `ℤ[ω]`, with `ω² = d + bω`, includes odd as well as even
 discriminants. No maximality assumption is imposed.
 -/
-
-open scoped nonZeroDivisors
 
 namespace Bernays
 
@@ -8732,11 +8473,8 @@ def quadraticOrderShift (d b k : ℤ) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/Coordinates.lean` -/
 
-section
 /-!
 # Integral coordinate changes for binary quadratic forms
 
@@ -8745,94 +8483,14 @@ representations. Determinant one coordinate changes preserve the discriminant,
 primitivity, positive definiteness, and the exact counting function.
 -/
 
-namespace BinQuadForm
-
-@[ext]
-theorem ext {f g : BinQuadForm} (ha : f.a = g.a) (hb : f.b = g.b) (hc : f.c = g.c) :
-    f = g := by
-  cases f
-  cases g
-  simp_all
-
-/-- Pullback by the integral matrix with rows `(p,q)` and `(r,s)`. -/
-def changeVariables (f : BinQuadForm) (p q r s : ℤ) : BinQuadForm where
-  a := f.a * p ^ 2 + f.b * p * r + f.c * r ^ 2
-  b := 2 * f.a * p * q + f.b * (p * s + q * r) + 2 * f.c * r * s
-  c := f.a * q ^ 2 + f.b * q * s + f.c * s ^ 2
-
-theorem discr_changeVariables (f : BinQuadForm) (p q r s : ℤ) :
-    (f.changeVariables p q r s).discr = (p * s - q * r) ^ 2 * f.discr := by
-  simp only [changeVariables, discr]
-  ring
-
-theorem changeVariables_one (f : BinQuadForm) : f.changeVariables 1 0 0 1 = f := by
-  ext <;> simp [changeVariables]
-
-theorem changeVariables_comp (f : BinQuadForm) (p q r s t u v w : ℤ) :
-    (f.changeVariables p q r s).changeVariables t u v w =
-      f.changeVariables (p * t + q * v) (p * u + q * w)
-        (r * t + s * v) (r * u + s * w) := by
-  ext <;> simp only [changeVariables] <;> ring
-
-theorem changeVariables_inv (f : BinQuadForm) {p q r s : ℤ}
-    (hdet : p * s - q * r = 1) :
-    (f.changeVariables p q r s).changeVariables s (-q) (-r) p = f := by
-  rw [changeVariables_comp]
-  have h₁ : p * s + q * -r = 1 := by linarith
-  have h₂ : p * -q + q * p = 0 := by ring
-  have h₃ : r * s + s * -r = 0 := by ring
-  have h₄ : r * -q + s * p = 1 := by nlinarith [hdet]
-  rw [h₁, h₂, h₃, h₄, changeVariables_one]
-
-theorem PosDef.changeVariables {f : BinQuadForm} (hf : f.PosDef) {p q r s : ℤ}
-    (hdet : p * s - q * r = 1) : (f.changeVariables p q r s).PosDef := by
-  constructor
-  · change 0 < f.a * p ^ 2 + f.b * p * r + f.c * r ^ 2
-    have hne : f.eval p r ≠ 0 := by
-      intro hzero
-      obtain ⟨hp, hr⟩ := (hf.eval_eq_zero_iff p r).mp hzero
-      simp [hp, hr] at hdet
-    have hpos := lt_of_le_of_ne (hf.eval_nonneg p r) (Ne.symm hne)
-    simpa only [eval, pow_two, mul_assoc] using hpos
-  · rw [discr_changeVariables, hdet, one_pow, one_mul]
-    exact hf.2
-
-/-- Proper integral equivalence of forms. -/
-def ProperEquiv (f g : BinQuadForm) : Prop :=
-  ∃ p q r s : ℤ, p * s - q * r = 1 ∧ g = f.changeVariables p q r s
-
-theorem ProperEquiv.refl (f : BinQuadForm) : ProperEquiv f f :=
-  ⟨1, 0, 0, 1, by norm_num, f.changeVariables_one.symm⟩
-
-theorem ProperEquiv.symm {f g : BinQuadForm} (h : ProperEquiv f g) : ProperEquiv g f := by
-  obtain ⟨p, q, r, s, hdet, rfl⟩ := h
-  exact ⟨s, -q, -r, p, by nlinarith [hdet], (f.changeVariables_inv hdet).symm⟩
-
-theorem ProperEquiv.trans {f g h : BinQuadForm} (hfg : ProperEquiv f g)
-    (hgh : ProperEquiv g h) : ProperEquiv f h := by
-  obtain ⟨p, q, r, s, hdet, rfl⟩ := hfg
-  obtain ⟨t, u, v, w, hdet', rfl⟩ := hgh
-  refine ⟨p * t + q * v, p * u + q * w, r * t + s * v, r * u + s * w, ?_,
-    f.changeVariables_comp p q r s t u v w⟩
-  calc
-    _ = (p * s - q * r) * (t * w - u * v) := by ring
-    _ = 1 := by rw [hdet, hdet', one_mul]
-
-end BinQuadForm
-
-end
-
 /-! ### Upstream module `Util/Bernays/FormIdeal.lean` -/
 
-section
 /-!
 # The invertible ideal attached to a primitive form
 
 For `[a,b,c]` use the order with `ω² = bω-ac` and the ideal `(a,ω)`.
 Its norm form is exactly `a` times the original quadratic form.
 -/
-
-open scoped nonZeroDivisors
 
 namespace BinQuadForm
 
@@ -8961,8 +8619,6 @@ theorem represented_iff_formIdeal_norm {f : BinQuadForm} (ha : f.a ≠ 0) (n : �
     rw [← norm_formIdeal_element, hzeq, hn]
 
 end BinQuadForm
-
-end
 
 /-! ### Upstream module `Util/Bernays/InvertibleIdeal.lean` -/
 
@@ -9110,12 +8766,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/QuadraticPrimeIdeals.lean` -/
 
-section
 /-!
 # Prime ideals of a quadratic order away from the discriminant
 -/
-
-open scoped nonZeroDivisors
 
 namespace Bernays
 
@@ -9240,8 +8893,6 @@ theorem rootIdeal_mul (d b : ℤ) (q : ℕ) [Fact q.Prime] {r s : ZMod q}
   exact rootIdeal_inf d b q hr hs hrs
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/DiscriminantCharacter.lean` -/
 
@@ -9368,7 +9019,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/QuadraticSplitting.lean` -/
 
-section
 /-!
 # The character and ideal-theoretic splitting criteria agree
 -/
@@ -9419,8 +9069,6 @@ theorem discriminantCharacter_root_iff {d b : ℤ} {q : ℕ} [Fact q.Prime]
   simp only [Int.cast_add, Int.cast_pow, Int.cast_mul, Int.cast_ofNat]
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/QuadraticMaximalIdeals.lean` -/
 
@@ -9779,7 +9427,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/SplitPrimeClasses.lean` -/
 
-section
 /-!
 # Canonical split-prime classes for arbitrary negative quadratic orders
 -/
@@ -9888,11 +9535,8 @@ end SplitPrime
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/ClassPrimeFactors.lean` -/
 
-section
 /-!
 # Detecting a split-prime class outside a proper subgroup
 -/
@@ -9968,16 +9612,11 @@ theorem exists_splitPrime_factor_outside {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/SplitResidues.lean` -/
 
-section
 /-!
 # Exact local and simultaneous sieve densities at split primes
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -10111,11 +9750,8 @@ theorem natCard_affineAllowedResiduePairs (S : Finset (SplitPrime d b))
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/QuadraticNormBalls.lean` -/
 
-section
 /-!
 # Uniform lattice-point bounds and finiteness of units
 
@@ -10207,11 +9843,8 @@ theorem finite_quadraticOrder_units {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/AffineLatticeBox.lean` -/
 
-section
 /-!
 # Integral affine boxes with prescribed residue classes
 -/
@@ -10327,11 +9960,8 @@ theorem affineBoxPoint_sub_base {d b : ℤ} (c : QuadraticAlgebra ℤ d b) (μ Q
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/SieveLatticePoints.lean` -/
 
-section
 /-!
 # The residue-constrained lattice points avoid both primes above each selected prime
 -/
@@ -10378,16 +10008,11 @@ theorem factor_isCoprime_of_generator_not_mem {R : Type*} [CommRing R]
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/QuadraticClassBalls.lean` -/
 
-section
 /-!
 # Linear upper bounds for ideals in each quadratic ideal class
 -/
-
-open scoped nonZeroDivisors
 
 namespace Bernays
 
@@ -10489,11 +10114,8 @@ theorem exists_uniform_natCard_idealClassBall_le {d b : ℤ} (hD : b ^ 2 + 4 * d
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/AssociateFibers.lean` -/
 
-section
 /-!
 # Counting a finite family modulo associates
 -/
@@ -10570,11 +10192,8 @@ theorem natCard_eq_units_mul_of_associate_fibers {R X Y : Type*}
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/LatticeClassCounting.lean` -/
 
-section
 /-!
 # Passing from a family of lattice points to distinct integral ideals
 -/
@@ -10638,8 +10257,6 @@ theorem lattice_family_class_count {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
   exact natCard_le_units_mul_of_associate_fibers z hinj f hassoc
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/IdealGenerators.lean` -/
 
@@ -10791,7 +10408,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/ClassSieveLower.lean` -/
 
-section
 /-!
 # A uniform lower sieve bound in every quadratic ideal class
 -/
@@ -10891,11 +10507,8 @@ theorem classSieve_lower {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/DivisibleClassBalls.lean` -/
 
-section
 /-!
 # Counting ideals divisible by a specified invertible ideal
 -/
@@ -10955,11 +10568,8 @@ theorem natCard_divisibleIdealClassBall_le {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) 
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/ClassSieveUpper.lean` -/
 
-section
 /-!
 # Upper sieve bounds from prime-ideal divisors
 -/
@@ -11113,11 +10723,8 @@ theorem classSieve_cover {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/IdealNormMonoid.lean` -/
 
-section
 /-!
 # Norm and class homomorphisms for integral invertible ideals
 -/
@@ -11145,11 +10752,8 @@ theorem idealClass_prod {ι : Type*} (s : Finset ι) (I : ι → InvertibleIdeal
 
 end Bernays.InvertibleIdeal
 
-end
-
 /-! ### Upstream module `Util/Bernays/QuadraticFactorData.lean` -/
 
-section
 /-!
 # Norm and class data of good maximal ideals
 -/
@@ -11250,11 +10854,8 @@ theorem goodMaximal_inverseClass_sameNorm {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/SignedProducts.lean` -/
 
-section
 /-!
 # Signed products and finite-group concentration
 
@@ -11646,8 +11247,6 @@ end SignedProductConcentration
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/ReciprocalSieve.lean` -/
 
 section
@@ -11708,15 +11307,12 @@ end
 
 /-! ### Upstream module `Util/Bernays/ClassPrimeDivergence.lean` -/
 
-section
 /-!
 # Divergence of split primes outside a proper ideal-class subgroup
 
 The proof compares a uniform lattice lower bound with a covering by prime-ideal
 divisors. It applies to nonmaximal orders as well as maximal orders.
 -/
-
-open Filter Topology
 
 namespace Bernays
 
@@ -11889,11 +11485,8 @@ theorem not_summable_badSplitPrimeWeight {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/SquareClassPrimes.lean` -/
 
-section
 /-!
 # Large prime packets outside proper subgroups of the square classes
 -/
@@ -11954,11 +11547,8 @@ theorem SplitPrime.character_ne_neg_one {d b : ℤ} (hD : b ^ 2 + 4 * d ≠ 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/GoodNorms.lean` -/
 
-section
 /-!
 # Local conditions exactly characterize norms away from the discriminant
 -/
@@ -12085,8 +11675,6 @@ theorem local_of_goodIdeal_norm {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
       (ih (fun Q hQ => hP Q (List.mem_cons_of_mem P hQ)))
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/CoprimeIdealDecomposition.lean` -/
 
@@ -12222,12 +11810,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/NormFiberCounts.lean` -/
 
-section
 /-!
 # Counting norm fibers and bounded ideal sets
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -12293,11 +11878,8 @@ theorem idealClassNormCount_cumsum {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/GoodIdealNormFibers.lean` -/
 
-section
 /-!
 # Multiplicativity of counts of coprime quadratic ideals of prescribed norm
 -/
@@ -12358,11 +11940,8 @@ theorem goodIdealNormFiber_card_mul {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/PrimePowerMaximals.lean` -/
 
-section
 /-!
 # Maximal ideal factors of a good prime-power norm
 -/
@@ -12431,11 +12010,8 @@ theorem goodMaximal_of_primePower_norm {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/IdealFactorizationUnique.lean` -/
 
-section
 /-!
 # Uniqueness of factorization into invertible maximal ideals
 -/
@@ -12486,8 +12062,6 @@ theorem maximal_factors_perm {l r : List (InvertibleIdeal R)} (hprod : l.prod = 
       (fun Q hQ => hr Q (List.mem_of_mem_erase hQ))).cons P).trans hperm.symm
 
 end Bernays.InvertibleIdeal
-
-end
 
 /-! ### Upstream module `Util/Bernays/TwoMaximalPowers.lean` -/
 
@@ -12728,7 +12302,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/GoodNormSupport.lean` -/
 
-section
 /-!
 # Support and unit coefficient of the good ideal norm count
 -/
@@ -12808,11 +12381,8 @@ theorem goodIdealNormFiber_card_eq_zero_of_not_coprime {d b : ℤ} (hD : b ^ 2 +
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/IdealGeneratorCounting.lean` -/
 
-section
 /-!
 # Exact ideal-class counts from principal generators
 -/
@@ -12906,11 +12476,8 @@ theorem idealGeneratorBall_card {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/CoprimeIdealResidues.lean` -/
 
-section
 /-!
 # Unit residue classes in an ideal coprime to the modulus
 -/
@@ -12973,8 +12540,6 @@ theorem quotient_eq_iff_sub_mem_product {R : Type*} [CommRing R]
   exact (and_iff_left (I.sub_mem x.2 y.2)).symm
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/LatticeCellBounds.lean` -/
 
@@ -13174,8 +12739,6 @@ has no denominators. Its covolume need not be explicitly evaluated.
 -/
 
 open MeasureTheory Module Submodule Metric Set
-open scoped Classical
-
 namespace Bernays
 
 noncomputable def quadraticComplexMap (d b : ℤ) : QuadraticAlgebra ℤ d b →ₗ[ℤ] ℂ where
@@ -13294,7 +12857,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/QuadraticIdealCovolume.lean` -/
 
-section
 /-!
 # Covolume and index of arbitrary quadratic-order ideals
 -/
@@ -13325,16 +12887,11 @@ theorem quadraticIdealLattice_covolume {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/QuadraticCosetCounts.lean` -/
 
-section
 /-!
 # A square-root error for quadratic-ideal coset counts
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -13417,11 +12974,8 @@ theorem quadraticIdealCosetBall_error {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/GoodIdealGeneratorBall.lean` -/
 
-section
 /-!
 # Coprime ideal classes as counts of unit-residue generators
 -/
@@ -13492,16 +13046,11 @@ theorem coprimeQuadraticBall_card {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/ResidueCosetCounts.lean` -/
 
-section
 /-!
 # Decomposing coprime generators into lattice cosets
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -13556,8 +13105,6 @@ theorem coprimeQuadraticBall_eq_sum_cosets {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sigma]
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/CoprimeGeneratorAsymptotic.lean` -/
 
@@ -13615,7 +13162,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/IdealClassAreaAsymptotic.lean` -/
 
-section
 /-!
 # The common area term in every coprime quadratic ideal class
 
@@ -13689,8 +13235,6 @@ theorem idealClassArea_error {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/ClassCharacterSummatory.lean` -/
 
 section
@@ -13699,8 +13243,6 @@ section
 -/
 
 open Filter Topology Asymptotics
-open scoped Classical
-
 namespace Bernays
 
 theorem weighted_common_term_error {ι : Type*} [Fintype ι]
@@ -13877,8 +13419,6 @@ section
 -/
 
 open Filter Topology Asymptotics
-open scoped Classical
-
 namespace Bernays
 
 noncomputable def weightedIdealNormCoeff {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
@@ -13986,7 +13526,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/GenusNorms.lean` -/
 
-section
 /-!
 # The genus of an ideal norm
 
@@ -14094,8 +13633,6 @@ theorem genusValue_goodIdeal_norm {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
       ih (fun Q hQ => hP Q (List.mem_cons_of_mem P hQ))]
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/NormClassPartition.lean` -/
 
@@ -14295,12 +13832,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/GoodNormArithmetic.lean` -/
 
-section
 /-!
 # Arithmetic functions for good norms and their genus twists
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -14380,11 +13914,8 @@ theorem genusWeightAF_primePower {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/GenusCharacters.lean` -/
 
-section
 /-!
 # Genus characters and their pullbacks to the ideal class group
 -/
@@ -14456,11 +13987,8 @@ theorem genusIdealLSeries_continuation {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/GoodNormPrimePowers.lean` -/
 
-section
 /-!
 # Local coefficients of the good ideal counting series
 -/
@@ -14511,16 +14039,11 @@ theorem goodIdealNormAF_bad_primePower {d b : ℤ} (hD : b ^ 2 + 4 * d < 0)
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/PrimePowerConvolution.lean` -/
 
-section
 /-!
 # Local convolution identities for a square-root Euler factor
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -14558,8 +14081,6 @@ theorem pow_even_eq_one_of_sq_eq_one {a : ℂ} (ha : a ^ 2 = 1) {e : ℕ} (he : 
   rw [hk, ← two_mul, pow_mul, ha, one_pow]
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/GenusTwistedArithmetic.lean` -/
 
@@ -15425,8 +14946,6 @@ section
 -/
 
 open Filter Topology Real
-open scoped Classical
-
 namespace Bernays
 
 theorem coprime_iff_primeFactors_avoid {M : ℕ} (hM : M ≠ 0) (n : ℕ) :
@@ -15558,7 +15077,6 @@ section
 # Counting bounds for all genus twists
 -/
 
-open Filter Topology
 open scoped Classical
 
 namespace Bernays
@@ -15723,12 +15241,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/LogKernelSmallPart.lean` -/
 
-section
 /-!
 # The small-index contribution to the logarithmic kernel
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -15808,8 +15323,6 @@ theorem logarithmicKernelMass_le {a : ℕ → ℂ} (ha : ∀ n : ℕ, ‖a n‖ 
     (logarithmicKernelMass_upper_le hC hcount hx)
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/LogKernelUniformBound.lean` -/
 
@@ -16000,8 +15513,6 @@ section
 -/
 
 open Filter Topology Asymptotics
-open scoped ContDiff
-
 namespace Bernays
 
 theorem scale_mul_limit {c : ℝ} (hc : 0 < c) :
@@ -16324,7 +15835,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/SignedIdealProducts.lean` -/
 
-section
 /-!
 # Realizing sign choices by ideals of unchanged norm
 -/
@@ -16399,8 +15909,6 @@ theorem exists_squareSubgroup_of_missing_ideal_class {d b : ℤ} (hD : b ^ 2 + 4
   exact hmiss J hJn (hJc.trans hσ)
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/FewPrimeFactors.lean` -/
 
@@ -16498,8 +16006,6 @@ section
 -/
 
 open Filter Topology
-open scoped Classical
-
 namespace Bernays
 
 def squareBadPrime {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
@@ -16772,7 +16278,6 @@ section
 # Class counts differ from genus counts by a negligible exceptional set
 -/
 
-open Filter Topology
 open scoped Classical
 
 namespace Bernays
@@ -16992,12 +16497,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/SmoothDecomposition.lean` -/
 
-section
 /-!
 # Unique separation of a positive integer into its finite-prime and coprime parts
 -/
-
-open scoped Classical
 
 namespace Bernays
 
@@ -17062,8 +16564,6 @@ theorem factored_coprime_of_coprime_level {M m k : ℕ}
   exact hprime.not_dvd_one (hk.gcd_eq_one ▸ Nat.dvd_gcd hpk hpM)
 
 end Bernays
-
-end
 
 /-! ### Upstream module `Util/Bernays/ClassSlices.lean` -/
 
@@ -17189,7 +16689,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/DilatedCountBound.lean` -/
 
-section
 /-!
 # A summable majorant for all fixed-factor counting slices
 -/
@@ -17276,8 +16775,6 @@ theorem count_dilation_scale_bound {A : ℕ → ℝ} (hA₀ : A 0 = 0) {C : ℝ}
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/ClassSliceDilation.lean` -/
 
 section
@@ -17348,7 +16845,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/SmoothSummability.lean` -/
 
-section
 /-!
 # Summability of reciprocal square roots on a fixed finite prime support
 -/
@@ -17384,8 +16880,6 @@ theorem summable_factored_inv_sqrt (P : Finset ℕ) :
 
 end Bernays
 
-end
-
 /-! ### Upstream module `Util/Bernays/FullClassConstant.lean` -/
 
 section
@@ -17394,8 +16888,6 @@ section
 -/
 
 open Filter Topology
-open scoped Classical
-
 namespace Bernays
 
 noncomputable def fullClassConstant {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) : ℝ :=
@@ -17573,8 +17065,6 @@ section
 -/
 
 open Filter Topology
-open scoped Classical
-
 namespace Bernays
 
 noncomputable def classValues {d b : ℤ} (hD : b ^ 2 + 4 * d < 0) :
@@ -17611,7 +17101,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/DiscriminantOrder.lean` -/
 
-section
 /-!
 # A common order for every form of a given discriminant
 -/
@@ -17679,8 +17168,6 @@ theorem PosDef.discriminantOrderIsDomain {f : BinQuadForm} (hf : f.PosDef) :
 
 end BinQuadForm
 
-end
-
 /-! ### Upstream module `Util/Bernays/FormIdealNorm.lean` -/
 
 section
@@ -17713,12 +17200,6 @@ def formIdealLinearMap (f : BinQuadForm) : (Fin 2 → ℤ) →ₗ[ℤ] f.formIde
   toFun x := ⟨⟨f.a * x 0, x 1⟩, dvd_mul_right _ _⟩
   map_add' x y := by apply Subtype.ext; ext <;> simp <;> ring
   map_smul' r x := by apply Subtype.ext; ext <;> simp <;> ring
-
-@[simp] theorem formIdealLinearMap_re (f : BinQuadForm) (x : Fin 2 → ℤ) :
-    ((f.formIdealLinearMap x : f.formIdeal) : f.Order).re = f.a * x 0 := rfl
-
-@[simp] theorem formIdealLinearMap_im (f : BinQuadForm) (x : Fin 2 → ℤ) :
-    ((f.formIdealLinearMap x : f.formIdeal) : f.Order).im = x 1 := rfl
 
 theorem formIdealLinearMap_bijective {f : BinQuadForm} (ha : f.a ≠ 0) :
     Function.Bijective f.formIdealLinearMap := by
@@ -17764,12 +17245,9 @@ end
 
 /-! ### Upstream module `Util/Bernays/IdealNormCorrespondence.lean` -/
 
-section
 /-!
 # Represented values as norms in a specified ideal class
 -/
-
-open scoped nonZeroDivisors
 
 namespace Bernays
 
@@ -17886,8 +17364,6 @@ theorem represented_pos_iff_idealClass_norm {f : BinQuadForm} (hf : f.PosDef)
 
 end BinQuadForm
 
-end
-
 /-! ### Upstream module `Util/Bernays/IdealTransport.lean` -/
 
 section
@@ -17927,10 +17403,6 @@ noncomputable def map (e : R ≃+* S) (I : InvertibleIdeal R) : InvertibleIdeal 
 
 @[simp] theorem coe_map (e : R ≃+* S) (I : InvertibleIdeal R) :
     (map e I : Ideal S) = (I : Ideal R).map e.toRingHom := rfl
-
-@[simp] theorem map_one (e : R ≃+* S) : map e (1 : InvertibleIdeal R) = 1 := by
-  apply ext
-  exact Ideal.map_top _
 
 @[simp] theorem map_mul (e : R ≃+* S) (I J : InvertibleIdeal R) :
     map e (I * J) = map e I * map e J := by
@@ -17981,7 +17453,6 @@ end
 
 /-! ### Upstream module `Util/Bernays/CanonicalFormClass.lean` -/
 
-section
 /-!
 # The represented-value problem in the common discriminant class group
 -/
@@ -18030,8 +17501,6 @@ theorem represented_pos_iff_canonicalClass_norm {f : BinQuadForm}
     · rwa [Bernays.InvertibleIdeal.cardQuot_map]
 
 end BinQuadForm
-
-end
 
 /-! ### Upstream module `Util/Bernays/FormCounting.lean` -/
 
@@ -18169,9 +17638,6 @@ end
 
 /-! ### Upstream module `ErdosProblems/Erdos659/Geometry.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 /-!
 # Shared geometry for the two proofs of Erdős Problem 659
 
@@ -18184,16 +17650,6 @@ Original formalization: Aristotle and Boris Alexeev.
 Default-limit geometry refinements and module organization: Codex.
 -/
 
-open scoped Real
-
-open Filter
-
-open Asymptotics
-
-/-
-Define the set of points P_m as the image of the m x m grid under the lattice map (x, y) -> (x,
-sqrt(2)y).
--/
 noncomputable def latticePoint (p : ℤ × ℤ) : ℝ × ℝ :=
   (p.1, Real.sqrt 2 * p.2)
 
@@ -20145,8 +19601,6 @@ theorem PeruccaClassificationStatement_proof : PeruccaClassificationStatement :=
 Any 4-point subset of P_m determines at least 3 distinct Euclidean distances.
 -/
 
-open EuclideanGeometry Finset Real
-
 scoped notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 
 scoped notation g " ≪ " f => Asymptotics.IsBigO Filter.atTop (g : ℕ → ℝ) (f : ℕ → ℝ)
@@ -20231,8 +19685,6 @@ lemma distinctDistances_image_toEuclideanPoint (S : Finset (ℝ × ℝ)) :
           fun h => hpq (toEuclideanPoint_injective h)⟩
     · exact dist_toEuclideanPoint pair.1 pair.2
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos659.lean` -/
 
 section
@@ -20280,12 +19732,6 @@ helper lemmas I established.
 -/
 
 open Filter Asymptotics EuclideanGeometry Finset Real
-open scoped Real
-
-/-
-Define the quadratic form Q(u,v) = u^2 + 2v^2 and prove it is primitive and positive definite with
-discriminant -8.
--/
 def Q_form : BinQuadForm := ⟨1, 0, 2⟩
 
 lemma Q_form_primitive : Q_form.Primitive := by

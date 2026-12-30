@@ -7,10 +7,6 @@ set_option linter.style.setOption false
 
 namespace Erdos694
 
-attribute [local fun_prop] measurable_from_top
-attribute [local fun_prop] Real.continuous_fourierChar
-attribute [local fun_prop] measurable_coe_nnreal_ennreal
-
 /-
 # Problem Description
 
@@ -34,39 +30,15 @@ both declarers: it is the totient-ratio extremal function of the final statement
 plby's `Erdos694`, and the prime-counting error term `Psi x - x` in `BoundedGaps`. The
 former keeps the name, so that `erdos_694` reads exactly as upstream; the latter is
 renamed `psiError`. No mathematical content is changed.
--/
 
+Declarations that `erdos_694` does not depend on have been removed.
+-/
 
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos49/PNT/EulerMaclaurin.lean` -/
 
-section
-
-
-
 /-! We prove the 1st order Euler-Maclaurin formula by specialising Abel summation and manipulating integrals. -/
 
-section
-
-open Finset Interval MeasureTheory
-
-
-variable {𝕜 : Type*} [RCLike 𝕜] {f : ℝ → 𝕜} {a b : ℝ}
-
-
-
-
-
-
-
-
-end
-
-end
-
-
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos49/PNT/IEANTN/Mertens.lean` -/
-
-section
 
 open Filter.EventuallyEq in
 private theorem _root_.Filter.EventuallyEq.iff_eventually {α : Type _} {β : Type _} {l : Filter α} {f g : α → β} : f =ᶠ[l] g ↔ ∀ᶠ (x : α) in l, f x = g x := by rfl
@@ -2014,9 +1986,6 @@ theorem E₃.bound'' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1 
 
 end Mertens
 
-end
-
-
 /-! ### Upstream module `src/latest/Util/MertensProduct.lean` -/
 
 section
@@ -2072,8 +2041,6 @@ only Lean's standard foundations and the proved Mertens product theorem.
 
 
 open Filter Asymptotics Topology
-open scoped BigOperators Nat
-
 /-! ## Scratch helpers (totient ratio bookkeeping) -/
 
 lemma ratio_totient_eq_prod_primeFactors_q (m : ℕ) (hm : m ≠ 0) :
@@ -3425,9 +3392,6 @@ Its ratio is `(P_Y/A_Y)*((ℓ-1)/ℓ)`. All identities below are elementary.
 
 namespace LowerConstruction
 
-open Filter
-open scoped BigOperators Nat
-
 /-- Primes up to `Y`. -/
 noncomputable def smallPrimes (Y : ℕ) : Finset ℕ :=
   (Finset.Icc 1 Y).filter Nat.Prime
@@ -3625,9 +3589,6 @@ end
 
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos694/PrimeProducts.lean` -/
 
-section
-
-
 /-!
 # Replacing a Linnik prime by a product of primes
 
@@ -3637,8 +3598,6 @@ one dyadic interval has the latter property.
 -/
 
 namespace LowerConstruction
-
-open scoped BigOperators
 
 lemma totient_P_mul_U_mul_Q (Y U : ℕ) (hU : 0 < U) :
     Nat.totient (P Y * U * Q Y U) =
@@ -3845,189 +3804,9 @@ lemma dyadic_totient_ratio_lower (T : ℕ) (S : Finset ℕ) (hT : 1 ≤ T)
 
 end LowerConstruction
 
-end
-
-
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean` -/
 
-section
-
-
-
-open Filter Real
-
-
-end
-
-
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Sobolev.lean` -/
-
-section
-
-
-
-open Real Complex MeasureTheory Filter Topology BoundedContinuousFunction SchwartzMap  BigOperators
-open scoped ContDiff
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ}
-
-@[ext] structure CS (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
-  toFun : ℝ → E
-  h1 : ContDiff ℝ n toFun
-  h2 : HasCompactSupport toFun
-
-structure trunc extends (CS 2 ℝ) where
-  h3 : (Set.Icc (-1) (1)).indicator 1 ≤ toFun
-  h4 : toFun ≤ Set.indicator (Set.Ioo (-2) (2)) 1
-
-structure W1 (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
-  toFun : ℝ → E
-  smooth : ContDiff ℝ n toFun
-  integrable : ∀ ⦃k⦄, k ≤ n → Integrable (iteratedDeriv k toFun)
-
-abbrev W21 := W1 2 ℂ
-
-section lemmas
-
-
-lemma contDiff_ofReal : ContDiff ℝ ∞ ofReal := by
-  have key x : HasDerivAt ofReal 1 x := hasDerivAt_id x |>.ofReal_comp
-  have key' : deriv ofReal = fun _ => 1 := by ext x ; exact (key x).deriv
-  refine contDiff_infty_iff_deriv.mpr ⟨fun x => (key x).differentiableAt, ?_⟩
-  simpa [key'] using contDiff_const
-
-
-end lemmas
-
-namespace CS
-
-variable {f : CS n E} {R x v : ℝ}
-
-instance : CoeFun (CS n E) (fun _ => ℝ → E) where coe := CS.toFun
-
-instance : Coe (CS n ℝ) (CS n ℂ) where coe f := ⟨fun x => f x,
-  contDiff_ofReal.of_le (mod_cast le_top) |>.comp f.h1, f.h2.comp_left (g := ofReal) rfl⟩
-
-def neg (f : CS n E) : CS n E where
-  toFun := -f
-  h1 := f.h1.neg
-  h2 := by simpa [HasCompactSupport, tsupport] using f.h2
-
-instance : Neg (CS n E) where neg := neg
-
-
-def smul (R : ℝ) (f : CS n E) : CS n E := ⟨R • f, f.h1.const_smul R, f.h2.smul_left⟩
-
-instance : HSMul ℝ (CS n E) (CS n E) where hSMul := smul
-
-
-
-
-
-
-
-
-
-
-
-
-
-end CS
-
-namespace trunc
-
-instance : CoeFun trunc (fun _ => ℝ → ℝ) where coe f := f.toFun
-
-instance : Coe trunc (CS 2 ℝ) where coe := trunc.toCS
-
-
-
-
-
-end trunc
-
-namespace W1
-
-instance : CoeFun (W1 n E) (fun _ => ℝ → E) where coe := W1.toFun
-
-
-
-lemma iteratedDeriv_sub {f g : ℝ → E} (hf : ContDiff ℝ n f) (hg : ContDiff ℝ n g) :
-    iteratedDeriv n (f - g) = iteratedDeriv n f - iteratedDeriv n g := by
-  induction n generalizing f g with
-  | zero => rfl
-  | succ n ih =>
-    have hf' : ContDiff ℝ n (deriv f) := hf.iterate_deriv' n 1
-    have hg' : ContDiff ℝ n (deriv g) := hg.iterate_deriv' n 1
-    have hfg : deriv (f - g) = deriv f - deriv g := by
-      ext x ; apply deriv_sub
-      · exact (hf.differentiable (by simp)).differentiableAt
-      · exact (hg.differentiable (by simp)).differentiableAt
-    simp_rw [iteratedDeriv_succ', ← ih hf' hg', hfg]
-
-
-
-def sub (f g : W1 n E) : W1 n E where
-  toFun := f - g
-  smooth := f.smooth.sub g.smooth
-  integrable k hk := by
-    have hf : ContDiff ℝ k f := f.smooth.of_le (by simp [hk])
-    have hg : ContDiff ℝ k g := g.smooth.of_le (by simp [hk])
-    simpa [iteratedDeriv_sub hf hg] using (f.integrable hk).sub (g.integrable hk)
-
-instance : Sub (W1 n E) where sub := sub
-
-lemma integrable_iteratedDeriv_Schwarz {f : 𝓢(ℝ, ℂ)} : Integrable (iteratedDeriv n f) := by
-  induction n generalizing f with
-  | zero => exact f.integrable
-  | succ n ih =>
-      have hderiv : ⇑(SchwartzMap.derivCLM ℝ ℂ f) = _root_.deriv (f : ℝ → ℂ) := by
-        funext x
-        exact SchwartzMap.derivCLM_apply (𝕜 := ℝ) (F := ℂ) f x
-      simpa [iteratedDeriv_succ', hderiv] using
-        ih (f := SchwartzMap.derivCLM ℝ ℂ f)
-
-noncomputable def of_Schwartz (f : 𝓢(ℝ, ℂ)) : W1 n ℂ where
-  toFun := f
-  smooth := f.smooth n
-  integrable _ _ := integrable_iteratedDeriv_Schwarz
-
-end W1
-
-namespace W21
-
-variable {f : W21}
-
-noncomputable def norm (f : ℝ → ℂ) : ℝ :=
-    (∫ v, ‖f v‖) + (4 * π ^ 2)⁻¹ * (∫ v, ‖deriv (deriv f) v‖)
-
-
-noncomputable instance : Norm W21 where norm := norm ∘ W1.toFun
-
-noncomputable instance : Coe 𝓢(ℝ, ℂ) W21 where coe := W1.of_Schwartz
-
-def ofCS2 (f : CS 2 ℂ) : W21 := by
-  refine ⟨f, f.h1, fun k hk => ?_⟩ ; match k with
-  | 0 => exact f.h1.continuous.integrable_of_hasCompactSupport f.h2
-  | 1 => simpa using (f.h1.continuous_deriv one_le_two).integrable_of_hasCompactSupport f.h2.deriv
-  | 2 => simpa [iteratedDeriv_succ] using
-    (f.h1.iterate_deriv' 0 2).continuous.integrable_of_hasCompactSupport f.h2.deriv.deriv
-
-instance : Coe (CS 2 ℂ) W21 where coe := ofCS2
-
-instance : HMul (CS 2 ℂ) W21 (CS 2 ℂ) where
-  hMul g f := ⟨g * f, g.h1.mul f.smooth, g.h2.mul_right⟩
-
-instance : HMul (CS 2 ℝ) W21 (CS 2 ℂ) where hMul g f := (g : CS 2 ℂ) * f
-
-
-
-
-end W21
-
-
-end
-
 
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Fourier.lean` -/
 
@@ -4038,23 +3817,6 @@ section
 open FourierTransform Real Complex MeasureTheory Filter Topology BoundedContinuousFunction
   SchwartzMap VectorFourier BigOperators
 
-local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
-
-section lemmas
-
-
-
-
-
-
-
-
-
-
-
-end lemmas
-
-
 @[simp] lemma deriv_ofReal : deriv ofReal = fun _ => 1 := by
   ext x ; exact ((hasDerivAt_id x).ofReal_comp).deriv
 
@@ -4063,573 +3825,17 @@ end
 
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Defs.lean` -/
 
-section
-
-
-
-open ArithmeticFunction hiding log
-open Nat hiding log
-open Finset Topology
-open BigOperators Filter Real Asymptotics
-open MeasureTheory intervalIntegral
-open scoped ArithmeticFunction.Moebius
-open scoped ArithmeticFunction.Omega Chebyshev
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-end
-
-
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics/Asymptotics.lean` -/
-
-section
-
-
-
-open Filter Topology
-
-section
-open Asymptotics
-
-variable {α : Type*} {β : Type*} {E : Type*} {F : Type*} {G : Type*} {E' : Type*}
-  {F' : Type*} {G' : Type*} {E'' : Type*} {F'' : Type*} {G'' : Type*} {R : Type*}
-  {R' : Type*} {𝕜 : Type*} {𝕜' : Type*}
-
-variable [Norm E] [Norm F] [Norm G]
-
-variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddCommGroup G']
-  [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
-  [SeminormedRing R']
-
-
-
--- to replace existing `isLittleO_const_id_atTop`
-
--- to replace existing `isLittleO_const_id_atBot`
-
-
-
-end
-
-end
-
 
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Mathlib/Algebra/Notation/Support.lean` -/
 
-section
-
-
-
-section
-open Function
-
-variable {α : Type*} [Zero α]
-
-
-
-end
-
-end
-
-
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/SmoothExistence.lean` -/
-
-section
-
-
-set_option lang.lemmaCmd true
-
-open MeasureTheory Set Real
-open scoped ContDiff
-
-
-
-
-end
-
 
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Wiener.lean` -/
 
-section
-
-
-set_option lang.lemmaCmd true
-set_option backward.isDefEq.respectTransparency false
-
--- note: the opening of ArithmeticFunction introduces a notation σ that seems
--- impossible to hide, and hence parameters that are traditionally called σ will
--- have to be called σ' instead in this file.
-
-open Real BigOperators ArithmeticFunction MeasureTheory Filter Set FourierTransform LSeries
-  Asymptotics SchwartzMap
-open Complex hiding log
-open scoped Topology
-open scoped ContDiff
-open scoped ComplexConjugate
-
-variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : ℂ → ℂ} {f : ℕ → ℂ} {𝕜 : Type}
-  [RCLike 𝕜]
-
-
-
-
-
-
-
-
-
-instance instMeasurableSpace : MeasurableSpace Circle :=
-  inferInstanceAs <| MeasurableSpace <| Subtype _
-instance instBorelSpace : BorelSpace Circle :=
-  inferInstanceAs <| BorelSpace <| Subtype (· ∈ Metric.sphere (0 : ℂ) 1)
-
--- TODO - add to mathlib
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- Here compact support is used but perhaps it is not necessary
-
-section nabla
-
-variable {α E : Type*} [OfNat α 1] [Add α] [Sub α] {u : α → ℂ}
-
-
-
-/- TODO nnabla is redundant -/
-
-def shift (u : α → E) (n : α) : E := u (n + 1)
-
-
-
-
-
-
-
-
-
-
-end nabla
-
-
-
-
-
-
-
-
-
-open Filter.EventuallyEq in
-private lemma _root_.Filter.EventuallyEq.summable {u v : ℕ → ℝ} (h : u =ᶠ[atTop] v) (hu : Summable v) :
-    Summable u :=
-  summable_of_isBigO_nat hu h.isBigO
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-open Asymptotics.IsBigO in
-private lemma _root_.Asymptotics.IsBigO.sq {α : Type*} [Preorder α] {f g : α → ℝ} (h : f =O[atTop] g) :
-    (fun n ↦ f n ^ 2) =O[atTop] (fun n => g n ^ 2) := by
-  simpa [pow_two] using h.mul h
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-variable (f x) in
-
-
-
-
-
-
-
-
-
-
-
-
-
--- just the surjectivity is stated here, as this is all that is needed for the current
--- application, but perhaps one should state and prove bijectivity instead
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- TODO with `Ico`
-
-
-
-
-
-
-
-
-
-
--- Proof extracted from the `EulerProducts` project so we can adapt it to the
--- version of the Wiener-Ikehara theorem proved above (with the `cheby`
--- hypothesis)
-
-
-section auto_cheby
-
-variable {f : ℕ → ℝ}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-end auto_cheby
-
-
-
-
-
-
-
-end
-
-
 /-! ### Upstream module `src/latest/PrimeNumberTheoremAnd/Consequences.lean` -/
 
-section
-
-
-set_option lang.lemmaCmd true
-
-open ArithmeticFunction hiding log
-open Nat hiding log
-open Finset
-open BigOperators Filter Real Asymptotics MeasureTheory intervalIntegral
-open scoped ArithmeticFunction.Moebius ArithmeticFunction.Omega Chebyshev
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- one could also consider adding a version with p < x instead of p \leq x
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-end
-
-
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos387/AnalyticInputs.lean` -/
-
-section
-
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-
 
 /-!
 # Analytic inputs for the BNPZ covering theorem
@@ -4638,8 +3844,6 @@ This module derives the fixed-modulus estimates needed by the public BNPZ
 covering construction from the repository's proof of the prime number theorem
 in arithmetic progressions.  No result in this file is postulated.
 -/
-
-open Filter Finset Asymptotics Real
 
 namespace Erdos387
 
@@ -4703,26 +3907,9 @@ theorem real_log_nat_le_log_two_add_one (X : ℕ) (hX : 1 ≤ X) :
 
 
 /- Namespace-compatible adapter for the authors' public cover files. -/
-namespace ANT
-
-
-
-
-
-
-
-
-end ANT
-
 end Erdos387
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Statement.lean` -/
-
-section
-
 
 /-!
 # Bombieri--Vinogradov statement surface
@@ -4734,8 +3921,6 @@ this file asserts nothing that proves Bombieri--Vinogradov.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- Reduced residue representatives in the range `0 <= a < q`. -/
 def coprimeResidues (q : ℕ) : Finset ℕ :=
@@ -4764,13 +3949,7 @@ noncomputable def modulusCutoff (θ : ℝ) (x : ℕ) : ℕ :=
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedStatement.lean` -/
-
-section
-
 
 /-!
 # Weighted Bombieri--Vinogradov statement layer
@@ -4782,8 +3961,6 @@ Siegel--Walfisz, large-sieve, or Bombieri--Vinogradov theorem.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 /-- The von Mangoldt sum over positive `n <= x` in the class `a (mod q)`. -/
 noncomputable def chebyshevProgressionSum (x q a : ℕ) : ℝ :=
@@ -4861,13 +4038,7 @@ theorem maxWeightedProgressionDiscrepancyUpTo_eq_sup_residues
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CharacterOrthogonality.lean` -/
-
-section
-
 
 /-!
 # Character orthogonality for weighted progression sums
@@ -4878,8 +4049,6 @@ twists. It contains no character-sum estimate or asymptotic theorem.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 /-- The positive natural-endpoint von Mangoldt sum twisted by `chi`. -/
 noncomputable def twistedChebyshevSum
@@ -4952,13 +4121,7 @@ theorem chebyshevProgressionSum_complex_eq_character_average
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveCharacterReduction.lean` -/
-
-section
-
 
 /-!
 # Primitive-character restriction of finite twists
@@ -4970,8 +4133,6 @@ that correction and no primitive-character mean-value estimate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 /-- A twisted von Mangoldt sum with support coprime to a specified modulus. -/
 noncomputable def coprimeTwistedChebyshevSum
@@ -5038,13 +4199,7 @@ theorem primitiveTwistedChebyshevSum_eq_add_correction
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimePowerCorrection.lean` -/
-
-section
-
 
 /-!
 # Prime-power support of the imprimitive correction
@@ -5056,8 +4211,6 @@ It proves no conductor-dependent estimate or divisor-count bound.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 /-- The finite prime-power part of a twisted non-coprime remainder. -/
 noncomputable def primePowerCorrectionSum
@@ -5116,13 +4269,7 @@ theorem primitiveTwistedChebyshevSum_eq_add_primePowerCorrection
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimePowerCorrectionBound.lean` -/
-
-section
-
 
 /-!
 # Logarithmic bound for the imprimitive correction
@@ -5135,8 +4282,6 @@ or Bombieri--Vinogradov estimate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- The scalar logarithmic mass dominating a prime-power correction. -/
 noncomputable def primePowerCorrectionMass (x q : ℕ) : ℝ :=
@@ -5347,13 +4492,7 @@ theorem norm_primitiveTwistedChebyshevSum_sub_le_log_mul_sq
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CenteredCharacterReduction.lean` -/
-
-section
-
 
 /-!
 # Centered character reduction
@@ -5367,13 +4506,6 @@ not included here.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
-/-
-The source subtracts the global Chebyshev function only for the principal
-character. A local classical equality decision keeps this definition total at
-level zero; every normalized theorem below explicitly assumes a positive level.
--/
 noncomputable def centeredTwistedChebyshevSum
     (x q : ℕ) (χ : DirichletCharacter ℂ q) : ℂ :=
   letI : DecidableEq (DirichletCharacter ℂ q) := Classical.decEq _
@@ -5621,13 +4753,7 @@ theorem abs_chebyshevProgressionSum_sub_global_le_log_sq_add_primitive_average
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveConductorFibers.lean` -/
-
-section
-
 
 /-!
 # Primitive-character conductor fibers
@@ -5641,8 +4767,6 @@ deliberately outside this finite module.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -5767,13 +4891,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CenteredPrimitiveMaxima.lean` -/
-
-section
-
 
 /-!
 # Centered primitive-character endpoint maxima
@@ -5785,8 +4903,6 @@ reciprocal-totient estimate are deliberately separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 noncomputable section
 
@@ -6001,13 +5117,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PositiveDivisorPairReindex.lean` -/
-
-section
-
 
 /-!
 # Positive divisor-pair reindexing
@@ -6021,8 +5131,6 @@ are deliberately not built into this generic finite layer.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -6198,13 +5306,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedConductorReindex.lean` -/
-
-section
-
 
 /-!
 # Exact weighted conductor reindex
@@ -6215,27 +5317,7 @@ condition and the reciprocal totient of the full modulus. The subsequent
 domain enlargement and reciprocal-totient estimate are deliberately separate.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-noncomputable section
-
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CenteredProgressionCorrection.lean` -/
-
-section
-
 
 /-!
 # Global-Chebyshev-centered progression correction
@@ -6249,8 +5331,6 @@ Source: `AkbaryHambrook2013v2`, Section 7, printed p. 24. Semantic review:
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -6314,13 +5394,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AllModulusConductorSplit.lean` -/
-
-section
-
 
 /-!
 # All-modulus primitive-conductor split
@@ -6335,8 +5409,6 @@ pp. 24--25. Semantic review: `SEM-463`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -6559,13 +5631,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanPowers.lean` -/
-
-section
-
 
 /-!
 # Power normalizations for the Vaughan primitive mean estimate
@@ -6764,13 +5830,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanAbelIntegrals.lean` -/
-
-section
-
 
 /-!
 # Scalar integrals for the Vaughan primitive mean Abel estimate
@@ -6970,13 +6030,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/Arithmetic/SquarefreeReciprocalCoefficient.lean` -/
-
-section
-
 
 /-!
 # Shared squarefree reciprocal-totient coefficient bounds
@@ -6987,8 +6041,6 @@ historical `BoundedGaps.Maynard` namespace for compatibility.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7215,13 +6267,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/Arithmetic/ReciprocalTotientPrefix.lean` -/
-
-section
-
 
 /-!
 # Full reciprocal-totient prefixes
@@ -7234,8 +6280,6 @@ for the sharper Euler-product constant used in the source.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7502,13 +6546,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ProductRoughnessRelaxation.lean` -/
-
-section
-
 
 /-!
 # Product-roughness relaxation
@@ -7519,8 +6557,6 @@ support to rough conductors and then regroups the finite pair sum by conductor.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7546,13 +6582,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ReciprocalTotientComparison.lean` -/
-
-section
-
 
 /-!
 # Reciprocal-totient comparison
@@ -7563,8 +6593,6 @@ estimate, its explicit constant, and the later logarithmic bounds are separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7611,13 +6639,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ReciprocalTotientPrefix.lean` -/
-
-section
-
 
 noncomputable section
 
@@ -7630,24 +6652,9 @@ square-root enlargement in Akbary--Hambrook, Section 7, p. 25, remains a
 separate step.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-
-
-
-end BoundedGaps.Maynard
-
 end
-
-end
-
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquareRootLogRange.lean` -/
-
-section
-
 
 noncomputable section
 
@@ -7661,9 +6668,6 @@ source step from centered to raw primitive sums remains separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
 
 /-- The strict real logarithmic inequality used at the square-root cutoff. -/
 theorem log_exp_mul_sqrt_lt_five_fourths_mul_log
@@ -7730,13 +6734,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RawPrimitiveMaxima.lean` -/
-
-section
-
 
 /-!
 # Raw primitive-character endpoint maxima
@@ -7748,8 +6746,6 @@ remains centered.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7835,13 +6831,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RawPrimitiveMeanNormalization.lean` -/
-
-section
-
 
 /-!
 # Raw primitive mean normalization
@@ -7853,8 +6843,6 @@ The continuous Abel identity remains separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -7918,13 +6906,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RawPrimitiveAbelSummation.lean` -/
-
-section
-
 
 /-!
 # Raw primitive Abel summation
@@ -7936,7 +6918,6 @@ and stops before the source applies its primitive-character mean-value bound.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 open MeasureTheory
 
 noncomputable section
@@ -8031,13 +7012,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanConvolutionIdentity.lean` -/
-
-section
-
 
 /-!
 # Vaughan's convolution identity
@@ -8048,9 +7023,6 @@ explicit pair and triple source-index expansions remain separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction ArithmeticFunction.Moebius
-  ArithmeticFunction.zeta BigOperators
 
 noncomputable section
 
@@ -8163,13 +7135,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanSourceReindex.lean` -/
-
-section
-
 
 /-!
 # Vaughan source reindexing
@@ -8180,9 +7146,6 @@ pp. 18--19. It contains no character or analytic estimate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction ArithmeticFunction.Moebius
-  ArithmeticFunction.zeta BigOperators
 
 noncomputable section
 
@@ -8296,13 +7259,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanTwistedDecomposition.lean` -/
-
-section
-
 
 /-!
 # Vaughan's character-twisted decomposition
@@ -8314,8 +7271,6 @@ estimate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 noncomputable section
 
@@ -8429,13 +7384,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermReindex.lean` -/
-
-section
-
 
 /-!
 # Vaughan's second-term factor reindex
@@ -8445,8 +7394,6 @@ factor-antidiagonal form to `AkbaryHambrook2013v2`, Section 6, p. 19.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -8613,13 +7560,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermReduction.lean` -/
-
-section
-
 
 /-!
 # Vaughan's second-term finite reduction
@@ -8629,8 +7570,6 @@ equation (6.8), at natural endpoints. It stops before Pólya--Vinogradov.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -8907,13 +7846,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermTrivial.lean` -/
-
-section
-
 
 /-!
 # Vaughan's second-term level-one bound
@@ -8924,8 +7857,6 @@ harmonic estimate is replaced by the valid non-strict estimate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -9082,13 +8013,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveGaussSum.lean` -/
-
-section
-
 
 /-!
 # Primitive Gauss sums on `ZMod`
@@ -9100,8 +8025,6 @@ sum product theorem.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 open AddChar Finset
 
@@ -9242,13 +8165,7 @@ theorem primitive_fourier_expansion_div {q : ℕ} [NeZero q]
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/StandardAddCharInterval.lean` -/
-
-section
-
 
 /-!
 # Standard additive characters on translated integer intervals
@@ -9259,10 +8176,6 @@ frequencies remains a separate theorem.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-open AddChar Finset
 
 private theorem sum_Ioc_int_eq_sum_range_add_succ
     {A : Type*} [AddCommMonoid A] (f : ℤ → A) (M : ℤ) (N : ℕ) :
@@ -9382,13 +8295,7 @@ theorem norm_sum_stdAddChar_Ioc_le_inv_sin
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveCharacterInterval.lean` -/
-
-section
-
 
 /-!
 # Primitive character sums on translated integer intervals
@@ -9399,10 +8306,6 @@ left to a later owner.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-open AddChar Finset
 
 private theorem sum_zmod_erase_zero_eq_sum_Ico_val
     {q : ℕ} [NeZero q]
@@ -9589,13 +8492,7 @@ theorem norm_sum_dirichletCharacter_Ioc_le_reciprocalSineSum
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ReciprocalSineAggregate.lean` -/
-
-section
-
 
 /-!
 # The sharp reciprocal-sine aggregate
@@ -9606,10 +8503,6 @@ sharp elementary bounds for harmonic numbers.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-open Finset
 
 private theorem harmonic_cast_le_log_two_mul_add_one (n : ℕ) :
     (harmonic n : ℝ) ≤ Real.log (2 * (n : ℝ) + 1) := by
@@ -9853,13 +8746,7 @@ theorem sum_reciprocalSine_Ico_lt_mul_log {q : ℕ} (hq : 1 < q) :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitivePolyaVinogradov.lean` -/
-
-section
-
 
 /-!
 # Primitive Polya--Vinogradov interval bound
@@ -9869,8 +8756,6 @@ strict reciprocal-sine estimate in DavenportMNTCh23PV1980, printed p. 136.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- Primitive Polya--Vinogradov on an arbitrary translated integer interval. -/
 theorem norm_sum_dirichletCharacter_Ioc_lt_sqrt_mul_log
@@ -9901,13 +8786,7 @@ theorem norm_sum_dirichletCharacter_Ioc_lt_sqrt_mul_log
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermPolyaVinogradov.lean` -/
-
-section
-
 
 /-!
 # Polya--Vinogradov bound for Vaughan's second term
@@ -9918,8 +8797,6 @@ modulus-one estimate and the aggregate equation (6.10) remain separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- Primitive Polya--Vinogradov on an inclusive natural interval. -/
 theorem norm_dirichletCharacterIntervalSum_lt_sqrt_mul_log
@@ -10038,13 +8915,7 @@ theorem norm_vaughanTwistedSumTwo_lt_sqrt_mul_cutoff_mul_log_sq
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFirstTermBound.lean` -/
-
-section
-
 
 /-!
 # Vaughan's first-term bound
@@ -10055,8 +8926,6 @@ equation (6.7). The final bound uses Mathlib's verified Chebyshev constant
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 noncomputable section
 
@@ -10185,13 +9054,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanSecondTermAggregate.lean` -/
-
-section
-
 
 /-!
 # Vaughan's second-term aggregate bound
@@ -10202,8 +9065,6 @@ Akbary--Hambrook2013v2, equation (6.10).
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -10425,13 +9286,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdCoefficient.lean` -/
-
-section
-
 
 /-!
 # Vaughan's third-term coefficient bound
@@ -10442,8 +9297,6 @@ third-term estimate or large-sieve input.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 /-- The restricted `Lambda(m) * mu(d)` coefficient grouped by `m * d = t`. -/
 noncomputable def vaughanThirdCoefficient
@@ -10519,13 +9372,7 @@ theorem norm_vaughanThirdCoefficient_mul_character_le_log_cutoff
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermReindex.lean` -/
-
-section
-
 
 /-!
 # Vaughan's third-term endpoint reindex
@@ -10536,8 +9383,6 @@ sum estimate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -10748,13 +9593,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermSmall.lean` -/
-
-section
-
 
 /-!
 # Vaughan's small third-term bounds
@@ -10765,8 +9604,6 @@ weighted primitive-character aggregate remain in a separate owner.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -10970,13 +9807,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermSmallAggregate.lean` -/
-
-section
-
 
 /-!
 # Vaughan's small third-term aggregate bound
@@ -10986,8 +9817,6 @@ the natural-cutoff specialization of Akbary--Hambrook2013v2, equation (6.12).
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -11210,15 +10039,11 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert/Basic.lean` -/
 
 section
 
 
-open scoped ComplexConjugate
 open Finset Matrix
 
 noncomputable section
@@ -11367,9 +10192,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert/FiniteExpansion.lean` -/
 
-section
-
-
 /-!
 # Finite Montgomery--Vaughan expansion
 
@@ -11377,16 +10199,11 @@ This file formalizes the finite square expansion through equation (3.5) and stat
 trigonometric identity (3.6) used in Montgomery--Vaughan's sharp cosecant Hilbert inequality.
 -/
 
-open scoped ComplexConjugate
-open Finset Matrix
-
 noncomputable section
 
 namespace BoundedGaps.Maynard.CosecantHilbert
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-section SourceCancellation
 
 /-- The row inside the absolute square on the right side of (3.3). -/
 def conjugateCosecantRow (x : ι → ℝ) (u : ι → ℂ) (r : ι) : ℂ :=
@@ -11484,14 +10301,9 @@ def CosecantCotangentIdentity (x : ι → ℝ) : Prop :=
       (((Real.sin (Real.pi * (x s - x t)))⁻¹ : ℝ) : ℂ) *
         ((cotangentPiDiff x r s : ℂ) - (cotangentPiDiff x r t : ℂ))
 
-end SourceCancellation
-
 end BoundedGaps.Maynard.CosecantHilbert
 
 end
-
-end
-
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert/FiniteCancellation.lean` -/
 
@@ -11505,7 +10317,6 @@ This file formalizes the `S_3`, `S_4`, and `S_5` cancellation in equations (3.7)
 Montgomery--Vaughan's proof of the sharp cosecant Hilbert inequality.
 -/
 
-open scoped ComplexConjugate
 open Finset Matrix
 
 noncomputable section
@@ -11513,8 +10324,6 @@ noncomputable section
 namespace BoundedGaps.Maynard.CosecantHilbert
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-section SourceCancellation
 
 private def montgomeryVaughanA (x : ι → ℝ) (u : ι → ℂ) : ℂ :=
   ∑ r, ∑ s ∈ Finset.univ.erase r,
@@ -11874,8 +10683,6 @@ lemma montgomeryVaughanS2_eq_two_re_S5_of_source_eigenvector
     montgomeryVaughanS3_eq_S4_of_source_eigenvector x u μ hu, sub_self, zero_add]
   exact congrArg (fun z : ℂ => 2 * z) (montgomeryVaughanS5_eq_ofReal_re x u)
 
-end SourceCancellation
-
 end BoundedGaps.Maynard.CosecantHilbert
 
 end
@@ -11888,7 +10695,6 @@ end
 section
 
 
-open scoped ComplexConjugate
 open Finset Matrix
 
 noncomputable section
@@ -12049,12 +10855,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert/EigenvectorCancellation.lean` -/
 
-section
-
-
-open scoped ComplexConjugate
-open Finset
-
 noncomputable section
 
 namespace BoundedGaps.Maynard.CosecantHilbert
@@ -12130,13 +10930,7 @@ end BoundedGaps.Maynard.CosecantHilbert
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert/TrigonometricIdentity.lean` -/
-
-section
-
 
 /-!
 # The separated Montgomery--Vaughan trigonometric identity
@@ -12144,8 +10938,6 @@ section
 This file derives every off-diagonal non-pole fact from positive circle
 separation and proves equation (3.6) on real frequency lifts. See SEM-447.
 -/
-
-open Metric
 
 noncomputable section
 
@@ -12201,13 +10993,7 @@ end BoundedGaps.Maynard.CosecantHilbert
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CircleReciprocalSquarePacking.lean` -/
-
-section
-
 
 /-!
 # Reciprocal-square packing on the unit circle
@@ -12217,9 +11003,6 @@ p. 80 of MontgomeryVaughanHilbert1974. Centered representatives split the
 off-diagonal points into two half-circles, and an injective binning compares
 each side with the Basel series. See SEM-446.
 -/
-
-open scoped BigOperators
-open Set Metric
 
 noncomputable section
 
@@ -12478,13 +11261,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantPointwise.lean` -/
-
-section
-
 
 /-!
 # The pointwise Montgomery--Vaughan cosecant majorant
@@ -12650,13 +11427,7 @@ theorem cosecant_cotangent_majorant
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert/AnalyticEstimate.lean` -/
-
-section
-
 
 /-!
 # The coefficient-one analytic estimate
@@ -12665,9 +11436,6 @@ This file combines the SEM-445 pointwise majorant with the SEM-446 circle
 packing theorem. The factors `3 / pi^2` and `pi^2 / 3` cancel exactly, closing
 the normalized eigenvalue estimate in MontgomeryVaughanHilbert1974, p. 80.
 -/
-
-open scoped ComplexConjugate
-open Finset Metric
 
 noncomputable section
 
@@ -12941,13 +11709,7 @@ end BoundedGaps.Maynard.CosecantHilbert
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CosecantHilbert.lean` -/
-
-section
-
 
 /-!
 # Montgomery--Vaughan's coefficient-one cosecant Hilbert inequality
@@ -12957,9 +11719,6 @@ MontgomeryVaughanHilbert1974, printed p. 73 and proved on pp. 79--80. The
 kernel uses chosen real lifts; circle points occur only in the spacing
 hypothesis. See SEM-447.
 -/
-
-open scoped BigOperators
-open Metric
 
 noncomputable section
 
@@ -12980,13 +11739,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AdditiveLargeSieve/FiniteDuality.lean` -/
-
-section
-
 
 /-!
 # Finite complex transpose duality
@@ -12994,8 +11747,6 @@ section
 This file proves the finite squared-`ell2` transpose principle used in
 Montgomery--Vaughan's additive large-sieve argument. See SEM-448.
 -/
-
-open scoped BigOperators ComplexConjugate
 
 namespace BoundedGaps.Maynard.AdditiveLargeSieve
 
@@ -13113,13 +11864,7 @@ theorem finite_transpose_l2_bound
 
 end BoundedGaps.Maynard.AdditiveLargeSieve
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ReducedFractionFrequencies.lean` -/
-
-section
-
 
 /-!
 # Reduced-fraction frequencies on the additive unit circle
@@ -13131,8 +11876,6 @@ MontgomeryVaughanLargeSieve1973, p. 123.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -13283,13 +12026,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AdditiveLargeSieve/ConsecutiveIntervalKernel.lean` -/
-
-section
-
 
 /-!
 # The exact additive-character kernel on a consecutive interval
@@ -13298,8 +12035,6 @@ This file proves the half-phase reciprocal-sine identity used in the proof of
 Montgomery--Vaughan's additive large sieve. See SEM-448 and
 MontgomeryVaughanLargeSieve1973, equation (2.3).
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -13559,13 +12294,7 @@ end BoundedGaps.Maynard.AdditiveLargeSieve
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AdditiveLargeSieve/ConsecutiveInterval.lean` -/
-
-section
-
 
 /-!
 # The additive large sieve on a consecutive interval
@@ -13574,9 +12303,6 @@ This file proves the generic Montgomery--Vaughan additive large-sieve
 inequality from the exact SEM-448 interval kernel, the coefficient-one
 cosecant Hilbert inequality of SEM-447, and finite transpose duality.
 -/
-
-open scoped BigOperators ComplexConjugate
-open Metric
 
 namespace BoundedGaps.Maynard
 
@@ -13936,13 +12662,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AdditiveLargeSieve/ReducedFractionLargeSieve.lean` -/
-
-section
-
 
 /-!
 # The additive large sieve at reduced fractions
@@ -13951,8 +12671,6 @@ This file specializes the consecutive-interval large sieve to all reduced
 fractions with positive denominator at most `Q`. See SEM-448 and
 MontgomeryVaughanLargeSieve1973, Theorem 1 and printed p. 123.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -13989,13 +12707,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/MultiplicativeCharacterParseval.lean` -/
-
-section
-
 
 /-!
 # Parseval on the Dirichlet-character group
@@ -14008,8 +12720,6 @@ MontgomeryVaughanLargeSieveDraft2021, Theorem 4.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -14157,13 +12867,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveCharacterAdditiveReduction.lean` -/
-
-section
-
 
 /-!
 # Reduction of primitive twists to additive sums
@@ -14174,8 +12878,6 @@ large sieve; no varying-modulus large-sieve estimate is asserted here.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -14304,13 +13006,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AdditiveLargeSieve/CharacterLargeSieve.lean` -/
-
-section
-
 
 /-!
 # The primitive-character large sieve
@@ -14320,8 +13016,6 @@ fixed-modulus Gauss/Parseval reduction. The resulting theorem is
 AkbaryHambrook2013v2, equation (6.1), for a natural consecutive interval.
 See SEM-448.
 -/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -14480,13 +13174,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/AdditiveLargeSieve.lean` -/
-
-section
-
 
 /-!
 # The consecutive-interval additive and primitive-character large sieve
@@ -14497,13 +13185,7 @@ is split at finite duality, the exact geometric kernel, reduced-fraction
 geometry, and fixed-modulus character reduction. See SEM-448.
 -/
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/BilinearLargeSieve.lean` -/
-
-section
-
 
 /-!
 # The rectangular bilinear character large sieve
@@ -14514,8 +13196,6 @@ product cutoff and maximal Perron argument are separate.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -14701,9 +13381,6 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletSineRemainder.lean` -/
 
 section
@@ -14721,8 +13398,6 @@ Semantic review: `SEM-450`.
 -/
 
 open MeasureTheory Set
-open scoped Interval
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -14978,8 +13653,6 @@ equation (6.3). Semantic review: `SEM-451`.
 -/
 
 open MeasureTheory Set
-open scoped Interval
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -15257,8 +13930,6 @@ following display. Semantic review: `SEM-452`.
 -/
 
 open MeasureTheory
-open scoped Interval
-
 namespace BoundedGaps.Maynard
 
 /-- Positive natural indices below a common real cap have the source's
@@ -15444,9 +14115,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PerronEnvelope.lean` -/
 
-section
-
-
 /-!
 # The reciprocal envelope for the finite Perron kernel
 
@@ -15457,8 +14125,6 @@ sine quotient and agrees almost everywhere with the printed expression.
 Source: `AkbaryHambrook2013v2`, Section 6, p. 17, after equation (6.3).
 Semantic review: `SEM-453`.
 -/
-
-open MeasureTheory
 
 namespace BoundedGaps.Maynard
 
@@ -15545,9 +14211,6 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FiniteBilinearPerron.lean` -/
 
 section
@@ -15566,8 +14229,6 @@ display before equation (6.4). Semantic review: `SEM-453`.
 -/
 
 open MeasureTheory
-open scoped Interval BigOperators
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -15848,8 +14509,6 @@ the display immediately before equation (6.4). Semantic review: `SEM-454`.
 -/
 
 open MeasureTheory
-open scoped Interval BigOperators
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -15948,8 +14607,6 @@ Semantic review: `SEM-454`.
 -/
 
 open MeasureTheory
-open scoped Interval BigOperators
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -16274,8 +14931,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, p. 18, between equations (6.4) and
 -/
 
 open MeasureTheory
-open scoped Interval
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -16367,8 +15022,6 @@ Semantic review: `SEM-455`.
 -/
 
 open MeasureTheory
-open scoped Interval BigOperators
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -16782,9 +15435,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/MaximalBilinearConclusion.lean` -/
 
-section
-
-
 /-!
 # The optimized maximal bilinear theorem
 
@@ -16794,8 +15444,6 @@ printed pp. 17--18.
 
 Semantic review: `SEM-455`.
 -/
-
-open scoped BigOperators
 
 namespace BoundedGaps.Maynard
 
@@ -16902,13 +15550,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/Dyadic.lean` -/
-
-section
-
 
 /-!
 # Finite dyadic decomposition
@@ -16921,8 +15563,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, pp. 21--22, preceding equation
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 /-- The positive natural numbers in the half-open dyadic block
 `(2^alpha, 2^(alpha+1)]`. -/
@@ -17014,13 +15654,7 @@ theorem card_dyadicExponentRange_le_log
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermLargeDyadic.lean` -/
-
-section
-
 
 /-!
 # Dyadic decomposition of Vaughan's large third term
@@ -17035,8 +15669,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, pp. 21--22. Semantic review:
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -17271,13 +15903,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermLargeEnergy.lean` -/
-
-section
-
 
 /-!
 # Energy bounds for Vaughan's large third term
@@ -17292,8 +15918,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, pp. 21--22, preceding equation
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -17476,13 +16100,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthCoefficient.lean` -/
-
-section
-
 
 /-!
 # The fourth Vaughan coefficient
@@ -17494,8 +16112,6 @@ Akbary--Hambrook2013v2, Lemma 3.1(g) and equation (6.14), printed pp. 8 and
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
-
 /-- The truncated Mobius divisor sum occurring as the second coefficient in
 the fourth Vaughan term. -/
 noncomputable def vaughanFourthCoefficient (V : ℝ) (k : ℕ) : ℝ :=
@@ -17504,13 +16120,7 @@ noncomputable def vaughanFourthCoefficient (V : ℝ) (k : ℕ) : ℝ :=
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermReindex.lean` -/
-
-section
-
 
 /-!
 # Vaughan's fourth-term endpoint reindex
@@ -17523,8 +16133,6 @@ Semantic review: `SEM-458`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -17651,13 +16259,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermDyadic.lean` -/
-
-section
-
 
 /-!
 # Dyadic decomposition of Vaughan's fourth term
@@ -17672,8 +16274,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, pp. 22--23. Semantic review:
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -17915,13 +16515,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermEnergy.lean` -/
-
-section
-
 
 /-!
 # Maximal energy bound for Vaughan's fourth term
@@ -17936,8 +16530,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, pp. 22--23, preceding equation
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -18049,13 +16641,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFiveTermEndpoint.lean` -/
-
-section
-
 
 /-!
 # Five-term Vaughan endpoint assembly
@@ -18070,8 +16656,6 @@ five-term combination after equation (6.15). Semantic review: `SEM-459`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 noncomputable section
 
@@ -18242,17 +16826,9 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GranvilleRamareCoprimeMoebius.lean` -/
 
-section
-
-
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 private theorem sum_moebius_divisors_gcd
     {m P : ℕ} :
@@ -18537,13 +17113,7 @@ theorem abs_sum_moebius_div_coprime_le_one (D N : ℕ) :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GranvilleRamareMoments.lean` -/
-
-section
-
 
 /-!
 # Mobius moments for the Granville--Ramare estimate
@@ -18554,8 +17124,6 @@ and the source's corrected internal citations are reviewed in `SEM-457`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 private def squarefreeCandidateIndices (N : ℕ) : Finset ℕ :=
   (Finset.Ioc 0 N).filter (fun n ↦ ¬4 ∣ n ∧ ¬9 ∣ n)
@@ -18907,13 +17475,7 @@ theorem sum_sq_moebius_mul_card_divisors_div_le_four_ninths
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GranvilleRamareLcmMain.lean` -/
-
-section
-
 
 /-!
 # The signed lcm term in the Granville--Ramare estimate
@@ -18927,8 +17489,6 @@ Semantic review: `SEM-457`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -19140,13 +17700,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GranvilleRamarePairMass.lean` -/
-
-section
-
 
 /-!
 # The nonnegative pair mass in the Granville--Ramare estimate
@@ -19157,8 +17711,6 @@ Proposition 10.1, printed p. 43.  The statement and its role in the final
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 private def squarefreeLcmPairs (Z B : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.Ioc 0 Z ×ˢ Finset.Ioc 0 Z).filter
@@ -19368,13 +17920,7 @@ theorem sum_sq_moebius_pair_lcm_le
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GranvilleRamareProposition.lean` -/
-
-section
-
 
 /-!
 # The Granville--Ramare coefficient estimate
@@ -19386,8 +17932,6 @@ statement and source comparison are frozen in `SEM-457`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -19702,13 +18246,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GranvilleRamarePrefix.lean` -/
-
-section
-
 
 /-!
 # Prefix forms of the Granville--Ramare estimate
@@ -19719,8 +18257,6 @@ Akbary--Hambrook2013v2, equation (6.14), printed p. 23.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -19871,13 +18407,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermMangoldtEnergy.lean` -/
-
-section
-
 
 /-!
 # Von Mangoldt energy for Vaughan's fourth term
@@ -19892,8 +18422,6 @@ Semantic review: `SEM-458`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 noncomputable section
 
@@ -20017,13 +18545,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermConclusion.lean` -/
-
-section
-
 
 /-!
 # Vaughan's fourth-term block estimate
@@ -20038,8 +18560,6 @@ Source: `AkbaryHambrook2013v2`, Section 6, pp. 22--23, through equation
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -20342,13 +18862,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermScales.lean` -/
-
-section
-
 
 /-!
 # Scale count for Vaughan's fourth term
@@ -20429,13 +18943,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanFourthTermEquation.lean` -/
-
-section
-
 
 /-!
 # Equation (6.15) for Vaughan's fourth term
@@ -20449,8 +18957,6 @@ Semantic review: `SEM-458`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -20696,13 +19202,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermLargeConclusion.lean` -/
-
-section
-
 
 /-!
 # Vaughan's large third-term conclusion
@@ -20715,8 +19215,6 @@ in `SEM-456`.  The final equation is proved in
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -20962,13 +19460,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanThirdTermLargeEquation.lean` -/
-
-section
-
 
 /-!
 # Equation (6.13) for Vaughan's large third term
@@ -20981,8 +19473,6 @@ Semantic review: `SEM-456`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -21214,13 +19704,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanAssembly.lean` -/
-
-section
-
 
 /-!
 # Vaughan primitive mean assembly
@@ -21234,8 +19718,6 @@ review: `SEM-459`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -21458,13 +19940,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanFactorization.lean` -/
-
-section
-
 
 /-!
 # Factorization of the Vaughan primitive mean majorant
@@ -21744,13 +20220,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanAlgebra.lean` -/
-
-section
-
 
 /-!
 # Algebraic cutoff comparisons for the Vaughan primitive mean estimate
@@ -22029,13 +20499,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanLogOptimization.lean` -/
-
-section
-
 
 /-!
 # Logarithmic optimization for the Vaughan primitive mean estimate
@@ -22465,13 +20929,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanOptimization.lean` -/
-
-section
-
 
 /-!
 # Optimized Vaughan primitive mean majorants
@@ -22604,13 +21062,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanEquationOneOne.lean` -/
-
-section
-
 
 /-!
 # Equation-(1.1)-shaped primitive mean bound
@@ -22793,13 +21245,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanAbelEstimate.lean` -/
-
-section
-
 
 /-!
 # Abel estimate for the Vaughan primitive mean bound
@@ -23053,13 +21499,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanConductorConclusion.lean` -/
-
-section
-
 
 /-!
 # Conductor conclusion for the Vaughan primitive mean estimate
@@ -23073,9 +21513,6 @@ Semantic review: `SEM-461`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-open MeasureTheory
 
 noncomputable section
 
@@ -23105,13 +21542,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/LargeConductorMassBound.lean` -/
-
-section
-
 
 /-!
 # Large-conductor all-modulus mass bound
@@ -23127,7 +21558,6 @@ pp. 24--25. Semantic review: `SEM-464`.
 
 namespace BoundedGaps.Maynard
 
-open scoped BigOperators
 open MeasureTheory
 
 noncomputable section
@@ -23364,13 +21794,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletLZeroDivisor.lean` -/
-
-section
-
 
 /-!
 # The zero divisor of a nontrivial Dirichlet L-function
@@ -23394,8 +21818,6 @@ Semantic review: `SEM-470`.
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 private theorem analyticOnNhd_LFunction_of_nontrivial_v1
     {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N} (hχ : χ ≠ 1) :
@@ -23497,13 +21919,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaCandidateSingularities.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula candidate singularities
@@ -23615,13 +22031,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/InducingEulerProduct.lean` -/
-
-section
-
 
 /-!
 # The inducing Dirichlet Euler product
@@ -23746,13 +22156,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/InducingEulerProductZeroGeometry.lean` -/
-
-section
-
 
 /-!
 # Zero geometry of the inducing Euler product
@@ -23838,13 +22242,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveFunctionalEquation.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet functional equation
@@ -23856,8 +22254,6 @@ and Theorem 11.1; see semantic review SEM-475.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 private lemma gammaFactor_inv_one_sub_ne_zero
     {q : ℕ} (chi : DirichletCharacter ℂ q) {s : ℂ}
@@ -23940,13 +22336,7 @@ theorem norm_LFunction_eq_functionalEquation_of_isPrimitive
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaVerticalEdges.lean` -/
-
-section
-
 
 /-!
 # Nonvanishing on the prescribed Dirichlet explicit-formula vertical edges
@@ -24128,9 +22518,6 @@ theorem LFunction_ne_zero_on_dirichletExplicitFormulaVerticalEdges
 end
 
 end BoundedGaps.Maynard
-
-end
-
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FarRightLFunctionCenter.lean` -/
 
@@ -24436,8 +22823,6 @@ Polya--Vinogradov inequality, Theorem 10.6. Semantic review: `SEM-474`.
 -/
 
 open Asymptotics Complex Filter MeasureTheory Set
-open scoped BigOperators Real Topology
-
 namespace BoundedGaps.Maynard
 
 private lemma polyaVinogradovScale_pos {q : ℕ} (hq : 1 < q) :
@@ -24616,9 +23001,6 @@ end
 
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FixedStripGammaRatio.lean` -/
-
-section
-
 
 /-!
 # Fixed-strip Dirichlet Gamma-factor ratio
@@ -24956,13 +23338,7 @@ theorem exists_norm_gammaFactor_ratio_fixedStrip_le :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionFixedStrip.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet L-functions on a fixed left strip
@@ -25159,13 +23535,7 @@ theorem exists_norm_LFunction_fixedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionRadiusTwelve.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet L-functions on radius-twelve spheres
@@ -25373,13 +23743,7 @@ theorem exists_nat_norm_LFunction_radiusTwelveSphere_le_exp_mul_center :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaAbel.lean` -/
-
-section
-
 
 /-!
 # An Abel representation for regularized zeta
@@ -25690,13 +24054,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaRadiusFour.lean` -/
-
-section
-
 
 /-!
 # Regularized zeta growth on radius-four spheres
@@ -26068,13 +24426,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletLocalDivisorMass.lean` -/
-
-section
-
 
 /-!
 # Local divisor-mass bounds for Dirichlet L-functions
@@ -26336,13 +24688,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DivisorSupportCardinality.lean` -/
-
-section
-
 
 /-!
 # Cardinality of analytic divisor support
@@ -26399,13 +24745,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletLocalDivisorSupport.lean` -/
-
-section
-
 
 /-!
 # Local divisor-support bounds for Dirichlet L-functions
@@ -26488,13 +24828,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/InducingEulerProductLocalDivisorMass.lean` -/
-
-section
-
 
 /-!
 # Local divisor mass of the inducing Euler product
@@ -26722,13 +25056,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/InducingEulerProductLocalDivisorSupport.lean` -/
-
-section
-
 
 /-!
 # Local divisor support of the inducing Euler product
@@ -26774,13 +25102,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/InducingEulerProductZeroOrdinates.lean` -/
-
-section
-
 
 /-!
 # Ordinates of inducing Euler-product zeros
@@ -26912,13 +25234,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletTwoSidedBadHeights.lean` -/
-
-section
-
 
 /-!
 # Two-sided bad heights for a Dirichlet contour
@@ -27241,13 +25557,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletGoodHeightSelector.lean` -/
-
-section
-
 
 /-!
 # Quantitative good-height selection
@@ -27412,9 +25722,6 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FixedDiskLogDerivative.lean` -/
 
 section
@@ -27427,8 +25734,6 @@ Lemma 8.6(a). Semantic review: `SEM-472`.
 -/
 
 open Filter Function Metric Set
-open scoped Topology
-
 namespace BoundedGaps.Maynard
 
 noncomputable section
@@ -27918,9 +26223,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionFixedDisk.lean` -/
 
-section
-
-
 /-!
 # Primitive Dirichlet L-functions on a fixed disk
 
@@ -28060,13 +26362,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionSelectedSubdivisor.lean` -/
-
-section
-
 
 /-!
 # Selected subdivisors of primitive Dirichlet L-functions
@@ -28258,13 +26554,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionNontrivialSelection.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet L-function nontrivial-zero selections
@@ -28460,13 +26750,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaHeightPole.lean` -/
-
-section
-
 
 /-!
 # The arbitrary-height zeta pole estimate
@@ -28732,13 +27016,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaSelectedSubdivisor.lean` -/
-
-section
-
 
 /-!
 # Selected radius-two divisors of regularized zeta
@@ -28935,13 +27213,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FarRightLogDerivative.lean` -/
-
-section
-
 
 /-!
 # Far-right logarithmic-derivative domination
@@ -29011,13 +27283,7 @@ theorem norm_neg_logDeriv_LSeries_le_vonMangoldt_tsum
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrincipalZetaPole.lean` -/
-
-section
-
 
 /-!
 # Coefficient-one principal-zeta pole bound
@@ -29166,13 +27432,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ThreeFourOne.lean` -/
-
-section
-
 
 /-!
 # Phase-retaining three-four-one positivity
@@ -29405,13 +27665,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ZeroFreeRegionArithmetic.lean` -/
-
-section
-
 
 /-!
 # Arithmetic for logarithmic zero-free regions
@@ -29511,13 +27765,7 @@ lemma mul_sub_one_le_inv_one_add_inv_sub
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaZeroFree.lean` -/
-
-section
-
 
 /-!
 # Quantitative Riemann-zeta zero-free region
@@ -29938,13 +28186,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrincipalLFunctionZeroTransport.lean` -/
-
-section
-
 
 /-!
 # Principal-character zero transport
@@ -30033,13 +28275,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletGoodHeightZeroCoverage.lean` -/
-
-section
-
 
 /-!
 # Ordinary-zero coverage for a quantitative good height
@@ -30401,13 +28637,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaCandidateInterior.lean` -/
-
-section
-
 
 /-!
 # Interior containment at a selected Dirichlet explicit-formula height
@@ -30541,13 +28771,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaKernel.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula kernel
@@ -30562,8 +28786,6 @@ Semantic review: `SEM-496`.
 -/
 
 noncomputable section
-
-open Set
 
 namespace BoundedGaps.Maynard
 
@@ -30610,13 +28832,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/LocalLogarithmicResidue.lean` -/
-
-section
-
 
 /-!
 # Local logarithmic residues
@@ -30751,13 +28967,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaZeroResidue.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula zero residues
@@ -30842,13 +29052,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaZeroCircleIntegral.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula zero circle integral
@@ -30864,25 +29068,7 @@ sum zeros, move a rectangle, or handle the principal pole. Semantic review:
 `SEM-499`.
 -/
 
-noncomputable section
-
-open Filter Set
-open scoped Topology
-
-namespace BoundedGaps.Maynard
-
-
-end BoundedGaps.Maynard
-
-end
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaPrincipalPoleResidue.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula principal pole residue
@@ -31013,13 +29199,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaPrincipalCircleIntegral.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula principal circle integral
@@ -31036,9 +29216,6 @@ term `x`. Semantic review: `SEM-500`.
 -/
 
 noncomputable section
-
-open Filter Set
-open scoped Topology
 
 namespace BoundedGaps.Maynard
 
@@ -31080,13 +29257,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaPrincipalZeroCircleIntegral.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula principal zero circle integral
@@ -31166,13 +29337,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaCandidateCircleContribution.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula candidate circle contribution
@@ -31188,9 +29353,6 @@ This theorem does not select a radius or perform a global contour shift.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Metric Set
-open scoped Topology
 
 noncomputable section
 
@@ -31213,13 +29375,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaCandidateCircleSum.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula candidate circle sum
@@ -31238,8 +29394,6 @@ here.
 namespace BoundedGaps.Maynard
 
 open Complex Metric Set
-open scoped BigOperators Topology
-
 noncomputable section
 
 /-- The finite index of distinct ordinary-zero and principal-pole candidate
@@ -31262,13 +29416,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ImprimitiveLFunctionTransport.lean` -/
-
-section
-
 
 /-!
 # Imprimitive Dirichlet L-function transport
@@ -31712,13 +29860,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletNontrivialZeroTransport.lean` -/
-
-section
-
 
 /-!
 # Transport of Dirichlet nontrivial zeros
@@ -31935,13 +30077,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPrimitiveShallowZeros.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet zeros in the shallow left strip
@@ -31961,8 +30097,6 @@ noncomputable section
 namespace BoundedGaps.Maynard
 
 open Complex Filter Set
-open scoped Topology
-
 private theorem primitive_LFunction_zero_forces_gammaFactor_zero
     {q : ℕ} [NeZero q]
     (chi : DirichletCharacter ℂ q) (hchi : chi.IsPrimitive)
@@ -32211,13 +30345,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaPrimitiveShallowCandidates.lean` -/
-
-section
-
 
 /-!
 # Primitive shallow explicit-formula candidates
@@ -32238,8 +30366,6 @@ noncomputable section
 namespace BoundedGaps.Maynard
 
 open Complex Set
-open scoped BigOperators
-
 noncomputable local instance primitiveShallowCandidateDecidable
     (p : Prop) : Decidable p :=
   Classical.propDecidable p
@@ -32453,13 +30579,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaPerforatedRegularity.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula perforated regularity
@@ -32476,8 +30596,6 @@ here. Semantic review: `SEM-519`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Metric Set
 
 noncomputable section
 
@@ -32523,13 +30641,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaRemovableRemainder.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula removable remainder
@@ -32780,13 +30892,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RectangleReciprocalWedgeIntegral.lean` -/
-
-section
-
 
 /-!
 # Reciprocal integrals on rectangle boundaries
@@ -33014,13 +31120,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RectangleFinitePrincipalPartSum.lean` -/
-
-section
-
 
 /-!
 # Finite principal-part sums on rectangle boundaries
@@ -33037,8 +31137,6 @@ construct the later removable Dirichlet remainder. Semantic review: `SEM-521`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory
-open scoped BigOperators
-
 noncomputable section
 
 private lemma continuous_horizontal_principal_part_v3
@@ -33138,13 +31236,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaRectangleBoundary.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula rectangle boundary
@@ -33422,13 +31514,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaContourEdges.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit-formula contour edges
@@ -33446,8 +31532,6 @@ right edge with an arithmetic sum. Semantic review: `SEM-532`.
 namespace BoundedGaps.Maynard
 
 open Complex Set
-open scoped BigOperators Interval
-
 noncomputable section
 
 /-- The right vertical edge after the `ds = i dt` parametrization and the
@@ -33662,13 +31746,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaShallowCorrection.lean` -/
-
-section
-
 
 /-!
 # Shallow explicit-formula correction absorption
@@ -33688,9 +31766,6 @@ not estimate a contour edge or assert the explicit formula. Semantic review:
 noncomputable section
 
 namespace BoundedGaps.Maynard
-
-open Complex
-open scoped BigOperators
 
 noncomputable local instance shallowMainTermCorrectionDecidable
     (p : Prop) : Decidable p :=
@@ -33836,13 +31911,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaHorizontalKernel.lean` -/
-
-section
-
 
 /-!
 # Horizontal modified-Perron kernel estimates
@@ -33858,8 +31927,6 @@ estimate. Semantic review: `SEM-527`.
 -/
 
 noncomputable section
-
-open scoped Interval
 
 namespace BoundedGaps.Maynard
 
@@ -33975,13 +32042,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaZeroShell.lean` -/
-
-section
-
 
 /-!
 # Selected-height Dirichlet zero shells
@@ -33997,9 +32058,6 @@ in separate files. Semantic review: `SEM-531`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Metric Set
-open scoped BigOperators
 
 noncomputable section
 
@@ -34163,13 +32221,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FiniteDivisorSubmassBound.lean` -/
-
-section
-
 
 /-!
 # Finite divisor submass bounds
@@ -34229,13 +32281,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionZeroShell.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet zero-shell mass
@@ -34252,8 +32298,6 @@ Lemma 11.4(a) and Theorem 11.3. Semantic review: `SEM-531`.
 namespace BoundedGaps.Maynard
 
 open Complex Metric Set
-open scoped BigOperators
-
 noncomputable section
 
 /-- The complete multiplicity in a primitive nonprincipal selected-height
@@ -34360,13 +32404,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaRadiusTwelve.lean` -/
-
-section
-
 
 /-!
 # Regularized zeta on radius-twelve spheres
@@ -34647,13 +32685,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaFixedDisk.lean` -/
-
-section
-
 
 /-!
 # Regularized zeta on the radius-three fixed disk
@@ -34810,13 +32842,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaRadiusSixDivisorMass.lean` -/
-
-section
-
 
 /-!
 # Radius-six regularized-zeta divisor mass
@@ -34940,13 +32966,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaZeroShell.lean` -/
-
-section
-
 
 /-!
 # Modulus-one Dirichlet zero-shell mass
@@ -35108,13 +33128,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaSelectedHeight.lean` -/
-
-section
-
 
 /-!
 # Selected-height zero-sum transfer
@@ -35129,9 +33143,6 @@ for this finite shell estimate. Semantic review: `SEM-531`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Set
-open scoped BigOperators
 
 noncomputable section
 
@@ -35272,13 +33283,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/FiniteDivisorReciprocalBound.lean` -/
-
-section
-
 
 /-!
 # Finite divisor reciprocal bounds
@@ -35339,13 +33344,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionHorizontalLogDerivative.lean` -/
-
-section
-
 
 /-!
 # Primitive nonprincipal horizontal logarithmic derivatives
@@ -35363,8 +33362,6 @@ is the primitive nonprincipal input. Semantic review: `SEM-528`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Metric Set
-open scoped Interval
-
 noncomputable section
 
 /-- The selected-height conductor scale has logarithm at least one. -/
@@ -35603,13 +33600,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionHorizontalEdge.lean` -/
-
-section
-
 
 /-!
 # Primitive nonprincipal horizontal edge integrals
@@ -35627,8 +33618,6 @@ Source: `KoukoulopoulosDistributionPrimesPrelim2022`, printed pp. 84--86 and
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 /-- Two-sided zero clearance makes both shallow horizontal integrands
@@ -35882,13 +33871,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaLeftKernel.lean` -/
-
-section
-
 
 /-!
 # Fixed-left-edge modified-Perron kernel estimates
@@ -35906,8 +33889,6 @@ review: `SEM-530`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 /-- The modified Perron kernel has an integrable reciprocal-height bound on
@@ -36054,13 +34035,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrimitiveLFunctionLeftEdge.lean` -/
-
-section
-
 
 /-!
 # Primitive nonprincipal fixed-left-edge estimates
@@ -36078,8 +34053,6 @@ edge estimate as an exercise. Semantic review: `SEM-530`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Metric Set
-open scoped Interval
-
 noncomputable section
 
 /-- One absolute constant bounds the primitive nonprincipal logarithmic
@@ -36380,13 +34353,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaHorizontalLogDerivative.lean` -/
-
-section
-
 
 /-!
 # Principal modulus-one horizontal logarithmic derivatives
@@ -36661,13 +34628,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaHorizontalEdge.lean` -/
-
-section
-
 
 /-!
 # Principal modulus-one horizontal edge integrals
@@ -36684,8 +34645,6 @@ Source: `KoukoulopoulosDistributionPrimesPrelim2022`, printed pp. 84--86 and
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 /-- Two-sided zero clearance makes both modulus-one shallow horizontal
@@ -36930,13 +34889,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaLeftEdge.lean` -/
-
-section
-
 
 /-!
 # Principal modulus-one fixed-left-edge estimates
@@ -36953,8 +34906,6 @@ leaves this edge estimate as an exercise. Semantic review: `SEM-530`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Metric Set
-open scoped Interval
-
 noncomputable section
 
 /-- One absolute constant bounds the modulus-one logarithmic derivative on
@@ -37266,13 +35217,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormulaSelectedContour.lean` -/
-
-section
-
 
 /-!
 # Selected-height Dirichlet explicit-formula contour
@@ -37291,8 +35236,6 @@ review: `SEM-532`.
 namespace BoundedGaps.Maynard
 
 open Complex Set
-open scoped BigOperators Interval
-
 noncomputable section
 
 /-- One height, selected before `x`, gives the source-shaped shallow contour
@@ -37555,13 +35498,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronKernel.lean` -/
-
-section
-
 
 /-!
 # The finite Dirichlet Perron kernel
@@ -37577,8 +35514,6 @@ Semantic review: `SEM-533`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory
-open scoped Interval
-
 noncomputable section
 
 /-- The finite scalar Perron kernel after `s = alpha + i*t` has removed the
@@ -37748,13 +35683,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronCentral.lean` -/
-
-section
-
 
 /-!
 # The central Dirichlet Perron kernel
@@ -37771,8 +35700,6 @@ Semantic review: `SEM-533`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 private lemma dirichletExplicitFormulaKernel_imaginary
@@ -38117,13 +36044,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronCentralNatural.lean` -/
-
-section
-
 
 /-!
 # The central Perron kernel at natural indices
@@ -38138,8 +36059,6 @@ Semantic review: `SEM-533`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory
-open scoped Interval
-
 noncomputable section
 
 private lemma abs_half_add_sincIntegral_sub_step_le
@@ -38393,13 +36312,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronLowBase.lean` -/
-
-section
-
 
 /-!
 # The low-base Dirichlet Perron kernel
@@ -38661,13 +36574,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronHighBase.lean` -/
-
-section
-
 
 /-!
 # The high-base Dirichlet Perron kernel
@@ -38684,8 +36591,6 @@ Semantic review: `SEM-533`.
 namespace BoundedGaps.Maynard
 
 open Complex Filter MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 private noncomputable def dirichletPerronHighQuotient
@@ -39063,13 +36968,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronOneTerm.lean` -/
-
-section
-
 
 /-!
 # A uniform natural-index Perron kernel estimate
@@ -39082,8 +36981,6 @@ Semantic review: `SEM-533`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 noncomputable section
 
@@ -39238,13 +37135,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronSeries.lean` -/
-
-section
-
 
 /-!
 # Countable Perron inversion for an absolutely convergent L-series
@@ -39671,13 +37562,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPerronVonMangoldt.lean` -/
-
-section
-
 
 /-!
 # Von Mangoldt bounds for the modified Perron bridge
@@ -39691,8 +37576,6 @@ Semantic review: `SEM-533`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 noncomputable section
 
@@ -40098,13 +37981,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletModifiedPerron.lean` -/
-
-section
-
 
 /-!
 # The modified Perron bridge
@@ -40120,8 +37997,6 @@ Semantic review: `SEM-533`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 private noncomputable def twistVonMangoldt
@@ -40544,13 +38419,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletPrimitiveExplicitFormula.lean` -/
-
-section
-
 
 /-!
 # Primitive Dirichlet explicit formula
@@ -40563,8 +38432,6 @@ from the source-facing conclusion. Semantic review: `SEM-534`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Set
 
 noncomputable section
 
@@ -40619,13 +38486,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExplicitFormula.lean` -/
-
-section
-
 
 /-!
 # Dirichlet explicit formula
@@ -40638,8 +38499,6 @@ review: `SEM-535`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
 
 noncomputable section
 
@@ -40792,13 +38651,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquareNonprincipalZeroFreeRegion.lean` -/
-
-section
-
 
 /-!
 # Square-nonprincipal Dirichlet zero-free region
@@ -41075,13 +38928,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletLFunctionConjugation.lean` -/
-
-section
-
 
 /-!
 # Conjugation symmetry of Dirichlet L-functions
@@ -41188,13 +39035,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/PrincipalLFunctionHeightPole.lean` -/
-
-section
-
 
 /-!
 # The arbitrary-height principal-character pole estimate
@@ -41461,13 +39302,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquarePrincipalNonreal.lean` -/
-
-section
-
 
 /-!
 # Excluding nonreal near-one zeros of square-principal characters
@@ -41962,13 +39797,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquarePrincipalRealMultiplicity.lean` -/
-
-section
-
 
 /-!
 # Simplicity of real near-one zeros of square-principal characters
@@ -42264,13 +40093,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquarePrincipalRealSimple.lean` -/
-
-section
-
 
 /-!
 # Real and simple near-one zeros of square-principal characters
@@ -42349,13 +40172,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquarePrincipalRealUniqueness.lean` -/
-
-section
-
 
 /-!
 # Uniqueness of a real near-one zero for one character
@@ -42662,13 +40479,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquarePrincipalFixedCharacter.lean` -/
-
-section
-
 
 /-!
 # Fixed-character uniqueness in the square-principal near-one region
@@ -42755,13 +40566,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CrossCharacterPositivity.lean` -/
-
-section
-
 
 /-!
 # Four-factor positivity for two square-principal characters
@@ -42898,13 +40703,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SquarePrincipalCharacterUniqueness.lean` -/
-
-section
-
 
 /-!
 # Cross-character uniqueness for square-principal near-one zeros
@@ -43275,13 +41074,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/NonprincipalExceptionalZero.lean` -/
-
-section
-
 
 /-!
 # Structure and uniqueness of nonprincipal exceptional zeros
@@ -43441,13 +41234,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RegularizedLFunctionProduct.lean` -/
-
-section
-
 
 /-!
 # Regularized product of Dirichlet L-functions
@@ -43465,8 +41252,6 @@ Semantic review: `SEM-493`.
 -/
 
 noncomputable section
-
-open scoped Classical
 
 namespace BoundedGaps.Maynard
 
@@ -43542,13 +41327,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RegularizedProductExceptionalZero.lean` -/
-
-section
-
 
 /-!
 # Exceptional zeros of the regularized character product
@@ -43564,8 +41343,6 @@ Theorem 12.3 and equation (12.2). Semantic review: `SEM-494`.
 -/
 
 noncomputable section
-
-open scoped Classical
 
 namespace BoundedGaps.Maynard
 
@@ -43841,13 +41618,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletNonexceptionalZeroKernel.lean` -/
-
-section
-
 
 /-!
 # Nonexceptional Dirichlet zero-kernel bound
@@ -43863,8 +41634,6 @@ Semantic review: `SEM-536`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Set
 
 noncomputable section
 
@@ -44218,13 +41987,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletZeroWindowMultiplicity.lean` -/
-
-section
-
 
 /-!
 # Unit-height Dirichlet zero multiplicity
@@ -44241,8 +42004,6 @@ Semantic review: `SEM-537`.
 namespace BoundedGaps.Maynard
 
 open Complex Metric Set
-open scoped BigOperators
-
 noncomputable section
 
 /-- The distinct nontrivial zero locations in the closed ordinate window
@@ -44434,13 +42195,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletZeroReciprocalSum.lean` -/
-
-section
-
 
 /-!
 # Reciprocal-height Dirichlet zero multiplicity
@@ -44454,9 +42209,6 @@ Semantic review: `SEM-537`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex Set
-open scoped BigOperators
 
 noncomputable section
 
@@ -44775,13 +42527,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletNonexceptionalZeroSum.lean` -/
-
-section
-
 
 /-!
 # Summed nonexceptional Dirichlet zero kernels
@@ -44796,9 +42542,6 @@ modified kernel retains its denominator. Semantic review: `SEM-537`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
-open scoped BigOperators
 
 noncomputable section
 
@@ -45035,13 +42778,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ExceptionalZeroAbsorption.lean` -/
-
-section
-
 
 /-!
 # Exceptional-zero exponential absorption
@@ -45118,13 +42855,7 @@ theorem exceptionalZeroPower_lt_exp_neg_sqrtLog
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ExceptionalZeroDenominator.lean` -/
-
-section
-
 
 /-!
 # Exceptional-zero denominator control
@@ -45210,13 +42941,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletExceptionalZeroKernel.lean` -/
-
-section
-
 
 /-!
 # Exceptional Dirichlet zero kernels
@@ -45231,9 +42956,6 @@ No exceptional zero or Siegel gap is asserted to exist. Semantic review:
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
-open scoped BigOperators
 
 noncomputable section
 
@@ -45339,13 +43061,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldCrossLevelCharacters.lean` -/
-
-section
-
 
 /-!
 # Cross-level characters in Goldfeld's argument
@@ -45440,13 +43156,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/DirichletLFunctionClosedStripGrowth.lean` -/
-
-section
-
 
 /-!
 # Dirichlet L-functions on the Goldfeld strip
@@ -45626,13 +43336,7 @@ theorem exists_norm_LFunction_closedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldCoefficient.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's four-factor coefficient
@@ -45955,13 +43659,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinInversion.lean` -/
-
-section
-
 
 /-!
 # Smooth Mellin inversion for an absolutely convergent L-series
@@ -46140,13 +43838,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldPlateauMellin.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's smooth plateau and Mellin boundary
@@ -46545,13 +44237,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldPlateauMellinDecay.lean` -/
-
-section
-
 
 /-!
 # Vertical decay for the Goldfeld Mellin candidate
@@ -46756,13 +44442,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinPositiveLine.lean` -/
-
-section
-
 
 /-!
 # Positive-line integrability of the Goldfeld Mellin transform
@@ -46925,13 +44605,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldSmoothedSum.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's smoothed four-factor sum
@@ -47087,13 +44761,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/RiemannZetaClosedStripGrowth.lean` -/
-
-section
-
 
 /-!
 # Riemann zeta on the Goldfeld strip
@@ -47166,13 +44834,7 @@ theorem exists_norm_riemannZeta_closedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldFourFactorClosedStrip.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's four-factor function on the contour strip
@@ -47186,9 +44848,6 @@ Semantic review: `SEM-556`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Complex
-
 
 /-- One absolute natural exponent controls Goldfeld's complete four-factor
 function uniformly across the high-ordinate closed contour strip. -/
@@ -47296,13 +44955,7 @@ theorem exists_norm_goldfeldFourFactorLFunction_closedStrip_le_pow :
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLeftLineBounds.lean` -/
-
-section
-
 
 /-!
 # Goldfeld bounds on the left contour line
@@ -47528,13 +45181,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLeftLineIntegral.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's complete left-line integral
@@ -47733,13 +45380,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLocalCancellation.lean` -/
-
-section
-
 
 /-!
 # Goldfeld local cancellation and shifted-zeta residue
@@ -47754,9 +45395,6 @@ Source: `KoukoulopoulosDistributionPrimesPrelim2022`, printed pp. 55--56,
 -/
 
 noncomputable section
-
-open Complex Set Filter
-open scoped Topology
 
 namespace BoundedGaps.Maynard
 
@@ -47936,13 +45574,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinStripDecay.lean` -/
-
-section
-
 
 /-!
 # Uniform Mellin decay on Goldfeld's contour strip
@@ -48387,13 +46019,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldHorizontalEdge.lean` -/
-
-section
-
 
 /-!
 # Goldfeld horizontal-edge decay
@@ -48412,8 +46038,6 @@ Semantic review: `SEM-557`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set Filter
-open scoped Interval Topology
-
 noncomputable section
 
 private lemma goldfeld_mul_decay_bound
@@ -48715,13 +46339,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldContourRectangle.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's finite contour rectangle
@@ -48739,8 +46357,6 @@ especially (5.13) and the proof of Theorem 12.9. Semantic review: `SEM-559`.
 namespace BoundedGaps.Maynard
 
 open Complex MeasureTheory Set
-open scoped Interval
-
 noncomputable section
 
 /-- The entire remainder after subtracting the shifted-zeta principal part. -/
@@ -49161,13 +46777,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldHorizontalEdgeLimit.lean` -/
-
-section
-
 
 /-!
 # Goldfeld horizontal-edge integral limits
@@ -49336,13 +46946,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldContourLimit.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's complete contour displacement
@@ -49654,13 +47258,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ImprimitivePolyaVinogradovPrefix.lean` -/
-
-section
-
 
 /-!
 # Polya--Vinogradov for imprimitive prefixes
@@ -49672,8 +47270,6 @@ of the modulus by the conductor; the source states only an absolute constant.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 private theorem card_divisors_le_two_mul_sqrt
     {n : ℕ} (hn : 0 < n) :
@@ -50017,9 +47613,6 @@ theorem norm_dirichletCharacterPrefixSum_le_two_mul_sqrt_mul_log
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CharacterPartialSummation.lean` -/
 
 section
@@ -50035,8 +47628,6 @@ printed p. 125. The finite statements and their endpoints are reviewed in
 -/
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 private noncomputable def characterCumulative
@@ -50594,9 +48185,6 @@ end
 
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/NearOneLFunction.lean` -/
 
-section
-
-
 /-!
 # Nonprincipal Dirichlet L-functions near one
 
@@ -50612,8 +48200,6 @@ Lemma 11.2, and printed p. 124, equation (12.11).  Semantic review:
 noncomputable section
 
 open Complex MeasureTheory Metric Set
-open scoped BigOperators Real Topology
-
 namespace BoundedGaps.Maynard
 
 private lemma three_le_modulus_of_character_ne_one
@@ -50994,13 +48580,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticLValueCutoff.lean` -/
-
-section
-
 
 /-!
 # Explicit cutoff arithmetic for the quadratic L-value bound
@@ -51211,13 +48791,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaEulerMaclaurin.lean` -/
-
-section
-
 
 /-!
 # The finite Euler--Maclaurin cutoff
@@ -51234,8 +48808,6 @@ Semantic review: `SEM-545`.
 noncomputable section
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 private lemma integrableOn_fract_Icc (a b : ℝ) :
@@ -51340,13 +48912,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaConvolutionSquare.lean` -/
-
-section
-
 
 /-!
 # Quadratic zeta-convolution coefficients at squares
@@ -51405,13 +48971,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaSmoothedSquareLower.lean` -/
-
-section
-
 
 /-!
 # A smoothed quadratic convolution lower bound
@@ -51499,13 +49059,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaDirectEulerRemainder.lean` -/
-
-section
-
 
 /-!
 # Direct Euler remainder for the quadratic zeta cutoff
@@ -51521,8 +49075,6 @@ pp. 124--125.  Semantic review: `SEM-545`.
 noncomputable section
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 private theorem mem_positiveFactorPairs_quadratic
@@ -51701,13 +49253,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaSwappedEulerRemainder.lean` -/
-
-section
-
 
 /-!
 # Swapping the fractional-part Euler remainder
@@ -51723,8 +49269,6 @@ Semantic review: `SEM-546`.
 noncomputable section
 
 open MeasureTheory Set
-open scoped BigOperators
-
 namespace BoundedGaps.Maynard
 
 /-- The source cutoff, with an arbitrary representative at the omitted zero. -/
@@ -52134,13 +49678,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaLFunctionComparison.lean` -/
-
-section
-
 
 /-!
 # Comparison with the ordered value at one
@@ -52155,8 +49693,6 @@ Semantic review: `SEM-546`.
 -/
 
 noncomputable section
-
-open scoped BigOperators
 
 namespace BoundedGaps.Maynard
 
@@ -52217,13 +49753,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticZetaSquareScaleLower.lean` -/
-
-section
-
 
 /-!
 # Square-root scale of the smoothed square sum
@@ -52356,13 +49886,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticLValueLowerBound.lean` -/
-
-section
-
 
 /-!
 # Effective lower bound for quadratic L-values at one
@@ -52495,13 +50019,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/QuadraticRealZeroGap.lean` -/
-
-section
-
 
 /-!
 # Effective real-zero gap for quadratic Dirichlet L-functions
@@ -52660,13 +50178,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldLValueUpper.lean` -/
-
-section
-
 
 /-!
 # The equation-(12.11) L-value upper bound
@@ -52740,13 +50252,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldMellinPositiveBound.lean` -/
-
-section
-
 
 /-!
 # Goldfeld Mellin transform on the positive real axis
@@ -52840,13 +50346,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldSmoothedSumLowerBound.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's smoothed-sum lower bound
@@ -52938,13 +50438,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldQuantitativeResidue.lean` -/
-
-section
-
 
 /-!
 # Quantitative bounds for Goldfeld's contour residue
@@ -52959,7 +50453,6 @@ Semantic review: `SEM-560`.
 
 noncomputable section
 
-open Complex
 open scoped ComplexOrder
 
 namespace BoundedGaps.Maynard
@@ -53113,13 +50606,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldDistinctLValueLower.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's distinct-character L-value lower bound
@@ -53134,8 +50621,6 @@ Semantic review: `SEM-560`.
 -/
 
 noncomputable section
-
-open Complex
 
 namespace BoundedGaps.Maynard
 
@@ -53299,13 +50784,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/GoldfeldExceptionalCharacter.lean` -/
-
-section
-
 
 /-!
 # Goldfeld's global exceptional character
@@ -53320,8 +50799,6 @@ pp. 125--127. Semantic review: `SEM-561`.
 -/
 
 noncomputable section
-
-open Complex Set
 
 namespace BoundedGaps.Maynard
 
@@ -53628,13 +51105,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SiegelZeroFreeRegion.lean` -/
-
-section
-
 
 /-!
 # Siegel's real-character zero-free region
@@ -53649,8 +51120,6 @@ p. 127, and equation (11.2), printed p. 110. Semantic review: `SEM-562`.
 -/
 
 noncomputable section
-
-open Complex
 
 namespace BoundedGaps.Maynard
 
@@ -53832,13 +51301,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SiegelExceptionalZeroKernel.lean` -/
-
-section
-
 
 /-!
 # Siegel control of the exceptional zero kernel
@@ -53934,13 +51397,7 @@ end BoundedGaps.Maynard
 
 end
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SiegelWalfiszScale.lean` -/
-
-section
-
 
 /-!
 # Scalar scales for the Siegel--Walfisz character estimate
@@ -54294,13 +51751,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SiegelWalfisz.lean` -/
-
-section
-
 
 /-!
 # Siegel--Walfisz for nonprincipal character twists
@@ -54315,8 +51766,6 @@ and 12.10, and `DavenportMNTCh22SW1980`, equations (2)--(3). Semantic review:
 -/
 
 namespace BoundedGaps.Maynard
-
-open Filter
 
 noncomputable section
 
@@ -54449,13 +51898,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SiegelWalfiszEndpointMaximum.lean` -/
-
-section
-
 
 /-!
 # Siegel--Walfisz primitive endpoint maximum
@@ -54684,13 +52127,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SmallConductorMassBound.lean` -/
-
-section
-
 
 /-!
 # Small-conductor all-modulus mass bound
@@ -54705,8 +52142,6 @@ project-derived. Semantic review: `SEM-566`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -54881,13 +52316,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/LogarithmicConductorComposition.lean` -/
-
-section
-
 
 /-!
 # Logarithmic conductor composition
@@ -54903,8 +52332,6 @@ three-term composition are project-derived. Semantic review: `SEM-567`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -54998,13 +52425,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanPrimitiveMeanProgressionConclusion.lean` -/
-
-section
-
 
 /-!
 # Rough-modulus weighted equation (1.2)
@@ -55018,8 +52439,6 @@ Source: `AkbaryHambrook2013v2`, Theorem 1.3 and Section 7, printed pp. 3 and
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -55150,13 +52569,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/ElementaryCorrectionAbsorption.lean` -/
-
-section
-
 
 /-!
 # Elementary correction absorption
@@ -55172,8 +52585,6 @@ project-derived. Semantic review: `SEM-568`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -55251,13 +52662,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanAbelLogSaving.lean` -/
-
-section
-
 
 /-!
 # Logarithmic saving for the Vaughan Abel term
@@ -55736,13 +53141,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/VaughanAbelLogSavingCoefficient.lean` -/
-
-section
-
 
 /-!
 # Equation-(1.2) coefficient for the Abel-term logarithmic saving
@@ -55803,13 +53202,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/SmallTermLogSaving.lean` -/
-
-section
-
 
 /-!
 # Logarithmic saving for the Siegel--Walfisz small term
@@ -55829,8 +53222,6 @@ are project-derived. Semantic review: `SEM-570`.
 namespace BoundedGaps.Maynard
 
 open Filter
-open scoped BigOperators
-
 noncomputable section
 
 private theorem exists_five_mul_sqrtLog_rpow_le_exp
@@ -56081,13 +53472,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/BelowCutoffLogSaving.lean` -/
-
-section
-
 
 /-!
 # Logarithmic saving for every total modulus cutoff
@@ -56104,9 +53489,6 @@ closure are project-derived. Semantic review: `SEM-571`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open Filter
-open scoped BigOperators
 
 noncomputable section
 
@@ -56231,13 +53613,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/StandardStatement.lean` -/
-
-section
-
 
 /-!
 # Standard weighted Bombieri--Vinogradov statement
@@ -56247,8 +53623,6 @@ weighted progression estimate in `Vaughan1980`, pp. 113--115, equation (9).
 The final declaration is a proposition only; this file asserts no theorem
 proving Bombieri--Vinogradov.
 -/
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 namespace BoundedGaps.BombieriVinogradov
 
@@ -56310,13 +53684,7 @@ def weightedBombieriVinogradov : Prop :=
 
 end BoundedGaps.BombieriVinogradov
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/StandardCompatibility.lean` -/
-
-section
-
 
 /-!
 # Compatibility of the standard and historical weighted interfaces
@@ -56327,11 +53695,6 @@ not import, or consume, any closed Bombieri--Vinogradov theorem.
 -/
 
 namespace BoundedGaps.BombieriVinogradov
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
-
-
-
 
 theorem maxWeightedProgressionDiscrepancyUpTo_eq_maynard
     (x q : Nat) :
@@ -56361,13 +53724,7 @@ theorem weightedBombieriVinogradov_iff_maynard :
 
 end BoundedGaps.BombieriVinogradov
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedCenterBridge.lean` -/
-
-section
-
 
 /-!
 # Recentring the standard weighted interface
@@ -56380,8 +53737,6 @@ closed Bombieri--Vinogradov theorem.
 -/
 
 namespace BoundedGaps.BombieriVinogradov
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 theorem maxWeightedProgressionDiscrepancyUpTo_one
     {x : Nat} (hx : 2 <= x) :
@@ -56554,13 +53909,7 @@ theorem sum_maxWeightedProgressionDiscrepancyUpTo_le_centered_add_global
 
 end BoundedGaps.BombieriVinogradov
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/PrimeNumberTheorem/Analytic/StrongChebyshev.lean` -/
-
-section
-
 
 /-!
 # Strong Chebyshev estimate
@@ -56572,8 +53921,6 @@ Theorem 8.1, printed p. 89. Semantic review: `SEM-579`.
 -/
 
 namespace BoundedGaps.PrimeNumberTheorem
-
-open Filter
 
 noncomputable section
 
@@ -56738,13 +54085,7 @@ end
 
 end BoundedGaps.PrimeNumberTheorem
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedPntPrefix.lean` -/
-
-section
-
 
 /-!
 # The modulus-one weighted prefix
@@ -56760,8 +54101,6 @@ Bombieri--Vinogradov theorem.
 namespace BoundedGaps.BombieriVinogradov
 
 open Filter
-open scoped BigOperators
-
 noncomputable section
 
 private theorem exists_weighted_one_exp_envelope :
@@ -57023,13 +54362,7 @@ end
 
 end BoundedGaps.BombieriVinogradov
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Proof/WeightedMainTheorem.lean` -/
-
-section
-
 
 /-!
 # Unconditional standard weighted Bombieri--Vinogradov
@@ -57042,8 +54375,6 @@ public `A + 4` window.
 -/
 
 namespace BoundedGaps.BombieriVinogradov
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -57198,13 +54529,7 @@ end
 
 end BoundedGaps.BombieriVinogradov
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CenteredPrimePowerRemoval.lean` -/
-
-section
-
 
 /-!
 # Centered prime-power removal
@@ -57223,8 +54548,6 @@ Semantic review: `SEM-572`.
 -/
 
 namespace BoundedGaps.Maynard
-
-open scoped BigOperators ArithmeticFunction.vonMangoldt
 
 noncomputable section
 
@@ -57312,13 +54635,7 @@ end
 
 end BoundedGaps.Maynard
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CenteredPrimeAbel.lean` -/
-
-section
-
 
 /-!
 # Centered prime-counting Abel bridge
@@ -57330,29 +54647,7 @@ the unnumbered partial-summation display on `AkbaryHambrook2013v2`, printed
 p. 26. Semantic review: `SEM-573`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open MeasureTheory Set
-open scoped BigOperators
-
-noncomputable section
-
-
-
-
-
-
-end
-
-end BoundedGaps.Maynard
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/CenteredPrimeCountingComposition.lean` -/
-
-section
-
 
 /-!
 # Centered prime-counting finite composition
@@ -57361,20 +54656,7 @@ This file composes the coefficient-one centered prime-power removal with the
 exact centered Abel transfer. Semantic review: `SEM-574`.
 -/
 
-namespace BoundedGaps.Maynard
-
-open scoped BigOperators
-
-
-end BoundedGaps.Maynard
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedPrimePower.lean` -/
-
-section
-
 
 /-!
 # Neutral prime-power envelope for the weighted window
@@ -57385,21 +54667,7 @@ window uses a natural exponent, matching the public weighted statement.  No
 Bombieri--Vinogradov or prime-counting theorem is imported here.
 -/
 
-namespace BoundedGaps.BombieriVinogradov
-
-open scoped BigOperators
-
-
-
-end BoundedGaps.BombieriVinogradov
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedCutoff.lean` -/
-
-section
-
 
 /-!
 # Neutral natural cutoff adapter
@@ -57411,8 +54679,6 @@ estimate or on a prime-counting/cutoff consumer theorem.
 -/
 
 namespace BoundedGaps.BombieriVinogradov
-
-open Filter
 
 /-- The natural cutoff is at least one once the exponent is nonnegative and
 the endpoint is positive. -/
@@ -57478,13 +54744,7 @@ theorem exists_modulusCutoff_le_weightedWindow
 
 end BoundedGaps.BombieriVinogradov
 
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Analytic/WeightedPrimeLevel.lean` -/
-
-section
-
 
 /-!
 # Conditional weighted-to-prime level adapter
@@ -57496,25 +54756,7 @@ dependency on a closed weighted theorem, the PNT-prefix adapter, or the old
 prime-level consumer.
 -/
 
-namespace BoundedGaps.BombieriVinogradov
-
-open scoped BigOperators
-
-noncomputable section
-
-
-
-end
-
-end BoundedGaps.BombieriVinogradov
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Proof/StandardToNatural.lean` -/
-
-section
-
 
 /-!
 # Standard weighted to natural Maynard interface
@@ -57524,18 +54766,7 @@ public weighted proposition.  In particular it cannot see an unconditional
 weighted theorem or any closed natural Bombieri--Vinogradov export.
 -/
 
-namespace BoundedGaps.BombieriVinogradov
-
-
-end BoundedGaps.BombieriVinogradov
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Proof/WeightedComposition.lean` -/
-
-section
-
 
 /-!
 # Unconditional standard-to-natural composition
@@ -57545,18 +54776,7 @@ normalization branch is this file.  Keeping that edge explicit makes the
 conditional closure auditable on its own.
 -/
 
-namespace BoundedGaps.BombieriVinogradov
-
-
-end BoundedGaps.BombieriVinogradov
-
-end
-
-
 /-! ### Upstream module `BoundedGaps/BoundedGaps/BombieriVinogradov/Proof/MainTheorem.lean` -/
-
-section
-
 
 /-!
 # Unconditional Bombieri--Vinogradov theorem
@@ -57564,14 +54784,6 @@ section
 This is the proof export for the exact Mathlib-only proposition frozen in
 `BombieriVinogradov/Statement.lean`. Semantic review: `SEM-577`.
 -/
-
-namespace BoundedGaps.Maynard
-
-
-end BoundedGaps.Maynard
-
-end
-
 
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos387/UniformAnalyticInputs.lean` -/
 
@@ -58310,8 +55522,6 @@ asymptotic to `exp(γ)*D*log k`.
 
 
 open Filter Topology
-open scoped BigOperators
-
 noncomputable def dyadicRatio (D k : ℕ) : ℝ :=
   primeEulerProdNat (k ^ D) * (1 - 2 * (k : ℝ) ^ D / (2 : ℝ) ^ k)
 
@@ -58548,20 +55758,10 @@ end
 
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos694/LinnikConstruction.lean` -/
 
-section
-
-
-
-open Filter Asymptotics Topology
-open scoped BigOperators Nat
-
 /-! ### Helper lemmas for `collision_at_height` -/
 
 
 
-
-
-end
 
 
 /-! ### Upstream module `src/latest/ErdosProblems/Erdos694.lean` -/
@@ -58601,8 +55801,6 @@ retained in `LinnikConstruction` with its prime-existence hypothesis explicit.
 
 
 open Filter Asymptotics Topology
-open scoped BigOperators Nat
-
 /-- The unconditional lower-bound construction, with the original statement. -/
 theorem totient_collision_construction :
     ∀ ε > 0, ∀ᶠ x : ℕ in atTop,
