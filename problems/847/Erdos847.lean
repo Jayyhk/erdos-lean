@@ -23,12 +23,11 @@ with their project-internal imports removed so that `Mathlib` is the only import
 module's contents kept in a `section` carrying its own `open` lines, the whole wrapped once in
 `namespace Erdos847`, the upstream trust-base print line and trailing `alias` removed, and the
 final theorem renamed from `not_erdos_847` to `erdos_847`. No mathematical content is changed.
+
+Declarations that `erdos_847` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/LineCounting.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Counting combinatorial lines in finite Hales--Jewett cubes
@@ -41,159 +40,7 @@ proper line is one whose `none` (moving-coordinate) set is nonempty.
 
 namespace Erdos847LineCounting
 
-open Function Set
-open Combinatorics
-
 attribute [local instance] Classical.propDecidable Classical.decEq
-
-universe u
-
-variable {A : Type u} [Fintype A]
-
-/-- Evaluation on a combinatorial line is injective when the alphabet has at least two letters. -/
-lemma line_apply_injective [Nontrivial A] {n : ℕ} (l : Line A (Fin n)) :
-    Function.Injective l := by
-  intro a b hab
-  obtain ⟨j, hj⟩ := l.proper
-  have h := congrFun hab j
-  simpa [Line.coe_apply, hj] using h
-
-/-- Two values of a nontrivial alphabet determine a line as a function. -/
-lemma line_eq_of_apply_eq_apply [Nontrivial A] {n : ℕ} {l m : Line A (Fin n)} {a b : A}
-    (hab : a ≠ b) (ha : l a = m a) (hb : l b = m b) : l = m := by
-  ext j
-  have haj := congrFun ha j
-  have hbj := congrFun hb j
-  cases hl : l.idxFun j <;> cases hm : m.idxFun j <;>
-    simp_all [Line.coe_apply]
-
-/-- Two distinct cube points lie on at most one combinatorial line. -/
-lemma line_eq_of_two_points [Nontrivial A] {n : ℕ} {l m : Line A (Fin n)}
-    {a b c d : A} (hpts : l a ≠ l b) (ha : l a = m c) (hb : l b = m d) : l = m := by
-  have hab : a ≠ b := fun h ↦ hpts (by simp [h])
-  obtain ⟨j, hj⟩ := l.proper
-  have hc : c = a := by
-    have hca := congrFun ha j
-    cases hm : m.idxFun j with
-    | none => simpa [Line.coe_apply, hj, hm] using hca.symm
-    | some z =>
-        have hdb := congrFun hb j
-        simp only [Line.coe_apply, hj, hm, Option.getD_none, Option.getD_some] at hca hdb
-        exact (hab (hca.trans hdb.symm)).elim
-  have hd : d = b := by
-    have hdb := congrFun hb j
-    cases hm : m.idxFun j with
-    | none => simpa [Line.coe_apply, hj, hm] using hdb.symm
-    | some z =>
-        have hca := congrFun ha j
-        simp only [Line.coe_apply, hj, hm, Option.getD_none, Option.getD_some] at hca hdb
-        exact (hab (hca.trans hdb.symm)).elim
-  apply line_eq_of_apply_eq_apply hab
-  · simpa [hc] using ha
-  · simpa [hd] using hb
-
-/-- The cube vertices lying on a combinatorial line. -/
-def linePoints {n : ℕ} (l : Line A (Fin n)) : Set (Fin n → A) := Set.range l
-
-@[simp] lemma mem_linePoints {n : ℕ} (l : Line A (Fin n)) (x : Fin n → A) :
-    x ∈ linePoints l ↔ ∃ a, l a = x := Iff.rfl
-
-/-- Set-theoretic form: two distinct common vertices determine the line uniquely. -/
-lemma line_eq_of_two_mem_points [Nontrivial A] {n : ℕ} {l m : Line A (Fin n)}
-    {x y : Fin n → A} (hxy : x ≠ y)
-    (hxl : x ∈ linePoints l) (hxm : x ∈ linePoints m)
-    (hyl : y ∈ linePoints l) (hym : y ∈ linePoints m) : l = m := by
-  rcases hxl with ⟨a, rfl⟩
-  rcases hyl with ⟨b, hby⟩
-  rcases hxm with ⟨c, hca⟩
-  rcases hym with ⟨d, hdy⟩
-  apply line_eq_of_two_points (l := l) (m := m) (a := a) (b := b) (c := c) (d := d)
-  · intro hab
-    exact hxy (hab.trans hby)
-  · exact hca.symm
-  · exact hby.trans hdy.symm
-
-/-- Moving coordinates of a proper Mathlib combinatorial line. -/
-def movingSet {I : Type*} [Fintype I] (l : Line A I) : Finset I :=
-  Finset.univ.filter fun j ↦ l.idxFun j = none
-
-@[simp] lemma mem_movingSet {I : Type*} [Fintype I] (l : Line A I) (j : I) :
-    j ∈ movingSet l ↔ l.idxFun j = none := by
-  simp [movingSet]
-
-/-- A raw line word. `none` means a moving coordinate and `some a` a fixed letter. -/
-abbrev RawLine (A : Type u) (n : ℕ) := Fin n → Option A
-
-/-- Moving coordinates of a raw line word. -/
-def rawMovingSet {n : ℕ} (f : RawLine A n) : Finset (Fin n) :=
-  Finset.univ.filter fun j ↦ f j = none
-
-@[simp] lemma mem_rawMovingSet {n : ℕ} (f : RawLine A n) (j : Fin n) :
-    j ∈ rawMovingSet f ↔ f j = none := by
-  simp [rawMovingSet]
-
-/-- All proper combinatorial lines, stratified by moving-support cardinality. -/
-noncomputable def lineStratum (n i : ℕ) : Finset (Line A (Fin n)) := by
-  letI : Fintype (Line A (Fin n)) :=
-    Fintype.ofInjective Line.idxFun (by
-      intro l m h
-      cases l
-      cases m
-      simp_all)
-  exact Finset.univ.filter fun l ↦ (movingSet l).card = i
-
-@[simp] lemma mem_lineStratum {n i : ℕ} {l : Line A (Fin n)} :
-    l ∈ lineStratum (A := A) n i ↔ (movingSet l).card = i := by
-  simp [lineStratum]
-
-/-- An `i`-element coordinate support, represented as an element of a finite powerset slice. -/
-abbrev Support (n i : ℕ) := ↥((Finset.univ : Finset (Fin n)).powersetCard i)
-
-/-- The fixed letters on the complement of a support. -/
-abbrev FixedWord (S : Finset (Fin n)) := ({j : Fin n // j ∉ S} → A)
-
-/-- A support together with all fixed letters is the canonical code for a line. -/
-abbrev LineCode (A : Type u) [Fintype A] (n i : ℕ) :=
-  Σ S : Support n i, FixedWord (A := A) S.1
-
-lemma support_card (S : Support n i) : S.1.card = i :=
-  (Finset.mem_powersetCard.mp S.2).2
-
-/-- Decode a canonical support/fixed-word code into a proper combinatorial line. -/
-def lineOfCode {n i : ℕ} (hi : 0 < i) (c : LineCode A n i) : Line A (Fin n) where
-  idxFun j := if h : j ∈ c.1.1 then none else some (c.2 ⟨j, h⟩)
-  proper := by
-    have hcard : c.1.1.card = i := support_card c.1
-    obtain ⟨j, hj⟩ := Finset.card_pos.mp (hcard.symm ▸ hi)
-    exact ⟨j, dif_pos hj⟩
-
-@[simp] lemma lineOfCode_idxFun_none_iff {n i : ℕ} (hi : 0 < i) (c : LineCode A n i)
-    (j : Fin n) : (lineOfCode hi c).idxFun j = none ↔ j ∈ c.1.1 := by
-  simp [lineOfCode]
-
-/-- A coordinate outside the moving support carries a fixed letter. -/
-lemma idxFun_isSome_of_not_mem_movingSet {n : ℕ} (l : Line A (Fin n))
-    (j : {j : Fin n // j ∉ movingSet l}) : (l.idxFun j.1).isSome := by
-  cases h : l.idxFun j.1 with
-  | none => exact (j.2 ((mem_movingSet l j.1).2 h)).elim
-  | some a => simp
-
-/-- The fixed letter of a line at a coordinate outside its moving support. -/
-def fixedLetter {n : ℕ} (l : Line A (Fin n)) (j : {j : Fin n // j ∉ movingSet l}) : A :=
-  (l.idxFun j.1).get (idxFun_isSome_of_not_mem_movingSet l j)
-
-@[simp] lemma fixedLetter_spec {n : ℕ} (l : Line A (Fin n))
-    (j : {j : Fin n // j ∉ movingSet l}) : l.idxFun j.1 = some (fixedLetter l j) := by
-  exact (Option.coe_get (idxFun_isSome_of_not_mem_movingSet l j)).symm
-
-/-- Lines in a support stratum which contain a specified cube point. -/
-noncomputable def linesThrough {n : ℕ} (x : Fin n → A) (i : ℕ) :
-    Finset (Line A (Fin n)) :=
-  (lineStratum (A := A) n i).filter fun l ↦ ∃ a, l a = x
-
-@[simp] lemma mem_linesThrough {n i : ℕ} {x : Fin n → A} {l : Line A (Fin n)} :
-    l ∈ linesThrough x i ↔ (movingSet l).card = i ∧ ∃ a, l a = x := by
-  simp [linesThrough]
 
 /-! ## Subcube and extension multiplicities
 
@@ -202,43 +49,9 @@ one fixed letter on every complementary coordinate.  This representation avoids 
 overcount caused by representing a subcube by an arbitrary ambient point.
 -/
 
-/-- Canonical codes for `m`-dimensional coordinate subcubes of `A^(Fin n)`. -/
-abbrev SubcubeCode (A : Type u) [Fintype A] (n m : ℕ) := LineCode A n m
-
-/-- The candidate `m`-coordinate supports which extend the moving support of `l`. -/
-noncomputable def extensionSupports {n : ℕ} (l : Line A (Fin n)) (m : ℕ) :
-    Finset (Finset (Fin n)) :=
-  ((Finset.univ : Finset (Fin n)).powersetCard m).filter (movingSet l ⊆ ·)
-
-@[simp] lemma mem_extensionSupports {n m : ℕ} {l : Line A (Fin n)}
-    {M : Finset (Fin n)} :
-    M ∈ extensionSupports l m ↔ M ⊆ Finset.univ ∧ M.card = m ∧ movingSet l ⊆ M := by
-  simp [extensionSupports, and_assoc]
-
-/-- A canonical subcube contains a line when it moves on every moving coordinate of the line and
-agrees with the line's fixed letters outside the subcube support. -/
-def SubcubeContainsLine {n m : ℕ} (Q : SubcubeCode A n m) (l : Line A (Fin n)) : Prop :=
-  movingSet l ⊆ Q.1.1 ∧
-    ∀ j : {j : Fin n // j ∉ Q.1.1}, l.idxFun j.1 = some (Q.2 j)
-
-/-- All canonical `m`-subcubes containing a given line. -/
-noncomputable def subcubesContaining {n : ℕ} (l : Line A (Fin n)) (m : ℕ) :
-    Finset (SubcubeCode A n m) :=
-  Finset.univ.filter fun Q ↦ SubcubeContainsLine Q l
-
-@[simp] lemma mem_subcubesContaining {n m : ℕ} {l : Line A (Fin n)}
-    {Q : SubcubeCode A n m} :
-    Q ∈ subcubesContaining l m ↔ SubcubeContainsLine Q l := by
-  simp [subcubesContaining]
-
 end Erdos847LineCounting
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/BlockCandidates.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Disjoint-block Hales--Jewett candidates
@@ -255,10 +68,7 @@ fixed cube point belongs to at most `t * 2 ^ card J` candidates.
 
 namespace Erdos847BlockCandidates
 
-open Function Set
 open Combinatorics
-open Erdos847LineCounting
-
 attribute [local instance] Classical.propDecidable Classical.decEq
 
 universe u v w
@@ -286,15 +96,6 @@ abbrev CandidateCode (A : Type u) (J : Type v) (t : ℕ)
 def framePoint {t : ℕ} (f : FrameCode A J t) (x : J → A) : Fin t × J → A :=
   fun iq ↦ if h : iq.1 = f.1 then x iq.2 else f.2 ⟨iq.1, h⟩ iq.2
 
-@[simp] lemma framePoint_active {t : ℕ} (f : FrameCode A J t) (x : J → A)
-    (q : J) : framePoint f x (f.1, q) = x q := by
-  simp [framePoint]
-
-@[simp] lemma framePoint_outside {t : ℕ} (f : FrameCode A J t) (x : J → A)
-    (k : Fin t) (q : J) (hk : k ≠ f.1) :
-    framePoint f x (k, q) = f.2 ⟨k, hk⟩ q := by
-  simp [framePoint, hk]
-
 /-- Decode a candidate into an ambient combinatorial line. -/
 def encodedLine {t : ℕ} {S : Finset (Line A J)}
     (c : CandidateCode A J t S) : Line A (Fin t × J) where
@@ -303,16 +104,6 @@ def encodedLine {t : ℕ} {S : Finset (Line A J)}
   proper := by
     obtain ⟨q, hq⟩ := c.2.2.1.proper
     exact ⟨(c.1, q), by simp [hq]⟩
-
-@[simp] lemma encodedLine_idxFun_active {t : ℕ} {S : Finset (Line A J)}
-    (c : CandidateCode A J t S) (q : J) :
-    (encodedLine c).idxFun (c.1, q) = c.2.2.1.idxFun q := by
-  simp [encodedLine]
-
-@[simp] lemma encodedLine_idxFun_outside {t : ℕ} {S : Finset (Line A J)}
-    (c : CandidateCode A J t S) (k : Fin t) (q : J) (hk : k ≠ c.1) :
-    (encodedLine c).idxFun (k, q) = some (c.2.1 ⟨k, hk⟩ q) := by
-  simp [encodedLine, hk]
 
 @[simp] lemma encodedLine_apply {t : ℕ} {S : Finset (Line A J)}
     (c : CandidateCode A J t S) (a : A) :
@@ -517,12 +308,7 @@ theorem monoCandidateLines_card_lower {t : ℕ} {S : Finset (Line A J)}
 
 end Erdos847BlockCandidates
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/LineExclusions.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Geometric exclusion counts for the sparse Hales--Jewett selection
@@ -535,10 +321,7 @@ that the file can be checked independently of precompiled scratch modules.
 
 namespace Erdos847LineExclusions
 
-open Function Set
 open Combinatorics
-open scoped BigOperators
-
 attribute [local instance] Classical.propDecidable Classical.decEq
 
 universe u
@@ -1365,11 +1148,8 @@ theorem nonaddable_fraction [Fintype A] [Fintype I] [Nontrivial A]
 
 end Erdos847LineExclusions
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/SparseSelection.lean` -/
 
-section
 /-!
 # A finite greedy sparse-selection lemma
 
@@ -1390,7 +1170,6 @@ Thus, among all `m` strata, averaging supplies an addable candidate hitting at l
 
 namespace Erdos847SparseSelection
 
-open scoped BigOperators
 noncomputable section
 attribute [local instance] Classical.decEq Classical.propDecidable
 
@@ -1425,12 +1204,6 @@ lemma badColourings_insert (colours : Finset Colour) (Hit : Candidate → Colour
   simp [badColourings, and_assoc, and_left_comm, and_comm]
 
 end Definitions
-
-section Equalize
-
-variable {Candidate : Type*}
-
-end Equalize
 
 section Iteration
 
@@ -1479,47 +1252,6 @@ theorem iterate_decay
         simp [hz]
 
 end Iteration
-
-section NumericalDecay
-
-/-- The first two terms of the binomial expansion, in a form requiring no division. -/
-lemma pow_add_one_lower (a n : ℕ) :
-    a ^ (n + 1) + (n + 1) * a ^ n ≤ (a + 1) ^ (n + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      calc
-        a ^ (n + 1 + 1) + (n + 1 + 1) * a ^ (n + 1) ≤
-            a ^ (n + 1 + 1) + (n + 1 + 1) * a ^ (n + 1) +
-              (n + 1) * a ^ n := Nat.le_add_right _ _
-        _ = (a ^ (n + 1) + (n + 1) * a ^ n) * (a + 1) := by
-          rw [pow_succ, pow_succ]
-          ring
-        _ ≤ (a + 1) ^ (n + 1) * (a + 1) := Nat.mul_le_mul_right _ ih
-        _ = (a + 1) ^ (n + 1 + 1) := by
-          simp only [pow_succ]
-
-/-- In a block of `D` steps, multiplying by `(D-1)/D` at each step loses at least a factor two. -/
-lemma two_mul_pred_pow_le_pow {D : ℕ} (hD : 2 ≤ D) :
-    2 * (D - 1) ^ D ≤ D ^ D := by
-  have hDpos : 1 ≤ D := le_trans (by decide) hD
-  have hdecomp : D - 1 + 1 = D := Nat.sub_add_cancel hDpos
-  have hpow : (D - 1) ^ D ≤ D * (D - 1) ^ (D - 1) := by
-    calc
-      (D - 1) ^ D = (D - 1) ^ ((D - 1) + 1) :=
-        congrArg (fun n : ℕ ↦ (D - 1) ^ n) hdecomp.symm
-      _ = (D - 1) ^ (D - 1) * (D - 1) := by rw [pow_succ]
-      _ ≤ (D - 1) ^ (D - 1) * D :=
-        Nat.mul_le_mul_left _ (Nat.sub_le D 1)
-      _ = D * (D - 1) ^ (D - 1) := Nat.mul_comm _ _
-  calc
-    2 * (D - 1) ^ D = (D - 1) ^ D + (D - 1) ^ D := by omega
-    _ ≤ (D - 1) ^ D + D * (D - 1) ^ (D - 1) := Nat.add_le_add_left hpow _
-    _ ≤ ((D - 1) + 1) ^ ((D - 1) + 1) := by
-      simpa only [hdecomp] using pow_add_one_lower (D - 1) (D - 1)
-    _ = D ^ D := by rw [hdecomp]
-
-end NumericalDecay
 
 section OneStep
 
@@ -1684,26 +1416,10 @@ theorem exists_addable_hits_many
 
 end OneStep
 
-section Compose
-
-variable {Candidate Colour : Type*}
-
-end Compose
-
 end
 end Erdos847SparseSelection
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/SparseLines.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Sparse Hales--Jewett line systems for Erdős Problem 847
@@ -1723,7 +1439,6 @@ there are no proof placeholders.
 
 namespace Erdos847SparseLines
 
-open Function Set
 open Combinatorics
 
 attribute [local instance] Classical.propDecidable
@@ -1746,60 +1461,6 @@ lemma line_apply_injective [Nontrivial A] (l : Line A I) : Function.Injective l 
   have h := congrFun hab i
   simpa [Line.coe_apply, hi] using h
 
-/-- Two parameter values determine the line as a function. -/
-lemma line_eq_of_apply_eq_apply [Nontrivial A] {l m : Line A I} {a b : A}
-    (hab : a ≠ b) (ha : l a = m a) (hb : l b = m b) : l = m := by
-  ext i
-  have hai := congrFun ha i
-  have hbi := congrFun hb i
-  cases hl : l.idxFun i <;> cases hm : m.idxFun i <;>
-    simp_all [Line.coe_apply]
-
-/-- Two distinct common cube vertices determine a combinatorial line uniquely. -/
-lemma line_eq_of_two_mem_points [Nontrivial A] {l m : Line A I} {x y : I → A}
-    (hxy : x ≠ y) (hxl : x ∈ linePoints l) (hxm : x ∈ linePoints m)
-    (hyl : y ∈ linePoints l) (hym : y ∈ linePoints m) : l = m := by
-  rcases hxl with ⟨a, rfl⟩
-  rcases hyl with ⟨b, hby⟩
-  rcases hxm with ⟨c, hca⟩
-  rcases hym with ⟨d, hdy⟩
-  have hab : a ≠ b := by
-    intro hab
-    apply hxy
-    simpa [hab] using hby
-  obtain ⟨i, hi⟩ := l.proper
-  have hc : c = a := by
-    have h := congrFun hca i
-    cases hm : m.idxFun i with
-    | none => simpa [Line.coe_apply, hi, hm] using h
-    | some z =>
-        have h' := congrFun (hdy.trans hby.symm) i
-        simp only [Line.coe_apply, hi, hm, Option.getD_none, Option.getD_some] at h h'
-        exact (hab (h.symm.trans h')).elim
-  have hd : d = b := by
-    have h := congrFun (hdy.trans hby.symm) i
-    cases hm : m.idxFun i with
-    | none => simpa [Line.coe_apply, hi, hm] using h
-    | some z =>
-        have h' := congrFun hca i
-        simp only [Line.coe_apply, hi, hm, Option.getD_none, Option.getD_some] at h h'
-        exact (hab (h'.symm.trans h)).elim
-  apply line_eq_of_apply_eq_apply hab
-  · simpa [hc] using hca.symm
-  · simpa [hd] using (hdy.trans hby.symm).symm
-
-/-- Injectivity of the data field of a combinatorial line. -/
-lemma line_idxFun_injective :
-    Function.Injective (Line.idxFun : Line A I → I → Option A) := by
-  intro l m h
-  cases l with
-  | mk lf lp =>
-      cases m with
-      | mk mf mp =>
-          simp only at h
-          subst mf
-          rfl
-
 /-- The moving-coordinate support of a line. -/
 def movingSet [Fintype I] (l : Line A I) : Finset I :=
   Finset.univ.filter fun i ↦ l.idxFun i = none
@@ -1809,155 +1470,9 @@ lemma mem_movingSet [Fintype I] (l : Line A I) (i : I) :
     i ∈ movingSet l ↔ l.idxFun i = none := by
   simp [movingSet]
 
-/-- A line through a fixed vertex is determined already by its moving support. -/
-lemma line_eq_of_movingSet_eq_of_mem [Fintype I] {l m : Line A I}
-    (hmove : movingSet l = movingSet m) {x : I → A}
-    (hxl : x ∈ linePoints l) (hxm : x ∈ linePoints m) : l = m := by
-  rcases hxl with ⟨a, ha⟩
-  rcases hxm with ⟨b, hb⟩
-  apply line_idxFun_injective
-  funext i
-  by_cases hi : i ∈ movingSet l
-  · have hil : l.idxFun i = none := (mem_movingSet l i).mp hi
-    have him : m.idxFun i = none := (mem_movingSet m i).mp (hmove ▸ hi)
-    simp [hil, him]
-  · have hil : l.idxFun i ≠ none := fun h ↦ hi ((mem_movingSet l i).mpr h)
-    have him : m.idxFun i ≠ none := by
-      intro h
-      exact hi (hmove.symm ▸ (mem_movingSet m i).mpr h)
-    cases hl : l.idxFun i with
-    | none => exact (hil hl).elim
-    | some c =>
-        cases hm : m.idxFun i with
-        | none => exact (him hm).elim
-        | some d =>
-            have h := congrFun (ha.trans hb.symm) i
-            simp only [Line.coe_apply, hl, hm, Option.getD_some] at h
-            exact congrArg some h
-
-/-- The vertices of a line, as a finset for incidence counting. -/
-noncomputable def linePointFinset [Fintype A] (l : Line A I) : Finset (I → A) :=
-  Finset.univ.image l
-
-@[simp]
-lemma mem_linePointFinset [Fintype A] {l : Line A I} {x : I → A} :
-    x ∈ linePointFinset l ↔ x ∈ linePoints l := by
-  simp [linePointFinset, linePoints]
-
-lemma card_linePointFinset [Fintype A] [Nontrivial A] (l : Line A I) :
-    (linePointFinset l).card = Fintype.card A := by
-  rw [linePointFinset, Finset.card_image_of_injective _ (line_apply_injective l)]
-  exact Finset.card_univ
-
-/-- A concrete `Fintype` structure on combinatorial lines. -/
-noncomputable def lineFintype [Fintype A] [Fintype I] : Fintype (Line A I) :=
-  Fintype.ofInjective Line.idxFun line_idxFun_injective
-
-/-- The full finite line family in a finite cube. -/
-noncomputable def allLines [Fintype A] [Fintype I] : Finset (Line A I) := by
-  letI := lineFintype (A := A) (I := I)
-  exact Finset.univ
-
-@[simp]
-lemma mem_allLines [Fintype A] [Fintype I] (l : Line A I) : l ∈ allLines := by
-  classical
-  letI := lineFintype (A := A) (I := I)
-  simp [allLines]
-
 /-- A line in `S` is monochromatic for every coloring of its cube vertices. -/
 def IsRamseyFamily (S : Finset (Line A I)) (K : Type w) : Prop :=
   ∀ color : (I → A) → K, ∃ l ∈ S, l.IsMono color
-
-/-- Lines of `S` incident with a fixed cube vertex. -/
-noncomputable def incidentLines (S : Finset (Line A I)) (x : I → A) : Finset (Line A I) :=
-  S.filter fun l ↦ x ∈ linePoints l
-
-@[simp]
-lemma mem_incidentLines {S : Finset (Line A I)} {x : I → A} {l : Line A I} :
-    l ∈ incidentLines S x ↔ l ∈ S ∧ x ∈ linePoints l := by
-  simp [incidentLines]
-
-/-- The degree of a cube vertex in a selected line family. -/
-noncomputable def lineDegree (S : Finset (Line A I)) (x : I → A) : ℕ :=
-  (incidentLines S x).card
-
-/-- Double-counting incidences: every selected line contains exactly `|A|` vertices. -/
-lemma sum_lineDegree [Fintype A] [Fintype I] [Nontrivial A]
-    (S : Finset (Line A I)) :
-    ∑ x : I → A, lineDegree S x = Fintype.card A * S.card := by
-  classical
-  let r : Line A I → (I → A) → Prop := fun l x ↦ x ∈ linePoints l
-  have hdouble := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
-    (s := S) (t := (Finset.univ : Finset (I → A))) r
-  have habove : ∀ l : Line A I,
-      Finset.bipartiteAbove r Finset.univ l = linePointFinset l := by
-    intro l
-    ext x
-    simp [r]
-  have hbelow : ∀ x : I → A,
-      Finset.bipartiteBelow r S x = incidentLines S x := by
-    intro x
-    ext l
-    simp [r]
-  simpa only [habove, hbelow, lineDegree, card_linePointFinset, Finset.sum_const_nat,
-    Finset.card_univ, Nat.nsmul_eq_mul, Nat.mul_comm] using hdouble.symm
-
-/-- Vertices whose selected-line degree has reached the cap `d`. -/
-noncomputable def saturatedPoints [Fintype A] [Fintype I]
-    (S : Finset (Line A I)) (d : ℕ) : Finset (I → A) :=
-  Finset.univ.filter fun x ↦ d ≤ lineDegree S x
-
-@[simp]
-lemma mem_saturatedPoints [Fintype A] [Fintype I]
-    {S : Finset (Line A I)} {d : ℕ} {x : I → A} :
-    x ∈ saturatedPoints S d ↔ d ≤ lineDegree S x := by
-  simp [saturatedPoints]
-
-/-- First RRS exclusion estimate in abstract incidence form: the number of saturated vertices,
-times the degree cap, is at most the total number of line--vertex incidences. -/
-lemma card_saturatedPoints_mul_le [Fintype A] [Fintype I] [Nontrivial A]
-    (S : Finset (Line A I)) (d : ℕ) :
-    (saturatedPoints S d).card * d ≤ Fintype.card A * S.card := by
-  classical
-  calc
-    (saturatedPoints S d).card * d ≤
-        ∑ x ∈ saturatedPoints S d, lineDegree S x := by
-      simpa [Nat.nsmul_eq_mul] using
-        Finset.card_nsmul_le_sum (saturatedPoints S d) (lineDegree S) d
-          (fun x hx ↦ mem_saturatedPoints.mp hx)
-    _ ≤ ∑ x : I → A, lineDegree S x := by
-      exact Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
-    _ = Fintype.card A * S.card := sum_lineDegree S
-
-/-- Lines from `T` that meet at least one vertex of `P`. -/
-noncomputable def linesMeetingPoints (T : Finset (Line A I)) (P : Finset (I → A)) :
-    Finset (Line A I) :=
-  P.biUnion (incidentLines T)
-
-@[simp]
-lemma mem_linesMeetingPoints {T : Finset (Line A I)} {P : Finset (I → A)}
-    {l : Line A I} :
-    l ∈ linesMeetingPoints T P ↔
-      ∃ x ∈ P, l ∈ T ∧ x ∈ linePoints l := by
-  simp [linesMeetingPoints]
-
-/-- Union bound for lines excluded because they meet a forbidden set of vertices. -/
-lemma card_linesMeetingPoints_le_sum_degree (T : Finset (Line A I)) (P : Finset (I → A)) :
-    (linesMeetingPoints T P).card ≤ ∑ x ∈ P, lineDegree T x := by
-  classical
-  simpa [linesMeetingPoints, lineDegree] using
-    (Finset.card_biUnion_le (s := P) (t := incidentLines T))
-
-/-- If every forbidden vertex belongs to at most `M` candidate lines, at most `|P| M`
-candidates are excluded by the degree condition. -/
-lemma card_linesMeetingPoints_le (T : Finset (Line A I)) (P : Finset (I → A)) (M : ℕ)
-    (hM : ∀ x ∈ P, lineDegree T x ≤ M) :
-    (linesMeetingPoints T P).card ≤ P.card * M := by
-  calc
-    (linesMeetingPoints T P).card ≤ ∑ x ∈ P, lineDegree T x :=
-      card_linesMeetingPoints_le_sum_degree T P
-    _ ≤ P.card * M := by
-      simpa [Nat.nsmul_eq_mul] using Finset.sum_le_card_nsmul P (lineDegree T) M hM
 
 /-- The exact RRS tripod pattern: three pairwise distinct selected lines pass through one
 cube vertex and, after the existential relabeling displayed here, the moving support of the first
@@ -1982,29 +1497,8 @@ def HasTriangle (S : Finset (Line A I)) : Prop :=
 def IsSparse [Fintype I] (S : Finset (Line A I)) : Prop :=
   ¬ HasTripod S ∧ ¬ HasTriangle S
 
-lemma IsSparse.subset [Fintype I] {S T : Finset (Line A I)} (hS : IsSparse S) (hTS : T ⊆ S) :
-    IsSparse T := by
-  constructor
-  · intro hT
-    apply hS.1
-    rcases hT with ⟨l₁, h₁, l₂, h₂, l₃, h₃, hrest⟩
-    exact ⟨l₁, hTS h₁, l₂, hTS h₂, l₃, hTS h₃, hrest⟩
-  · intro hT
-    apply hS.2
-    rcases hT with ⟨l₁, h₁, l₂, h₂, l₃, h₃, hrest⟩
-    exact ⟨l₁, hTS h₁, l₂, hTS h₂, l₃, hTS h₃, hrest⟩
-
 lemma isSparse_empty [Fintype I] : IsSparse (∅ : Finset (Line A I)) := by
   constructor <;> simp [HasTripod, HasTriangle]
-
-/-- A support-size stratum of an explicitly finite family of lines. -/
-def supportStratum [Fintype I] (S : Finset (Line A I)) (s : ℕ) : Finset (Line A I) :=
-  S.filter fun l ↦ (movingSet l).card = s
-
-@[simp]
-lemma mem_supportStratum [Fintype I] {S : Finset (Line A I)} {s : ℕ} {l : Line A I} :
-    l ∈ supportStratum S s ↔ l ∈ S ∧ (movingSet l).card = s := by
-  simp [supportStratum]
 
 /-- The ordinary Hales--Jewett theorem, packaged as a finite Ramsey family.
 
@@ -2517,37 +2011,7 @@ theorem sparse_hales_jewett (A : Type u) [Fintype A] [Nontrivial A]
 
 end Erdos847SparseLines
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/Pictures.lean` -/
-
-section
-/-
-# Pictures for the Reiher--Rödl--Sales construction (the ternary case)
-
-This file isolates the finite, purely structural part of the ``picture''
-construction used in the negative solution of Erdős problem 847.  It has no
-dependencies on the analytic estimates used to produce a sparse Hales--Jewett
-line system.
-
-There are two results here.
-
-* `pictureZero` is the explicit initial picture.  Its points are the three
-  labelled vertices of every edge of the base hypergraph.  Two copies of the
-  edge set are used as coordinates; the second copy is a signature which
-  prevents a quasiline from using points belonging to different edges.
-* `amalgamation_preserves` is the reusable formal core of partite
-  amalgamation.  The genuinely difficult incidence argument is exposed as
-  `EveryQuasilineConfined`: every quasiline in the amalgamated object is
-  contained in one standard copy.  Once this is known, preservation of the
-  picture invariant is formal.
-
-The alphabet is fixed to `Fin 3`.  A quasiline is represented by an ordering
-of its three points; in every coordinate the three entries must be constant
-or pairwise distinct.  A combinatorial line is a quasiline for which one
-global permutation of the alphabet gives the order in every moving
-coordinate.
--/
 
 namespace Erdos847Pictures
 
@@ -2568,14 +2032,6 @@ variable {V : Type*} [DecidableEq V]
 
 /-- The finite type of edges of `G`. -/
 abbrev Edge (G : ThreeGraph V) := {e : Finset V // e ∈ G.edges}
-
-/--
-The form of `K₄³-minus-freeness used in the ternary RRS amalgamation:
-among any four vertices there are at most two edges of the hypergraph.
--/
-def K4MinusFree (G : ThreeGraph V) : Prop :=
-  ∀ s : Finset V, s.card = 4 →
-    (G.edges.filter fun e => e ⊆ s).card ≤ 2
 
 /-- A simple hypergraph is linear when two edges sharing two vertices agree. -/
 def Linear (G : ThreeGraph V) : Prop :=
@@ -2758,16 +2214,6 @@ def zeroWord (p : ZeroPoint G) : ZeroCoord G → Alphabet
   | Sum.inl e => if e = p.1 then p.2 else 1
   | Sum.inr e => if e = p.1 then 2 else 1
 
-@[simp]
-theorem zeroWord_inl_same (p : ZeroPoint G) :
-    zeroWord G p (Sum.inl p.1) = p.2 := by
-  simp [zeroWord]
-
-@[simp]
-theorem zeroWord_inr_same (p : ZeroPoint G) :
-    zeroWord G p (Sum.inr p.1) = 2 := by
-  simp [zeroWord]
-
 theorem zeroWord_right_ne_zero (p : ZeroPoint G) (e : G.Edge) :
     zeroWord G p (Sum.inr e) ≠ 0 := by
   simp only [zeroWord]
@@ -2942,16 +2388,6 @@ def EveryQuasilineConfined (source : Picture G P C)
     ∃ i lp, IsQuasiline source.embed lp ∧ ∀ a, l a = A.copy i (lp a)
 
 /--
-A certificate recording both hypotheses used in the ternary RRS incidence
-argument.  `K4MinusFree` rules out its exceptional four-vertex pattern; the
-sparse (tripod- and triangle-free) line system must establish confinement.
--/
-structure TernaryConfinementCertificate (source : Picture G P C)
-    (A : AmalgamationData source Q D I) : Prop where
-  k4MinusFree : G.K4MinusFree
-  confined : EveryQuasilineConfined source A
-
-/--
 Once sparse incidence gives confinement, a partite amalgamation is again a
 picture.  This is the formal transport step of the RRS proof.
 -/
@@ -2976,19 +2412,6 @@ noncomputable def amalgamationPicture (source : Picture G P C)
     have hl_eq : l = fun a => A.copy i (lp a) := funext hcopy
     rw [hl_eq]
     simpa only [A.proj_copy] using he
-
-/--
-The ternary, `K₄³-minus-free` formulation used by RRS.  The first field of
-the certificate is consumed by the incidence proof which constructs the
-second; preservation itself only transports the second field.
--/
-theorem amalgamation_preserves (source : Picture G P C)
-    (A : AmalgamationData source Q D I)
-    (h : TernaryConfinementCertificate source A) :
-    ∃ result : Picture G Q D,
-      result.embed = A.embed ∧ result.proj = A.proj := by
-  let result := amalgamationPicture source A h.confined
-  exact ⟨result, rfl, rfl⟩
 
 end Amalgamation
 
@@ -3602,24 +3025,7 @@ end RawPartiteAmalgamation
 
 end Erdos847Pictures
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/Iteration.lean` -/
-
-section
-/-
-# Abstract iteration for the Reiher--Rödl--Sales pictures
-
-The incidence geometry of a single partite amalgamation is isolated in
-`Erdos847Pictures`.  This file formalizes the other half of the argument:
-successive amalgamations over the fibers of the projection, followed by the
-backward color-focusing argument.
-
-The only input left abstract is `oneFiberAmalgamate`.  It is an ordinary
-parameter of the iteration theorem, with no global declaration: supplied with a sparse,
-high-chromatic family over one fiber, it returns a new picture together with
-its standard copies.  Everything after that construction is proved here.
--/
 
 namespace Erdos847Iteration
 
@@ -3641,10 +3047,6 @@ namespace ThreeGraph
 def RamseyFor (G : ThreeGraph V) (K : Type uK) : Prop :=
   ∀ color : V → K,
     ∃ e : G.Edge, ∃ k : K, ∀ v ∈ e.1, color v = k
-
-/-- A finite vertex set containing no edge of `G`. -/
-def Independent (G : ThreeGraph V) (I : Finset V) : Prop :=
-  ∀ e ∈ G.edges, ¬e ⊆ I
 
 end ThreeGraph
 
@@ -3957,8 +3359,6 @@ end Iteration
 
 /-! ## Picture zero realizes every base edge -/
 
-section PictureZero
-
 theorem pictureZero_realizesEveryEdge (G : ThreeGraph V) :
     RealizesEveryEdge (pictureZero G) := by
   intro e
@@ -4001,23 +3401,12 @@ theorem pictureZero_realizesEveryEdge (G : ThreeGraph V) :
     refine ⟨a, ?_⟩
     exact congrArg Subtype.val ha
 
-end PictureZero
-
 /-! ## Weighted independent sets pull back along the projection -/
-
-section FractionalPullback
-
-variable {P : Type uP} {C : Type uC}
-
-end FractionalPullback
 
 end Erdos847Iteration
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/ConfinementKernels.lean` -/
 
-section
 namespace Erdos847ConfinementKernels
 
 open Function Set
@@ -4201,12 +3590,7 @@ theorem normalized_row_four_forms {P : Type*} {fiber : P → Prop}
 
 end Erdos847ConfinementKernels
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/FiniteArch.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 Scratch architecture for the finite core of Erdős 847.
@@ -4221,20 +3605,11 @@ make the target specialization substantially smaller:
 
 namespace Erdos847FiniteArch
 
-open scoped BigOperators
-open Function Set
 open Erdos847Pictures
 
 /-! A quasiline is best represented parametrically.  This avoids quotienting by the six possible
 labellings of a three-element `Finset`, while remaining exactly the unordered notion after taking
 the range. -/
-
-lemma line_injective {A I : Type*} [Nontrivial A]
-    (L : Combinatorics.Line A I) : Function.Injective L := by
-  intro a b hab
-  obtain ⟨i, hi⟩ := L.proper
-  have := congrFun hab i
-  simpa [Combinatorics.Line.coe_apply, hi] using this
 
 abbrev FinHypergraph (V : Type*) [DecidableEq V] := Finset (Finset V)
 
@@ -4246,41 +3621,6 @@ def NatFractionalThird {V : Type*} [Fintype V] [DecidableEq V]
     (H : FinHypergraph V) : Prop :=
   ∀ w : V → ℕ, ∃ I : Finset V, Independent H I ∧
     (∑ x, w x) ≤ 3 * ∑ x ∈ I, w x
-
-/-- A map which sends every source edge onto a target edge. -/
-def MapsEdges {U V : Type*} [DecidableEq U] [DecidableEq V]
-    (f : U → V) (G : FinHypergraph U) (H : FinHypergraph V) : Prop :=
-  ∀ e ∈ G, e.image f ∈ H
-
-lemma independent_preimage {U V : Type*} [Fintype U] [DecidableEq U] [DecidableEq V]
-    {f : U → V} {G : FinHypergraph U} {H : FinHypergraph V}
-    (hf : MapsEdges f G H) {J : Finset V} (hJ : Independent H J) :
-    Independent G (Finset.univ.filter fun x ↦ f x ∈ J) := by
-  intro e he heI
-  apply hJ (e.image f) (hf e he)
-  intro y hy
-  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-  exact (Finset.mem_filter.mp (heI hx)).2
-
-/-- Natural multiplicities are stable under the many-to-one projection used by pictures. -/
-lemma NatFractionalThird.pullback {U V : Type*}
-    [Fintype U] [Fintype V] [DecidableEq U] [DecidableEq V]
-    {f : U → V} {G : FinHypergraph U} {H : FinHypergraph V}
-    (hH : NatFractionalThird H) (hf : MapsEdges f G H) :
-    NatFractionalThird G := by
-  intro w
-  let W : V → ℕ := fun y ↦ ∑ x with f x = y, w x
-  obtain ⟨J, hJ, hweight⟩ := hH W
-  let I : Finset U := Finset.univ.filter fun x ↦ f x ∈ J
-  refine ⟨I, independent_preimage hf hJ, ?_⟩
-  have htotal : (∑ y, W y) = ∑ x, w x := by
-    simp only [W]
-    simpa using Finset.sum_fiberwise (Finset.univ : Finset U) f w
-  have hselected : (∑ y ∈ J, W y) = ∑ x ∈ I, w x := by
-    simp only [W, I]
-    simpa using Finset.sum_fiberwise_eq_sum_filter (Finset.univ : Finset U) J f w
-  rw [← htotal, ← hselected]
-  exact hweight
 
 /-! ## Two finite incidence kernels for confinement
 
@@ -4408,21 +3748,9 @@ end OuterIncidenceKernels
 
 /-! ## The all-outside branch of normalized confinement -/
 
-section NormalizedConfinement
-
-variable {V P C N : Type*} [DecidableEq V]
-variable {G : ThreeGraph V}
-
-end NormalizedConfinement
-
 end Erdos847FiniteArch
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/Confinement.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 namespace Erdos847Confinement
 
@@ -5254,93 +4582,18 @@ end NormalizedSections
 
 end Erdos847Confinement
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Util/EuclideanGeometry.lean` -/
 
-section
 /-! Scoped notation for the Euclidean plane, shared by geometric developments. -/
 
-scoped[EuclideanGeometry] notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos846.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 846.
-https://www.erdosproblems.com/forum/thread/846
-
-Informal authors:
-- a DeepMind prover agent
-
-Statement authors:
-- Formal Conjectures authors
-
-Formal authors:
-- a DeepMind prover agent
-- George Tsoukalas
-
-URLs:
-- https://www.erdosproblems.com/forum/thread/846#post-4447
-- https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/846.lean
-- https://github.com/google-deepmind/formal-conjectures/blob/2404258180688283e5141021c75464dc2acfb798/FormalConjectures/ErdosProblems/846.lean
--/
-/-
-Copyright 2025 The Formal Conjectures Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
-
-section
-open Set
-
-variable {α : Type*} {r : α → α → α → Prop} {s t : Set α} {x y z : α}
-
-end
 
 /-!
 # Erdős Problem 846
 
 *Reference:* [erdosproblems.com/846](https://www.erdosproblems.com/846)
 -/
-open EuclideanGeometry
-
 namespace Erdos846
-
-section Prelims
-
-end Prelims
-
-open MeasureTheory
-open Polynomial
-open scoped BigOperators
-open scoped ENNReal
-open scoped EuclideanGeometry
-open scoped InnerProductSpace
-open scoped intervalIntegral
-open scoped List
-open scoped Matrix
-open scoped Nat
-open scoped NNReal
-open scoped Pointwise
-open scoped ProbabilityTheory
-open scoped Real
-open scoped symmDiff
-open scoped Topology
 
 def IsTriangle (e₁ e₂ e₃ : ℕ × ℕ) : Prop :=
   ∃ i j k : ℕ, i < j ∧ j < k ∧
@@ -5482,12 +4735,7 @@ lemma finite_ramsey (K : ℕ) : ∃ N : ℕ,
 
 end Erdos846
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/TriangleBase.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The triangle hypergraph used as the first finite model for Erdős 847
@@ -5500,9 +4748,6 @@ its linearity (hence, in particular, exclusion of `K₄⁽³⁾` minus an edge).
 -/
 
 namespace Erdos847TriangleBase
-
-open Erdos846
-open scoped BigOperators
 
 /-- The increasingly oriented edges of the complete graph on `Fin N`, written
 as pairs of natural numbers so that we can directly reuse `Erdos846`'s Ramsey
@@ -5834,12 +5079,7 @@ theorem hyperedgeSets_linear {E F : Finset (ℕ × ℕ)}
 
 end Erdos847TriangleBase
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/TriangleAdapter.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Adapter from the complete-graph triangle model to the RRS finite interfaces
@@ -5851,7 +5091,6 @@ and linear properties consumed by the picture iteration.
 
 namespace Erdos847TriangleAdapter
 
-open scoped BigOperators
 open Erdos847Pictures Erdos847FiniteArch Erdos847Iteration
 open Erdos847TriangleBase
 
@@ -6326,12 +5565,7 @@ theorem doubledTrianglePicture_fiber_nontrivial {N : ℕ} (hN : 3 ≤ N)
 
 end Erdos847TriangleAdapter
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/Encoding.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The ternary-word encoding used for Erdős 847
@@ -6465,12 +5699,7 @@ theorem threeAPFree_finset_image_encode {m : ℕ} {S : Finset (Word m)}
 
 end Erdos847Encoding
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/PictureOutput.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Extracting a finite integer block from a final RRS picture
@@ -6826,12 +6055,7 @@ theorem exists_encoded_block_one_third_of_finite_coords
 
 end Erdos847PictureOutput
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/FinitePipeline.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Finite pipeline for Erdős 847
@@ -7190,12 +6414,7 @@ theorem exists_finite_rrs_block (r : ℕ) (hr : 0 < r) :
 
 end Erdos847FinitePipeline
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/Assembly.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Assembly of separated finite blocks for Erdős 847
@@ -7209,8 +6428,6 @@ blocks far apart, so that no three-term progression can use two blocks.
 namespace Erdos847Assembly
 
 open Set
-open scoped Pointwise
-
 attribute [local instance] Classical.propDecidable
 
 /-- A nonconstant monochromatic three-term arithmetic progression. -/
@@ -7588,12 +6805,7 @@ theorem exists_infinite_isRRSCounterexample {X : ℕ → Finset ℕ} {mu : ℝ}
 
 end Erdos847Assembly
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/FinalAssembly.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Passing from finite Erdős 847 blocks to the infinite counterexample
@@ -7646,12 +6858,7 @@ theorem exists_infinite_counterexample_of_good_blocks
 
 end Erdos847FinalAssembly
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847/Construction.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # The constructed counterexample for Erdős 847
@@ -7675,8 +6882,6 @@ theorem exists_counterexample :
   exact ⟨X, hne, hramsey, hdense⟩
 
 end Erdos847Construction
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos847.lean` -/
 

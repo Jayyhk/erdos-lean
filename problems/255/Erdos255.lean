@@ -22,6 +22,8 @@ together with `Ico 0 x ⊆ Icc 0 1`, so the witness is visibly an interval insid
 since `|[0,x)| = x`. The interval convention is half-open throughout, and the statement
 counts membership in `[0,x)` explicitly rather than hiding an endpoint convention behind an
 abstraction. The limsup is taken in `EReal`, so `= ⊤` is the literal "`= ∞`".
+
+Declarations that `erdos_255` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos255/Baire.lean` -/
@@ -45,8 +47,6 @@ limitations under the License.
 
 
 open Filter Set TopologicalSpace
-open scoped Topology
-
 noncomputable section
 
 namespace Erdos255Baire
@@ -473,29 +473,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos255/FiniteRoth.lean` -/
 
-section
-/-
-Copyright 2026 The Formal Conjectures Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
-
-
-open Filter Finset Set
-open scoped BigOperators
-
-
-
 noncomputable section
 
 def prefixCount (y : ℕ → ℝ) (N : ℕ) (u : ℝ) : ℕ :=
@@ -876,13 +853,6 @@ private lemma emptyRects_card_ge (y : ℕ → ℝ) (q d : ℕ) (hd : d ≤ q + 1
   have hoc := occupiedRects_card_le y q d
   omega
 
-private lemma emptyRects_card_le (y : ℕ → ℝ) (q d : ℕ) (hd : d ≤ q + 1) :
-    (emptyRects y q d).card ≤ 2 * 2 ^ q := by
-  calc
-    (emptyRects y q d).card ≤ (Finset.univ : Finset (Rect q d)).card :=
-      Finset.card_le_card (Finset.sdiff_subset)
-    _ = 2 * 2 ^ q := by rw [Finset.card_univ, rect_card q d hd]
-
 private def tailHaar (q d i : ℕ) (x : ℝ) : ℝ :=
   ∑ A ∈ Finset.range (2 ^ (q + 2)),
     (if x < (A : ℝ) / 2 ^ (q + 2) then 1 else 0) * haar q d i A
@@ -1109,64 +1079,10 @@ private lemma testFunction_sq_sum (y : ℕ → ℝ) (q : ℕ) :
   simp_rw [taggedHaar_inner]
   simp
 
-private def ceilQuarter (C : ℕ) : ℕ := (C + 3) / 4
-
 private lemma pow_q_add_two (q : ℕ) : 2 ^ (q + 2) = 4 * 2 ^ q := by
   rw [pow_add]
   norm_num
   ring
-
-private lemma ceilQuarter_error (q C : ℕ) :
-    abs ((ceilQuarter C : ℝ) - (2 ^ q : ℕ) * (C : ℝ) / (2 ^ (q + 2) : ℕ)) ≤ 1 := by
-  have hlow : C ≤ 4 * ceilQuarter C := by
-    unfold ceilQuarter
-    omega
-  have hhigh : 4 * ceilQuarter C < C + 4 := by
-    unfold ceilQuarter
-    omega
-  have hM : (0 : ℝ) < (2 ^ q : ℕ) := by positivity
-  have hideal : (2 ^ q : ℕ) * (C : ℝ) / (2 ^ (q + 2) : ℕ) = (C : ℝ) / 4 := by
-    rw [pow_q_add_two]
-    push_cast
-    field_simp
-  have hlowR : (C : ℝ) ≤ 4 * (ceilQuarter C : ℝ) := by exact_mod_cast hlow
-  have hhighR : 4 * (ceilQuarter C : ℝ) < (C : ℝ) + 4 := by exact_mod_cast hhigh
-  rw [hideal, abs_le]
-  constructor <;> linarith
-
-private def gridDisc (y : ℕ → ℝ) (q A C : ℕ) : ℝ :=
-  starDisc y (ceilQuarter C) ((A : ℝ) / (2 ^ (q + 2) : ℕ)) +
-    ((ceilQuarter C : ℝ) - (2 ^ q : ℕ) * (C : ℝ) / (2 ^ (q + 2) : ℕ)) *
-      ((A : ℝ) / (2 ^ (q + 2) : ℕ))
-
-private lemma gridDisc_abs_le (y : ℕ → ℝ) (B : ℝ)
-    (hB : ∀ N u, u ∈ Set.Icc (0 : ℝ) 1 → abs (starDisc y N u) ≤ B)
-    (q A C : ℕ) (hA : A < 2 ^ (q + 2)) :
-    abs (gridDisc y q A C) ≤ B + 1 := by
-  have hQ : (0 : ℝ) < (2 ^ (q + 2) : ℕ) := by positivity
-  have hu : (A : ℝ) / (2 ^ (q + 2) : ℕ) ∈ Set.Icc (0 : ℝ) 1 := by
-    constructor
-    · positivity
-    · apply (div_le_one hQ).mpr
-      exact_mod_cast hA.le
-  have hstar := hB (ceilQuarter C) ((A : ℝ) / (2 ^ (q + 2) : ℕ)) hu
-  have herr := ceilQuarter_error q C
-  have huabs : abs ((A : ℝ) / (2 ^ (q + 2) : ℕ)) ≤ 1 := by
-    rw [abs_of_nonneg hu.1]
-    exact hu.2
-  rw [gridDisc]
-  calc
-    abs (starDisc y (ceilQuarter C) ((A : ℝ) / (2 ^ (q + 2) : ℕ)) +
-        ((ceilQuarter C : ℝ) - (2 ^ q : ℕ) * (C : ℝ) / (2 ^ (q + 2) : ℕ)) *
-          ((A : ℝ) / (2 ^ (q + 2) : ℕ))) ≤
-        abs (starDisc y (ceilQuarter C) ((A : ℝ) / (2 ^ (q + 2) : ℕ))) +
-          abs (((ceilQuarter C : ℝ) - (2 ^ q : ℕ) * (C : ℝ) / (2 ^ (q + 2) : ℕ)) *
-            ((A : ℝ) / (2 ^ (q + 2) : ℕ))) := abs_add_le _ _
-    _ ≤ B + 1 := by
-      rw [abs_mul]
-      nlinarith [abs_nonneg ((ceilQuarter C : ℝ) -
-        (2 ^ q : ℕ) * (C : ℝ) / (2 ^ (q + 2) : ℕ)),
-        abs_nonneg ((A : ℝ) / (2 ^ (q + 2) : ℕ))]
 
 /-! A self-contained finite-grid Roth inequality. -/
 
@@ -1459,9 +1375,6 @@ theorem finite_roth_grid (y : ℕ → ℝ) (lam B : ℝ) (q : ℕ)
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos255/NoUniform.lean` -/
 
 section
@@ -1483,10 +1396,6 @@ limitations under the License.
 
 
 open Filter Finset Set
-open scoped BigOperators
-
-
-
 noncomputable section
 
 private def timeCut (C : ℕ) : ℕ := (C + 3) / 4
@@ -1710,10 +1619,6 @@ there is no endpoint-convention abstraction hidden in the statement.
 -/
 
 open Filter Finset Set
-open scoped BigOperators Topology
-
-
-
 /-- Discrepancy of the first `N` terms in the actual interval `[0,x)`. -/
 noncomputable def anchoredDiscrepancy (z : ℕ → ℝ) (N : ℕ) (x : ℝ) : ℝ :=
   (((range N).filter fun n ↦ z n ∈ Ico (0 : ℝ) x).card : ℝ) - N * x

@@ -32,6 +32,8 @@ through dot notation in five other modules — so it is emitted with an explicit
 prefix rather than nested. Two thirds of the closure is the `Erdos780.External.*`
 signed-sphere and Tucker-lemma development, shared with problem 780. No mathematical
 content is changed.
+
+Declarations that `erdos_750` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `ErdosProblems/Erdos750/Basic.lean` -/
@@ -45,8 +47,6 @@ https://www.erdosproblems.com/forum/thread/750#post-6255
 -/
 
 open SimpleGraph Filter
-open scoped NNReal
-
 universe u v
 
 /-! ## §2. Generalized Mycielski operation -/
@@ -205,19 +205,9 @@ end
 
 /-! ### Upstream module `ErdosProblems/Erdos750/Conditional.lean` -/
 
-section
-/-
-Adapted from Shashi456/erdos-formalizations, Erdos/P750/Proof.lean:
-https://github.com/Shashi456/erdos-formalizations/blob/main/Erdos/P750/Proof.lean
-Original formalization posted by paws on 4 May 2026:
-https://www.erdosproblems.com/forum/thread/750#post-6255
--/
-
 namespace Conditional
 
 open SimpleGraph Filter
-open scoped NNReal
-
 universe u v
 
 /-- Stiebitz's chromatic lower bound, isolated as an explicit hypothesis. -/
@@ -226,59 +216,6 @@ def StiebitzLowerBound : Prop :=
     IsRecursivelyBuiltMr r G → (r : ℕ∞) ≤ G.chromaticNumber
 
 /-! ## §3. Key combinatorial lemmas -/
-
-/-- Easy direction of Stiebitz: a `k`-colouring of `G` lifts to a `(k+1)`-colouring of
-`Mₛ(G)` by reusing the colours on every level and giving the apex a fresh colour. -/
-theorem genMyc_colorable_succ {V : Type u} (s : ℕ) (G : SimpleGraph V) (k : ℕ)
-    (hG : G.Colorable k) : (genMyc s G).Colorable (k + 1) := by
-  classical
-  obtain ⟨c⟩ := hG
-  refine ⟨Coloring.mk
-    (fun a => Sum.elim (fun p : Fin s × V => (c p.2).castSucc) (fun _ : Unit => Fin.last k) a)
-    ?_⟩
-  intro a b hab
-  match a, b, hab with
-  | Sum.inl (i, u), Sum.inl (j, v), h =>
-      simp only [Sum.elim_inl]
-      have huv : G.Adj u v := by
-        rcases h with ⟨_, _, h⟩ | ⟨_, h⟩ | ⟨_, h⟩ <;> exact h
-      have hcuv : c u ≠ c v := c.valid huv
-      intro heq
-      exact hcuv (Fin.castSucc_injective _ heq)
-  | Sum.inl (i, u), Sum.inr (), _ =>
-      simp only [Sum.elim_inl, Sum.elim_inr]
-      intro heq
-      have hh : ((c u).castSucc).val = k := by rw [heq]; rfl
-      rw [Fin.val_castSucc] at hh
-      have := (c u).isLt
-      omega
-  | Sum.inr (), Sum.inl (i, v), _ =>
-      simp only [Sum.elim_inl, Sum.elim_inr]
-      intro heq
-      have hh : (Fin.last k).val = ((c v).castSucc).val := by rw [heq]
-      rw [Fin.val_castSucc] at hh
-      have := (c v).isLt
-      simp at hh
-      omega
-  | Sum.inr (), Sum.inr (), h =>
-      simp only [genMyc, MycAdj] at h
-
-/-- Easy direction of Stiebitz: `χ(Mₛ(G)) ≤ χ(G) + 1`. -/
-theorem genMyc_chromaticNumber_le_succ {V : Type u} (s : ℕ) (G : SimpleGraph V) :
-    (genMyc s G).chromaticNumber ≤ G.chromaticNumber + 1 := by
-  by_cases hG : G.chromaticNumber = ⊤
-  · rw [hG]; simp
-  · -- finite case: take k = G.chromaticNumber.toNat
-    set n := G.chromaticNumber.toNat with hn_def
-    have hcoe : (n : ℕ∞) = G.chromaticNumber := by
-      rw [hn_def]; exact ENat.natCast_toNat hG
-    have hGc : G.Colorable n := by
-      rw [← chromaticNumber_le_iff_colorable, hcoe]
-    have h1 : (genMyc s G).Colorable (n + 1) := genMyc_colorable_succ s G n hGc
-    have h2 : (genMyc s G).chromaticNumber ≤ ((n + 1 : ℕ) : ℕ∞) := h1.chromaticNumber_le
-    have h3 : ((n + 1 : ℕ) : ℕ∞) = G.chromaticNumber + 1 := by
-      push_cast; rw [hcoe]
-    rw [h3] at h2; exact h2
 
 /--
 The projection of a finite vertex set in `Mₛ(G)` to a `Finset` of `V`. Apex vertices
@@ -1847,11 +1784,8 @@ theorem erdos_750_independence_FC_form (stiebitz_lower_bound : StiebitzLowerBoun
 
 end Conditional
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/SourceFlags.lean` -/
 
-section
 /-!
 A small, self-contained chain model for order-complex flags.
 
@@ -1863,8 +1797,6 @@ module.
 -/
 
 namespace SourceFlags
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -1924,8 +1856,6 @@ def boundary : Chain α →ₗ[ℤ] Chain α :=
     boundary (basis l) = boundaryBasis l := by
   simp [boundary]
 
-@[simp] theorem boundaryBasis_nil : boundaryBasis ([] : List α) = 0 := rfl
-
 @[simp] theorem boundaryBasis_cons (x : α) (xs : List α) :
     boundaryBasis (x :: xs) = basis xs - prepend x (boundaryBasis xs) := rfl
 
@@ -1974,26 +1904,6 @@ theorem boundary_mapVertices (f : α → β) (c : Chain α) :
       simp only [map_smul]
       rw [boundary_mapVertices_basis]
 
-theorem boundary_boundary_basis (l : List α) : boundary (boundary (basis l)) = 0 := by
-  induction l with
-  | nil => simp [boundaryBasis]
-  | cons x xs ih =>
-      simp only [boundary_basis, boundaryBasis_cons, map_sub, boundary_prepend]
-      rw [show boundaryBasis xs = boundary (basis xs) by simp]
-      rw [ih]
-      simp
-
-theorem boundary_boundary (c : Chain α) : boundary (boundary c) = 0 := by
-  induction c using Finsupp.induction_linear with
-  | zero => simp
-  | add c d hc hd => simp [map_add, hc, hd]
-  | single l z =>
-    rw [show Finsupp.single l z = z • basis l by simp [basis]]
-    simp only [map_smul]
-    rw [boundary_boundary_basis]
-    simp
-
-/- Cone on the image of a vertex map. -/
 def cone (v : β) (J : α → β) : Chain α →ₗ[ℤ] Chain β :=
   (prepend v).comp (mapVertices J)
 
@@ -2103,147 +2013,18 @@ theorem boundary_prism_add_prism_boundary (f g : α → β) (c : Chain α) :
 
 /- Fresh-join contraction: J is the operation A |-> A union {fresh}; v is
 the fresh singleton. -/
-def freshFill (v : α) (J : α → α) : Chain α →ₗ[ℤ] Chain α :=
-  cone v J - prism id J
-
-/- Strict order-complex flags. -/
-
-/- The group action on chains is just pointwise action on flag vertices. -/
-section Action
-
-variable (G : Type*) [Group G] [MulAction G α]
-
-def act (g : G) : Chain α →ₗ[ℤ] Chain α :=
-  mapVertices (g • ·)
-
-@[simp] theorem act_basis (g : G) (l : List α) :
-    act G g (basis l) = basis (l.map (g • ·)) := by
-  simp [act]
-
-end Action
-
-/- Abstract recursion underlying the generalized-sphere chains.  It is
-stated for arbitrary alternating operators; the concrete operators are
-tau and norm on cyclic group chains. -/
-section Recursion
-
-variable (A B F : Chain α →ₗ[ℤ] Chain α)
-
-end Recursion
-
 end
 
 end SourceFlags
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/ZpTuckerDefs.lean` -/
-
-section
-open scoped BigOperators
 
 namespace ZpTuckerScratch
 
-abbrev SignedVector (p n : ℕ) := Fin n → Option (ZMod p)
-
-def SignedVector.Nonzero {p n : ℕ} (x : SignedVector p n) : Prop :=
-  ∃ i, x i ≠ none
-
-def SignedVector.LE {p n : ℕ} (x y : SignedVector p n) : Prop :=
-  ∀ i g, x i = some g → y i = some g
-
-instance {p n : ℕ} : LE (SignedVector p n) := ⟨SignedVector.LE⟩
-
-@[simp] theorem SignedVector.le_def {p n : ℕ} {x y : SignedVector p n} :
-    x ≤ y ↔ ∀ i g, x i = some g → y i = some g := Iff.rfl
-
-theorem SignedVector.le_refl {p n : ℕ} (x : SignedVector p n) : x ≤ x := by
-  intro i g h
-  exact h
-
-theorem SignedVector.le_trans {p n : ℕ} {x y z : SignedVector p n}
-    (hxy : x ≤ y) (hyz : y ≤ z) : x ≤ z := by
-  intro i g h
-  exact hyz i g (hxy i g h)
-
-theorem SignedVector.le_antisymm {p n : ℕ} {x y : SignedVector p n}
-    (hxy : x ≤ y) (hyx : y ≤ x) : x = y := by
-  funext i
-  cases hxi : x i with
-  | none =>
-      cases hyi : y i with
-      | none => rfl
-      | some g =>
-          have h := hyx i g hyi
-          rw [hxi] at h
-          contradiction
-  | some g =>
-      cases hyi : y i with
-      | none =>
-          have h := hxy i g hxi
-          rw [hyi] at h
-          contradiction
-      | some g' =>
-          have h := hxy i g hxi
-          rw [hyi] at h
-          cases h
-          rfl
-
-instance {p n : ℕ} : PartialOrder (SignedVector p n) where
-  le_refl := SignedVector.le_refl
-  le_trans _ _ _ := SignedVector.le_trans
-  le_antisymm _ _ := SignedVector.le_antisymm
-
-def SignedVector.shift {p n : ℕ} (a : ZMod p) (x : SignedVector p n) :
-    SignedVector p n := fun i => (x i).map (a + ·)
-
-@[simp] theorem SignedVector.shift_apply {p n : ℕ} (a : ZMod p)
-    (x : SignedVector p n) (i : Fin n) :
-    x.shift a i = (x i).map (a + ·) := rfl
-
-@[simp] theorem SignedVector.shift_zero {p n : ℕ} (x : SignedVector p n) :
-    x.shift 0 = x := by
-  funext i
-  cases h : x i <;> simp [SignedVector.shift, h]
-
-@[simp] theorem SignedVector.shift_add {p n : ℕ} (a b : ZMod p)
-    (x : SignedVector p n) :
-    (x.shift b).shift a = x.shift (a + b) := by
-  funext i
-  cases x i <;> simp [SignedVector.shift, add_assoc]
-
-theorem SignedVector.Nonzero.shift {p n : ℕ} {x : SignedVector p n}
-    (hx : x.Nonzero) (a : ZMod p) : (x.shift a).Nonzero := by
-  obtain ⟨i, hi⟩ := hx
-  refine ⟨i, ?_⟩
-  rcases h : x i with _ | g
-  · exact (hi h).elim
-  · simp [SignedVector.shift, h]
-
-abbrev NonzeroSignedVector (p n : ℕ) :=
-  {x : SignedVector p n // x.Nonzero}
-
-def NonzeroSignedVector.shift {p n : ℕ} (a : ZMod p)
-    (x : NonzeroSignedVector p n) : NonzeroSignedVector p n :=
-  ⟨x.1.shift a, x.2.shift a⟩
-
-instance {p n : ℕ} : LE (NonzeroSignedVector p n) :=
-  ⟨fun x y => x.1 ≤ y.1⟩
-
-instance {p n : ℕ} : PartialOrder (NonzeroSignedVector p n) :=
-  PartialOrder.lift Subtype.val Subtype.val_injective
-
-@[simp] theorem NonzeroSignedVector.coe_shift {p n : ℕ} (a : ZMod p)
-    (x : NonzeroSignedVector p n) :
-    (x.shift a : SignedVector p n) = x.1.shift a := rfl
-
 end ZpTuckerScratch
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos780/External/SignedSphere.lean` -/
 
-section
 /-!
 A concrete finite-chain model of the free `ZMod p`-sphere carried by the
 order complex of nonzero signed vectors.  The chains constructed below are
@@ -2253,7 +2034,6 @@ alternate between `tau = sigma - 1` and the group norm.
 
 namespace SignedSphere
 
-open scoped BigOperators
 open SourceFlags ZpTuckerScratch
 
 noncomputable section
@@ -2350,36 +2130,6 @@ theorem supported_prepend {P Q : List α → Prop} (x : α)
 
 /-! ## Signed vertices and a fresh-coordinate join -/
 
-abbrev Vertex (p n : ℕ) := NonzeroSignedVector p n
-abbrev SChain (p n : ℕ) := Chain (Vertex p n)
-
-def rawUnit {p n : ℕ} (q : Fin n) (a : ZMod p) : SignedVector p n :=
-  fun j => if j = q then some a else none
-
-@[simp] theorem rawUnit_same {p n : ℕ} (q : Fin n) (a : ZMod p) :
-    rawUnit q a q = some a := by simp [rawUnit]
-
-@[simp] theorem rawUnit_ne {p n : ℕ} {q j : Fin n} (h : j ≠ q) (a : ZMod p) :
-    rawUnit q a j = none := by simp [rawUnit, h]
-
-def unit {p n : ℕ} (q : Fin n) (a : ZMod p) : Vertex p n :=
-  ⟨rawUnit q a, ⟨q, by simp⟩⟩
-
-def rawAdjoin {p n : ℕ} (q : Fin n) (a : ZMod p)
-    (x : SignedVector p n) : SignedVector p n :=
-  fun j => if j = q then some a else x j
-
-@[simp] theorem rawAdjoin_same {p n : ℕ} (q : Fin n) (a : ZMod p)
-    (x : SignedVector p n) : rawAdjoin q a x q = some a := by
-  simp [rawAdjoin]
-
-@[simp] theorem rawAdjoin_ne {p n : ℕ} {q j : Fin n} (h : j ≠ q)
-    (a : ZMod p) (x : SignedVector p n) : rawAdjoin q a x j = x j := by
-  simp [rawAdjoin, h]
-
-def adjoin {p n : ℕ} (q : Fin n) (a : ZMod p) (x : Vertex p n) : Vertex p n :=
-  ⟨rawAdjoin q a x.1, ⟨q, by simp⟩⟩
-
 theorem supported_linearMap {P : List α → Prop} {Q : List β → Prop}
     (L : Chain α →ₗ[ℤ] Chain β)
     (hL : ∀ l, P l → Supported Q (L (basis l))) {c : Chain α}
@@ -2397,81 +2147,14 @@ theorem supported_linearMap {P : List α → Prop} {Q : List β → Prop}
 
 /-! ## The cyclic operators -/
 
-@[simp] theorem vertex_shift_zero {p n : ℕ} (x : Vertex p n) : x.shift 0 = x := by
-  apply Subtype.ext
-  exact SignedVector.shift_zero x.1
-
-@[simp] theorem vertex_shift_add {p n : ℕ} (a b : ZMod p) (x : Vertex p n) :
-    (x.shift b).shift a = x.shift (a + b) := by
-  apply Subtype.ext
-  exact SignedVector.shift_add a b x.1
-
-def shiftChain {p n : ℕ} (a : ZMod p) : SChain p n →ₗ[ℤ] SChain p n :=
-  mapVertices (NonzeroSignedVector.shift a)
-
-@[simp] theorem shiftChain_zero {p n : ℕ} (c : SChain p n) : shiftChain 0 c = c := by
-  have hshift : (NonzeroSignedVector.shift (0 : ZMod p) : Vertex p n → Vertex p n) = id := by
-    funext x
-    exact vertex_shift_zero x
-  induction c using Finsupp.induction_linear with
-  | zero => simp
-  | add c d hc hd => simp only [map_add, hc, hd]
-  | single l z =>
-      rw [show Finsupp.single l z = z • basis l by simp [basis]]
-      simp [shiftChain, hshift]
-
-def tau {p n : ℕ} : SChain p n →ₗ[ℤ] SChain p n :=
-  shiftChain 1 - LinearMap.id
-
-def norm {p n : ℕ} [NeZero p] : SChain p n →ₗ[ℤ] SChain p n :=
-  ∑ a : ZMod p, shiftChain a
-
-theorem boundary_shiftChain {p n : ℕ} (a : ZMod p) (c : SChain p n) :
-    boundary (shiftChain a c) = shiftChain a (boundary c) :=
-  boundary_mapVertices _ _
-
-theorem boundary_tau {p n : ℕ} (c : SChain p n) :
-    boundary (tau c) = tau (boundary c) := by
-  simp [tau, boundary_shiftChain]
-
-theorem boundary_norm {p n : ℕ} [NeZero p] (c : SChain p n) :
-    boundary (norm c) = norm (boundary c) := by
-  simp [norm, boundary_shiftChain]
-
 /-! ## Recursive sphere chains -/
-
-/-- The differential used at positive degree in the periodic cyclic
-resolution: `tau` in odd degree and the norm in even degree. -/
-def periodicOp {p n : ℕ} [NeZero p] (i : ℕ) : SChain p n →ₗ[ℤ] SChain p n :=
-  if i % 2 = 1 then tau else norm
-
-@[simp] theorem shiftChain_empty {p n : ℕ} (a : ZMod p) :
-    shiftChain a (basis ([] : List (Vertex p n))) = basis [] := by
-  simp [shiftChain]
-
-@[simp] theorem tau_empty {p n : ℕ} :
-    tau (basis ([] : List (Vertex p n))) = 0 := by
-  simp [tau]
-
-/-- The chain `y i`, defined for all naturals but equal to zero beyond the
-ambient dimension.  At a valid successor degree it fills the alternating
-cyclic boundary using coordinate `i+1`. -/
-def y (p n : ℕ) [NeZero p] : ℕ → SChain p n
-  | 0 => if h : 0 < n then basis [unit ⟨0, h⟩ 0] else 0
-  | i + 1 => if h : i + 1 < n then
-      freshFill (unit ⟨i + 1, h⟩ 0) (adjoin ⟨i + 1, h⟩ 0)
-        (periodicOp (i + 1) (y p n i))
-    else 0
 
 end
 
 end SignedSphere
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/SignedSphereLength.lean` -/
 
-section
 namespace SignedSphere
 
 open SourceFlags ZpTuckerScratch
@@ -2526,11 +2209,8 @@ end
 
 end SignedSphere
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos750/Chains.lean` -/
 
-section
 /-!
 # Chains in the signed biclique complex
 
@@ -2542,8 +2222,6 @@ model; the coloring obstruction will normalize them in an exterior algebra.
 namespace Chains
 
 open SourceFlags SignedSphere
-open scoped BigOperators
-
 noncomputable section
 
 universe u v
@@ -2689,11 +2367,8 @@ lemma hasResolution_complete_two : HasResolution (SimpleGraph.completeGraph (Fin
 end
 end Chains
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos750/MycielskiChains.lean` -/
 
-section
 /-!
 # A chain contraction across the generalized Mycielski cylinder
 
@@ -2705,8 +2380,6 @@ stage one shore is the apex, so its image can be coned off.
 namespace Chains
 
 open SourceFlags SignedSphere
-open scoped BigOperators
-
 noncomputable section
 universe u v
 variable {V : Type u} {W : Type v}
@@ -2977,11 +2650,8 @@ lemma hasResolution_genMyc {G : SimpleGraph V} {d s : ℕ}
 end
 end Chains
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/TargetChains.lean` -/
 
-section
 /-!
 Finite oriented simplex chains, implemented as the exterior algebra of the
 free module on the vertices.  The exterior-algebra basis is indexed by
@@ -2989,8 +2659,6 @@ free module on the vertices.  The exterior-algebra basis is indexed by
 -/
 
 namespace TargetChains
-
-open scoped BigOperators
 
 universe u v
 
@@ -3022,8 +2690,6 @@ section FiniteVertices
 variable (R : Type*) [CommRing R]
 variable (V : Type u) [Fintype V] [LinearOrder V]
 
-abbrev OrientedSimplex (q : ℕ) := Set.powersetCard V (q + 1)
-abbrev Chain (q : ℕ) := OrientedSimplex V q →₀ R
 abbrev FullChain := Finset V →₀ R
 
 noncomputable def vertexBasis : Module.Basis V R (V →₀ R) := Finsupp.basisSingleOne
@@ -3111,10 +2777,6 @@ theorem projectPositive_coe (c : FullChain R V) :
 theorem positiveInclusion_projectPositive (c : FullChain R V) :
     positiveInclusion R V (projectPositive R V c) =
       c - Finsupp.single ∅ (c ∅) := rfl
-
-@[simp]
-theorem projectPositive_apply_empty (c : FullChain R V) :
-    (projectPositive R V c : FullChain R V) ∅ = 0 := by simp
 
 @[simp]
 theorem projectPositive_inclusion (c : PositiveChain R V) :
@@ -3256,11 +2918,8 @@ end FiniteVertices
 
 end TargetChains
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/TargetBridge.lean` -/
 
-section
 namespace TargetBridge
 
 open TargetChains
@@ -3382,11 +3041,8 @@ end
 
 end TargetBridge
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/PositiveTarget.lean` -/
 
-section
 /-!
 The positive-dimensional target complex.  The empty finset is deliberately
 removed: it is fixed by every vertex permutation and therefore cannot occur
@@ -3426,36 +3082,6 @@ theorem iota_single_eq_exteriorBasis_singleton (v : V) :
   rw [ExteriorAlgebra.ιMulti_succ_apply]
   simp [vertexBasis, Set.powersetCard.ofFinEmbEquiv_symm_apply,
     Finset.orderEmbOfFin_singleton]
-
-theorem fullBoundary_singleton (v : V) :
-    TargetChains.boundary R V (Finsupp.single {v} 1) =
-      Finsupp.single ∅ 1 := by
-  apply (toExterior R V).injective
-  rw [toExterior_boundary, toExterior_single, toExterior_single]
-  rw [← iota_single_eq_exteriorBasis_singleton]
-  rw [one_smul]
-  change CliffordAlgebra.contractLeft (augmentation R V)
-      (ExteriorAlgebra.ι R (Finsupp.single v 1)) =
-    (1 : R) • exteriorBasis R V ∅
-  rw [show exteriorBasis R V ∅ = 1 by
-    change (vertexBasis R V).ExteriorAlgebra ∅ = 1
-    simp [ExteriorAlgebra.basis_apply]]
-  simp [CliffordAlgebra.contractLeft_ι, augmentation_single]
-
-noncomputable def vertex (v : V) : Chain R V :=
-  projectPositive R V (Finsupp.single {v} 1)
-
-@[simp]
-theorem boundary_vertex (v : V) :
-    boundary R V (vertex R V v) = 0 := by
-  apply Subtype.ext
-  change (projectPositive R V
-    (TargetChains.boundary R V
-      (positiveInclusion R V (projectPositive R V
-        (Finsupp.single {v} 1)))) : FullChain R V) = 0
-  rw [TargetChains.boundary_projectPositive, fullBoundary_singleton,
-    projectPositive_single_empty]
-  rfl
 
 /-! This is the ordinary augmentation on 0-chains.  Algebraically it is
 the empty-face coefficient of the augmented boundary before that coordinate
@@ -3499,12 +3125,6 @@ theorem labelList_nil_eq_single_empty (lab : X → V) :
     (vertexBasis ℤ V).ExteriorAlgebra ∅
   simp [ExteriorAlgebra.basis_apply]
 
-@[simp]
-theorem labelLists_empty (lab : X → V) :
-    labelLists lab (SourceFlags.basis []) = 0 := by
-  simp only [labelLists, LinearMap.comp_apply, TargetBridge.labelLists_basis]
-  rw [labelList_nil_eq_single_empty, projectPositive_single_empty]
-
 theorem labelLists_basis (lab : X → V) (l : List X) :
     labelLists lab (SourceFlags.basis l) =
       projectPositive ℤ V (TargetBridge.labelList lab l) := by
@@ -3531,11 +3151,8 @@ end
 
 end PositiveTarget
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/AllowedFaces.lean` -/
 
-section
 /-!
 The alpha-split target complex for the cyclic Tucker labeling.
 
@@ -3546,8 +3163,6 @@ cardinality `alpha + (m - alpha) * (p - 1)`.
 -/
 
 namespace AllowedFaces
-
-open scoped BigOperators
 
 abbrev Label (p m : ℕ) := ZMod p × Fin m
 
@@ -3603,36 +3218,16 @@ theorem allowedChains_eq_span {R : Type*} [CommRing R] (p m alpha : ℕ) :
 
 end AllowedFaces
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/LabelAllowed.lean` -/
 
-section
 namespace LabelAllowed
 
-open ZpTuckerScratch
-open SignedSphere
-open AllowedFaces
-
-noncomputable section
-
-variable {p n m alpha : ℕ}
-
-abbrev Vertex := NonzeroSignedVector p n
-abbrev Label := ZMod p × Fin m
-
-end
-
 end LabelAllowed
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos780/External/FinsetOrientation.lean` -/
 
 section
 open Finset
-
-open Function
 
 section ImageOrientation
 
@@ -3654,52 +3249,22 @@ private noncomputable def _root_.Finset.imageEquiv [DecidableEq W] (s : Finset V
         rcases mem_image.mp y.2 with ⟨x, hx, hxy⟩
         exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩⟩
 
-@[simp] theorem coe_imageEquiv_apply [DecidableEq W] (s : Finset V) (f : V → W)
-    (hf : Set.InjOn f s) (x : s) :
-    ((imageEquiv s f hf x : s.image f) : W) = f x := rfl
-
 /-- The permutation comparing the increasing enumeration of `s`, transported by `f`,
 with the increasing enumeration of `s.image f`. -/
 private noncomputable def _root_.Finset.imagePerm [LinearOrder V] [LinearOrder W]
     (s : Finset V) (f : V → W) (hf : Set.InjOn f s) : Equiv.Perm (Fin s.card) :=
   orientationPerm s (s.image f) rfl (card_image_of_injOn hf) (imageEquiv s f hf)
 
-@[simp] theorem imagePerm_apply [LinearOrder V] [LinearOrder W]
-    (s : Finset V) (f : V → W) (hf : Set.InjOn f s) (i : Fin s.card) :
-    imagePerm s f hf i =
-      ((s.image f).orderIsoOfFin (card_image_of_injOn hf)).symm
-        ⟨f (s.orderIsoOfFin rfl i), mem_image_of_mem f (s.orderIsoOfFin rfl i).2⟩ :=
-  rfl
-
 /-- Canonical orientation sign of an injective finite image. -/
 private noncomputable def _root_.Finset.imageSign [LinearOrder V] [LinearOrder W]
     (s : Finset V) (f : V → W) (hf : Set.InjOn f s) : ℤˣ :=
   Equiv.Perm.sign (imagePerm s f hf)
-
-/-- The normalized coefficient for the image of an ordered finite set: it is its canonical
-orientation sign if `f` is injective on `s`, and zero otherwise. -/
-private noncomputable def _root_.Finset.imageCoeff [LinearOrder V] [LinearOrder W] [Ring R]
-    (s : Finset V) (f : V → W) : R :=
-  if hf : Set.InjOn f s then (((imageSign s f hf : ℤˣ) : ℤ) : R) else 0
-
-@[simp] theorem imageCoeff_of_injOn [LinearOrder V] [LinearOrder W] [Ring R]
-    (s : Finset V) (f : V → W) (hf : Set.InjOn f s) :
-    imageCoeff (R := R) s f = (((imageSign s f hf : ℤˣ) : ℤ) : R) := by
-  simp [imageCoeff, hf]
-
-@[simp] theorem imageCoeff_of_not_injOn [LinearOrder V] [LinearOrder W] [Ring R]
-    (s : Finset V) (f : V → W) (hf : ¬ Set.InjOn f s) :
-    imageCoeff (R := R) s f = 0 := by
-  simp [imageCoeff, hf]
 
 end ImageOrientation
 
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos780/External/SignedMap.lean` -/
-
-section
-open Function
 
 namespace TargetChains
 
@@ -3748,11 +3313,8 @@ theorem map_single_of_injOn (f : V → W) (s : Finset V)
 
 end TargetChains
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/LabelChainMap.lean` -/
 
-section
 /-!
 The normalized simplicial chain map induced by a `Z_p`-Tucker labeling.
 
@@ -3763,18 +3325,10 @@ normalize to zero, while a permutation of labels contributes its usual sign.
 
 namespace LabelChainMap
 
-open scoped BigOperators
-
-open ZpTuckerScratch
-
 noncomputable section
 
-abbrev SourceVertex (p n : ℕ) := NonzeroSignedVector p n
 abbrev TargetVertex (p m : ℕ) := ZMod p × Fin m
 abbrev TargetChain (p m : ℕ) := TargetChains.FullChain ℤ (TargetVertex p m)
-abbrev TargetExterior (p m : ℕ) :=
-  ExteriorAlgebra ℤ (TargetVertex p m →₀ ℤ)
-
 variable {p n m alpha : ℕ} [NeZero p]
 
 noncomputable local instance targetMax : Max (TargetVertex p m) where
@@ -3800,64 +3354,6 @@ noncomputable local instance targetLinearOrder :
       change e (e.symm (min (e x) (e y))) = _
       exact e.apply_symm_apply _)
 
-/-- Exterior product of the labeled vertices, in source-flag order. -/
-def exteriorFlag
-    {ι : Type*} (lab : ι → TargetVertex p m) :
-    List ι → TargetExterior p m
-  | [] => 1
-  | x :: xs =>
-      ExteriorAlgebra.ι ℤ (Finsupp.single (lab x) 1) * exteriorFlag lab xs
-
-@[simp] theorem exteriorFlag_nil
-    (lab : SourceVertex p n → TargetVertex p m) :
-    exteriorFlag lab [] = 1 := rfl
-
-@[simp] theorem exteriorFlag_cons
-    (lab : SourceVertex p n → TargetVertex p m)
-    (x : SourceVertex p n) (xs : List (SourceVertex p n)) :
-    exteriorFlag lab (x :: xs) =
-      ExteriorAlgebra.ι ℤ (Finsupp.single (lab x) 1) * exteriorFlag lab xs := rfl
-
-/-- A source flag list, normalized in the target exterior basis. -/
-def normalizedBasis
-    (lab : SourceVertex p n → TargetVertex p m)
-    (l : List (SourceVertex p n)) : TargetChain p m :=
-  (TargetChains.toExterior ℤ (TargetVertex p m)).symm (exteriorFlag lab l)
-
-/-- The exterior-normalized linear map induced by `lab`. -/
-def normalizedMap
-    (lab : SourceVertex p n → TargetVertex p m) :
-    SourceFlags.Chain (SourceVertex p n) →ₗ[ℤ] TargetChain p m :=
-  Finsupp.lift (TargetChain p m) ℤ (List (SourceVertex p n))
-    (normalizedBasis lab)
-
-@[simp] theorem normalizedMap_basis
-    (lab : SourceVertex p n → TargetVertex p m)
-    (l : List (SourceVertex p n)) :
-    normalizedMap lab (SourceFlags.basis l) = normalizedBasis lab l := by
-  simp [normalizedMap, SourceFlags.basis]
-
-@[simp] theorem toExterior_normalizedBasis
-    (lab : SourceVertex p n → TargetVertex p m)
-    (l : List (SourceVertex p n)) :
-    TargetChains.toExterior ℤ (TargetVertex p m) (normalizedBasis lab l) =
-      exteriorFlag lab l := by
-  simp [normalizedBasis]
-
-/-- Left exterior multiplication by a target vertex. -/
-def leftWedge (v : TargetVertex p m) : TargetChain p m →ₗ[ℤ] TargetChain p m :=
-  (TargetChains.toExterior ℤ (TargetVertex p m)).symm.toLinearMap.comp
-    ((LinearMap.mulLeft ℤ
-      (ExteriorAlgebra.ι ℤ (Finsupp.single v 1))).comp
-      (TargetChains.toExterior ℤ (TargetVertex p m)).toLinearMap)
-
-@[simp] theorem toExterior_leftWedge
-    (v : TargetVertex p m) (c : TargetChain p m) :
-    TargetChains.toExterior ℤ (TargetVertex p m) (leftWedge v c) =
-      ExteriorAlgebra.ι ℤ (Finsupp.single v 1) *
-        TargetChains.toExterior ℤ (TargetVertex p m) c := by
-  simp [leftWedge]
-
 /-- The target cyclic shift on vertices. -/
 def targetShift (a : ZMod p) (v : TargetVertex p m) : TargetVertex p m :=
   (a + v.1, v.2)
@@ -3872,11 +3368,8 @@ end
 
 end LabelChainMap
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/PositiveAllowed.lean` -/
 
-section
 /-!
 Allowed positive target chains and the reduced labeling map.
 -/
@@ -3884,13 +3377,10 @@ Allowed positive target chains and the reduced labeling map.
 namespace PositiveAllowed
 
 open TargetChains PositiveTarget AllowedFaces LabelAllowed SignedSphere
-open ZpTuckerScratch
-
 noncomputable section
 
 variable {p n m alpha k : ℕ} [NeZero p]
 
-abbrev SourceVertex := NonzeroSignedVector p n
 abbrev TargetVertex := AllowedFaces.Label p m
 
 noncomputable local instance targetOrder :
@@ -3962,15 +3452,6 @@ the canonically ordered `Fin l.length` simplex. -/
 finite label image. -/
 
 /-! ## The positive allowed submodules -/
-
-def allowedPositiveChains (p m alpha : ℕ) [NeZero p] :
-    Submodule ℤ
-      (PositiveTarget.Chain ℤ (TargetVertex (p := p) (m := m))) :=
-  (AllowedFaces.allowedChains ℤ p m alpha).comap
-    (TargetChains.positiveInclusion ℤ (TargetVertex (p := p) (m := m)))
-
-abbrev Chain (p m alpha : ℕ) [NeZero p] :=
-  allowedPositiveChains p m alpha
 
 /-! ## Boundary closure of the allowed target complex -/
 
@@ -4096,184 +3577,13 @@ theorem boundary_mem_allowed
     exact boundary_single_mem_allowed s hs
   exact hle hc
 
-theorem projectPositive_mem_allowed
-    {c : TargetChains.FullChain ℤ (TargetVertex (p := p) (m := m))}
-    (hc : c ∈ AllowedFaces.allowedChains ℤ p m alpha) :
-    TargetChains.positiveInclusion ℤ (TargetVertex (p := p) (m := m))
-        (TargetChains.projectPositive ℤ (TargetVertex (p := p) (m := m)) c) ∈
-      AllowedFaces.allowedChains ℤ p m alpha := by
-  rw [TargetChains.positiveInclusion_projectPositive]
-  apply (AllowedFaces.allowedChains ℤ p m alpha).sub_mem hc
-  rw [AllowedFaces.mem_allowedChains]
-  intro s hs
-  by_cases hsempty : s = ∅
-  · subst s
-    exact AllowedFaces.isAllowed_empty p m alpha
-  · exfalso
-    apply (Finsupp.mem_support_iff.mp hs)
-    simp [hsempty]
-
-theorem reducedBoundary_mem_allowed
-    {c : PositiveTarget.Chain ℤ (TargetVertex (p := p) (m := m))}
-    (hc : c ∈ allowedPositiveChains p m alpha) :
-    PositiveTarget.boundary ℤ (TargetVertex (p := p) (m := m)) c ∈
-      allowedPositiveChains p m alpha := by
-  change TargetChains.positiveInclusion ℤ (TargetVertex (p := p) (m := m))
-      (TargetChains.projectPositive ℤ (TargetVertex (p := p) (m := m))
-        (TargetChains.boundary ℤ (TargetVertex (p := p) (m := m))
-          (TargetChains.positiveInclusion ℤ
-            (TargetVertex (p := p) (m := m)) c))) ∈
-    AllowedFaces.allowedChains ℤ p m alpha
-  apply projectPositive_mem_allowed
-  apply boundary_mem_allowed
-  exact hc
-
-noncomputable def boundary (p m alpha : ℕ) [NeZero p] :
-    Chain p m alpha →ₗ[ℤ] Chain p m alpha where
-  toFun c := ⟨PositiveTarget.boundary ℤ
-    (TargetVertex (p := p) (m := m)) c.1,
-    reducedBoundary_mem_allowed c.2⟩
-  map_add' c d := by
-    apply Subtype.ext
-    exact map_add _ _ _
-  map_smul' z c := by
-    apply Subtype.ext
-    exact map_smul _ _ _
-
-@[simp]
-theorem boundary_coe (c : Chain p m alpha) :
-    ((boundary p m alpha c : Chain p m alpha) :
-      PositiveTarget.Chain ℤ (TargetVertex (p := p) (m := m))) =
-      PositiveTarget.boundary ℤ (TargetVertex (p := p) (m := m)) c :=
-  rfl
-
-theorem boundary_boundary (c : Chain p m alpha) :
-    boundary p m alpha (boundary p m alpha c) = 0 := by
-  apply Subtype.ext
-  exact PositiveTarget.boundary_boundary ℤ
-    (TargetVertex (p := p) (m := m)) c
-
 /-! ## The target cyclic action on the restricted complex -/
-
-def targetShift (a : ZMod p) (v : TargetVertex (p := p) (m := m)) :
-    TargetVertex (p := p) (m := m) :=
-  (a + v.1, v.2)
-
-theorem targetShift_injective (a : ZMod p) :
-    Function.Injective (targetShift (m := m) a) := by
-  intro x y h
-  apply Prod.ext
-  · exact add_left_cancel (congrArg Prod.fst h)
-  · simpa [targetShift] using congrArg Prod.snd h
-
-theorem fiber_image_targetShift (a : ZMod p)
-    (s : Finset (TargetVertex (p := p) (m := m))) (j : Fin m) :
-    AllowedFaces.fiber (s.image (targetShift a)) j =
-      (AllowedFaces.fiber s j).image (targetShift a) := by
-  ext v
-  simp only [AllowedFaces.fiber, Finset.mem_filter, Finset.mem_image]
-  constructor
-  · rintro ⟨⟨w, hw, hwv⟩, hvj⟩
-    refine ⟨w, ⟨hw, ?_⟩, hwv⟩
-    simpa [← hwv, targetShift] using hvj
-  · rintro ⟨w, ⟨hw, hwj⟩, hwv⟩
-    refine ⟨⟨w, hw, hwv⟩, ?_⟩
-    simpa [← hwv, targetShift] using hwj
-
-theorem IsAllowed.image_targetShift (hs : IsAllowed alpha s) (a : ZMod p) :
-    IsAllowed alpha (s.image (targetShift (m := m) a)) := by
-  intro j
-  rw [fiber_image_targetShift,
-    Finset.card_image_of_injective _ (targetShift_injective a)]
-  exact hs j
-
-theorem targetMap_mem_allowed (a : ZMod p)
-    {c : TargetChains.FullChain ℤ (TargetVertex (p := p) (m := m))}
-    (hc : c ∈ AllowedFaces.allowedChains ℤ p m alpha) :
-    TargetChains.map (targetShift (m := m) a) c ∈
-      AllowedFaces.allowedChains ℤ p m alpha := by
-  rw [AllowedFaces.allowedChains_eq_span] at hc
-  let M : Submodule ℤ (TargetChains.FullChain ℤ
-      (TargetVertex (p := p) (m := m))) :=
-    (AllowedFaces.allowedChains ℤ p m alpha).comap
-      (TargetChains.map (targetShift (m := m) a))
-  have hle : Submodule.span ℤ
-      ((fun s : Finset (TargetVertex (p := p) (m := m)) ↦
-          Finsupp.single s (1 : ℤ)) '' AllowedFaces.allowedFaceSet p m alpha) ≤ M := by
-    apply Submodule.span_le.2
-    rintro _ ⟨s, hs, rfl⟩
-    change TargetChains.map (targetShift (m := m) a)
-      (Finsupp.single s (1 : ℤ)) ∈
-        AllowedFaces.allowedChains ℤ p m alpha
-    rw [TargetChains.map_single_of_injOn (targetShift a) s
-      (targetShift_injective a).injOn]
-    rw [AllowedFaces.mem_allowedChains]
-    intro t ht
-    by_cases hteq : t =
-        @Finset.image _ _ (@LinearOrder.toDecidableEq _ targetOrder)
-          (targetShift a) s
-    · subst t
-      change IsAllowed alpha s at hs
-      have himg :
-          @Finset.image _ _ (@LinearOrder.toDecidableEq _ targetOrder)
-              (targetShift a) s =
-            s.image (targetShift a) := by
-        ext v
-        simp
-      rw [himg]
-      exact PositiveAllowed.IsAllowed.image_targetShift hs a
-    · exfalso
-      apply (Finsupp.mem_support_iff.mp ht)
-      rw [Finsupp.single_apply]
-      split
-      · rename_i h
-        exact (hteq h.symm).elim
-      · rfl
-  exact hle hc
-
-theorem reducedTargetMap_mem_allowed (a : ZMod p)
-    {c : PositiveTarget.Chain ℤ (TargetVertex (p := p) (m := m))}
-    (hc : c ∈ allowedPositiveChains p m alpha) :
-    PositiveTarget.map (targetShift (m := m) a) c ∈
-      allowedPositiveChains p m alpha := by
-  change TargetChains.positiveInclusion ℤ (TargetVertex (p := p) (m := m))
-      (TargetChains.projectPositive ℤ (TargetVertex (p := p) (m := m))
-        (TargetChains.map (targetShift (m := m) a)
-          (TargetChains.positiveInclusion ℤ
-            (TargetVertex (p := p) (m := m)) c))) ∈
-    AllowedFaces.allowedChains ℤ p m alpha
-  apply projectPositive_mem_allowed
-  apply targetMap_mem_allowed
-  exact hc
-
-noncomputable def targetAct (a : ZMod p) :
-    Chain p m alpha →ₗ[ℤ] Chain p m alpha where
-  toFun c := ⟨PositiveTarget.map (targetShift (m := m) a) c.1,
-    reducedTargetMap_mem_allowed a c.2⟩
-  map_add' c d := by
-    apply Subtype.ext
-    exact map_add _ _ _
-  map_smul' z c := by
-    apply Subtype.ext
-    exact map_smul _ _ _
-
-@[simp]
-theorem targetAct_coe (a : ZMod p) (c : Chain p m alpha) :
-    ((targetAct (alpha := alpha) a c : Chain p m alpha) :
-      PositiveTarget.Chain ℤ (TargetVertex (p := p) (m := m))) =
-      PositiveTarget.map (targetShift (m := m) a) c :=
-  rfl
 
 end
 
 end PositiveAllowed
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/CyclicAlgebra.lean` -/
-
-section
-open scoped BigOperators
 
 namespace CyclicAlgebra
 
@@ -4293,14 +3603,6 @@ def N [NeZero p] : FreeCyclic p ι →+ FreeCyclic p ι where
   map_zero' := by ext i a; simp
   map_add' _ _ := by ext i a; simp [Finset.sum_add_distrib]
 
-def op [NeZero p] (degree : ℕ) : FreeCyclic p ι →+ FreeCyclic p ι :=
-  if Odd degree then D else N
-
-def augmentation [NeZero p] [Fintype ι] : FreeCyclic p ι →+ ℤ where
-  toFun x := ∑ i, ∑ a : ZMod p, x i a
-  map_zero' := by simp
-  map_add' _ _ := by simp [Finset.sum_add_distrib]
-
 @[simp] theorem g_apply [NeZero p] (x : FreeCyclic p ι) (i : ι) (a : ZMod p) :
     g x i a = x i (a + 1) := rfl
 
@@ -4309,11 +3611,6 @@ def augmentation [NeZero p] [Fintype ι] : FreeCyclic p ι →+ ℤ where
 
 @[simp] theorem N_apply [NeZero p] (x : FreeCyclic p ι) (i : ι) (a : ZMod p) :
     N x i a = ∑ b : ZMod p, x i b := rfl
-
-@[simp] theorem augmentation_N [NeZero p] [Fintype ι] (x : FreeCyclic p ι) :
-    augmentation (N x) = (p : ℤ) * augmentation x := by
-  simp only [augmentation, AddMonoidHom.coe_mk, ZeroHom.coe_mk, N_apply]
-  simp [ZMod.card, ← Finset.mul_sum]
 
 theorem D_eq_zero_iff [NeZero p] (x : FreeCyclic p ι) :
     D x = 0 ↔ ∀ i a, x i (a + 1) = x i a := by
@@ -4410,12 +3707,7 @@ theorem exists_D_of_N_eq_zero [NeZero p] {x : FreeCyclic p ι} (hx : N x = 0) :
 
 end CyclicAlgebra
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/TargetOrbits.lean` -/
-
-section
-open scoped BigOperators
 
 namespace TargetOrbits
 
@@ -4540,9 +3832,6 @@ theorem shiftFinset_ne_of_nonzero {p m alpha : ℕ} (hp : p.Prime)
 def AllowedFace (p m alpha q : ℕ) :=
   {s : Finset (Label p m) // s.card = q + 1 ∧ Allowed alpha s}
 
-noncomputable instance (p m alpha q : ℕ) [NeZero p] : Fintype (AllowedFace p m alpha q) :=
-  Fintype.ofInjective Subtype.val Subtype.val_injective
-
 noncomputable def shiftFace {p m alpha q : ℕ} (a : ZMod p)
     (s : AllowedFace p m alpha q) : AllowedFace p m alpha q :=
   ⟨shiftFinset a s.1,
@@ -4599,9 +3888,6 @@ def orbitSetoid (p m alpha q : ℕ) : Setoid (AllowedFace p m alpha q) where
   iseqv := ⟨orbitRel_refl, orbitRel_symm, orbitRel_trans⟩
 
 abbrev FaceOrbit (p m alpha q : ℕ) := Quotient (orbitSetoid p m alpha q)
-
-noncomputable instance (p m alpha q : ℕ) [NeZero p] :
-    Fintype (FaceOrbit p m alpha q) := Fintype.ofFinite _
 
 def orbitMk {p m alpha q : ℕ} (x : AllowedFace p m alpha q) :
     FaceOrbit p m alpha q := Quotient.mk (orbitSetoid p m alpha q) x
@@ -4677,79 +3963,6 @@ noncomputable def faceOrbitEquiv {p m alpha q : ℕ} (hp : p.Prime) :
     · rw [orbitCoord_shiftFace hp, orbitCoord_rep hp, add_zero]
   right_inv x := orbitCoord_spec x
 
-abbrev FaceChain (p m alpha q : ℕ) := AllowedFace p m alpha q →₀ ℤ
-
-noncomputable def chainCoords {p m alpha q : ℕ} (hp : p.Prime) :
-    FaceChain p m alpha q ≃ₗ[ℤ] CyclicAlgebra.FreeCyclic p (FaceOrbit p m alpha q) := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  exact
-    { toFun := fun c O a ↦ c (faceOrbitEquiv hp (O, a))
-      invFun := fun x ↦
-        (Finsupp.linearEquivFunOnFinite ℤ ℤ (AllowedFace p m alpha q)).symm
-          (fun s ↦ x (orbitMk s) (orbitCoord s))
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl
-      left_inv := by
-        intro c
-        apply Finsupp.ext
-        intro s
-        change c (faceOrbitEquiv hp (orbitMk s, orbitCoord s)) = c s
-        exact congrArg c ((faceOrbitEquiv hp).apply_symm_apply s)
-      right_inv := by
-        intro x
-        funext O a
-        change x (orbitMk (faceOrbitEquiv hp (O, a)))
-            (orbitCoord (faceOrbitEquiv hp (O, a))) = x O a
-        exact congrArg (fun z ↦ x z.1 z.2)
-          ((faceOrbitEquiv hp).symm_apply_apply (O, a)) }
-
-@[simp] theorem chainCoords_apply {p m alpha q : ℕ} (hp : p.Prime)
-    (c : FaceChain p m alpha q) (O : FaceOrbit p m alpha q) (a : ZMod p) :
-    chainCoords hp c O a = c (shiftFace a (orbitRep O)) := rfl
-
-/-- The generator in the orbitwise reoriented basis.  Thus translation has
-coefficient `+1` along every chosen oriented orbit. -/
-noncomputable def reorientedShift {p m alpha q : ℕ} (hp : p.Prime) :
-    FaceChain p m alpha q →+ FaceChain p m alpha q := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  exact (chainCoords hp).symm.toAddEquiv.toAddMonoidHom.comp
-    (CyclicAlgebra.g.comp (chainCoords hp).toAddEquiv.toAddMonoidHom)
-
-/-- `tau = g - 1` in the reoriented orbit basis. -/
-noncomputable def tau {p m alpha q : ℕ} (hp : p.Prime) :
-    FaceChain p m alpha q →+ FaceChain p m alpha q :=
-  reorientedShift hp - AddMonoidHom.id _
-
-/-- The orbit norm `1 + g + ⋯ + g^(p-1)` in the reoriented orbit basis. -/
-noncomputable def normOp {p m alpha q : ℕ} (hp : p.Prime) :
-    FaceChain p m alpha q →+ FaceChain p m alpha q := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  exact (chainCoords hp).symm.toAddEquiv.toAddMonoidHom.comp
-    (CyclicAlgebra.N.comp (chainCoords hp).toAddEquiv.toAddMonoidHom)
-
-@[simp] theorem chainCoords_reorientedShift {p m alpha q : ℕ} [NeZero p]
-    (hp : p.Prime)
-    (c : FaceChain p m alpha q) :
-    chainCoords hp (reorientedShift hp c) =
-      CyclicAlgebra.g (chainCoords hp c) := by
-  change chainCoords hp ((chainCoords hp).symm
-      (CyclicAlgebra.g (chainCoords hp c))) = _
-  rw [(chainCoords hp).apply_symm_apply]
-
-@[simp] theorem chainCoords_tau {p m alpha q : ℕ} [NeZero p] (hp : p.Prime)
-    (c : FaceChain p m alpha q) :
-    chainCoords hp (tau hp c) = CyclicAlgebra.D (chainCoords hp c) := by
-  rw [show tau hp c = reorientedShift hp c - c by rfl, map_sub,
-    chainCoords_reorientedShift]
-  rfl
-
-@[simp] theorem chainCoords_normOp {p m alpha q : ℕ} [NeZero p] (hp : p.Prime)
-    (c : FaceChain p m alpha q) :
-    chainCoords hp (normOp hp c) = CyclicAlgebra.N (chainCoords hp c) := by
-  change chainCoords hp ((chainCoords hp).symm
-      (CyclicAlgebra.N (chainCoords hp c))) = _
-  rw [(chainCoords hp).apply_symm_apply]
-
 /-! ## One positive allowed module containing every degree
 
 The sigma index excludes the empty face because every `AllowedFace ... q` has
@@ -4816,75 +4029,9 @@ noncomputable def totalOrbitEquiv {p m alpha : ℕ} (hp : p.Prime) :
 
 abbrev TotalChain (p m alpha : ℕ) := TotalFace p m alpha →₀ ℤ
 
-/-- The total positive allowed chain module is a direct union of free cyclic
-orbits, with one chosen transported orientation on each orbit. -/
-noncomputable def totalChainCoords {p m alpha : ℕ} (hp : p.Prime) :
-    TotalChain p m alpha ≃ₗ[ℤ]
-      CyclicAlgebra.FreeCyclic p (TotalOrbit p m alpha) := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  exact
-    { toFun := fun c O a ↦ c (totalOrbitEquiv hp (O, a))
-      invFun := fun x ↦
-        (Finsupp.linearEquivFunOnFinite ℤ ℤ (TotalFace p m alpha)).symm
-          (fun s ↦ x ⟨s.1, orbitMk s.2⟩ (orbitCoord s.2))
-      map_add' := fun _ _ ↦ rfl
-      map_smul' := fun _ _ ↦ rfl
-      left_inv := by
-        intro c
-        apply Finsupp.ext
-        intro s
-        change c (totalOrbitEquiv hp
-          (⟨s.1, orbitMk s.2⟩, orbitCoord s.2)) = c s
-        exact congrArg c ((totalOrbitEquiv hp).apply_symm_apply s)
-      right_inv := by
-        intro x
-        funext O a
-        change x ⟨(totalOrbitEquiv hp (O, a)).1,
-            orbitMk (totalOrbitEquiv hp (O, a)).2⟩
-            (orbitCoord (totalOrbitEquiv hp (O, a)).2) = x O a
-        exact congrArg (fun z ↦ x z.1 z.2)
-          ((totalOrbitEquiv hp).symm_apply_apply (O, a)) }
-
-@[simp] theorem totalChainCoords_apply {p m alpha : ℕ} (hp : p.Prime)
-    (c : TotalChain p m alpha) (O : TotalOrbit p m alpha) (a : ZMod p) :
-    totalChainCoords hp c O a = c (totalOrbitEquiv hp (O, a)) := rfl
-
-noncomputable def totalTau {p m alpha : ℕ} (hp : p.Prime) :
-    TotalChain p m alpha →+ TotalChain p m alpha := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  exact (totalChainCoords hp).symm.toAddEquiv.toAddMonoidHom.comp
-    (CyclicAlgebra.D.comp (totalChainCoords hp).toAddEquiv.toAddMonoidHom)
-
-noncomputable def totalNorm {p m alpha : ℕ} (hp : p.Prime) :
-    TotalChain p m alpha →+ TotalChain p m alpha := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  exact (totalChainCoords hp).symm.toAddEquiv.toAddMonoidHom.comp
-    (CyclicAlgebra.N.comp (totalChainCoords hp).toAddEquiv.toAddMonoidHom)
-
-@[simp] theorem totalChainCoords_tau {p m alpha : ℕ} [NeZero p]
-    (hp : p.Prime) (c : TotalChain p m alpha) :
-    totalChainCoords hp (totalTau hp c) =
-      CyclicAlgebra.D (totalChainCoords hp c) := by
-  change totalChainCoords hp ((totalChainCoords hp).symm
-    (CyclicAlgebra.D (totalChainCoords hp c))) = _
-  rw [(totalChainCoords hp).apply_symm_apply]
-
-@[simp] theorem totalChainCoords_norm {p m alpha : ℕ} [NeZero p]
-    (hp : p.Prime) (c : TotalChain p m alpha) :
-    totalChainCoords hp (totalNorm hp c) =
-      CyclicAlgebra.N (totalChainCoords hp c) := by
-  change totalChainCoords hp ((totalChainCoords hp).symm
-    (CyclicAlgebra.N (totalChainCoords hp c))) = _
-  rw [(totalChainCoords hp).apply_symm_apply]
-
 end TargetOrbits
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/TargetOrientation.lean` -/
-
-section
-open scoped BigOperators
 
 namespace TargetOrientation
 
@@ -4903,17 +4050,6 @@ theorem targetShift_injective (a : ZMod p) :
     dsimp [targetShift] at h1
     exact add_left_cancel h1
   · simpa [targetShift] using congrArg Prod.snd h
-
-@[simp] theorem image_targetShift (a : ZMod p) (s : Finset (Label p m)) :
-    s.image (targetShift a) = shiftFinset a s := by
-  ext v
-  simp only [Finset.mem_image, mem_shiftFinset]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simpa [targetShift]
-  · intro hv
-    refine ⟨(-a + v.1, v.2), hv, ?_⟩
-    ext <;> simp [targetShift]
 
 noncomputable def targetOrientation (a : ZMod p) (s : Finset (Label p m)) : ℤˣ :=
   Finset.imageSign s (targetShift a) (targetShift_injective a).injOn
@@ -4989,207 +4125,9 @@ theorem targetOrientation_add (a b : ZMod p) (s : Finset (Label p m)) :
   change (targetOrientation (a + b) s : ℤ) = _
   simpa [mul_comm] using hc.symm
 
-@[simp] theorem targetOrientation_zero (s : Finset (Label p m)) :
-    targetOrientation 0 s = 1 := by
-  have h := targetOrientation_add 0 0 s
-  simp only [zero_add, shiftFinset_zero] at h
-  have h' := congrArg (fun z : ℤˣ ↦ (targetOrientation 0 s)⁻¹ * z) h
-  simpa using h'.symm
-
-section FixedDegree
-
-variable {alpha q : ℕ}
-
-/-- Orbit coordinates with the cyclic parameter reversed.  In this convention
-actual target translation by `+1` becomes `x(a) ↦ x(a+1)`. -/
-noncomputable def negFaceOrbitEquiv (hp : p.Prime) :
-    FaceOrbit p m alpha q × ZMod p ≃ AllowedFace p m alpha q :=
-  (Equiv.prodCongr (Equiv.refl _) (Equiv.neg (ZMod p))).trans (faceOrbitEquiv hp)
-
-@[simp] theorem negFaceOrbitEquiv_apply (hp : p.Prime)
-    (O : FaceOrbit p m alpha q) (a : ZMod p) :
-    negFaceOrbitEquiv hp (O, a) = shiftFace (-a) (orbitRep O) := rfl
-
-/-- The unit by which the transported exterior orientation differs from the
-canonical increasing orientation of its underlying finset. -/
-noncomputable def orbitWeight (hp : p.Prime)
-    (z : FaceOrbit p m alpha q × ZMod p) : ℤˣ :=
-  targetOrientation (-z.2) (orbitRep z.1).1
-
-/-- Coefficients in the genuinely transported exterior basis
-`targetAct (-a) [orbitRep O]`. -/
-noncomputable def orientedChainCoords (hp : p.Prime) :
-    FaceChain p m alpha q ≃ₗ[ℤ]
-      CyclicAlgebra.FreeCyclic p (FaceOrbit p m alpha q) := by
-  let e : FaceOrbit p m alpha q × ZMod p ≃ AllowedFace p m alpha q :=
-    negFaceOrbitEquiv (m := m) (alpha := alpha) (q := q) hp
-  let w : FaceOrbit p m alpha q × ZMod p → ℤˣ :=
-    orbitWeight (m := m) (alpha := alpha) (q := q) hp
-  exact
-    { toFun := fun c O a ↦ (↑((w (O, a))⁻¹) : ℤ) * c (e (O, a))
-      invFun := fun x ↦
-        (Finsupp.linearEquivFunOnFinite ℤ ℤ (AllowedFace p m alpha q)).symm
-          (fun s ↦ (w (e.symm s) : ℤ) * x (e.symm s).1 (e.symm s).2)
-      map_add' := by intros; funext O a; simp [mul_add]
-      map_smul' := by
-        intro z c
-        funext O a
-        change (↑((w (O, a))⁻¹) : ℤ) *
-            (z * c (e (O, a))) =
-          z * ((↑((w (O, a))⁻¹) : ℤ) * c (e (O, a)))
-        ring
-      left_inv := by
-        intro c
-        apply Finsupp.ext
-        intro s
-        rw [Finsupp.linearEquivFunOnFinite_symm_apply]
-        change (w (e.symm s) : ℤ) *
-            ((↑((w (e.symm s))⁻¹) : ℤ) * c (e (e.symm s))) = c s
-        rw [e.apply_symm_apply]
-        rw [← mul_assoc, Units.mul_inv, one_mul]
-      right_inv := by
-        intro x
-        funext O a
-        change (↑((w (O, a))⁻¹) : ℤ) *
-            ((w (e.symm (e (O, a))) : ℤ) *
-              x (e.symm (e (O, a))).1 (e.symm (e (O, a))).2) = x O a
-        rw [e.symm_apply_apply]
-        rw [← mul_assoc, Units.inv_mul, one_mul] }
-
-@[simp] theorem orientedChainCoords_apply (hp : p.Prime)
-    (c : FaceChain p m alpha q) (O : FaceOrbit p m alpha q) (a : ZMod p) :
-    orientedChainCoords hp c O a =
-      (↑((targetOrientation (-a) (orbitRep O).1)⁻¹) : ℤ) *
-        c (shiftFace (-a) (orbitRep O)) := rfl
-
-/-- The restriction of the *actual exterior action* `targetAct 1` to a
-homogeneous allowed-face module, written coefficientwise. -/
-noncomputable def actualFaceAct :
-    FaceChain p m alpha q →ₗ[ℤ] FaceChain p m alpha q where
-  toFun c :=
-    (Finsupp.linearEquivFunOnFinite ℤ ℤ (AllowedFace p m alpha q)).symm
-      (fun t ↦ (targetOrientation 1 (shiftFace (-1) t).1 : ℤ) *
-        c (shiftFace (-1) t))
-  map_add' c d := by
-    apply (Finsupp.linearEquivFunOnFinite ℤ ℤ
-      (AllowedFace p m alpha q)).injective
-    rw [(Finsupp.linearEquivFunOnFinite ℤ ℤ
-        (AllowedFace p m alpha q)).apply_symm_apply, map_add,
-      (Finsupp.linearEquivFunOnFinite ℤ ℤ
-        (AllowedFace p m alpha q)).apply_symm_apply,
-      (Finsupp.linearEquivFunOnFinite ℤ ℤ
-        (AllowedFace p m alpha q)).apply_symm_apply]
-    funext t
-    simp [mul_add]
-  map_smul' z c := by
-    apply (Finsupp.linearEquivFunOnFinite ℤ ℤ
-      (AllowedFace p m alpha q)).injective
-    rw [(Finsupp.linearEquivFunOnFinite ℤ ℤ
-        (AllowedFace p m alpha q)).apply_symm_apply, map_smul,
-      (Finsupp.linearEquivFunOnFinite ℤ ℤ
-        (AllowedFace p m alpha q)).apply_symm_apply]
-    funext t
-    change _ * (z * _) = z * (_ * _)
-    ring
-
-@[simp] theorem actualFaceAct_apply (c : FaceChain p m alpha q)
-    (t : AllowedFace p m alpha q) :
-    actualFaceAct c t =
-      (targetOrientation 1 (shiftFace (-1) t).1 : ℤ) *
-        c (shiftFace (-1) t) := by
-  let f : AllowedFace p m alpha q → ℤ := fun u ↦
-    (targetOrientation 1 (shiftFace (-1) u).1 : ℤ) *
-      c (shiftFace (-1) u)
-  change ((Finsupp.linearEquivFunOnFinite ℤ ℤ
-    (AllowedFace p m alpha q)).symm f) t = f t
-  exact congrFun ((Finsupp.linearEquivFunOnFinite ℤ ℤ
-    (AllowedFace p m alpha q)).apply_symm_apply f) t
-
-/-- Forget the cardinality/allowedness witness and regard a fixed-degree
-allowed-face chain as an ordinary exterior target chain. -/
-noncomputable def faceInclusion :
-    FaceChain p m alpha q →ₗ[ℤ] TargetChain p m :=
-  Finsupp.lmapDomain ℤ ℤ (fun s : AllowedFace p m alpha q ↦ s.1)
-
-@[simp] theorem faceInclusion_single (s : AllowedFace p m alpha q) (z : ℤ) :
-    faceInclusion (p := p) (m := m) (alpha := alpha) (q := q)
-        (Finsupp.single s z) = Finsupp.single s.1 z := by
-  simp [faceInclusion]
-
-/-- **Actual-action conjugacy.**  With orbit parameter reversed and each
-canonical face reoriented by its exterior permutation sign, the concrete
-`targetAct (+1)` restriction is exactly `CyclicAlgebra.g`. -/
-theorem orientedChainCoords_actualFaceAct (hp : p.Prime)
-    (c : FaceChain p m alpha q) :
-    orientedChainCoords hp (actualFaceAct c) =
-      CyclicAlgebra.g (orientedChainCoords hp c) := by
-  funext O a
-  rw [orientedChainCoords_apply, actualFaceAct_apply,
-    CyclicAlgebra.g_apply, orientedChainCoords_apply]
-  have hshift :
-      shiftFace (-1) (shiftFace (-a) (orbitRep O)) =
-        shiftFace (-(a + 1)) (orbitRep O) := by
-    rw [shiftFace_add]
-    congr 1
-    abel
-  rw [hshift]
-  have hw := targetOrientation_add (p := p) (m := m)
-    1 (-(a + 1)) (orbitRep O).1
-  have hadd : (1 : ZMod p) + -(a + 1) = -a := by abel
-  rw [hadd] at hw
-  rw [hw]
-  let u := targetOrientation 1 (shiftFace (-(a + 1)) (orbitRep O)).1
-  let v := targetOrientation (-(a + 1)) (orbitRep O).1
-  have huv : (u * v)⁻¹ * u = v⁻¹ := by
-    calc
-      (u * v)⁻¹ * u = (v⁻¹ * u⁻¹) * u := by rw [mul_inv_rev]
-      _ = v⁻¹ * (u⁻¹ * u) := by rw [mul_assoc]
-      _ = v⁻¹ := by simp
-  have huvZ := congrArg (fun z : ℤˣ ↦ (z : ℤ)) huv
-  simp only [Units.val_mul] at huvZ
-  change (↑((u * v)⁻¹) : ℤ) * ((u : ℤ) * _) =
-    (↑(v⁻¹) : ℤ) * _
-  rw [← mul_assoc, huvZ]
-
-/-- The concrete exterior translation difference `targetAct (+1) - id`,
-restricted to a fixed allowed degree. -/
-noncomputable def actualTau :
-    FaceChain p m alpha q →+ FaceChain p m alpha q :=
-  actualFaceAct.toAddMonoidHom - AddMonoidHom.id _
-
-/-- The orbit norm transported through the sign-corrected coordinates. -/
-noncomputable def actualNorm (hp : p.Prime) :
-    FaceChain p m alpha q →+ FaceChain p m alpha q :=
-  (orientedChainCoords hp).symm.toAddEquiv.toAddMonoidHom.comp
-    (CyclicAlgebra.N.comp
-      (orientedChainCoords hp).toAddEquiv.toAddMonoidHom)
-
-@[simp] theorem orientedChainCoords_actualTau (hp : p.Prime)
-    (c : FaceChain p m alpha q) :
-    orientedChainCoords hp (actualTau c) =
-      CyclicAlgebra.D (orientedChainCoords hp c) := by
-  rw [show actualTau c = actualFaceAct c - c by rfl, map_sub,
-    orientedChainCoords_actualFaceAct]
-  rfl
-
-@[simp] theorem orientedChainCoords_actualNorm (hp : p.Prime)
-    (c : FaceChain p m alpha q) :
-    orientedChainCoords hp (actualNorm hp c) =
-      CyclicAlgebra.N (orientedChainCoords hp c) := by
-  change orientedChainCoords hp ((orientedChainCoords hp).symm
-      (CyclicAlgebra.N (orientedChainCoords hp c))) = _
-  rw [(orientedChainCoords hp).apply_symm_apply]
-
-end FixedDegree
-
 end TargetOrientation
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/SignedTargetOrbits.lean` -/
-
-section
-open scoped BigOperators
 
 namespace SignedTargetOrbits
 
@@ -5213,17 +4151,6 @@ theorem targetShift_injective (a : ZMod p) :
   · exact add_left_cancel (congrArg Prod.fst h)
   · simpa [LabelChainMap.targetShift] using congrArg Prod.snd h
 
-@[simp] theorem image_targetShift (a : ZMod p) (s : Finset (Label p m)) :
-    s.image (LabelChainMap.targetShift a) = shiftFinset a s := by
-  ext v
-  simp only [Finset.mem_image, mem_shiftFinset]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    simpa [LabelChainMap.targetShift]
-  · intro hv
-    refine ⟨(-a + v.1, v.2), hv, ?_⟩
-    ext <;> simp [LabelChainMap.targetShift]
-
 noncomputable def orientation (a : ZMod p) (s : Finset (Label p m)) : ℤˣ :=
   Finset.imageSign s (LabelChainMap.targetShift a)
     (targetShift_injective a).injOn
@@ -5238,10 +4165,6 @@ noncomputable def positiveSingle (s : Finset (Label p m))
   ⟨Finsupp.single s 1, by
     change (Finsupp.single s (1 : ℤ)) ∅ = 0
     simp [Finset.nonempty_iff_ne_empty.mp hs]⟩
-
-@[simp] theorem positiveSingle_coe (s : Finset (Label p m)) (hs : s.Nonempty) :
-    (positiveSingle s hs : TargetChains.FullChain ℤ (Label p m)) =
-      Finsupp.single s 1 := rfl
 
 @[simp] theorem targetAct_positiveSingle (a : ZMod p)
     (s : Finset (Label p m)) (hs : s.Nonempty) :
@@ -5419,11 +4342,6 @@ noncomputable def negTotalOrbitEquiv (hp : p.Prime) :
     TotalOrbit p m alpha × ZMod p ≃ TotalFace p m alpha :=
   (Equiv.prodCongr (Equiv.refl _) (Equiv.neg (ZMod p))).trans
     (totalOrbitEquiv hp)
-
-@[simp] theorem negTotalOrbitEquiv_apply (hp : p.Prime)
-    (O : TotalOrbit p m alpha) (a : ZMod p) :
-    negTotalOrbitEquiv hp (O, a) =
-      ⟨O.1, shiftFace (-a) (orbitRep O.2)⟩ := rfl
 
 noncomputable def totalOrbitWeight (hp : p.Prime)
     (z : TotalOrbit p m alpha × ZMod p) : ℤˣ :=
@@ -5716,28 +4634,10 @@ theorem exists_actualTotalTau_of_actualTotalNorm_eq_zero (hp : p.Prime)
 
 end SignedTargetOrbits
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/ReducedLabelEquivariance.lean` -/
-
-section
-namespace ReducedLabelEquivariance
-
-open TargetChains
-open ZpTuckerScratch
-
-variable {p n m : ℕ} [NeZero p]
-
-noncomputable local instance : LinearOrder (LabelChainMap.TargetVertex p m) :=
-  LabelChainMap.targetLinearOrder
-
-end ReducedLabelEquivariance
-
-end
 
 /-! ### Upstream module `ErdosProblems/Erdos780/External/AllowedComplex.lean` -/
 
-section
 /-!
 The normalized (nonempty) simplicial chain complex on the allowed target
 faces.  `TargetOrbits.TotalChain` is the coefficient model used by the orbit
@@ -5747,38 +4647,17 @@ positive target chains.
 
 namespace AllowedComplex
 
-open TargetChains
-
 noncomputable section
 
 variable {p m alpha : ℕ} [NeZero p]
 
 abbrev Vertex (p m : ℕ) := ZMod p × Fin m
 
-noncomputable local instance targetOrder : LinearOrder (Vertex p m) :=
-  LabelChainMap.targetLinearOrder
-
 theorem targetAllowed_iff (s : Finset (Vertex p m)) :
     TargetOrbits.Allowed alpha s ↔ AllowedFaces.IsAllowed alpha s := by
   rfl
 
 /-! ## Basis faces and downward closure -/
-
-/-- Increasing enumeration of a finite target face.  The `List.ofFn` form
-keeps its length definitionally tied to `s.card`, which is convenient for the
-exterior basis. -/
-noncomputable def faceList (s : Finset (Vertex p m)) : List (Vertex p m) :=
-  List.ofFn (fun i : Fin s.card ↦ s.orderEmbOfFin rfl i)
-
-@[simp] theorem faceList_length (s : Finset (Vertex p m)) :
-    (faceList s).length = s.card := by simp [faceList]
-
-@[simp] theorem faceList_toFinset (s : Finset (Vertex p m)) :
-    (faceList s).toFinset = s := by
-  ext v
-  simp only [faceList, List.mem_toFinset, List.mem_ofFn]
-  change v ∈ Set.range (s.orderEmbOfFin rfl) ↔ v ∈ (s : Set (Vertex p m))
-  rw [Finset.range_orderEmbOfFin]
 
 /-- Left exterior multiplication by one vertex sends a basis face to an
 integer multiple of the basis of the inserted face. -/
@@ -5962,11 +4841,8 @@ end
 
 end AllowedComplex
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/PeriodicDescent.lean` -/
 
-section
 /-!
 The algebraic downward step in the periodic-resolution proof.  All degrees
 may live in one ambient chain module; homogeneity is needed only to establish
@@ -6050,97 +4926,11 @@ theorem bottom_decomposition
 end Datum
 end PeriodicDescent
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/CyclicExactness.lean` -/
-
-section
-open scoped BigOperators
 
 namespace CyclicAlgebra
 
-variable {p : ℕ} {ι : Type*}
-
 /-! ## The two exactness identities -/
-
-/-- The canonical partial-sum primitive on each cyclic orbit.  At coordinate
-`a`, it is the sum of the coordinates strictly before `a` in the standard
-representative interval `[0,p)`.
--/
-def cyclicPrimitive [NeZero p] (x : FreeCyclic p ι) : FreeCyclic p ι :=
-  fun i a => ∑ k ∈ Finset.range a.val, x i (k : ZMod p)
-
-/-- The partial-sum primitive differentiates to `x` whenever the cyclic
-coordinate sum of `x` is zero.  The wraparound coordinate is exactly where
-the hypothesis `N x = 0` is used.
--/
-theorem D_cyclicPrimitive_of_N_eq_zero [NeZero p]
-    {x : FreeCyclic p ι} (hx : N x = 0) : D (cyclicPrimitive x) = x := by
-  by_cases hp1 : p = 1
-  · letI : Unique (ZMod p) := hp1 ▸ inferInstance
-    have hx0 : x = 0 := by
-      funext i a
-      have h := congrFun (congrFun hx i) (0 : ZMod p)
-      have hsum : (∑ b : ZMod p, x i b) = 0 := by
-        simpa only [N_apply, Pi.zero_apply] using h
-      calc
-        x i a = ∑ b : ZMod p, x i b := by
-          simp only [Fintype.sum_unique]
-          congr 1
-          exact Subsingleton.elim _ _
-        _ = 0 := hsum
-    rw [hx0]
-    funext i a
-    simp [D_apply, cyclicPrimitive]
-  · have hp : 1 < p :=
-      (Nat.one_lt_iff_ne_zero_and_ne_one).2 ⟨NeZero.ne p, hp1⟩
-    letI : Fact (1 < p) := ⟨hp⟩
-    funext i a
-    rw [D_apply]
-    change (∑ k ∈ Finset.range (a + 1).val, x i (k : ZMod p)) -
-      (∑ k ∈ Finset.range a.val, x i (k : ZMod p)) = x i a
-    have hsum_univ : (∑ b : ZMod p, x i b) = 0 := by
-      have h := congrFun (congrFun hx i) 0
-      simpa [N_apply] using h
-    have hsum_range : (∑ k ∈ Finset.range p, x i (k : ZMod p)) = 0 := by
-      rw [← Fin.sum_univ_eq_sum_range]
-      have hconvert :
-          (∑ k : Fin p, x i (k.val : ZMod p)) = ∑ b : ZMod p, x i b := by
-        apply Fintype.sum_equiv (ZMod.finEquiv p)
-        intro k
-        congr 2
-        have hv : (ZMod.finEquiv p k).val = k.val := by
-          cases p with
-          | zero => exact (NeZero.ne 0 rfl).elim
-          | succ p => rfl
-        exact (congrArg (fun n : ℕ => (n : ZMod p)) hv.symm).trans
-          (ZMod.natCast_zmod_val (ZMod.finEquiv p k))
-      exact hconvert.trans hsum_univ
-    by_cases ha : a.val + 1 < p
-    · have hval : (a + 1).val = a.val + 1 := by
-        have hlt : a.val + (1 : ZMod p).val < p := by
-          simpa [ZMod.val_one p] using ha
-        simpa [ZMod.val_one p] using ZMod.val_add_of_lt hlt
-      rw [hval, Finset.sum_range_succ, ZMod.natCast_zmod_val,
-        add_sub_cancel_left]
-    · have hap : a.val + 1 = p := by
-        have hva := a.val_lt
-        omega
-      have hval : (a + 1).val = 0 := by
-        rw [ZMod.val_add, ZMod.val_one p, hap, Nat.mod_self]
-      have hsum_last :
-          (∑ k ∈ Finset.range a.val, x i (k : ZMod p)) + x i a = 0 := by
-        rw [← ZMod.natCast_zmod_val a]
-        simpa [← hap, Finset.sum_range_succ] using hsum_range
-      rw [hval]
-      simp only [Finset.sum_range_zero, zero_sub]
-      omega
-
-/-- Explicit range witness for the kernel of `N`. -/
-theorem exists_cyclicPrimitive_of_N_eq_zero [NeZero p]
-    {x : FreeCyclic p ι} (hx : N x = 0) :
-    ∃ y, D y = x :=
-  ⟨cyclicPrimitive x, D_cyclicPrimitive_of_N_eq_zero hx⟩
 
 /-! ## Augmentation -/
 
@@ -6150,60 +4940,9 @@ end CyclicAlgebra
 
 /-! ## Transport to an ambient free-orbit module -/
 
-namespace CyclicExactness
-
-open CyclicAlgebra
-
-variable {p : ℕ} {ι A : Type*}
-variable [NeZero p] [Fintype ι]
-variable [AddCommGroup A] [Module ℤ A]
-
-/-- Coordinate data identifying an ambient module with a union of free cyclic
-orbits.  These three compatibility equations are precisely what an orbit
-decomposition must establish. -/
-structure Transport (p : ℕ) (ι A : Type*) [NeZero p] [Fintype ι]
-    [AddCommGroup A] [Module ℤ A] where
-  equiv : A ≃ₗ[ℤ] FreeCyclic p ι
-  tau : A →+ A
-  normOp : A →+ A
-  augmentation : A →+ ℤ
-  equiv_tau : ∀ x, equiv (tau x) = D (equiv x)
-  equiv_norm : ∀ x, equiv (normOp x) = N (equiv x)
-  augmentation_equiv : ∀ x, augmentation x = CyclicAlgebra.augmentation (equiv x)
-
-namespace Transport
-
-variable (T : Transport p ι A)
-
-/-- Exactness at the difference operator, transported through free-orbit
-coordinates. -/
-theorem ker_tau {x : A} (hx : T.tau x = 0) : ∃ y, T.normOp y = x := by
-  have hx' : D (T.equiv x) = 0 := by
-    rw [← T.equiv_tau x, hx, map_zero]
-  obtain ⟨z, hz⟩ := exists_N_of_D_eq_zero hx'
-  refine ⟨T.equiv.symm z, T.equiv.injective ?_⟩
-  rw [T.equiv_norm, T.equiv.apply_symm_apply, hz]
-
-/-- Exactness at the norm operator, transported through free-orbit
-coordinates. -/
-theorem ker_norm {x : A} (hx : T.normOp x = 0) : ∃ y, T.tau y = x := by
-  have hx' : N (T.equiv x) = 0 := by
-    rw [← T.equiv_norm x, hx, map_zero]
-  obtain ⟨z, hz⟩ := exists_cyclicPrimitive_of_N_eq_zero hx'
-  refine ⟨T.equiv.symm z, T.equiv.injective ?_⟩
-  rw [T.equiv_tau, T.equiv.apply_symm_apply, hz]
-
-end Transport
-end CyclicExactness
-
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/AllowedDescent.lean` -/
 
-section
 namespace AllowedDescent
-
-open TargetChains
 
 noncomputable section
 
@@ -6396,16 +5135,9 @@ end
 
 end AllowedDescent
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos780/External/Erdos780Core.lean` -/
 
-section
-open scoped BigOperators
-
 namespace Erdos780Core
-
-open ZpTuckerScratch
 
 noncomputable section
 
@@ -6485,11 +5217,8 @@ end
 
 end Erdos780Core
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos750/ColorObstruction.lean` -/
 
-section
 /-!
 # The coloring obstruction for signed biclique chains
 
@@ -6501,8 +5230,6 @@ free antipodal action. Normalization kills every simplex of length `k+1`.
 namespace Chains
 
 open SourceFlags SignedSphere
-open scoped BigOperators
-
 noncomputable section
 universe u
 variable {V : Type u} {G : SimpleGraph V} {k : ℕ}
@@ -6740,8 +5467,6 @@ lemma hasResolution_not_colorable {d : ℕ} (h : HasResolution G d) (hkd : k ≤
 end
 end Chains
 
-end
-
 /-! ### Upstream module `ErdosProblems/Erdos750/Stiebitz.lean` -/
 
 section
@@ -6792,42 +5517,6 @@ theorem stiebitz_lower_bound {V : Type u} (G : SimpleGraph V) (r : ℕ)
 end
 
 /-! ### Upstream module `ErdosProblems/Erdos750.lean` -/
-
-section
-/-
-Erdős Problem 750: almost-half independent sets at infinite chromatic number.
-
-The local odd-cycle-transversal construction follows Chojecki and GPT-5.5 Pro,
-https://www.ulam.ai/research/erdos750.pdf.
-Its conditional Lean formalization was posted by paws (Shashi456):
-https://www.erdosproblems.com/forum/thread/750#post-6255
-https://github.com/Shashi456/erdos-formalizations/blob/main/Erdos/P750/Proof.lean
-
-The originally assumed Stiebitz bound is replaced here by the theorem proved in
-the `Stiebitz` module above. No computational limits are increased.
--/
-
-open SimpleGraph Filter
-open scoped NNReal
-
-/-- The stronger OCT form: every nondecreasing unbounded profile occurs in
-a graph of infinite chromatic number. -/
-theorem infinite_chromatic_local_oct (g : ℕ → ℕ) (hg_mono : Monotone g)
-    (hg_top : Tendsto g atTop atTop) :
-    ∃ (V : Type) (_ : DecidableEq V) (G : SimpleGraph V),
-      G.chromaticNumber = ⊤ ∧
-      ∀ X : Finset V, X.Nonempty → oct G X ≤ g X.card :=
-  Conditional.infinite_chromatic_local_oct stiebitz_lower_bound g hg_mono hg_top
-
-/-- **Erdős Problem 750**, in the real-valued independence-bound form. -/
-theorem erdos_750_independence :
-    ∀ (f : ℕ → ℝ≥0), Tendsto f atTop atTop →
-      ∃ (V : Type) (G : SimpleGraph V), G.chromaticNumber = ⊤ ∧
-        ∀ (m : ℕ) (S : Set V), 0 < m → S.ncard = m →
-          ∃ I ⊆ S, G.IsIndepSet I ∧ (m : ℝ) / 2 - (f m : ℝ) ≤ (I.ncard : ℝ) :=
-  Conditional.erdos_750_independence stiebitz_lower_bound
-
-end
 
 /-! ### Final statement -/
 

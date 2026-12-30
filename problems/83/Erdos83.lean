@@ -27,6 +27,8 @@ The right-hand side uses natural subtraction and division, both of which are exa
 `C(4n,2n) ≥ C(2n,n)^2` because the latter is one term of the Vandermonde expansion
 `C(4n,2n) = ∑ₖ C(2n,k)^2`, and the difference is even because the remaining terms pair up
 under `k ↦ 2n - k`.
+
+Declarations that `erdos_83` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/Compression.lean` -/
@@ -41,7 +43,6 @@ Erdős Problem 83.  Families are represented by finite sets of finite subsets
 of `Fin N`.
 -/
 
-open scoped BigOperators
 open Finset
 
 
@@ -368,8 +369,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/Extremal.lean` -/
 
 section
-open scoped BigOperators
-
 attribute [local instance] Classical.propDecidable
 
 /-- The finite set of all `k`-uniform, two-intersecting families on `Fin N`. -/
@@ -448,7 +447,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/Incidence.lean` -/
 
-section
 /-!
 # Incidence and binomial-coefficient helpers for Erdős Problem 83
 
@@ -458,98 +456,12 @@ between adjacent binomial coefficients.  All statements take values in
 `ℕ`, so downstream proofs do not need division or casts.
 -/
 
-open scoped BigOperators
-open Finset
-
-
-
-/-- A nonempty finite set contains a point whose value is at least the
-average, in division-free form. -/
-lemma exists_card_mul_value_ge_sum {T : Type*} [Fintype T] [Nonempty T]
-    (f : T → ℕ) :
-    ∃ z ∈ (Finset.univ : Finset T),
-      Fintype.card T * f z ≥ ∑ x : T, f x := by
-  by_contra h
-  push_neg at h
-  have hlt :
-      ∑ z : T, Fintype.card T * f z <
-        ∑ _z : T, ∑ x : T, f x := by
-    exact Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
-      (fun z _hz ↦ h z (Finset.mem_univ z))
-  have hleft :
-      ∑ z : T, Fintype.card T * f z =
-        Fintype.card T * ∑ z : T, f z := by
-    rw [Finset.mul_sum]
-  have hright :
-      ∑ _z : T, ∑ x : T, f x =
-        Fintype.card T * ∑ x : T, f x := by simp
-  rw [hleft, hright] at hlt
-  exact (Nat.lt_irrefl _ hlt)
-
-/-- Incidence averaging for a uniform finite family of finite sets.
-
-If every member of `P` has `r` elements, then some point lies in at least
-the average number of members.  The conclusion is cross-multiplied so that
-it remains a statement in `ℕ`. -/
-theorem exists_incidence_ge_average {T : Type*} [Fintype T] [DecidableEq T]
-    [Nonempty T] (P : Finset (Finset T)) (r : ℕ)
-    (hcard : ∀ C ∈ P, C.card = r) :
-    ∃ z ∈ (Finset.univ : Finset T),
-      Fintype.card T * (P.filter fun C ↦ z ∈ C).card ≥ r * P.card := by
-  have hdouble :
-      ∑ z : T, (P.filter fun C ↦ z ∈ C).card = r * P.card := by
-    calc
-      ∑ z : T, (P.filter fun C ↦ z ∈ C).card =
-          ∑ z : T, ∑ C ∈ P, if z ∈ C then 1 else 0 := by
-            apply Finset.sum_congr rfl
-            intro z _hz
-            simp
-      _ = ∑ C ∈ P, ∑ z : T, if z ∈ C then 1 else 0 := by
-            rw [Finset.sum_comm]
-      _ = ∑ C ∈ P, C.card := by
-            apply Finset.sum_congr rfl
-            intro C _hC
-            simp
-      _ = ∑ _C ∈ P, r := by
-            apply Finset.sum_congr rfl
-            intro C hC
-            exact hcard C hC
-      _ = r * P.card := by simp [Nat.mul_comm]
-  obtain ⟨z, hz, hzavg⟩ :=
-    exists_card_mul_value_ge_sum
-      (fun z : T ↦ (P.filter fun C ↦ z ∈ C).card)
-  exact ⟨z, hz, hdouble ▸ hzavg⟩
-
 /-- The ratio between two binomial coefficients with consecutive upper
 indices, written without division. -/
 lemma choose_succ_left_cross (n k : ℕ) :
     Nat.choose (n + 1) k * (n + 1 - k) =
       Nat.choose n k * (n + 1) := by
   exact (Nat.choose_mul_succ_eq n k).symm
-
-/-- The ratio between adjacent lower indices of a binomial coefficient,
-written without division. -/
-lemma choose_succ_right_cross (n k : ℕ) :
-    Nat.choose n (k + 1) * (k + 1) =
-      Nat.choose n k * (n - k) := by
-  exact Nat.choose_succ_right_eq n k
-
-/-- Multiplying the two adjacent-lower-index identities gives a convenient
-cross-product identity for two binomial coefficients. -/
-lemma choose_adjacent_product_cross (n a b : ℕ) :
-    Nat.choose n a * Nat.choose n b * ((n - a) * (n - b)) =
-      Nat.choose n (a + 1) * Nat.choose n (b + 1) *
-        ((a + 1) * (b + 1)) := by
-  have ha := Nat.choose_succ_right_eq n a
-  have hb := Nat.choose_succ_right_eq n b
-  calc
-    Nat.choose n a * Nat.choose n b * ((n - a) * (n - b)) =
-        (Nat.choose n a * (n - a)) *
-          (Nat.choose n b * (n - b)) := by ac_rfl
-    _ = (Nat.choose n (a + 1) * (a + 1)) *
-          (Nat.choose n (b + 1) * (b + 1)) := by rw [← ha, ← hb]
-    _ = Nat.choose n (a + 1) * Nat.choose n (b + 1) *
-          ((a + 1) * (b + 1)) := by ac_rfl
 
 /-- When `a + b = n + 2`, each adjacent-binomial identity can be expressed
 using the complementary defect level. -/
@@ -634,12 +546,8 @@ lemma mul_mul_le_mul_mul_of_cross_bounds
     simpa only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hprod
   exact Nat.le_of_mul_le_mul_left hfactored hxy
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/PrefixSets.lean` -/
 
-section
 /-!
 # Prefix and tail sets for Erdős Problem 83
 
@@ -649,8 +557,6 @@ specialized Ahlswede--Khachatrian defect argument.  The first `ell` points of
 -/
 
 
-
-open Finset
 
 /-- The first `ell` elements of `Fin N`.  When `ell ≤ N`, this has exactly
 `ell` elements. -/
@@ -673,10 +579,6 @@ theorem prefix_subset_univ (N ell : ℕ) :
     «prefix» N ell ⊆ (Finset.univ : Finset (Fin N)) := by
   simp
 
-theorem tailAfter_subset_univ (N ell : ℕ) :
-    tailAfter N ell ⊆ (Finset.univ : Finset (Fin N)) := by
-  simp
-
 /-- The «prefix» has its expected cardinality whenever its endpoint is in the
 ambient range. -/
 theorem card_prefix {N ell : ℕ} (h : ell ≤ N) :
@@ -688,11 +590,6 @@ theorem card_prefix {N ell : ℕ} (h : ell ≤ N) :
     ext x
     simp only [mem_prefix, Finset.mem_attachFin, Finset.mem_range]
   rw [hp, Finset.card_attachFin, Finset.card_range]
-
-/-- Alias with the definition-first naming order. -/
-theorem prefix_card {N ell : ℕ} (h : ell ≤ N) :
-    («prefix» N ell).card = ell :=
-  card_prefix h
 
 theorem tailAfter_eq_univ_sdiff (N ell : ℕ) :
     tailAfter N ell = (Finset.univ : Finset (Fin N)) \ «prefix» N ell := by
@@ -707,38 +604,10 @@ theorem card_tailAfter {N ell : ℕ} (h : ell ≤ N) :
   simpa [card_prefix h] using
     (Finset.card_sdiff_of_subset (prefix_subset_univ N ell))
 
-/-- Alias with the definition-first naming order. -/
-theorem tailAfter_card {N ell : ℕ} (h : ell ≤ N) :
-    (tailAfter N ell).card = N - ell :=
-  card_tailAfter h
-
 theorem disjoint_prefix_tailAfter (N ell : ℕ) :
     Disjoint («prefix» N ell) (tailAfter N ell) := by
   rw [tailAfter_eq_univ_sdiff]
   exact Finset.disjoint_sdiff
-
-theorem prefix_disjoint_tailAfter (N ell : ℕ) :
-    Disjoint («prefix» N ell) (tailAfter N ell) :=
-  disjoint_prefix_tailAfter N ell
-
-@[simp] theorem prefix_inter_tailAfter (N ell : ℕ) :
-    «prefix» N ell ∩ tailAfter N ell = ∅ := by
-  exact Finset.disjoint_iff_inter_eq_empty.mp (disjoint_prefix_tailAfter N ell)
-
-@[simp] theorem tailAfter_inter_prefix (N ell : ℕ) :
-    tailAfter N ell ∩ «prefix» N ell = ∅ := by
-  rw [Finset.inter_comm, prefix_inter_tailAfter]
-
-theorem prefix_union_tailAfter (N ell : ℕ) :
-    «prefix» N ell ∪ tailAfter N ell = (Finset.univ : Finset (Fin N)) := by
-  ext x
-  simp only [Finset.mem_union, mem_prefix, mem_tailAfter, Finset.mem_univ,
-    iff_true]
-  omega
-
-theorem tailAfter_union_prefix (N ell : ℕ) :
-    tailAfter N ell ∪ «prefix» N ell = (Finset.univ : Finset (Fin N)) := by
-  rw [Finset.union_comm, prefix_union_tailAfter]
 
 /-- Every finite set is reconstructed from its «prefix» and tail pieces. -/
 theorem inter_prefix_union_inter_tailAfter {N ell : ℕ}
@@ -861,9 +730,6 @@ theorem exists_prefix_subset_card_inter_le_one {N ell a b : ℕ}
     · rw [hAinter]
       simp
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/Prefix.lean` -/
 
 section
@@ -877,7 +743,6 @@ of the family have cardinality 2 * q.
 
 
 
-open scoped BigOperators
 open Finset
 
 attribute [local instance] Classical.propDecidable
@@ -2764,9 +2629,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/Counting.lean` -/
 
-section
-open Finset
-
 /-- The first block of `2 * q` points in a ground set of size `4 * q`. -/
 def firstHalf (q : ℕ) : Finset (Fin (4 * q)) :=
   Finset.univ.filter fun i ↦ i.1 < 2 * q
@@ -2946,31 +2808,6 @@ theorem card_uniformLayer (q a : ℕ) :
       rw [Finset.card_product, Finset.card_powersetCard,
         Finset.card_powersetCard, card_firstHalf, card_secondHalf]
 
-/-- Any two members of the majority construction meet in at least two points. -/
-theorem majorityFamily_two_intersecting {q : ℕ} {A B : Finset (Fin (4 * q))}
-    (hA : A ∈ majorityFamily q) (hB : B ∈ majorityFamily q) :
-    2 ≤ (A ∩ B).card := by
-  classical
-  have hA' := (mem_majorityFamily.mp hA).2
-  have hB' := (mem_majorityFamily.mp hB).2
-  have hunion :
-      ((A ∩ firstHalf q) ∪ (B ∩ firstHalf q)).card ≤ 2 * q := by
-    rw [← card_firstHalf q]
-    apply Finset.card_le_card
-    intro x hx
-    rcases Finset.mem_union.mp hx with hx | hx
-    · exact (Finset.mem_inter.mp hx).2
-    · exact (Finset.mem_inter.mp hx).2
-  have hcard := Finset.card_union_add_card_inter
-    (A ∩ firstHalf q) (B ∩ firstHalf q)
-  have hinter : 2 ≤ ((A ∩ firstHalf q) ∩ (B ∩ firstHalf q)).card := by
-    omega
-  apply le_trans hinter
-  apply Finset.card_le_card
-  intro x hx
-  simp only [Finset.mem_inter] at hx ⊢
-  exact ⟨hx.1.1, hx.2.1⟩
-
 private theorem card_majority_eq_card_minority (q : ℕ) :
     (majorityFamily q).card = (minorityFamily q).card := by
   classical
@@ -3069,9 +2906,6 @@ theorem card_majorityFamily (q : ℕ) :
   rw [hdiff]
   omega
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83/DualLayers.lean` -/
 
 section
@@ -3088,8 +2922,6 @@ excludes the middle layer.
 
 
 open Finset
-
-attribute [local instance] Classical.propDecidable
 
 /-- Order reversal on `Fin N`. -/
 def reverseFin {N : ℕ} (x : Fin N) : Fin N :=
@@ -3157,11 +2989,6 @@ lemma dualSet_injective {N : ℕ} : Function.Injective (@dualSet N) := by
 @[simp] lemma card_dualFamily {N : ℕ} (F : Finset (Finset (Fin N))) :
     (dualFamily F).card = F.card := by
   exact Finset.card_image_iff.mpr dualSet_injective.injOn
-
-@[simp] lemma dualFamily_dualFamily {N : ℕ} (F : Finset (Finset (Fin N))) :
-    dualFamily (dualFamily F) = F := by
-  ext A
-  simp
 
 /-- Reversed complementation preserves the middle uniform layer. -/
 lemma Uniform.dualFamily {N k : ℕ} {F : Finset (Finset (Fin N))}
@@ -3300,20 +3127,6 @@ def secondBlock (N k : ℕ) : Finset (Fin N) :=
     x ∈ secondBlock N k ↔ k ≤ x.1 := by
   simp [secondBlock]
 
-lemma firstBlock_union_secondBlock (N k : ℕ) :
-    firstBlock N k ∪ secondBlock N k = Finset.univ := by
-  ext x
-  simp [firstBlock, secondBlock]
-  omega
-
-lemma firstBlock_disjoint_secondBlock (N k : ℕ) :
-    Disjoint (firstBlock N k) (secondBlock N k) := by
-  refine Finset.disjoint_left.mpr ?_
-  intro x hx hy
-  simp only [mem_firstBlock] at hx
-  simp only [mem_secondBlock] at hy
-  omega
-
 @[simp] lemma firstBlock_four_mul_two_mul (q : ℕ) :
     firstBlock (4 * q) (2 * q) = firstHalf q := rfl
 
@@ -3369,14 +3182,6 @@ def BlockInvariant {N : ℕ} (F : Finset (Finset (Fin N))) (k : ℕ) : Prop :=
     (A ∩ firstBlock N k).card = (B ∩ firstBlock N k).card →
     (A ∩ secondBlock N k).card = (B ∩ secondBlock N k).card →
     (A ∈ F ↔ B ∈ F)
-
-lemma prefixInvariant_iff {N : ℕ} {F : Finset (Finset (Fin N))} {k : ℕ} :
-    PrefixInvariant F k ↔
-      ∀ ⦃A B : Finset (Fin N)⦄,
-        A ∩ secondBlock N k = B ∩ secondBlock N k →
-        (A ∩ firstBlock N k).card = (B ∩ firstBlock N k).card →
-        (A ∈ F ↔ B ∈ F) := by
-  rfl
 
 /-- The right-handed analogue of `PrefixInvariant`: the first block is fixed
 pointwise and membership depends on the cardinality in the second block. -/
@@ -3653,25 +3458,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos83.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 83.
-https://www.erdosproblems.com/forum/thread/83
-
-Informal authors:
-- Rudolf Ahlswede
-- Levon H. Khachatrian
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos83.md
--/
-
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 /-!
 # Erdős Problem 83
 
@@ -3682,8 +3468,6 @@ modules under `ErdosProblems/Erdos83/`.
 -/
 
 
-
-open Finset
 
 /-- Erdős Problem 83: the sharp bound for two-intersecting middle-layer
 families on a `4 * q`-point set. -/
@@ -3725,8 +3509,6 @@ theorem erdos_83 (q : ℕ) (F : Finset (Finset (Fin (4 * q))))
       extremal_card_le_majority hq hmaxUnif hmaxInter hmax hmaxLeft
     _ = (Nat.choose (4 * q) (2 * q) - Nat.choose (2 * q) q ^ 2) / 2 :=
       card_majorityFamily q
-
-end
 
 #print axioms erdos_83
 -- 'Erdos83.erdos_83' depends on axioms: [propext, Classical.choice, Quot.sound]

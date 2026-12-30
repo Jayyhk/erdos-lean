@@ -21,40 +21,10 @@ Since `f` is a supremum, `4 < f 17` already contradicts `f (4 ^ 2 + 1) = 4`.
 
 `attainableSideSums n` is `{t | ∃ P : Fin n → Square, IsPackingIn 1 P ∧ totalSideLength P = t}`
 and `f n` is its `sSup`, so `f` is exactly the extremal function of the problem.
+
+Declarations that `erdos_106` does not depend on have been removed.
 -/
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos106.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 106.
-https://www.erdosproblems.com/forum/thread/106
-
-Informal authors:
-- A. Raj Singh
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos106.md
--/
-/-
-This is a Lean formalization of a counterexample to the proposed equality in
-Erdős Problem 106.
-
-https://www.erdosproblems.com/forum/thread/106
-
-The construction consists of sixteen axis-parallel squares and one rotated
-square.  It is first described in a square of side four and then scaled by
-one quarter.
-
-Formal author:
-- OpenAI Codex
--/
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -249,11 +219,6 @@ def QSquare.scale (r : ℚ) (S : QSquare) : QSquare where
 def QSquare.IsGenuine (S : QSquare) : Prop :=
   0 < S.side ∧ S.ux ^ 2 + S.uy ^ 2 = 1
 
-instance QSquare.instDecidableIsGenuine (S : QSquare) :
-    Decidable S.IsGenuine := by
-  unfold QSquare.IsGenuine
-  infer_instance
-
 /-- Radius of the axis-parallel bounding box. -/
 def QSquare.boxRadius (S : QSquare) : ℚ :=
   S.side / 2 * (|S.ux| + |S.uy|)
@@ -262,11 +227,6 @@ def QSquare.boxRadius (S : QSquare) : ℚ :=
 def QSquare.IsInBox (L : ℚ) (S : QSquare) : Prop :=
   S.boxRadius ≤ S.cx ∧ S.cx + S.boxRadius ≤ L ∧
   S.boxRadius ≤ S.cy ∧ S.cy + S.boxRadius ≤ L
-
-instance QSquare.instDecidableIsInBox (L : ℚ) (S : QSquare) :
-    Decidable (S.IsInBox L) := by
-  unfold QSquare.IsInBox
-  infer_instance
 
 abbrev QPoint := ℚ × ℚ
 
@@ -301,22 +261,12 @@ def certificateDirections : List QPoint :=
 def QSquare.IsSeparated (S T : QSquare) : Prop :=
   certificateDirections.any (fun w ↦ decide (S.IsSeparatedBy w T)) = true
 
-instance QSquare.instDecidableIsSeparated (S T : QSquare) :
-    Decidable (S.IsSeparated T) := by
-  unfold QSquare.IsSeparated
-  infer_instance
-
 lemma QSquare.toSquare_isGenuine {S : QSquare} (hS : S.IsGenuine) :
     S.toSquare.IsGenuine := by
   change 0 < (S.side : ℝ) ∧ (S.ux : ℝ) ^ 2 + (S.uy : ℝ) ^ 2 = 1
   constructor
   · exact_mod_cast hS.1
   · exact_mod_cast hS.2
-
-lemma qProjection_cast (w p : QPoint) :
-    projection ((w.1 : ℝ), (w.2 : ℝ)) ((p.1 : ℝ), (p.2 : ℝ)) =
-      (qProjection w p : ℝ) := by
-  simp [projection, qProjection]
 
 lemma QSquare.projRadius_cast (w : QPoint) (S : QSquare) :
     S.toSquare.projRadius ((w.1 : ℝ), (w.2 : ℝ)) =
@@ -644,8 +594,6 @@ theorem erdos_106 :
   have hfour := hall 4
   norm_num at hfour
   linarith [four_lt_f_seventeen]
-
-end
 
 end
 

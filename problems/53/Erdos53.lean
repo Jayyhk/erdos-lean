@@ -19,6 +19,8 @@ Asked by Erdős and Szemerédi, solved in this form by Chang. `sumProdValues A` 
 `A.subsetSum ∪ subsetProducts A`; both range over subsets of `A`, so each element is used
 at most once, which is the "distinct elements" of the question. The empty subset
 contributes `0` to the sums and `1` to the products.
+
+Declarations that `erdos_53` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos53.lean` -/
@@ -64,8 +66,6 @@ Primary references:
 open scoped BigOperators Pointwise
 
 noncomputable section
-
-section CoordinateProjection
 
 /-- A finite-dimensional subspace of a finitely-supported coordinate space
 can be separated by no more coordinates than its dimension. -/
@@ -134,10 +134,6 @@ theorem exists_finset_coord_restrict_injective
     (exists_finset_coord_restrict_injective_of_injective
       (R := R) (ι := ι) (V := W) W.subtype W.injective_subtype)
 
-end CoordinateProjection
-
-section CoefficientBox
-
 /-- Linear independence makes the bounded coefficient box injective. -/
 theorem coefficientBox_injective
     {R M : Type*} [Field R] [CharZero R]
@@ -151,16 +147,6 @@ theorem coefficientBox_injective
   have hcoord : (a i : R) = (b i : R) := hv.eq_coords_of_eq hab i
   exact_mod_cast hcoord
 
-theorem card_coefficientBox
-    {R M : Type*} [Field R] [CharZero R]
-    [AddCommGroup M] [Module R M] [DecidableEq M]
-    {d H : ℕ} {v : Fin d → M} (hv : LinearIndependent R v) :
-    (Finset.univ.image
-      (fun a : Fin d → Fin H ↦ ∑ i, (a i : R) • v i)).card = H ^ d := by
-  classical
-  rw [Finset.card_image_of_injective Finset.univ (coefficientBox_injective hv)]
-  simp
-
 /-- A finite set contains a linearly independent family of size its span rank. -/
 theorem finiteSet_exists_independent_spanning_family
     {R M : Type*} [Field R] [AddCommGroup M] [Module R M]
@@ -170,8 +156,6 @@ theorem finiteSet_exists_independent_spanning_family
       Submodule.span R (Set.range v) = Submodule.span R (A : Set M) ∧
       LinearIndependent R v := by
   exact Submodule.exists_fun_fin_finrank_span_eq R (A : Set M)
-
-end CoefficientBox
 
 section SimpleProducts
 
@@ -186,16 +170,6 @@ def subsetProducts (A : Finset M) : Finset M :=
     x ∈ subsetProducts A ↔ ∃ B ⊆ A, ∏ b ∈ B, b = x := by
   simp [subsetProducts]
 
-@[simp] lemma one_mem_subsetProducts (A : Finset M) : 1 ∈ subsetProducts A := by
-  exact mem_subsetProducts_iff.mpr ⟨∅, Finset.empty_subset _, by simp⟩
-
-@[simp] lemma subsetProducts_nonempty (A : Finset M) : (subsetProducts A).Nonempty :=
-  ⟨1, one_mem_subsetProducts A⟩
-
-lemma subset_subsetProducts (A : Finset M) : A ⊆ subsetProducts A := by
-  intro a ha
-  exact mem_subsetProducts_iff.mpr ⟨{a}, by simpa, by simp⟩
-
 @[gcongr] lemma subsetProducts_mono {A B : Finset M} (hAB : A ⊆ B) :
     subsetProducts A ⊆ subsetProducts B := by
   intro x hx
@@ -208,45 +182,13 @@ end SimpleProducts
 def sumProdValues (A : Finset ℤ) : Finset ℤ :=
   A.subsetSum ∪ subsetProducts A
 
-@[simp] lemma zero_mem_sumProdValues (A : Finset ℤ) : 0 ∈ sumProdValues A := by
-  simp [sumProdValues]
-
-@[simp] lemma one_mem_sumProdValues (A : Finset ℤ) : 1 ∈ sumProdValues A := by
-  exact Finset.mem_union_right _ (one_mem_subsetProducts A)
-
-lemma subsetSum_subset_sumProdValues (A : Finset ℤ) :
-    A.subsetSum ⊆ sumProdValues A := Finset.subset_union_left
-
-lemma subsetProducts_subset_sumProdValues (A : Finset ℤ) :
-    subsetProducts A ⊆ sumProdValues A := Finset.subset_union_right
-
 @[gcongr] lemma sumProdValues_mono {A B : Finset ℤ} (hAB : A ⊆ B) :
     sumProdValues A ⊆ sumProdValues B := by
   exact Finset.union_subset_union (Finset.subsetSum_mono hAB) (subsetProducts_mono hAB)
 
-lemma card_subsetSum_le_card_sumProdValues (A : Finset ℤ) :
-    A.subsetSum.card ≤ (sumProdValues A).card :=
-  Finset.card_le_card (subsetSum_subset_sumProdValues A)
-
-lemma card_subsetProducts_le_card_sumProdValues (A : Finset ℤ) :
-    (subsetProducts A).card ≤ (sumProdValues A).card :=
-  Finset.card_le_card (subsetProducts_subset_sumProdValues A)
-
 /-- The positive-natural version used in the prime-valuation argument. -/
 def natSumProdValues (A : Finset ℕ) : Finset ℕ :=
   A.subsetSum ∪ subsetProducts A
-
-@[gcongr] lemma natSumProdValues_mono {A B : Finset ℕ} (hAB : A ⊆ B) :
-    natSumProdValues A ⊆ natSumProdValues B :=
-  Finset.union_subset_union (Finset.subsetSum_mono hAB) (subsetProducts_mono hAB)
-
-lemma card_subsetSum_le_card_natSumProdValues (A : Finset ℕ) :
-    A.subsetSum.card ≤ (natSumProdValues A).card :=
-  Finset.card_le_card Finset.subset_union_left
-
-lemma card_subsetProducts_le_card_natSumProdValues (A : Finset ℕ) :
-    (subsetProducts A).card ≤ (natSumProdValues A).card :=
-  Finset.card_le_card Finset.subset_union_right
 
 section CubePartition
 
@@ -320,10 +262,6 @@ def blockAt {q : ℕ} (B : Fin q → Finset α) (i : ℕ) : Finset α :=
 def prefixUnion {q : ℕ} (B : Fin q → Finset α) (i : ℕ) : Finset α :=
   (Finset.range i).biUnion (blockAt B)
 
-@[simp] lemma prefixUnion_zero {q : ℕ} (B : Fin q → Finset α) :
-    prefixUnion B 0 = ∅ := by
-  simp [prefixUnion]
-
 lemma prefixUnion_succ {q : ℕ} (B : Fin q → Finset α) {i : ℕ} (hi : i < q) :
     prefixUnion B (i + 1) = prefixUnion B i ∪ B ⟨i, hi⟩ := by
   have hrange : Finset.range (i + 1) = insert i (Finset.range i) := by
@@ -361,16 +299,6 @@ lemma disjoint_prefixUnion_block {q : ℕ} (B : Fin q → Finset α)
   rw [Finset.disjoint_left] at hd
   simp only [blockAt, dif_pos hjq] at haj
   exact hd haj
-
-lemma prefixUnion_all {q : ℕ} (B : Fin q → Finset α) :
-    prefixUnion B q = Finset.univ.biUnion B := by
-  ext a
-  simp only [prefixUnion, Finset.mem_biUnion, Finset.mem_range, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨j, hjq, haj⟩
-    exact ⟨⟨j, hjq⟩, by simpa [blockAt, hjq] using haj⟩
-  · rintro ⟨j, haj⟩
-    exact ⟨j.1, j.2, by simpa [blockAt, j.2] using haj⟩
 
 end CubePartition
 
@@ -429,14 +357,6 @@ theorem card_add_one_sub_pow_le_card_distinctTuples (h : ℕ) (A : Finset α) :
     (A.card + 1 - h) ^ h ≤ (distinctTuples h A).card := by
   rw [card_distinctTuples]
   exact Nat.pow_sub_le_descFactorial A.card h
-
-omit [AddCommMonoid α] in
-theorem card_div_two_pow_le_card_distinctTuples (h : ℕ) (A : Finset α)
-    (hA : 2 * h ≤ A.card) :
-    (A.card / 2) ^ h ≤ (distinctTuples h A).card := by
-  rw [card_distinctTuples]
-  apply (Nat.pow_le_pow_left ?_ h).trans (Nat.pow_sub_le_descFactorial A.card h)
-  omega
 
 /-- Sums of exactly `h` distinct elements of `A`. -/
 def distinctHSums (h : ℕ) (A : Finset α) : Finset α := by
@@ -598,8 +518,6 @@ theorem card_pow_pred_le_card_subsetSum_of_hAddEnergy_le
 
 end HigherEnergy
 
-section BlockGrowth
-
 /-- A crude finite form of `(1 + 1 / m)^m ≤ m + 1`. -/
 lemma add_one_pow_le (m j : ℕ) (hj : j ≤ m) :
     (m + 1) ^ j ≤ (j + 1) * m ^ j := by
@@ -759,10 +677,6 @@ theorem cube_block_dichotomy
     rw [← hrec i hi]
     omega
 
-end BlockGrowth
-
-section Factorization
-
 /-- In an additive relation between positive integers, the least exponent of
 a fixed prime cannot occur at exactly one summand. -/
 lemma prime_factorization_min_repeated
@@ -818,17 +732,6 @@ noncomputable def exponentVector (n : ℕ) : ℕ →₀ ℚ :=
 @[simp] lemma exponentVector_apply (n p : ℕ) :
     exponentVector n p = (n.factorization p : ℚ) := by
   rfl
-
-@[simp] lemma exponentVector_zero : exponentVector 0 = 0 := by
-  simp [exponentVector]
-
-@[simp] lemma exponentVector_one : exponentVector 1 = 0 := by
-  simp [exponentVector]
-
-lemma exponentVector_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    exponentVector (a * b) = exponentVector a + exponentVector b := by
-  rw [exponentVector, Nat.factorization_mul ha hb]
-  exact map_add _ _ _
 
 lemma exponentVector_prod {ι : Type*} (S : Finset ι) (g : ι → ℕ)
     (hS : ∀ x ∈ S, g x ≠ 0) :
@@ -949,11 +852,6 @@ noncomputable def prefixExponentSums {q : ℕ} (B : Fin q → Finset ℕ) (i : �
     Finset (ℕ →₀ ℚ) :=
   exponentSubsetSums (prefixUnion B i)
 
-@[simp] lemma prefixExponentSums_zero {q : ℕ} (B : Fin q → Finset ℕ) :
-    prefixExponentSums B 0 = {0} := by
-  ext x
-  simp [prefixExponentSums, exponentSubsetSums]
-
 lemma prefixExponentSums_succ {q : ℕ} (B : Fin q → Finset ℕ)
     (hpair : ∀ ⦃i j⦄, i ≠ j → Disjoint (B i) (B j))
     {i : ℕ} (hi : i < q) :
@@ -972,10 +870,6 @@ lemma prefixExponentSums_subset_full {q : ℕ} (B : Fin q → Finset ℕ)
     (prefixExponentSums B i).Nonempty :=
   ⟨0, zero_mem_exponentSubsetSums _⟩
 
-end Factorization
-
-section SignReduction
-
 def natCastEmbedding : ℕ ↪ ℤ where
   toFun n := (n : ℤ)
   inj' := fun _ _ h ↦ Int.ofNat.inj h
@@ -983,8 +877,6 @@ def natCastEmbedding : ℕ ↪ ℤ where
 def negNatCastEmbedding : ℕ ↪ ℤ where
   toFun n := -(n : ℤ)
   inj' := fun _ _ h ↦ Int.ofNat.inj (neg_injective h)
-
-@[simp] lemma natCastEmbedding_apply (n : ℕ) : natCastEmbedding n = (n : ℤ) := rfl
 
 @[simp] lemma negNatCastEmbedding_apply (n : ℕ) :
     negNatCastEmbedding n = -(n : ℤ) := rfl
@@ -1200,10 +1092,6 @@ theorem integer_resolution_of_positive_naturals
       _ = (sumProdValues Q).card := by rw [hmap]
       _ ≤ (sumProdValues A).card := Finset.card_le_card (sumProdValues_mono hQsub)
 
-end SignReduction
-
-section HighRankCoefficientLayers
-
 /-- A coefficient box with natural coefficients in a linearly independent
 family. -/
 def natCoefficientBox {G : Type*} [AddCommMonoid G] [DecidableEq G]
@@ -1320,8 +1208,6 @@ theorem high_rank_block_box (B : Finset ℕ) (m D : ℕ) (hm : 1 ≤ m)
     _ = (natCoefficientBox m v).card := hboxcard.symm
     _ ≤ ((m + 1) • exponentSubsetSums B - exponentSubsetSums B).card :=
       Finset.card_le_card hboxsub
-
-end HighRankCoefficientLayers
 
 section PositiveNaturalOuterArgument
 
@@ -1530,17 +1416,6 @@ def rawHAddEnergy (h : ℕ) (A : Finset G) : ℕ :=
     exact ((Finset.univ : Finset ((Fin h → ↑A) × (Fin h → ↑A))).filter
       (fun xy ↦ subTupleSum xy.2 = subTupleSum xy.1)).card
 
-/-- The mixed energy with one variable from `A` and `h-1` variables from `B`
-on each side. -/
-def rawMixedEnergy (h : ℕ) (A B : Finset G) : ℕ :=
-  by
-    classical
-    exact ((Finset.univ : Finset
-        (((↑A) × (Fin (h - 1) → ↑B)) × ((↑A) × (Fin (h - 1) → ↑B)))).filter
-      (fun xy : (((↑A) × (Fin (h - 1) → ↑B)) × ((↑A) × (Fin (h - 1) → ↑B))) ↦
-        (xy.1.1 : G) + subTupleSum xy.1.2 =
-          (xy.2.1 : G) + subTupleSum xy.2.2)).card
-
 def charSum (A : Finset G) (ψ : AddChar G ℂ) : ℂ :=
   ∑ a : ↑A, ψ (a : G)
 
@@ -1632,8 +1507,6 @@ private lemma nnreal_charMoment_eq_energy (h : ℕ) (A : Finset G) :
   apply Complex.ofReal_injective
   simpa [charSumNeg_eq_conj, pow_mul, Complex.mul_conj'] using
     charMoment_eq_energy h A
-
-section ArbitraryPair
 
 def familyTupleSum {h : ℕ} (S : Fin h → Finset G)
     (x : ∀ i, ↑(S i)) : G :=
@@ -1870,36 +1743,6 @@ theorem rawPairRestrictedEnergy_rpow_le (h : ℕ) (A B : Finset G)
   rw [← NNReal.rpow_add hc.ne', hsum, NNReal.rpow_one] at H'
   exact (mul_le_mul_iff_left₀ hc).mp (by simpa [mul_comm] using H')
 
-/-- Arbitrary-pair mixed-energy Hölder inequality.  Unlike
-`rawMixedEnergy_pow_le`, the selected positions may occur on the same side. -/
-theorem rawPairRestrictedEnergy_pow_le (h : ℕ) (A B : Finset G)
-    (r s : Fin h ⊕ Fin h) (hrs : r ≠ s) (hh : 1 < h) :
-    rawPairRestrictedEnergy h A B r s ^ h ≤
-      rawHAddEnergy h B * rawHAddEnergy h A ^ (h - 1) := by
-  have H := rawPairRestrictedEnergy_rpow_le h A B r s hrs hh
-  have Hp := NNReal.rpow_le_rpow H (show (0 : ℝ) ≤ h by positivity)
-  have hh0 : (h : ℝ) ≠ 0 := by positivity
-  have h₁ : (1 / (h : ℝ)) * h = 1 := by field_simp
-  have h₂ : (((h : ℝ) - 1) / (h : ℝ)) * h = ((h - 1 : ℕ) : ℝ) := by
-    rw [Nat.cast_sub (by omega : 1 ≤ h)]
-    norm_num
-    field_simp
-  rw [NNReal.mul_rpow] at Hp
-  have Hr :
-      (rawPairRestrictedEnergy h A B r s : ℝ≥0) ^ (h : ℝ) ≤
-        (rawHAddEnergy h B : ℝ≥0) *
-          (rawHAddEnergy h A : ℝ≥0) ^ ((h - 1 : ℕ) : ℝ) := by
-    simpa only [← NNReal.rpow_mul, h₁, h₂, NNReal.rpow_one] using Hp
-  have Hnn :
-      (rawPairRestrictedEnergy h A B r s : ℝ≥0) ^ h ≤
-        (rawHAddEnergy h B : ℝ≥0) * (rawHAddEnergy h A : ℝ≥0) ^ (h - 1) := by
-    simpa only [NNReal.rpow_natCast] using Hr
-  exact_mod_cast Hnn
-
-end ArbitraryPair
-
-section ZModNoWrap
-
 /-- Image of a finite natural set in a sufficiently large cyclic group. -/
 def natCastImage (N : ℕ) (A : Finset ℕ) : Finset (ZMod N) :=
   A.image fun a : ℕ ↦ (a : ZMod N)
@@ -1954,16 +1797,11 @@ theorem rawHAddEnergy_natCastImage_eq_of_moment
   have hN : (0 : ℝ≥0) < N := by exact_mod_cast (NeZero.pos N)
   exact_mod_cast (mul_left_cancel₀ hN.ne' habstract')
 
-end ZModNoWrap
-
 end FiniteFourier
 
 end
 
 /-! ## Integrated checked module: E53Padic -/
-
-open scoped BigOperators NNReal
-
 
 lemma prime_factorization_tuple_min_repeated
     {h : ℕ} (hh : 0 < h) (u v : Fin h → ℕ)
@@ -2015,12 +1853,6 @@ def natEnergyPairs' (h : ℕ) (A : Finset ℕ) :
 
 def natPairValue' {h : ℕ} (z : (Fin h → ℕ) × (Fin h → ℕ)) :
     Sum (Fin h) (Fin h) → ℕ := Sum.elim z.1 z.2
-
-def natValuationCollisionPairs' (h : ℕ) (A : Finset ℕ) (p : ℕ)
-    (r s : Sum (Fin h) (Fin h)) :
-    Finset ((Fin h → ℕ) × (Fin h → ℕ)) :=
-  (natEnergyPairs' h A).filter fun z ↦
-    (natPairValue' z r).factorization p = (natPairValue' z s).factorization p
 
 def natValuationExponents' (A : Finset ℕ) (p : ℕ) : Finset ℕ :=
   A.image fun a ↦ a.factorization p
@@ -2140,31 +1972,6 @@ theorem card_natEnergyPairs_le_sum_valuationCollisionCellPairs
       exact Finset.card_biUnion_le
     _ = _ := by rfl
 
-/-- Every ordered h-fold additive-energy solution has an off-diagonal pair
-of coordinates with the same p-adic valuation. Therefore the energy-solution
-set is covered by the corresponding collision classes. -/
-theorem card_natEnergyPairs_le_sum_valuationCollisionPairs
-    {h : ℕ} (hh : 0 < h) (A : Finset ℕ) (hA : ∀ a ∈ A, 0 < a)
-    (p : ℕ) (hp : p.Prime) :
-    (natEnergyPairs' h A).card ≤
-      ∑ rs ∈ ((Finset.univ ×ˢ Finset.univ).filter fun rs :
-          (Sum (Fin h) (Fin h)) × (Sum (Fin h) (Fin h)) ↦ rs.1 ≠ rs.2),
-        (natValuationCollisionPairs' h A p rs.1 rs.2).card := by
-  let I := Sum (Fin h) (Fin h)
-  let P : Finset (I × I) := (Finset.univ ×ˢ Finset.univ).filter fun rs ↦ rs.1 ≠ rs.2
-  let U := P.biUnion fun rs ↦ natValuationCollisionPairs' h A p rs.1 rs.2
-  have hsub : natEnergyPairs' h A ⊆ U := by
-    intro z hz
-    obtain ⟨r, s, hrs, heq⟩ := nat_energy_pair_has_valuation_collision hh A hA p hp hz
-    change z ∈ P.biUnion fun rs ↦ natValuationCollisionPairs' h A p rs.1 rs.2
-    rw [Finset.mem_biUnion]
-    exact ⟨(r, s), by simp [P, hrs], Finset.mem_filter.mpr ⟨hz, heq⟩⟩
-  calc
-    _ ≤ U.card := Finset.card_le_card hsub
-    _ ≤ ∑ rs ∈ P, (natValuationCollisionPairs' h A p rs.1 rs.2).card :=
-      Finset.card_biUnion_le
-    _ = _ := by rfl
-
 lemma card_offDiagPositionPairs_le (h : ℕ) :
     (((Finset.univ ×ˢ Finset.univ).filter fun rs :
         (Sum (Fin h) (Fin h)) × (Sum (Fin h) (Fin h)) ↦ rs.1 ≠ rs.2).card) ≤
@@ -2173,37 +1980,6 @@ lemma card_offDiagPositionPairs_le (h : ℕ) :
     _ ≤ (Finset.univ ×ˢ (Finset.univ : Finset (Sum (Fin h) (Fin h)))).card :=
       Finset.card_le_card (Finset.filter_subset _ _)
     _ = (2 * h) ^ 2 := by simp [pow_two]; ring
-
-/-- A uniform bound for every off-diagonal collision class gives an
-`(2h)^2`-multiple bound for all additive-energy solutions. -/
-theorem card_natEnergyPairs_le_offDiag_mul
-    {h : ℕ} (hh : 0 < h) (A : Finset ℕ) (hA : ∀ a ∈ A, 0 < a)
-    (p : ℕ) (hp : p.Prime) (Q : ℕ)
-    (hQ : ∀ r s : Sum (Fin h) (Fin h), r ≠ s →
-      (natValuationCollisionPairs' h A p r s).card ≤ Q) :
-    (natEnergyPairs' h A).card ≤ (2 * h) ^ 2 * Q := by
-  let P : Finset ((Sum (Fin h) (Fin h)) × (Sum (Fin h) (Fin h))) :=
-    (Finset.univ ×ˢ Finset.univ).filter fun rs ↦ rs.1 ≠ rs.2
-  calc
-    _ ≤ ∑ rs ∈ P, (natValuationCollisionPairs' h A p rs.1 rs.2).card := by
-      simpa [P] using card_natEnergyPairs_le_sum_valuationCollisionPairs hh A hA p hp
-    _ ≤ ∑ _rs ∈ P, Q := by
-      apply Finset.sum_le_sum
-      intro rs hrs
-      exact hQ rs.1 rs.2 (Finset.mem_filter.mp hrs).2
-    _ = P.card * Q := by simp
-    _ ≤ (2 * h) ^ 2 * Q := by
-      gcongr
-      simpa [P] using card_offDiagPositionPairs_le h
-
-theorem hAddEnergy_le_offDiag_mul
-    {h : ℕ} (hh : 0 < h) (A : Finset ℕ) (hA : ∀ a ∈ A, 0 < a)
-    (p : ℕ) (hp : p.Prime) (Q : ℕ)
-    (hQ : ∀ r s : Sum (Fin h) (Fin h), r ≠ s →
-      (natValuationCollisionPairs' h A p r s).card ≤ Q) :
-    hAddEnergy h A ≤ (2 * h) ^ 2 * Q := by
-  rw [← card_natEnergyPairs'_eq_hAddEnergy]
-  exact card_natEnergyPairs_le_offDiag_mul hh A hA p hp Q hQ
 
 /-- The one-prime root recurrence, reduced to the analytic estimate for a
 single prescribed valuation cell and pair of positions.  This theorem is the
@@ -2287,9 +2063,6 @@ theorem hAddEnergy_root_le_of_valuation_cell_bounds
   exact_mod_cast card_offDiagPositionPairs_le h
 
 /-! ## Integrated checked module: E53CastBridge -/
-
-open scoped BigOperators
-
 
 noncomputable section
 
@@ -2477,9 +2250,6 @@ def natHAddEnergy (h : ℕ) (A : Finset ℕ) : ℕ :=
 def fourierPoly (N : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) : ℂ :=
   ∑ a ∈ A, stdAddChar ((a : ZMod N) * x)
 
-def fourierPolyNeg (N : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) : ℂ :=
-  ∑ a ∈ A, stdAddChar (-((a : ZMod N) * x))
-
 lemma fourierPoly_pow (N h : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) :
     fourierPoly N A x ^ h =
       ∑ t ∈ orderedNatTuples h A,
@@ -2491,19 +2261,6 @@ lemma fourierPoly_pow (N h : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) :
   rw [addChar_prod_eq_map_sum]
   rw [← Finset.sum_mul]
   simp [natTupleSum]
-
-lemma fourierPolyNeg_pow (N h : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) :
-    fourierPolyNeg N A x ^ h =
-      ∑ t ∈ orderedNatTuples h A,
-        stdAddChar (-((natTupleSum h t : ZMod N) * x)) := by
-  classical
-  rw [fourierPolyNeg, Finset.sum_pow']
-  apply Finset.sum_congr rfl
-  intro t ht
-  rw [addChar_prod_eq_map_sum]
-  congr 2
-  simp [natTupleSum]
-  rw [Finset.sum_mul]
 
 lemma sum_stdAddChar_mul (N : ℕ) [NeZero N] (b : ZMod N) :
     ∑ x : ZMod N, stdAddChar (b * x) = if b = 0 then (N : ℂ) else 0 := by
@@ -2594,13 +2351,6 @@ lemma conj_stdAddChar (N : ℕ) [NeZero N] (y : ZMod N) :
     conj (stdAddChar y) = stdAddChar (-y) := by
   exact (AddChar.map_neg_eq_conj (K := ℂ) (G := ZMod N)
     (stdAddChar (N := N)) y).symm
-
-lemma fourierPolyNeg_eq_conj (N : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) :
-    fourierPolyNeg N A x = conj (fourierPoly N A x) := by
-  rw [fourierPolyNeg, fourierPoly, map_sum]
-  apply Finset.sum_congr rfl
-  intro a ha
-  exact (conj_stdAddChar N _).symm
 
 lemma conj_fourierPoly_pow (N h : ℕ) [NeZero N] (A : Finset ℕ) (x : ZMod N) :
     conj (fourierPoly N A x) ^ h =
@@ -2710,9 +2460,6 @@ end
 
 /-! ## Integrated checked module: E53OnePrimeFinal -/
 
-open scoped BigOperators NNReal
-
-
 noncomputable section
 
 /-- Chang's one-prime lacunary root-energy recurrence for positive natural
@@ -2775,9 +2522,6 @@ end
 
 /-! ## Integrated checked module: E53Iterate -/
 
-open scoped BigOperators NNReal
-
-
 def coordinateCell {α δ β : Type*} [DecidableEq α] [DecidableEq β]
     (v : α → δ → β) (A : Finset α) (i : δ) (b : β) : Finset α :=
   A.filter fun a ↦ v a i = b
@@ -2790,16 +2534,6 @@ lemma coordinateCell_subset {α δ β : Type*} [DecidableEq α] [DecidableEq β]
 def coordinateMap {α δ β : Type*} (v : α → δ → β)
     (l : List δ) (a : α) : Fin l.length → β :=
   fun k ↦ v a (l.get k)
-
-@[simp] lemma coordinateMap_cons_zero {α δ β : Type*} (v : α → δ → β)
-    (i : δ) (l : List δ) (a : α) :
-    coordinateMap v (i :: l) a 0 = v a i := by
-  rfl
-
-@[simp] lemma coordinateMap_cons_succ {α δ β : Type*} (v : α → δ → β)
-    (i : δ) (l : List δ) (a : α) (k : Fin l.length) :
-    coordinateMap v (i :: l) a k.succ = coordinateMap v l a k := by
-  rfl
 
 lemma sum_card_coordinateCell {α δ β : Type*}
     [DecidableEq α] [DecidableEq β]
@@ -2874,9 +2608,6 @@ theorem iterated_coordinate_recurrence_le_dimension
 
 /-! ## Integrated checked module: E53EnergyTerminal -/
 
-open scoped BigOperators NNReal
-
-
 lemma hAddEnergy_empty_of_pos (h : ℕ) (hh : 0 < h) :
     hAddEnergy h (∅ : Finset ℕ) = 0 := by
   have htuples : orderedTuples h (∅ : Finset ℕ) = ∅ := by
@@ -2926,9 +2657,6 @@ lemma hAddEnergy_root_le_card_of_card_le_one
 
 /-! ## Integrated checked module: E53PrimeSeparator -/
 
-open scoped BigOperators
-
-
 noncomputable section
 
 /-- A positive finite set of naturals is separated by prime-factorization
@@ -2969,9 +2697,6 @@ theorem exists_prime_factorization_separator
 end
 
 /-! ## Integrated checked module: E53RankFinalGeneric -/
-
-open scoped BigOperators NNReal
-
 
 noncomputable section
 

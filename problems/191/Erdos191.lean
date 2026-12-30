@@ -23,12 +23,11 @@ The 2-colouring is carried by a `SimpleGraph` on `Vertices n = {x : ℕ // x ∈
 with the two colours being adjacency and non-adjacency, so `Monochromatic G X` is
 `G.IsClique X ∨ G.IsIndepSet X`. The weight is `weight x = (Real.log x)⁻¹`, and `N` is
 chosen after `C`, which is the "sufficiently large depending on `C`" of the question.
+
+Declarations that `erdos_191` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Util/Ramsey.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Finite Ramsey theory utilities
@@ -36,8 +35,6 @@ section
 This file contains the finite two-color Ramsey definitions and elementary bounds shared by
 multiple developments.
 -/
-
-open Finset
 
 noncomputable section
 
@@ -50,30 +47,6 @@ private theorem _root_.SimpleGraph.IndepSetFree.comap {α β : Type*} {G : Simpl
   rw [← cliqueFree_compl] at h ⊢
   exact CliqueFree.comap
     (((Embedding.complEquiv (G := H) (H := G)).toFun f).isContained) h
-
-private def _root_.SimpleGraph.Iso.compl {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β}
-    (e : G ≃g H) : Gᶜ ≃g Hᶜ where
-  toEquiv := e.toEquiv
-  map_rel_iff' := by
-    intro v w
-    by_cases hvw : v = w
-    · subst hvw
-      simp
-    · simpa [compl_adj, hvw, e.injective.ne_iff] using
-        not_congr (e.map_adj_iff (v := v) (w := w))
-
-private theorem _root_.SimpleGraph.Iso.cliqueFree_iff {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
-    (e : G ≃g H) : G.CliqueFree n ↔ H.CliqueFree n := by
-  constructor
-  · intro h
-    exact CliqueFree.comap e.symm.toEmbedding.isContained h
-  · intro h
-    exact CliqueFree.comap e.toEmbedding.isContained h
-
-private theorem _root_.SimpleGraph.Iso.indepSetFree_iff {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
-    (e : G ≃g H) : G.IndepSetFree n ↔ H.IndepSetFree n := by
-  simpa [indepSetFree_compl] using
-    (Iso.cliqueFree_iff (n := n) (e := Iso.compl e))
 
 end
 
@@ -252,13 +225,6 @@ lemma ramseyNumber_pos {u m : ℕ} (hu : 1 ≤ u) (hm : 1 ≤ m) : 0 < ramseyNum
     exact SimpleGraph.cliqueFree_of_card_lt (G := Gᶜ) hcard
   exact hprop G ⟨hcf, hif⟩
 
-lemma ramseyProperty_one_right (k : ℕ) : RamseyProperty k 1 1 := by
-  intro G hbad
-  have hs : G.IsNIndepSet 1 (Finset.univ : Finset (Fin 1)) := by
-    refine ⟨?_, by simp⟩
-    simp [SimpleGraph.isIndepSet_iff]
-  exact hbad.2 _ hs
-
 lemma ramseyProperty_succ_succ_of_sum {k l m n : ℕ}
     (hm : RamseyProperty k (l + 1) m)
     (hn : RamseyProperty (k + 1) l n)
@@ -370,9 +336,6 @@ lemma ramseyNumber_le_choose (u : ℕ) :
 end Ramsey
 
 end
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos191.lean` -/
 
 section
@@ -407,7 +370,6 @@ pair of blocks monochromatic between them, and a final Ramsey argument on the bl
 indices combines enough local witnesses.
 -/
 
-open scoped BigOperators
 open Finset
 
 noncomputable section
@@ -517,13 +479,6 @@ lemma hasLargeMonochromaticSet_of_on {C : ℝ} {n : ℕ} {U : Finset ℕ}
   exact ⟨liftFinset n S, (monochromatic_extend_lift_iff G S hS).mp hmono,
     by rwa [sum_liftFinset hS]⟩
 
-lemma weight_pos {x : ℕ} (hx : 2 ≤ x) : 0 < weight x := by
-  rw [weight, inv_pos]
-  exact Real.log_pos (by exact_mod_cast hx)
-
-lemma weight_nonneg {x : ℕ} (hx : 2 ≤ x) : 0 ≤ weight x :=
-  (weight_pos hx).le
-
 /-! ## Finite pigeonhole and asymmetric Ramsey estimates -/
 
 lemma exists_fiber_card_mul_ge {α β : Type*} [DecidableEq α]
@@ -539,17 +494,6 @@ lemma exists_fiber_card_mul_ge {α β : Type*} [DecidableEq α]
       simpa [Nat.mul_comm] using
         Finset.sum_le_card_nsmul Finset.univ
           (fun b : β ↦ #{a ∈ s | f a = b}) #{a ∈ s | f a = b} hb
-
-lemma exists_bool_pattern_constant_set {α γ : Type*}
-    [DecidableEq α] [DecidableEq γ] (s : Finset α) (u : Finset γ)
-    (pattern : α → u → Bool) :
-    ∃ (p : u → Bool) (t : Finset α),
-      t ⊆ s ∧ 2 ^ #u * #t ≥ #s ∧ ∀ a ∈ t, ∀ x : u, pattern a x = p x := by
-  obtain ⟨p, hp⟩ := exists_fiber_card_mul_ge s pattern
-  refine ⟨p, s.filter (pattern · = p), Finset.filter_subset _ _, ?_, ?_⟩
-  · simpa using hp
-  · intro a ha x
-    exact congrFun (Finset.mem_filter.mp ha).2 x
 
 /-- The elementary estimate `choose N m ≤ (e N / m)^m`. -/
 lemma choose_le_exp_mul_div_pow (N m : ℕ) (hm : 1 ≤ m) :
@@ -739,23 +683,6 @@ lemma PairwiseCrossHomogeneous.get {α : Type*} {color : α → α → Bool}
           | succ j =>
               simpa only [List.get_eq_getElem, List.getElem_cons_succ] using
                 ih h.2 (by simpa using hi) (by simpa using hj) (by omega)
-
-lemma crossHomogeneous_adj_dichotomy {α : Type*} (G : SimpleGraph α)
-    [DecidableRel G.Adj]
-    {s t : Finset α}
-    (h : CrossHomogeneous (fun x y ↦ decide (G.Adj x y)) s t) :
-    (∀ x ∈ s, ∀ y ∈ t, G.Adj x y) ∨
-      (∀ x ∈ s, ∀ y ∈ t, ¬G.Adj x y) := by
-  rcases h with ⟨c, hc⟩
-  cases c with
-  | false =>
-      right
-      intro x hx y hy
-      simpa using hc x hx y hy
-  | true =>
-      left
-      intro x hx y hy
-      simpa using hc x hx y hy
 
 lemma SizedBlocks.length_eq {α : Type*} {factor : ℕ} {us : List ℕ}
     {ss : List (Finset α)} (h : SizedBlocks factor us ss) : us.length = ss.length := by
@@ -1194,17 +1121,6 @@ lemma blockSpecs_target_eq (d L factor r : ℕ) {s : BlockSpec}
       · rfl
       · exact ih (factor := factor * 2 ^ (2 ^ d * 2 ^ (L * (factor + d + 1)))) hs
 
-lemma blockSpecs_sample_eq (d L factor r : ℕ) {s : BlockSpec}
-    (hs : s ∈ blockSpecs d L factor r) :
-    s.sample = 2 ^ d * s.target := by
-  induction r generalizing factor with
-  | zero => simp [blockSpecs] at hs
-  | succ r ih =>
-      simp only [blockSpecs, List.mem_cons] at hs
-      rcases hs with rfl | hs
-      · rfl
-      · exact ih (factor := factor * 2 ^ (2 ^ d * 2 ^ (L * (factor + d + 1)))) hs
-
 lemma blockSpecs_pairwise_blocks (d L factor r : ℕ) (hL : 1 ≤ L)
     (hfactor : 0 < factor) :
     (blockSpecs d L factor r).Pairwise fun s t ↦ Disjoint s.block t.block := by
@@ -1237,22 +1153,6 @@ lemma blockSpecs_pairwise_blocks (d L factor r : ℕ) (hL : 1 ≤ L)
         exact (not_lt_of_ge (hp.trans hxsLower)) hxUpper
       · simpa [m, q, u, nextFactor] using
           ih nextFactor (by positivity)
-
-lemma blockSpecs_get_disjoint_of_lt (d L factor r : ℕ) (hL : 1 ≤ L)
-    (hfactor : 0 < factor) {i j : Fin (blockSpecs d L factor r).length}
-    (hij : i < j) :
-    Disjoint ((blockSpecs d L factor r).get i).block
-      ((blockSpecs d L factor r).get j).block := by
-  exact (blockSpecs_pairwise_blocks d L factor r hL hfactor).rel_get_of_lt hij
-
-lemma blockSpecs_get_disjoint (d L factor r : ℕ) (hL : 1 ≤ L)
-    (hfactor : 0 < factor) {i j : Fin (blockSpecs d L factor r).length}
-    (hij : i ≠ j) :
-    Disjoint ((blockSpecs d L factor r).get i).block
-      ((blockSpecs d L factor r).get j).block := by
-  rcases lt_or_gt_of_ne hij with hij | hji
-  · exact blockSpecs_get_disjoint_of_lt d L factor r hL hfactor hij
-  · exact (blockSpecs_get_disjoint_of_lt d L factor r hL hfactor hji).symm
 
 /-- The finite set of all vertices in the predetermined block family. -/
 def blockSpecsUnion (d L factor r : ℕ) : Finset ℕ :=
@@ -1298,50 +1198,6 @@ theorem blockSpecsUnion_bounded (d L factor r : ℕ) (hL : 1 ≤ L)
   constructor
   · exact two_le_of_mem_blockSpecsUnion d L factor r hL hfactor hx
   · exact Finset.single_le_sum (fun y _ ↦ Nat.zero_le y) hx
-
-def metaGraphOfParts {α ι : Type*} (G : SimpleGraph α)
-    (parts : ι → Finset α) : SimpleGraph ι where
-  Adj i j := i ≠ j ∧ ∀ x ∈ parts i, ∀ y ∈ parts j, G.Adj x y
-  symm := ⟨by
-    rintro i j ⟨hij, h⟩
-    refine ⟨Ne.symm hij, ?_⟩
-    intro y hy x hx
-    exact (h x hx y hy).symm⟩
-  loopless := ⟨fun i h ↦ h.1 rfl⟩
-
-lemma metaGraphOfParts_adj {α ι : Type*} (G : SimpleGraph α)
-    (parts : ι → Finset α) {i j : ι} :
-    (metaGraphOfParts G parts).Adj i j ↔
-      i ≠ j ∧ ∀ x ∈ parts i, ∀ y ∈ parts j, G.Adj x y := by
-  rfl
-
-lemma pairwiseCross_get_dichotomy {α : Type*} (G : SimpleGraph α)
-    [DecidableRel G.Adj] {sets : List (Finset α)}
-    (hcross : PairwiseCrossHomogeneous (fun x y ↦ decide (G.Adj x y)) sets)
-    {i j : Fin sets.length} (hij : i ≠ j) :
-    (∀ x ∈ sets.get i, ∀ y ∈ sets.get j, G.Adj x y) ∨
-      (∀ x ∈ sets.get i, ∀ y ∈ sets.get j, ¬G.Adj x y) := by
-  rcases lt_or_gt_of_ne hij with hij' | hji'
-  · exact crossHomogeneous_adj_dichotomy G
-      (hcross.get i.isLt j.isLt hij')
-  · rcases crossHomogeneous_adj_dichotomy G
-        (hcross.get j.isLt i.isLt hji') with h | h
-    · left
-      intro x hx y hy
-      exact (h y hy x hx).symm
-    · right
-      intro x hx y hy hxy
-      exact h y hy x hx hxy.symm
-
-lemma metaGraphOfParts_not_adj_cross {α : Type*} (G : SimpleGraph α)
-    [DecidableRel G.Adj] {sets : List (Finset α)}
-    (hcross : PairwiseCrossHomogeneous (fun x y ↦ decide (G.Adj x y)) sets)
-    {i j : Fin sets.length} (hij : i ≠ j)
-    (hnot : ¬(metaGraphOfParts G (fun k : Fin sets.length ↦ sets.get k)).Adj i j) :
-    ∀ x ∈ sets.get i, ∀ y ∈ sets.get j, ¬G.Adj x y := by
-  rcases pairwiseCross_get_dichotomy G hcross hij with h | h
-  · exact (hnot ⟨hij, h⟩).elim
-  · exact h
 
 /-! ## Reindexing the canonical list output -/
 
@@ -1394,21 +1250,6 @@ lemma finGet_card_ge_of_forall₂ {α : Type*} {d : ℕ}
     (hsets : sets.length = d) (htargets : targets.length = d) (i : Fin d) :
     finGet targets htargets i ≤ (finGet sets hsets i).card :=
   finGet_rel_of_forall₂ h hsets htargets i
-
-/-- Package the list output of the canonical lemma as one `Fin d`-indexed
-family while retaining the two aligned `Forall₂` conclusions. -/
-theorem exists_fin_family_of_canonical {α : Type*} {d : ℕ}
-    (sets blocks : List (Finset α)) (targets : List ℕ)
-    (hblocks : blocks.length = d) (htargets : targets.length = d)
-    (hsub : List.Forall₂ (fun t s ↦ t ⊆ s) sets blocks)
-    (hcard : List.Forall₂ (fun t q ↦ q ≤ t.card) sets targets) :
-    ∃ T : Fin d → Finset α,
-      (∀ i, T i ⊆ finGet blocks hblocks i) ∧
-      (∀ i, finGet targets htargets i ≤ (T i).card) := by
-  have hsets : sets.length = d := hsub.length_eq.trans hblocks
-  refine ⟨fun i ↦ finGet sets hsets i, ?_, ?_⟩
-  · exact fun i ↦ finGet_subset_of_forall₂ hsub hsets hblocks i
-  · exact fun i ↦ finGet_card_ge_of_forall₂ hcard hsets htargets i
 
 lemma pairwiseCrossHomogeneous_finGet_of_lt {α : Type*}
     {color : α → α → Bool} {d : ℕ} {sets : List (Finset α)}

@@ -22,16 +22,11 @@ no because Körner constructed ultraflat polynomials, whose circle maximum is `O
 coefficient vector is zero-indexed while the exponents run `1` to `n` as in the statement.
 `circleMaximum a` is `sSup (circleValues a)`; it is proved to be attained, so it really is
 the maximum over the unit circle rather than a supremum that could degenerate.
+
+Declarations that `erdos_230` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/Surface.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # Surface statement for Erdős Problem 230
@@ -52,10 +47,6 @@ arbitrarily large degrees, of unimodular polynomials whose norm is at most
 only the finite polynomial interface and the elementary logical implication;
 the analytic ultraflat construction is supplied separately.
 -/
-
-open scoped BigOperators
-
-
 
 noncomputable section
 
@@ -107,27 +98,6 @@ theorem circleMaximum_le {n : ℕ} (a : Fin n → ℂ) (U : ℝ)
   rintro x ⟨z, hz, rfl⟩
   exact hU z hz
 
-/-- The supremum in `circleMaximum` is an actual maximum, by compactness of
-the unit circle and continuity of polynomial evaluation. -/
-theorem exists_circleMaximum {n : ℕ} (a : Fin n → ℂ) :
-    ∃ z : ℂ, ‖z‖ = 1 ∧ ‖(phasePoly a).eval z‖ = circleMaximum a := by
-  have hne : (Metric.sphere (0 : ℂ) 1).Nonempty :=
-    NormedSpace.sphere_nonempty.mpr zero_le_one
-  obtain ⟨z, hz, hmax⟩ := (isCompact_sphere (0 : ℂ) 1).exists_isMaxOn
-    hne (phasePoly a).continuous.norm.continuousOn
-  have hzunit : ‖z‖ = 1 := mem_sphere_zero_iff_norm.mp hz
-  have hupper : ∀ x ∈ circleValues a, x ≤ ‖(phasePoly a).eval z‖ := by
-    rintro x ⟨w, hw, rfl⟩
-    exact hmax (mem_sphere_zero_iff_norm.mpr hw)
-  have hbdd : BddAbove (circleValues a) :=
-    ⟨‖(phasePoly a).eval z‖, hupper⟩
-  have hle : ‖(phasePoly a).eval z‖ ≤ circleMaximum a := by
-    apply le_csSup hbdd
-    exact ⟨z, hzunit, rfl⟩
-  have hge : circleMaximum a ≤ ‖(phasePoly a).eval z‖ := by
-    exact csSup_le (circleValues_nonempty a) hupper
-  exact ⟨z, hzunit, le_antisymm hle hge⟩
-
 /-! ## Exact proposed lower bound and ultraflat upper examples -/
 
 /-- The Erdős--Newman claim in its literal circle-maximum form. -/
@@ -172,17 +142,7 @@ theorem not_erdos230Claim_of_ultraflat_upper
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/Angular.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # Angular form of the polynomials in Erdős Problem 230
@@ -192,10 +152,6 @@ The analytic construction is most naturally written on the real line, with
 the exact bridge to the polynomial statement and records the harmless removal
 of a constant coefficient at the end of the construction.
 -/
-
-open scoped BigOperators
-
-
 
 noncomputable section
 
@@ -234,11 +190,6 @@ theorem periodicPoint_fract (x : ℝ) :
 /-- The value of a Problem 230 polynomial at `exp (theta * I)`. -/
 def angularValue {n : ℕ} (a : Fin n → ℂ) (theta : ℝ) : ℂ :=
   ∑ i : Fin n, a i * unitPoint theta ^ (i.1 + 1)
-
-@[simp]
-theorem eval_phasePoly_unitPoint {n : ℕ} (a : Fin n → ℂ) (theta : ℝ) :
-    (phasePoly a).eval (unitPoint theta) = angularValue a theta := by
-  simp [angularValue, eval_phasePoly, phaseValue]
 
 /-- Angularly stated, arbitrarily large one-sided ultraflat examples. -/
 def HasAngularUltraflatUpper : Prop :=
@@ -299,17 +250,7 @@ theorem norm_angularValue_tail_le {n : ℕ}
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/Asymptotics.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # The final elementary asymptotics for Erdős Problem 230
@@ -387,12 +328,8 @@ theorem hasAngularUltraflatUpper_of_power_examples
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/GaussianCutoff.lean` -/
 
-section
 /-!
 # Gaussian cutoffs for Erdős Problem 230
 
@@ -405,8 +342,6 @@ numbers, coerced to `ℝ` only at the analytic boundary.
 namespace GaussianCutoff
 
 open MeasureTheory Set
-open scoped BigOperators Interval
-
 noncomputable section
 
 /-- The normalized real Gaussian of scale `s`. -/
@@ -431,10 +366,6 @@ lemma phi_pos {s : ℝ} (hs : 0 < s) (x : ℝ) : 0 < phi s x := by
 
 @[simp] lemma phi_neg (s x : ℝ) : phi s (-x) = phi s x := by
   simp only [phi, neg_div, neg_sq]
-
-lemma continuous_phi {s : ℝ} : Continuous (phi s) := by
-  unfold phi
-  fun_prop
 
 lemma integrable_phi {s : ℝ} (hs : 0 < s) : Integrable (phi s) := by
   have hb : 0 < Real.pi / s ^ 2 := div_pos Real.pi_pos (sq_pos_of_pos hs)
@@ -500,10 +431,6 @@ theorem chi_mem_Icc {s : ℝ} (hs : 0 < s) {K n : ℕ} (hKn : 2 * K ≤ n) (x : 
 lemma gaussianTail_nonneg {s : ℝ} (hs : 0 < s) (r : ℝ) :
     0 ≤ gaussianTail s r := by
   exact integral_nonneg_of_ae (Filter.Eventually.of_forall fun x => phi_nonneg hs x)
-
-lemma integrableOn_phi_Ioi {s : ℝ} (hs : 0 < s) (r : ℝ) :
-    IntegrableOn (phi s) (Ioi r) :=
-  (integrable_phi hs).integrableOn
 
 lemma integral_phi_Iic_neg_eq_tail {s : ℝ} (r : ℝ) :
     (∫ x in Iic (-r), phi s x) = gaussianTail s r := by
@@ -978,13 +905,6 @@ theorem cutoffExp_pow_bound_lt_one {m : ℕ} (hm : 2 ≤ m) :
   rw [hcut]
   simpa [x] using hfinal
 
-theorem eventually_cutoffExp_pow_bound_lt_one :
-    ∀ᶠ m : ℕ in Filter.atTop,
-      4 * cutoffExp ((m ^ 12 : ℕ) : ℝ) (m ^ 15) *
-          (2 * ((m ^ 12 : ℕ) : ℝ) + 1) < 1 := by
-  filter_upwards [Filter.eventually_ge_atTop 2] with m hm
-  exact cutoffExp_pow_bound_lt_one hm
-
 /-- Direct specialization of the truncation estimate at `(s,K,n)=(m¹²,m¹⁵,m¹⁸)`. -/
 theorem tsum_outside_pow_lt_one {m : ℕ} (hm : 2 ≤ m) :
     (∑' j : ℕ, outsideLeft ((m ^ 12 : ℕ) : ℝ) (m ^ 15) (m ^ 18) j) +
@@ -1000,105 +920,6 @@ theorem tsum_outside_pow_lt_one {m : ℕ} (hm : 2 ≤ m) :
       2 * m ^ 15 ≤ m ^ 3 * m ^ 15 := Nat.mul_le_mul_right (m ^ 15) hm3
       _ = m ^ 18 := by ring
   exact (tsum_outside_le hs hKn).trans_lt (cutoffExp_pow_bound_lt_one hm)
-
-lemma outsideLeft_sq_le {s : ℝ} (hs : 0 < s) {K n : ℕ} (hKn : 2 * K ≤ n)
-    (j : ℕ) : outsideLeft s K n j ^ 2 ≤ gaussianTail s K * gaussianTail s j := by
-  have hchi0 : 0 ≤ outsideLeft s K n j := chi_nonneg hs hKn _
-  have hchi : outsideLeft s K n j ≤ gaussianTail s (K + j + 1) := by
-    unfold outsideLeft
-    simpa only [sub_neg_eq_add, Nat.cast_add, Nat.cast_one, add_assoc] using
-      chi_le_tail_left hs hKn (-((j + 1 : ℕ) : ℝ))
-  have htK : gaussianTail s (K + j + 1) ≤ gaussianTail s K :=
-    gaussianTail_antitone hs (by norm_cast; omega)
-  have htj : gaussianTail s (K + j + 1) ≤ gaussianTail s j :=
-    gaussianTail_antitone hs (by norm_cast; omega)
-  nlinarith [gaussianTail_nonneg hs K, gaussianTail_nonneg hs j]
-
-lemma outsideRight_sq_le {s : ℝ} (hs : 0 < s) {K n : ℕ} (hKn : 2 * K ≤ n)
-    (j : ℕ) : outsideRight s K n j ^ 2 ≤ gaussianTail s K * gaussianTail s j := by
-  have hchi0 : 0 ≤ outsideRight s K n j := chi_nonneg hs hKn _
-  have hchi : outsideRight s K n j ≤ gaussianTail s (K + j + 1) := by
-    unfold outsideRight
-    have hsub : n - K ≤ n + j + 1 := by omega
-    have harg : ((n + j + 1 : ℕ) : ℝ) - ((n - K : ℕ) : ℝ) =
-        (K : ℝ) + j + 1 := by
-      rw [← Nat.cast_sub hsub]
-      norm_cast
-      omega
-    rw [← harg]
-    exact chi_le_tail_right hs hKn _
-  have htK : gaussianTail s (K + j + 1) ≤ gaussianTail s K :=
-    gaussianTail_antitone hs (by norm_cast; omega)
-  have htj : gaussianTail s (K + j + 1) ≤ gaussianTail s j :=
-    gaussianTail_antitone hs (by norm_cast; omega)
-  nlinarith [gaussianTail_nonneg hs K, gaussianTail_nonneg hs j]
-
-theorem summable_outsideLeft_sq {s : ℝ} (hs : 0 < s) {K n : ℕ} (hKn : 2 * K ≤ n) :
-    Summable (fun j : ℕ => outsideLeft s K n j ^ 2) := by
-  apply summable_of_sum_range_le (fun j => sq_nonneg (outsideLeft s K n j))
-  intro m
-  calc
-    (∑ j ∈ Finset.range m, outsideLeft s K n j ^ 2) ≤
-        ∑ j ∈ Finset.range m, gaussianTail s K * gaussianTail s j := by
-      exact Finset.sum_le_sum fun j _ => outsideLeft_sq_le hs hKn j
-    _ = gaussianTail s K * ∑ j ∈ Finset.range m, gaussianTail s j := by
-      rw [Finset.mul_sum]
-    _ ≤ gaussianTail s K * (s + 1) := by
-      exact mul_le_mul_of_nonneg_left
-        ((summable_gaussianTail_nat hs).sum_le_tsum (Finset.range m)
-          (fun j _ => gaussianTail_nonneg hs j) |>.trans (tsum_gaussianTail_nat_le hs))
-        (gaussianTail_nonneg hs K)
-
-theorem summable_outsideRight_sq {s : ℝ} (hs : 0 < s) {K n : ℕ}
-    (hKn : 2 * K ≤ n) : Summable (fun j : ℕ => outsideRight s K n j ^ 2) := by
-  apply summable_of_sum_range_le (fun j => sq_nonneg (outsideRight s K n j))
-  intro m
-  calc
-    (∑ j ∈ Finset.range m, outsideRight s K n j ^ 2) ≤
-        ∑ j ∈ Finset.range m, gaussianTail s K * gaussianTail s j := by
-      exact Finset.sum_le_sum fun j _ => outsideRight_sq_le hs hKn j
-    _ = gaussianTail s K * ∑ j ∈ Finset.range m, gaussianTail s j := by
-      rw [Finset.mul_sum]
-    _ ≤ gaussianTail s K * (s + 1) := by
-      exact mul_le_mul_of_nonneg_left
-        ((summable_gaussianTail_nat hs).sum_le_tsum (Finset.range m)
-          (fun j _ => gaussianTail_nonneg hs j) |>.trans (tsum_gaussianTail_nat_le hs))
-        (gaussianTail_nonneg hs K)
-
-/-- The squared integer mass discarded outside `[0,n]` is summable and has this explicit tail. -/
-theorem tsum_outside_sq_le {s : ℝ} (hs : 0 < s) {K n : ℕ} (hKn : 2 * K ≤ n) :
-    (∑' j : ℕ, outsideLeft s K n j ^ 2) +
-        ∑' j : ℕ, outsideRight s K n j ^ 2 ≤
-      2 * gaussianTail s K * (s + 1) := by
-  have hleft : (∑' j : ℕ, outsideLeft s K n j ^ 2) ≤
-      gaussianTail s K * (s + 1) := by
-    apply (summable_outsideLeft_sq hs hKn).tsum_le_of_sum_le
-    intro u
-    calc
-      (∑ j ∈ u, outsideLeft s K n j ^ 2) ≤
-          ∑ j ∈ u, gaussianTail s K * gaussianTail s j := by
-        exact Finset.sum_le_sum fun j _ => outsideLeft_sq_le hs hKn j
-      _ ≤ gaussianTail s K * (s + 1) := by
-        rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left
-          ((summable_gaussianTail_nat hs).sum_le_tsum u
-            (fun j _ => gaussianTail_nonneg hs j) |>.trans (tsum_gaussianTail_nat_le hs))
-          (gaussianTail_nonneg hs K)
-  have hright : (∑' j : ℕ, outsideRight s K n j ^ 2) ≤
-      gaussianTail s K * (s + 1) := by
-    apply (summable_outsideRight_sq hs hKn).tsum_le_of_sum_le
-    intro u
-    calc
-      (∑ j ∈ u, outsideRight s K n j ^ 2) ≤
-          ∑ j ∈ u, gaussianTail s K * gaussianTail s j := by
-        exact Finset.sum_le_sum fun j _ => outsideRight_sq_le hs hKn j
-      _ ≤ gaussianTail s K * (s + 1) := by
-        rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left
-          ((summable_gaussianTail_nat hs).sum_le_tsum u
-            (fun j _ => gaussianTail_nonneg hs j) |>.trans (tsum_gaussianTail_nat_le hs))
-          (gaussianTail_nonneg hs K)
-  nlinarith
 
 /-- The loss in squared mass at an integer sampling point. -/
 def cutoffDefect (s : ℝ) (K n k : ℕ) : ℝ :=
@@ -1217,9 +1038,6 @@ end
 
 end GaussianCutoff
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/GaussianPoisson.lean` -/
 
 section
@@ -1236,7 +1054,6 @@ This file contains the analytic core of the Gaussian-smoothed chirp
 construction.  Our exponential convention is `e x = exp (2 * π * I * x)`.
 -/
 
-open scoped BigOperators Interval
 open MeasureTheory Set Real Complex
 
 noncomputable section
@@ -1338,76 +1155,6 @@ theorem gaussianChirpAtom_eq_cutoffIntegrand
   field_simp [hn.ne', hs.ne']
   ring
 
-theorem norm_gaussianChirpAtom
-    (n s θ y : ℝ) (k : ℤ) (hn : 0 < n) (hs : 0 < s) :
-    ‖gaussianChirpAtom n s θ y k‖ =
-      gaussianKernel s ((k : ℝ) - y) := by
-  rw [gaussianChirpAtom_eq_cutoffIntegrand n s θ y k hn hs,
-    norm_mul, norm_e, mul_one, Complex.norm_real,
-    Real.norm_of_nonneg]
-  exact mul_nonneg (inv_nonneg.mpr hs.le) (Real.exp_pos _).le
-
-theorem gaussianKernel_eq_phi (s x : ℝ) (hs : 0 < s) :
-    gaussianKernel s x = Erdos230.GaussianCutoff.phi s x := by
-  unfold gaussianKernel Erdos230.GaussianCutoff.phi
-  congr 2
-  field_simp [hs.ne']
-
-theorem gaussianCutoff_eq_chi (s : ℝ) (K n : ℕ) (k : ℤ)
-    (hs : 0 < s) (hKn : K ≤ n) :
-    gaussianCutoff s K n k = Erdos230.GaussianCutoff.chi s K n k := by
-  simp only [gaussianCutoff, Erdos230.GaussianCutoff.chi,
-    Nat.cast_sub hKn]
-  apply intervalIntegral.integral_congr
-  intro y _
-  exact gaussianKernel_eq_phi s ((k : ℝ) - y) hs
-
-theorem summable_chi_int (s : ℝ) (K n : ℕ)
-    (hs : 0 < s) (hKn : 2 * K ≤ n) :
-    Summable (fun k : ℤ => Erdos230.GaussianCutoff.chi s K n (k : ℝ)) := by
-  have hrightTail : Summable (fun j : ℕ =>
-      Erdos230.GaussianCutoff.chi s K n ((j + (n + 1) : ℕ) : ℝ)) := by
-    convert Erdos230.GaussianCutoff.summable_outsideRight hs hKn using 1
-    funext j
-    simp only [Erdos230.GaussianCutoff.outsideRight]
-    congr 2
-    norm_cast
-    omega
-  have hright : Summable (fun j : ℕ =>
-      Erdos230.GaussianCutoff.chi s K n (j : ℝ)) :=
-    (summable_nat_add_iff (n + 1)).mp hrightTail
-  have hleft : Summable (fun j : ℕ =>
-      Erdos230.GaussianCutoff.chi s K n (((-((j : ℤ) + 1) : ℤ) : ℝ))) := by
-    convert Erdos230.GaussianCutoff.summable_outsideLeft hs hKn using 1
-    funext j
-    simp only [Erdos230.GaussianCutoff.outsideLeft]
-    congr 2
-    norm_cast
-  exact hright.of_nat_of_neg_add_one hleft
-
-/-- The coefficient-series term of the Gaussian-cutoff chirp. -/
-def cutoffChirpTerm (s : ℝ) (K n : ℕ) (θ : ℝ) (k : ℤ) : ℂ :=
-  (Erdos230.GaussianCutoff.chi s K n (k : ℝ) : ℂ) *
-    e (chirpPhase n θ k)
-
-/-- The cutoff chirp retaining exactly the integer frequencies `0,...,n`. -/
-def finiteCutoffChirp (s : ℝ) (K n : ℕ) (θ : ℝ) : ℂ :=
-  ∑ k ∈ Finset.range (n + 1), cutoffChirpTerm s K n θ (k : ℤ)
-
-theorem norm_cutoffChirpTerm (s : ℝ) (K n : ℕ) (θ : ℝ) (k : ℤ)
-    (hs : 0 < s) (hKn : 2 * K ≤ n) :
-    ‖cutoffChirpTerm s K n θ k‖ =
-      Erdos230.GaussianCutoff.chi s K n (k : ℝ) := by
-  rw [cutoffChirpTerm, norm_mul, norm_e, mul_one, Complex.norm_real,
-    Real.norm_of_nonneg (Erdos230.GaussianCutoff.chi_nonneg hs hKn _)]
-
-theorem summable_cutoffChirpTerm (s : ℝ) (K n : ℕ) (θ : ℝ)
-    (hs : 0 < s) (hKn : 2 * K ≤ n) :
-    Summable (cutoffChirpTerm s K n θ) := by
-  apply Summable.of_norm
-  exact (summable_chi_int s K n hs hKn).congr
-    (fun k => (norm_cutoffChirpTerm s K n θ k hs hKn).symm)
-
 theorem intervalIntegral_gaussianChirpAtom
     (n s K θ : ℝ) (k : ℤ) (hn : 0 < n) (hs : 0 < s) :
     (∫ y in K..n - K, gaussianChirpAtom n s θ y k) =
@@ -1425,18 +1172,6 @@ theorem intervalIntegral_gaussianChirpAtom
     _ = _ := by
       rw [intervalIntegral.integral_ofReal]
       rfl
-
-theorem finset_cutoffChirp_eq_integral
-    (n s K θ : ℝ) (S : Finset ℤ) (hn : 0 < n) (hs : 0 < s) :
-    (∑ k ∈ S, (gaussianCutoff s K n k : ℂ) * e (chirpPhase n θ k)) =
-      ∫ y in K..n - K, ∑ k ∈ S, gaussianChirpAtom n s θ y k := by
-  rw [intervalIntegral.integral_finsetSum (fun k _ =>
-    (show Continuous (gaussianChirpAtom n s θ · k) by
-      unfold gaussianChirpAtom
-      fun_prop).intervalIntegrable (μ := volume) K (n - K))]
-  apply Finset.sum_congr rfl
-  intro k _
-  exact (intervalIntegral_gaussianChirpAtom n s K θ k hn hs).symm
 
 /-- The `h`-th raw theta-transform summand at the smoothing point `y`. -/
 def thetaAliasAtom (n s θ y : ℝ) (h : ℤ) : ℂ :=
@@ -1532,21 +1267,6 @@ theorem thetaAlias_exponent_eq_alias_exponent
   ring_nf
   rw [hI3, hI4, hI5, Complex.I_sq]
   ring
-
-theorem norm_one_sub_I_mul (r : ℝ) :
-    ‖1 - Complex.I * r‖ = Real.sqrt (1 + r ^ 2) := by
-  rw [Complex.norm_def]
-  congr 1
-  norm_num [Complex.normSq]
-  ring
-
-theorem norm_thetaA (n s : ℝ) (hn : 0 < n) (hs : 0 < s) :
-    ‖thetaA n s‖ =
-      Real.sqrt (1 + (s ^ 2 / n) ^ 2) / s ^ 2 := by
-  rw [thetaA, norm_div, norm_one_sub_I_mul]
-  rw [show ‖((s ^ 2 : ℝ) : ℂ)‖ = s ^ 2 by
-    rw [Complex.norm_real, Real.norm_of_nonneg]
-    positivity]
 
 theorem thetaA_cpow_half (n s : ℝ) (hn : 0 < n) (hs : 0 < s) :
     thetaA n s ^ (1 / 2 : ℂ) =
@@ -1979,131 +1699,6 @@ theorem norm_fullIntegerSmoothedChirp_le_exact
     (div_pos (sq_pos_of_pos hs) hn)]
   exact norm_fullIntegerSmoothedChirp_le n s K θ hn hs hK0 hK
 
-theorem fullIntegerSmoothedChirp_eq_tsum_cutoffChirpTerm
-    (s : ℝ) (K n : ℕ) (θ : ℝ) (hs : 0 < s) (hn0 : 0 < n)
-    (hKn : 2 * K ≤ n) :
-    fullIntegerSmoothedChirp n s K θ =
-      ∑' k : ℤ, cutoffChirpTerm s K n θ k := by
-  have hn : 0 < (n : ℝ) := by
-    exact_mod_cast hn0
-  have hKle : K ≤ n := by omega
-  have horder : (K : ℝ) ≤ (n : ℝ) - K := by
-    rw [← Nat.cast_sub hKle]
-    exact Erdos230.GaussianCutoff.cutoff_endpoints_order hKn
-  have hFint (k : ℤ) :
-      Integrable (gaussianChirpAtom n s θ · k)
-        (volume.restrict (Set.Ioc K ((n : ℝ) - K))) := by
-    have hi := (show Continuous (gaussianChirpAtom n s θ · k) by
-      unfold gaussianChirpAtom
-      fun_prop).intervalIntegrable (μ := volume) (K : ℝ) ((n : ℝ) - K)
-    rw [intervalIntegrable_iff, uIoc_of_le horder] at hi
-    exact hi
-  have hmass : Summable (fun k : ℤ =>
-      ∫ y in Set.Ioc (K : ℝ) ((n : ℝ) - K),
-        ‖gaussianChirpAtom n s θ y k‖) := by
-    exact (summable_chi_int s K n hs hKn).congr (fun k => by
-      symm
-      rw [← intervalIntegral.integral_of_le horder]
-      calc
-        (∫ y in (K : ℝ)..(n : ℝ) - K,
-            ‖gaussianChirpAtom n s θ y k‖) =
-            ∫ y in (K : ℝ)..(n : ℝ) - K,
-              gaussianKernel s ((k : ℝ) - y) := by
-          apply intervalIntegral.integral_congr
-          intro y _
-          exact norm_gaussianChirpAtom n s θ y k hn hs
-        _ = gaussianCutoff s K n k := rfl
-        _ = Erdos230.GaussianCutoff.chi s K n (k : ℝ) :=
-          gaussianCutoff_eq_chi s K n k hs (by omega))
-  have hswap := MeasureTheory.hasSum_integral_of_summable_integral_norm
-    (μ := volume.restrict (Set.Ioc (K : ℝ) ((n : ℝ) - K))) hFint hmass
-  have hfull : fullIntegerSmoothedChirp n s K θ =
-      ∫ y in Set.Ioc (K : ℝ) ((n : ℝ) - K),
-        ∑' k : ℤ, gaussianChirpAtom n s θ y k := by
-    unfold fullIntegerSmoothedChirp
-    rw [intervalIntegral.integral_of_le horder]
-  have hterm : (fun k : ℤ =>
-      ∫ y in Set.Ioc (K : ℝ) ((n : ℝ) - K),
-        gaussianChirpAtom n s θ y k) = cutoffChirpTerm s K n θ := by
-    funext k
-    rw [← intervalIntegral.integral_of_le horder]
-    rw [intervalIntegral_gaussianChirpAtom n s K θ k hn hs]
-    rw [gaussianCutoff_eq_chi s K n k hs (by omega)]
-    rfl
-  rw [hfull]
-  rw [← hterm]
-  exact hswap.tsum_eq.symm
-
-theorem norm_finiteCutoffChirp_sub_full_le_outside
-    (s : ℝ) (K n : ℕ) (θ : ℝ) (hs : 0 < s) (hn0 : 0 < n)
-    (hKn : 2 * K ≤ n) :
-    ‖finiteCutoffChirp s K n θ - fullIntegerSmoothedChirp n s K θ‖ ≤
-      (∑' j : ℕ, Erdos230.GaussianCutoff.outsideLeft s K n j) +
-        ∑' j : ℕ, Erdos230.GaussianCutoff.outsideRight s K n j := by
-  let f : ℤ → ℂ := cutoffChirpTerm s K n θ
-  let right : ℕ → ℂ := fun j => f (j + (n + 1) : ℕ)
-  let left : ℕ → ℂ := fun j => f (-((j : ℤ) + 1))
-  have hrightNorm : Summable (fun j : ℕ => ‖right j‖) := by
-    exact (Erdos230.GaussianCutoff.summable_outsideRight hs hKn).congr (fun j => by
-      symm
-      simp only [right, f, norm_cutoffChirpTerm s K n θ _ hs hKn,
-        Erdos230.GaussianCutoff.outsideRight]
-      congr 2
-      norm_cast
-      omega)
-  have hleftNorm : Summable (fun j : ℕ => ‖left j‖) := by
-    exact (Erdos230.GaussianCutoff.summable_outsideLeft hs hKn).congr (fun j => by
-      symm
-      simp only [left, f, norm_cutoffChirpTerm s K n θ _ hs hKn,
-        Erdos230.GaussianCutoff.outsideLeft]
-      congr 2
-      norm_cast)
-  have hright : Summable right := Summable.of_norm hrightNorm
-  have hleft : Summable left := Summable.of_norm hleftNorm
-  have hnat : Summable (fun j : ℕ => f j) := by
-    apply (summable_nat_add_iff (n + 1)).mp
-    simpa only [right] using hright
-  have hdecomp :
-      (∑' k : ℤ, f k) = finiteCutoffChirp s K n θ +
-          (∑' j : ℕ, right j) + ∑' j : ℕ, left j := by
-    rw [tsum_of_nat_of_neg_add_one hnat hleft]
-    rw [← hnat.sum_add_tsum_nat_add (n + 1)]
-    simp only [finiteCutoffChirp, right, left, f]
-  rw [fullIntegerSmoothedChirp_eq_tsum_cutoffChirpTerm s K n θ hs hn0 hKn]
-  change ‖finiteCutoffChirp s K n θ - ∑' k : ℤ, f k‖ ≤ _
-  rw [hdecomp]
-  calc
-    ‖finiteCutoffChirp s K n θ -
-        (finiteCutoffChirp s K n θ + (∑' j : ℕ, right j) +
-          ∑' j : ℕ, left j)‖ =
-        ‖(∑' j : ℕ, right j) + ∑' j : ℕ, left j‖ := by
-      rw [show finiteCutoffChirp s K n θ -
-          (finiteCutoffChirp s K n θ + (∑' j : ℕ, right j) +
-            ∑' j : ℕ, left j) =
-          - ((∑' j : ℕ, right j) + ∑' j : ℕ, left j) by ring,
-        norm_neg]
-    _ ≤ ‖∑' j : ℕ, right j‖ + ‖∑' j : ℕ, left j‖ := norm_add_le _ _
-    _ ≤ (∑' j : ℕ, ‖right j‖) + ∑' j : ℕ, ‖left j‖ := by
-      exact add_le_add (norm_tsum_le_tsum_norm hrightNorm)
-        (norm_tsum_le_tsum_norm hleftNorm)
-    _ = (∑' j : ℕ, Erdos230.GaussianCutoff.outsideRight s K n j) +
-        ∑' j : ℕ, Erdos230.GaussianCutoff.outsideLeft s K n j := by
-      congr 1
-      · apply tsum_congr
-        intro j
-        simp only [right, f, norm_cutoffChirpTerm s K n θ _ hs hKn,
-          Erdos230.GaussianCutoff.outsideRight]
-        congr 2
-        norm_cast
-        omega
-      · apply tsum_congr
-        intro j
-        simp only [left, f, norm_cutoffChirpTerm s K n θ _ hs hKn,
-          Erdos230.GaussianCutoff.outsideLeft]
-        congr 2
-        norm_cast
-    _ = _ := by ring
-
 end GaussianPoisson
 
 end
@@ -2139,12 +1734,6 @@ lemma norm_smul_unitDir (a : ℂ) : (‖a‖ : ℂ) * unitDir a = a := by
 def chord (a : ℂ) (sgn : ℝ) : ℂ :=
   ((‖a‖ : ℂ) + sgn * (Real.sqrt (1 - ‖a‖ ^ 2) : ℂ) * Complex.I) * unitDir a
 
-lemma chord_add (a : ℂ) : (chord a 1 + chord a (-1)) / 2 = a := by
-  rw [chord, chord, ← add_mul]
-  push_cast
-  ring_nf
-  exact norm_smul_unitDir a
-
 def chordCorrection (a : ℂ) : ℂ :=
   (Real.sqrt (1 - ‖a‖ ^ 2) : ℂ) * Complex.I * unitDir a
 
@@ -2154,15 +1743,6 @@ lemma chord_eq_add_correction (a : ℂ) (sgn : ℝ) :
   rw [norm_smul_unitDir]
   congr 1
   ring
-
-lemma norm_chordCorrection_le_one (a : ℂ) (ha : ‖a‖ ≤ 1) :
-    ‖chordCorrection a‖ ≤ 1 := by
-  rw [chordCorrection, norm_mul, norm_mul, norm_unitDir, mul_one, Complex.norm_I,
-    Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_one]
-  have hsquare : (Real.sqrt (1 - ‖a‖ ^ 2)) ^ 2 = 1 - ‖a‖ ^ 2 := by
-    rw [sq_sqrt]
-    nlinarith [norm_nonneg a]
-  nlinarith [Real.sqrt_nonneg (1 - ‖a‖ ^ 2), norm_nonneg a]
 
 lemma norm_chordCorrection_sq (a : ℂ) (ha : ‖a‖ ≤ 1) :
     ‖chordCorrection a‖ ^ 2 = 1 - ‖a‖ ^ 2 := by
@@ -2238,14 +1818,6 @@ lemma subgaussian_mono {X : Ω → ℝ} [MeasurableSpace Ω] {c d : ℝ≥0} {P 
     rw [Real.exp_le_exp]
     gcongr
 
-lemma hasSubgaussianMGF_sign_mul (r : ℝ) (hr : |r| ≤ 1) :
-    HasSubgaussianMGF (fun b ↦ r * sign b) 1 coinMeasure := by
-  apply subgaussian_mono (hasSubgaussianMGF_sign.const_mul r)
-  apply NNReal.coe_le_coe.mp
-  change r ^ 2 * 1 ≤ (1 : ℝ)
-  rcases abs_le.mp hr with ⟨hrl, hrr⟩
-  nlinarith
-
 def sqNNReal (r : ℝ) : ℝ≥0 := ⟨r ^ 2, sq_nonneg r⟩
 
 lemma hasSubgaussianMGF_sign_mul_sq (r : ℝ) :
@@ -2257,19 +1829,6 @@ lemma hasSubgaussianMGF_sign_mul_sq (r : ℝ) :
 
 abbrev coinProduct (ι : Type*) [Fintype ι] : Measure (ι → Bool) :=
   Measure.pi (fun _ ↦ coinMeasure)
-
-lemma coordinate_subgaussian {ι : Type*} [Fintype ι] (i : ι) (r : ℝ) (hr : |r| ≤ 1) :
-    HasSubgaussianMGF (fun ω : ι → Bool ↦ r * sign (ω i)) 1 (coinProduct ι) := by
-  have hm := (measurePreserving_eval (fun _ : ι ↦ coinMeasure) i).map_eq
-  change HasSubgaussianMGF
-    ((fun b ↦ r * sign b) ∘ (fun ω : ι → Bool ↦ ω i)) 1 (coinProduct ι)
-  apply HasSubgaussianMGF.of_map (Y := fun ω : ι → Bool ↦ ω i)
-    (measurable_pi_apply i).aemeasurable
-  change HasSubgaussianMGF (fun b ↦ r * sign b) 1
-    (Measure.map (fun ω : ι → Bool ↦ ω i)
-      (Measure.pi (fun _ : ι ↦ coinMeasure)))
-  rw [hm]
-  exact hasSubgaussianMGF_sign_mul r hr
 
 lemma coordinate_subgaussian_weighted {ι : Type*} [Fintype ι]
     (i : ι) (r : ℝ) (v : ℝ≥0) (hrv : sqNNReal r ≤ v) :
@@ -2290,17 +1849,6 @@ lemma coordinate_iIndep {ι : Type*} [Fintype ι] (r : ι → ℝ) :
   exact iIndepFun_pi (X := fun i b ↦ r i * sign b)
     (μ := fun _ ↦ coinMeasure) (fun _ ↦ by fun_prop)
 
-lemma real_rademacher_tail {ι : Type*} [Fintype ι] (r : ι → ℝ)
-    (hr : ∀ i, |r i| ≤ 1) {t : ℝ} (ht : 0 ≤ t) :
-    (coinProduct ι).real
-        {ω | t ≤ ∑ i, r i * sign (ω i)} ≤
-      Real.exp (-t ^ 2 / (2 * Fintype.card ι)) := by
-  simpa using
-    (HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun
-      (X := fun i (ω : ι → Bool) ↦ r i * sign (ω i))
-      (c := fun _ ↦ 1) (s := Finset.univ) (coordinate_iIndep r)
-      (fun i _ ↦ coordinate_subgaussian i (r i) (hr i)) ht)
-
 lemma real_rademacher_tail_weighted {ι : Type*} [Fintype ι] (r : ι → ℝ)
     (v : ι → ℝ≥0) (hrv : ∀ i, sqNNReal (r i) ≤ v i) {t : ℝ} (ht : 0 ≤ t) :
     (coinProduct ι).real
@@ -2315,48 +1863,6 @@ lemma real_rademacher_tail_weighted {ι : Type*} [Fintype ι] (r : ι → ℝ)
 def rademacherSum {ι κ : Type*} [Fintype ι] (C : ι → κ → ℂ)
     (g : κ) (ω : ι → Bool) : ℂ :=
   ∑ i, (sign (ω i) : ℂ) * C i g
-
-lemma rademacher_re_tail {ι κ : Type*} [Fintype ι] (C : ι → κ → ℂ)
-    (hC : ∀ i g, ‖C i g‖ ≤ 1) (g : κ) {t : ℝ} (ht : 0 ≤ t) :
-    (coinProduct ι).real {ω | t ≤ (rademacherSum C g ω).re} ≤
-      Real.exp (-t ^ 2 / (2 * Fintype.card ι)) := by
-  convert real_rademacher_tail (fun i ↦ (C i g).re) (fun i ↦
-    (Complex.abs_re_le_norm (C i g)).trans (hC i g)) ht using 1
-  congr 1
-  ext ω
-  simp [rademacherSum, mul_comm]
-
-lemma rademacher_neg_re_tail {ι κ : Type*} [Fintype ι] (C : ι → κ → ℂ)
-    (hC : ∀ i g, ‖C i g‖ ≤ 1) (g : κ) {t : ℝ} (ht : 0 ≤ t) :
-    (coinProduct ι).real {ω | t ≤ -(rademacherSum C g ω).re} ≤
-      Real.exp (-t ^ 2 / (2 * Fintype.card ι)) := by
-  convert real_rademacher_tail (fun i ↦ -(C i g).re) (fun i ↦ by
-    rw [abs_neg]
-    exact (Complex.abs_re_le_norm (C i g)).trans (hC i g)) ht using 1
-  congr 1
-  ext ω
-  simp [rademacherSum, mul_comm]
-
-lemma rademacher_im_tail {ι κ : Type*} [Fintype ι] (C : ι → κ → ℂ)
-    (hC : ∀ i g, ‖C i g‖ ≤ 1) (g : κ) {t : ℝ} (ht : 0 ≤ t) :
-    (coinProduct ι).real {ω | t ≤ (rademacherSum C g ω).im} ≤
-      Real.exp (-t ^ 2 / (2 * Fintype.card ι)) := by
-  convert real_rademacher_tail (fun i ↦ (C i g).im) (fun i ↦
-    (Complex.abs_im_le_norm (C i g)).trans (hC i g)) ht using 1
-  congr 1
-  ext ω
-  simp [rademacherSum, mul_comm]
-
-lemma rademacher_neg_im_tail {ι κ : Type*} [Fintype ι] (C : ι → κ → ℂ)
-    (hC : ∀ i g, ‖C i g‖ ≤ 1) (g : κ) {t : ℝ} (ht : 0 ≤ t) :
-    (coinProduct ι).real {ω | t ≤ -(rademacherSum C g ω).im} ≤
-      Real.exp (-t ^ 2 / (2 * Fintype.card ι)) := by
-  convert real_rademacher_tail (fun i ↦ -(C i g).im) (fun i ↦ by
-    rw [abs_neg]
-    exact (Complex.abs_im_le_norm (C i g)).trans (hC i g)) ht using 1
-  congr 1
-  ext ω
-  simp [rademacherSum, mul_comm]
 
 lemma sqNNReal_re_le_nnnorm_sq (z : ℂ) : sqNNReal z.re ≤ ‖z‖₊ ^ 2 := by
   apply NNReal.coe_le_coe.mp
@@ -2450,88 +1956,6 @@ lemma complex_rademacher_tail_weighted {ι κ : Type*} [Fintype ι]
       linarith
     _ = 4 * Real.exp (-R ^ 2 / (8 * ∑ i, v i)) := by congr 2; ring
 
-lemma complex_rademacher_tail {ι κ : Type*} [Fintype ι] (C : ι → κ → ℂ)
-    (hC : ∀ i g, ‖C i g‖ ≤ 1) (g : κ) {R : ℝ} (hR : 0 < R) :
-    (coinProduct ι).real {ω | R ≤ ‖rademacherSum C g ω‖} ≤
-      4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι)) := by
-  let A : Set (ι → Bool) := {ω | R / 2 ≤ (rademacherSum C g ω).re}
-  let B : Set (ι → Bool) := {ω | R / 2 ≤ -(rademacherSum C g ω).re}
-  let D : Set (ι → Bool) := {ω | R / 2 ≤ (rademacherSum C g ω).im}
-  let E : Set (ι → Bool) := {ω | R / 2 ≤ -(rademacherSum C g ω).im}
-  have hsub : {ω | R ≤ ‖rademacherSum C g ω‖} ⊆ A ∪ B ∪ D ∪ E := by
-    intro ω hnorm
-    change R ≤ ‖rademacherSum C g ω‖ at hnorm
-    by_contra hmem
-    simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, A, B, D, E, not_le] at hmem
-    rcases hmem with ⟨⟨⟨hre, hnre⟩, him⟩, hnim⟩
-    have hsq := Complex.sq_norm (rademacherSum C g ω)
-    rw [Complex.normSq_apply] at hsq
-    have hn := norm_nonneg (rademacherSum C g ω)
-    have hre_sq : (rademacherSum C g ω).re ^ 2 < (R / 2) ^ 2 := by nlinarith
-    have him_sq : (rademacherSum C g ω).im ^ 2 < (R / 2) ^ 2 := by nlinarith
-    have hnorm_sq : R ^ 2 ≤ ‖rademacherSum C g ω‖ ^ 2 := by nlinarith
-    nlinarith
-  have hA : (coinProduct ι).real A ≤
-      Real.exp (-(R / 2) ^ 2 / (2 * Fintype.card ι)) := by
-    exact rademacher_re_tail C hC g (le_of_lt (half_pos hR))
-  have hB : (coinProduct ι).real B ≤
-      Real.exp (-(R / 2) ^ 2 / (2 * Fintype.card ι)) := by
-    exact rademacher_neg_re_tail C hC g (le_of_lt (half_pos hR))
-  have hD : (coinProduct ι).real D ≤
-      Real.exp (-(R / 2) ^ 2 / (2 * Fintype.card ι)) := by
-    exact rademacher_im_tail C hC g (le_of_lt (half_pos hR))
-  have hE : (coinProduct ι).real E ≤
-      Real.exp (-(R / 2) ^ 2 / (2 * Fintype.card ι)) := by
-    exact rademacher_neg_im_tail C hC g (le_of_lt (half_pos hR))
-  calc
-    (coinProduct ι).real {ω | R ≤ ‖rademacherSum C g ω‖}
-        ≤ (coinProduct ι).real (A ∪ B ∪ D ∪ E) := measureReal_mono hsub
-    _ ≤ (coinProduct ι).real A + (coinProduct ι).real B +
-        (coinProduct ι).real D + (coinProduct ι).real E := by
-      calc
-        _ ≤ (coinProduct ι).real (A ∪ B ∪ D) + (coinProduct ι).real E :=
-          measureReal_union_le (A ∪ B ∪ D) E
-        _ ≤ ((coinProduct ι).real (A ∪ B) + (coinProduct ι).real D) +
-            (coinProduct ι).real E := by
-          gcongr
-          exact measureReal_union_le (A ∪ B) D
-        _ ≤ ((coinProduct ι).real A + (coinProduct ι).real B) +
-            (coinProduct ι).real D + (coinProduct ι).real E := by
-          gcongr
-          exact measureReal_union_le A B
-    _ ≤ 4 * Real.exp (-(R / 2) ^ 2 / (2 * Fintype.card ι)) := by linarith
-    _ = 4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι)) := by
-      congr 2
-      ring
-
-lemma exists_rademacher_grid {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (C : ι → κ → ℂ) (hC : ∀ i g, ‖C i g‖ ≤ 1) {R : ℝ} (hR : 0 < R)
-    (hsmall : Fintype.card κ *
-      (4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι))) < 1) :
-    ∃ ω : ι → Bool, ∀ g, ‖rademacherSum C g ω‖ < R := by
-  let Bad : κ → Set (ι → Bool) := fun g ↦ {ω | R ≤ ‖rademacherSum C g ω‖}
-  let U : Set (ι → Bool) := ⋃ g, Bad g
-  have hU : (coinProduct ι).real U ≤ Fintype.card κ *
-      (4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι))) := by
-    calc
-      (coinProduct ι).real U ≤ ∑ g, (coinProduct ι).real (Bad g) := by
-        exact measureReal_iUnion_fintype_le Bad
-      _ ≤ ∑ _g : κ, (4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι))) := by
-        exact Finset.sum_le_sum fun g _ ↦ complex_rademacher_tail C hC g hR
-      _ = Fintype.card κ *
-          (4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι))) := by simp
-  have hU_lt : (coinProduct ι).real U < 1 := hU.trans_lt hsmall
-  have hex : ∃ ω : ι → Bool, ω ∉ U := by
-    by_contra! hall
-    have h_univ : U = Set.univ := Set.eq_univ_of_forall hall
-    rw [h_univ, probReal_univ] at hU_lt
-    exact (lt_irrefl 1) hU_lt
-  obtain ⟨ω, hω⟩ := hex
-  refine ⟨ω, fun g ↦ lt_of_not_ge ?_⟩
-  intro hg
-  apply hω
-  exact Set.mem_iUnion.2 ⟨g, hg⟩
-
 lemma exists_rademacher_grid_weighted {ι κ : Type*} [Fintype ι] [Fintype κ]
     (C : ι → κ → ℂ) (v : ι → ℝ≥0) (hC : ∀ i g, ‖C i g‖₊ ^ 2 ≤ v i)
     {R : ℝ} (hR : 0 < R)
@@ -2559,38 +1983,6 @@ lemma exists_rademacher_grid_weighted {ι κ : Type*} [Fintype ι] [Fintype κ]
   intro hg
   apply hω
   exact Set.mem_iUnion.2 ⟨g, hg⟩
-
-lemma exists_unit_rounding_grid {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (a : ι → ℂ) (ha : ∀ i, ‖a i‖ ≤ 1) (phase : ι → κ → ℂ)
-    (hphase : ∀ i g, ‖phase i g‖ ≤ 1) {R : ℝ} (hR : 0 < R)
-    (hsmall : Fintype.card κ *
-      (4 * Real.exp (-R ^ 2 / (8 * Fintype.card ι))) < 1) :
-    ∃ b : ι → ℂ, (∀ i, ‖b i‖ = 1) ∧
-      ∀ g, ‖∑ i, (b i - a i) * phase i g‖ < R := by
-  let C : ι → κ → ℂ := fun i g ↦ chordCorrection (a i) * phase i g
-  have hC : ∀ i g, ‖C i g‖ ≤ 1 := by
-    intro i g
-    dsimp [C]
-    rw [norm_mul]
-    exact mul_le_one₀ (norm_chordCorrection_le_one (a i) (ha i))
-      (norm_nonneg _) (hphase i g)
-  obtain ⟨ω, hω⟩ := exists_rademacher_grid C hC hR hsmall
-  let b : ι → ℂ := fun i ↦ chord (a i) (sign (ω i))
-  refine ⟨b, ?_, ?_⟩
-  · intro i
-    apply norm_chord (a i) (ha i) (sign (ω i))
-    cases ω i <;> norm_num [sign]
-  · intro g
-    have heq : (∑ i, (b i - a i) * phase i g) = rademacherSum C g ω := by
-      rw [rademacherSum]
-      apply Finset.sum_congr rfl
-      intro i _
-      dsimp [b, C]
-      rw [chord_eq_add_correction]
-      simp only [add_sub_cancel_left]
-      ring
-    rw [heq]
-    exact hω g
 
 lemma exists_unit_rounding_grid_weighted {ι κ : Type*} [Fintype ι] [Fintype κ]
     (a : ι → ℂ) (ha : ∀ i, ‖a i‖ ≤ 1) (phase : ι → κ → ℂ)
@@ -2640,17 +2032,6 @@ lemma exists_unit_rounding_grid_defect {ι κ : Type*} [Fintype ι] [Fintype κ]
   rw [coe_sum_nnnorm_chordCorrection_sq a ha]
   exact hsmall
 
-/-- If the exact defect vanishes, no random correction is needed: all input coefficients already
-have norm one. -/
-lemma exists_unit_rounding_grid_of_defect_eq_zero {ι κ : Type*} [Fintype ι]
-    (a : ι → ℂ) (ha : ∀ i, ‖a i‖ ≤ 1) (phase : ι → κ → ℂ)
-    (hzero : defect a = 0) :
-    ∃ b : ι → ℂ, (∀ i, ‖b i‖ = 1) ∧
-      ∀ g, ‖∑ i, (b i - a i) * phase i g‖ = 0 := by
-  refine ⟨a, fun i ↦ norm_eq_one_of_defect_eq_zero a ha hzero i, ?_⟩
-  intro g
-  simp
-
 end Correction
 
 end
@@ -2658,13 +2039,6 @@ end
 
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/Grid.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # Finite circle grids for Erdős Problem 230
@@ -2787,13 +2161,6 @@ theorem norm_normalizedZerothValue_sub_le_of_norm_le {n : ℕ}
       simp
       ring
 
-theorem norm_normalizedZerothValue_sub_le {n : ℕ}
-    (c : Fin (n + 1) → ℂ) (hc : ∀ k, ‖c k‖ ≤ 1) (theta phi : ℝ) :
-    ‖normalizedZerothValue c theta - normalizedZerothValue c phi‖ ≤
-      2 * Real.pi * |theta - phi| * (n + 1) * n := by
-  simpa using
-    norm_normalizedZerothValue_sub_le_of_norm_le c 1 zero_le_one hc theta phi
-
 theorem normalizedZerothValue_fract {n : ℕ}
     (c : Fin (n + 1) → ℂ) (theta : ℝ) :
     normalizedZerothValue c (Int.fract theta) = normalizedZerothValue c theta := by
@@ -2843,17 +2210,7 @@ theorem norm_normalizedZerothValue_lt_of_grid {n G : ℕ}
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/Rounding.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # Whole-circle unimodular rounding for Erdős Problem 230
@@ -2863,8 +2220,6 @@ grid interpolation estimate.
 -/
 
 
-
-open scoped BigOperators
 
 noncomputable section
 
@@ -2923,17 +2278,7 @@ theorem exists_unit_rounding_circle_of_defect_eq_zero {n : ℕ}
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230/Construction.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # The explicit Gaussian chirp for Erdős Problem 230
@@ -2941,10 +2286,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 This file specializes the analytic and probabilistic estimates to the scales
 `n = m^18`, `s = m^12`, `K = m^15`, and `r = m^6`.
 -/
-
-open scoped BigOperators Interval
-
-
 
 noncomputable section
 
@@ -2984,11 +2325,6 @@ lemma two_margin_le_degree {m : ℕ} (hm : 2 ≤ m) :
 lemma constructionScale_pos {m : ℕ} (hm : 2 ≤ m) :
     0 < constructionScale m := by
   simp only [constructionScale]
-  positivity
-
-lemma constructionRatio_pos {m : ℕ} (hm : 2 ≤ m) :
-    0 < constructionRatio m := by
-  simp only [constructionRatio]
   positivity
 
 lemma constructionDegree_pos {m : ℕ} (hm : 2 ≤ m) :
@@ -3148,10 +2484,6 @@ lemma summable_norm_integerChirpCoefficient {m : ℕ} (hm : 2 ≤ m)
     rw [heq]
     exact summable_outsideLeft (constructionScale_pos hm)
       (two_margin_le_degree hm)
-
-lemma summable_integerChirpCoefficient {m : ℕ} (hm : 2 ≤ m)
-    (theta : ℝ) : Summable (integerChirpCoefficient m theta) :=
-  (summable_norm_integerChirpCoefficient hm theta).of_norm
 
 lemma gaussianKernel_eq_phi {s : ℝ} (hs : 0 < s) (x : ℝ) :
     gaussianKernel s x = phi s x := by
@@ -3625,32 +2957,7 @@ theorem hasPowerUpperExamples : HasPowerUpperExamples := by
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos230.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 230.
-https://www.erdosproblems.com/forum/thread/230
-
-Informal authors:
-- Jean-Pierre Kahane
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos230.md
--/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 
 /-!
 # Erdős Problem 230
@@ -3677,8 +2984,6 @@ theorem erdos_230 :
   not_erdos230Claim_of_ultraflat_upper
     (hasUltraflatUpper_of_angular
       (hasAngularUltraflatUpper_of_power_examples hasPowerUpperExamples))
-
-end
 
 #print axioms erdos_230
 -- 'Erdos230.erdos_230' depends on axioms: [propext, Classical.choice, Quot.sound]

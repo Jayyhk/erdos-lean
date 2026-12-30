@@ -22,6 +22,8 @@ term of the sequence is `a n` and the denominator is `n + 1`.
 
 Mathematical source: J. Hančl, "Expression of real numbers with the help of infinite
 series", Acta Arith. 59 (1991), 97--104.
+
+Declarations that `erdos_262` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos262.lean` -/
@@ -55,8 +57,6 @@ Acta Arith. 59 (1991), 97--104.
 
 
 open Filter Finset Real Topology
-open scoped BigOperators Topology
-
 noncomputable section
 
 /-- The summand occurring in the definition of an irrationality sequence. -/
@@ -356,48 +356,6 @@ theorem summable_logBudget_of_rpow_bound
                 (2 : ℝ) ^ (n + 1)) := by ring
         _ = Real.log 2 * (2 : ℝ) ^ (-F n) := by
           rw [rpow_sub_div_natPow]
-
-/-- The same comparison with an arbitrary positive big-O constant. -/
-theorem summable_logBudget_of_rpow_bound_pos
-    (a : ℕ → ℕ) (F : ℕ → ℝ) (C : ℝ)
-    (ha : ∀ n, 0 < a n) (_hC : 0 < C)
-    (hF : Summable (fun n ↦ (2 : ℝ) ^ (-F n)))
-    (hgrowth : ∀ᶠ n in atTop,
-      (a n : ℝ) ≤ C * (2 : ℝ) ^ ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) - F n))) :
-    Summable (logBudgetTerm a) := by
-  apply summable_logBudget_of_rpow_bound a F (max C 1) ha
-    (le_max_right C 1) hF
-  filter_upwards [hgrowth] with n hn
-  refine hn.trans ?_
-  exact mul_le_mul_of_nonneg_right (le_max_left C 1)
-    (Real.rpow_nonneg (by norm_num) _)
-
-/-- The general resolution stated on the Erdős Problems page.  Lean indices start at zero,
-so `a n` represents the paper's `a_(n+1)`. -/
-theorem erdos_262_general_growth
-    (a : ℕ → ℕ) (ha : ∀ n, 0 < a n) (F : ℕ → ℝ)
-    (_hFlt : ∀ n, F n < (n + 1 : ℕ))
-    (hF : Summable (fun n ↦ (2 : ℝ) ^ (-F n)))
-    (hgrowth : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
-      (a n : ℝ) ≤ C * (2 : ℝ) ^ ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) - F n))) :
-    ∃ t : ℕ → ℕ, (∀ n, 0 < t n) ∧
-      ∃ q : ℚ, HasSum (seriesTerm a t) (q : ℝ) := by
-  obtain ⟨C, hC, hgrowth⟩ := hgrowth
-  exact exists_rational_sum_of_summable_logBudget a ha
-    (summable_logBudget_of_rpow_bound_pos a F C ha hC hF hgrowth)
-
-theorem not_irrationalitySequence_of_general_growth
-    (a : ℕ → ℕ) (F : ℕ → ℝ)
-    (hFlt : ∀ n, F n < (n + 1 : ℕ))
-    (hF : Summable (fun n ↦ (2 : ℝ) ^ (-F n)))
-    (hgrowth : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
-      (a n : ℝ) ≤ C * (2 : ℝ) ^ ((2 : ℝ) ^ (((n + 1 : ℕ) : ℝ) - F n))) :
-    ¬IrrationalitySequence a := by
-  intro h
-  obtain ⟨t, ht, q, hq⟩ := erdos_262_general_growth a h.1 F hFlt hF hgrowth
-  have hirr := h.2.2 t ht
-  rw [hq.tsum_eq] at hirr
-  exact q.not_irrational hirr
 
 private lemma summable_rpow_linear_gap (c : ℝ) (hc : c < 1) :
     Summable (fun n : ℕ ↦

@@ -25,11 +25,12 @@ is below the conjectured `2 - 1/(4-1) = 5/3`.
 `HasConjecturedLowerBound H r` is `∃ ε > 0, polynomialGrowth (2 - 1/(r-1) + ε) =O[atTop]
 extremalGrowth H`, which is the `≫` of the statement; the division in the exponent is real
 division.
+
+Declarations that `erdos_147` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos888/ColoredGraph.lean` -/
 
-section
 /-!
 # Coloured finite bipartite graphs
 
@@ -40,8 +41,6 @@ indicators, so they are definitionally the usual edge, two-path, and ordered
 rectangle counts (the ordered rectangle count is four times the unlabelled
 one).
 -/
-
-open scoped BigOperators
 
 namespace Erdos888
 namespace ColoredGraph
@@ -68,10 +67,6 @@ def edgeCount (G : BipartiteGraph L R) : ℝ :=
 /-- The finite set of edges of a finite bipartite graph. -/
 def edgeFinset (G : BipartiteGraph L R) : Finset (L × R) :=
   Finset.univ.filter fun e ↦ G e.1 e.2
-
-@[simp] lemma mem_edgeFinset (G : BipartiteGraph L R) (x : L) (y : R) :
-    (x, y) ∈ edgeFinset G ↔ G x y := by
-  simp [edgeFinset]
 
 /-- The real-valued edge sum is the cast of the ordinary edge-finset
 cardinality. -/
@@ -376,183 +371,9 @@ lemma rectangleCount_eq_sum_indicator (G : BipartiteGraph L R) :
     by_cases h3 : G x y' <;> by_cases h4 : G x' y' <;>
     simp [hxx, hyy, h1, h2, h3, h4, edgeIndicator]
 
-/-- Distinct colors never contain the same ordered rectangle. -/
-def NoRepeatedRectangle {Γ : Type w} [Fintype Γ]
-    (G : Γ → BipartiteGraph L R) : Prop :=
-  ∀ γ δ, γ ≠ δ → ∀ x x' y y',
-    ContainsRectangle (G γ) x x' y y' → ¬ ContainsRectangle (G δ) x x' y y'
-
-variable {Γ : Type w} [Fintype Γ]
-
-private lemma sum_rectangleIndicator_le_one (G : Γ → BipartiteGraph L R)
-    (hG : NoRepeatedRectangle G) (x x' : L) (y y' : R) :
-    (∑ γ : Γ, rectangleIndicator (G γ) x x' y y') ≤ 1 := by
-  classical
-  let s : Finset Γ := Finset.univ.filter fun γ ↦ ContainsRectangle (G γ) x x' y y'
-  have hs : s.card ≤ 1 := Finset.card_le_one.mpr (by
-    intro γ hγ δ hδ
-    simp only [s, Finset.mem_filter, Finset.mem_univ, true_and] at hγ hδ
-    by_contra hne
-    exact (hG γ δ hne x x' y y' hγ) hδ)
-  have hsum : (∑ γ : Γ, rectangleIndicator (G γ) x x' y y') = (s.card : ℝ) := by
-    simp [rectangleIndicator, s]
-  rw [hsum]
-  exact_mod_cast hs
-
-/-- Under the no-repetition hypothesis, the total ordered rectangle count is
-at most the number of ordered quadruples. -/
-theorem sum_rectangleCount_le (G : Γ → BipartiteGraph L R)
-    (hG : NoRepeatedRectangle G) :
-    (∑ γ : Γ, rectangleCount (G γ)) ≤
-      (Fintype.card L : ℝ) ^ 2 * (Fintype.card R : ℝ) ^ 2 := by
-  simp_rw [rectangleCount_eq_sum_indicator]
-  calc
-    (∑ γ : Γ, ∑ x : L, ∑ x' : L, ∑ y : R, ∑ y' : R,
-        rectangleIndicator (G γ) x x' y y') =
-      ∑ x : L, ∑ x' : L, ∑ y : R, ∑ y' : R, ∑ γ : Γ,
-        rectangleIndicator (G γ) x x' y y' := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro x' hx'
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [Finset.sum_comm]
-    _ ≤ ∑ _x : L, ∑ _x' : L, ∑ _y : R, ∑ _y' : R, (1 : ℝ) := by
-      apply Finset.sum_le_sum
-      intro x hx
-      apply Finset.sum_le_sum
-      intro x' hx'
-      apply Finset.sum_le_sum
-      intro y hy
-      apply Finset.sum_le_sum
-      intro y' hy'
-      exact sum_rectangleIndicator_le_one G hG x x' y y'
-    _ = _ := by
-      simp [pow_two]
-      ring
-
-/-- Finite Hölder at exponent four, in the nested-square-root form used by
-the colored KST estimate. -/
-lemma sum_sqrt_sqrt_le (f : Γ → ℝ) (hf : ∀ γ, 0 ≤ f γ) :
-    (∑ γ : Γ, Real.sqrt (Real.sqrt (f γ))) ≤
-      Real.sqrt ((Fintype.card Γ : ℝ) *
-        Real.sqrt ((Fintype.card Γ : ℝ) * ∑ γ : Γ, f γ)) := by
-  let a : Γ → ℝ := fun γ ↦ Real.sqrt (Real.sqrt (f γ))
-  let A : ℝ := ∑ γ : Γ, a γ
-  let T : ℝ := Fintype.card Γ
-  let Q : ℝ := ∑ γ : Γ, f γ
-  let B : ℝ := Real.sqrt (T * Real.sqrt (T * Q))
-  have ha : ∀ γ, 0 ≤ a γ := fun γ ↦ Real.sqrt_nonneg _
-  have hA : 0 ≤ A := Finset.sum_nonneg fun γ _ ↦ ha γ
-  have hT : 0 ≤ T := by simp [T]
-  have hQ : 0 ≤ Q := Finset.sum_nonneg fun γ _ ↦ hf γ
-  have hB : 0 ≤ B := Real.sqrt_nonneg _
-  have ha4 : ∀ γ, (a γ) ^ 4 = f γ := by
-    intro γ
-    have h1 : (Real.sqrt (f γ)) ^ 2 = f γ := Real.sq_sqrt (hf γ)
-    have h2 : (Real.sqrt (Real.sqrt (f γ))) ^ 2 = Real.sqrt (f γ) :=
-      Real.sq_sqrt (Real.sqrt_nonneg _)
-    simp only [a]
-    calc
-      (Real.sqrt (Real.sqrt (f γ))) ^ 4 =
-          ((Real.sqrt (Real.sqrt (f γ))) ^ 2) ^ 2 := by ring
-      _ = _ := by rw [h2, h1]
-  have hp := pow_sum_le_card_mul_sum_pow
-    (s := (Finset.univ : Finset Γ)) (f := a) (fun γ _ ↦ ha γ) 3
-  have hp' : A ^ 4 ≤ T ^ 3 * Q := by
-    simpa only [A, T, Q, Nat.reduceAdd, Finset.card_univ, ha4] using hp
-  have hTQ : 0 ≤ T * Q := mul_nonneg hT hQ
-  have hTsqrt : 0 ≤ T * Real.sqrt (T * Q) :=
-    mul_nonneg hT (Real.sqrt_nonneg _)
-  have hinner : (Real.sqrt (T * Q)) ^ 2 = T * Q := Real.sq_sqrt hTQ
-  have houter : B ^ 2 = T * Real.sqrt (T * Q) := by
-    simp only [B]
-    exact Real.sq_sqrt hTsqrt
-  have hB4 : B ^ 4 = T ^ 3 * Q := by
-    calc
-      B ^ 4 = (B ^ 2) ^ 2 := by ring
-      _ = (T * Real.sqrt (T * Q)) ^ 2 := by rw [houter]
-      _ = T ^ 3 * Q := by rw [mul_pow, hinner]; ring
-  have hfour : A ^ 4 ≤ B ^ 4 := by rwa [hB4]
-  have hsq : A ^ 2 ≤ B ^ 2 := by
-    apply (sq_le_sq₀ (sq_nonneg A) (sq_nonneg B)).mp
-    calc
-      (A ^ 2) ^ 2 = A ^ 4 := by ring
-      _ ≤ B ^ 4 := hfour
-      _ = (B ^ 2) ^ 2 := by ring
-  have hAB : A ≤ B := (sq_le_sq₀ hA hB).mp hsq
-  simpa only [A, B, T, Q, a] using hAB
-
-/-- Colored KST / rectangle supersaturation.  The first two terms are the
-degenerate contribution.  The final nested square root is exactly
-`T^(3/4) M N`, written without real powers; thus this is the explicit-constant
-version of Lemma 6.2 in the mathematical write-up. -/
-theorem sum_edgeCount_le (G : Γ → BipartiteGraph L R)
-    (hG : NoRepeatedRectangle G) :
-    (∑ γ : Γ, edgeCount (G γ)) ≤
-      2 * (Fintype.card Γ : ℝ) * Fintype.card R +
-      2 * (Fintype.card Γ : ℝ) * Fintype.card L *
-        Real.sqrt (Fintype.card R : ℝ) +
-      2 * Real.sqrt ((Fintype.card L : ℝ) * Fintype.card R) *
-        Real.sqrt ((Fintype.card Γ : ℝ) *
-          Real.sqrt ((Fintype.card Γ : ℝ) *
-            (Fintype.card L : ℝ) ^ 2 * (Fintype.card R : ℝ) ^ 2)) := by
-  let T : ℝ := Fintype.card Γ
-  let M : ℝ := Fintype.card L
-  let N : ℝ := Fintype.card R
-  let C : ℝ := 2 * Real.sqrt (M * N)
-  let D : ℝ := 2 * N + 2 * M * Real.sqrt N
-  let Q : Γ → ℝ := fun γ ↦ rectangleCount (G γ)
-  have hT : 0 ≤ T := by simp [T]
-  have hC : 0 ≤ C := by positivity
-  have hsum : (∑ γ : Γ, edgeCount (G γ)) ≤
-      T * D + C * ∑ γ : Γ, Real.sqrt (Real.sqrt (Q γ)) := by
-    calc
-      (∑ γ : Γ, edgeCount (G γ)) ≤
-          ∑ γ : Γ, (D + C * Real.sqrt (Real.sqrt (Q γ))) := by
-        apply Finset.sum_le_sum
-        intro γ hγ
-        simpa only [D, C, M, N, Q, add_assoc] using edgeCount_le (G γ)
-      _ = T * D + C * ∑ γ : Γ, Real.sqrt (Real.sqrt (Q γ)) := by
-        rw [Finset.sum_add_distrib]
-        simp only [Finset.sum_const, nsmul_eq_mul, Finset.mul_sum, Finset.card_univ]
-        simp only [T]
-  have hholder : (∑ γ : Γ, Real.sqrt (Real.sqrt (Q γ))) ≤
-      Real.sqrt (T * Real.sqrt (T * ∑ γ : Γ, Q γ)) := by
-    simpa only [T, Q] using
-      sum_sqrt_sqrt_le Q (fun γ ↦ rectangleCount_nonneg (G γ))
-  have hrect : (∑ γ : Γ, Q γ) ≤ M ^ 2 * N ^ 2 := by
-    simpa only [Q, M, N] using sum_rectangleCount_le G hG
-  have hinner : T * (∑ γ : Γ, Q γ) ≤ T * (M ^ 2 * N ^ 2) :=
-    mul_le_mul_of_nonneg_left hrect hT
-  have hsqrtInner : Real.sqrt (T * ∑ γ : Γ, Q γ) ≤
-      Real.sqrt (T * (M ^ 2 * N ^ 2)) := Real.sqrt_le_sqrt hinner
-  have houter : T * Real.sqrt (T * ∑ γ : Γ, Q γ) ≤
-      T * Real.sqrt (T * (M ^ 2 * N ^ 2)) :=
-    mul_le_mul_of_nonneg_left hsqrtInner hT
-  have hnested : Real.sqrt (T * Real.sqrt (T * ∑ γ : Γ, Q γ)) ≤
-      Real.sqrt (T * Real.sqrt (T * (M ^ 2 * N ^ 2))) := Real.sqrt_le_sqrt houter
-  calc
-    (∑ γ : Γ, edgeCount (G γ)) ≤
-        T * D + C * ∑ γ : Γ, Real.sqrt (Real.sqrt (Q γ)) := hsum
-    _ ≤ T * D + C * Real.sqrt (T * Real.sqrt (T * ∑ γ : Γ, Q γ)) := by
-      gcongr
-    _ ≤ T * D + C * Real.sqrt (T * Real.sqrt (T * (M ^ 2 * N ^ 2))) := by
-      gcongr
-    _ = _ := by
-      simp only [T, M, N, C, D]
-      ring
-
 end
 end ColoredGraph
 end Erdos888
-
-end
-
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos147/Basic.lean` -/
 
@@ -668,18 +489,6 @@ instance pairAuxGraph.instDecidableAdj {V : Type*} (G : SimpleGraph V)
   intro p q
   dsimp only [pairAuxGraph, pairComplete]
   infer_instance
-
-lemma pairComplete_support_disjoint {V : Type*} [DecidableEq V]
-    (G : SimpleGraph V) {p q : OrderedPair V} (hpq : pairComplete G p q) :
-    Disjoint (orderedPairSupport p) (orderedPairSupport q) := by
-  rw [Finset.disjoint_left]
-  intro v hvp hvq
-  simp only [mem_orderedPairSupport] at hvp hvq
-  rcases hvp with hvp | hvp <;> rcases hvq with hvq | hvq
-  · exact hpq.1.ne (hvp.symm.trans hvq)
-  · exact hpq.2.1.ne (hvp.symm.trans hvq)
-  · exact hpq.2.2.1.ne (hvp.symm.trans hvq)
-  · exact hpq.2.2.2.ne (hvp.symm.trans hvq)
 
 def orderedPairEntry {V : Type*} (p : OrderedPair V) (i : Fin 2) : V :=
   if i = 0 then p.1.1 else p.1.2
@@ -1108,26 +917,6 @@ lemma counterexampleGraph_isContained_of_goodClosedWalk
   intro i j hij
   exact hw i j hij
 
-abbrev BadClosedWalk {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :=
-  {w : ClosedWalk (pairAuxGraph G) 12 // ¬w.HasDisjointPairSupports G}
-
-lemma homCycleCount_eq_card_badClosedWalk_of_free
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hfree : counterexampleGraph.Free G) :
-    homCycleCount (pairAuxGraph G) 12 = Nat.card (BadClosedWalk G) := by
-  rw [homCycleCount_eq_card_closedWalk]
-  apply congrArg Nat.cast
-  apply Nat.card_congr
-  let toBad : ClosedWalk (pairAuxGraph G) 12 → BadClosedWalk G := fun w ↦
-    ⟨w, fun hw ↦ hfree (counterexampleGraph_isContained_of_goodClosedWalk G w hw)⟩
-  exact
-    { toFun := toBad
-      invFun := fun w ↦ w.1
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
-
 /-! ## The fixed `5+1+6` decomposition of a twelve-cycle -/
 
 abbrev WalkOfLength {V : Type*} (G : SimpleGraph V) (j : ℕ) (u v : V) :=
@@ -1140,20 +929,6 @@ structure CycleSplit {V : Type*} (G : SimpleGraph V) where
   bridge : G.Adj x₁ x₂
   middle : WalkOfLength G 6 x₂ x₈
   tail : WalkOfLength G 5 x₈ x₁
-
-instance CycleSplit.instFinite {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    Finite (CycleSplit G) := by
-  let e : CycleSplit G →
-      Σ x₁ x₂ x₈ : V,
-        WalkOfLength G 6 x₂ x₈ × WalkOfLength G 5 x₈ x₁ := fun c ↦
-    ⟨c.x₁, c.x₂, c.x₈, c.middle, c.tail⟩
-  exact Finite.of_injective e (by
-    intro c d h
-    cases c
-    cases d
-    cases h
-    rfl)
 
 def CycleSplit.toClosedWalk {V : Type*} {G : SimpleGraph V}
     (c : CycleSplit G) : ClosedWalk G 12 :=
@@ -1195,12 +970,6 @@ lemma CycleSplit.toClosedWalk_ofClosedWalk {V : Type*} {G : SimpleGraph V}
     simp [CycleSplit.toClosedWalk, CycleSplit.ofClosedWalk, w.2.2,
       SimpleGraph.Walk.getVert_append, SimpleGraph.Walk.getVert_cons,
       SimpleGraph.Walk.take_getVert, SimpleGraph.Walk.drop_getVert]
-
-lemma CycleSplit.ofClosedWalk_injective {V : Type*} {G : SimpleGraph V} :
-    Function.Injective (CycleSplit.ofClosedWalk : ClosedWalk G 12 → CycleSplit G) := by
-  intro w z h
-  rw [← CycleSplit.toClosedWalk_ofClosedWalk w,
-    ← CycleSplit.toClosedWalk_ofClosedWalk z, h]
 
 @[simp] lemma CycleSplit.ofClosedWalk_middle_getVert {V : Type*} {G : SimpleGraph V}
     (w : ClosedWalk G 12) (i : Fin 6) :
@@ -1369,12 +1138,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos147/Core.lean` -/
 
 section
-open Filter
-open Asymptotics
-open scoped SimpleGraph Topology
-
-
-
 set_option autoImplicit false
 
 /-! ## A two-sided finite minimum-degree core -/
@@ -1612,12 +1375,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos147/Conflict.lean` -/
 
 section
-open Filter
-open Asymptotics
-open scoped SimpleGraph Topology
-
-
-
 set_option autoImplicit false
 
 /-! ## Janzer's threshold split, specialized to twelve-cycles -/
@@ -1721,15 +1478,6 @@ lemma ClosedWalk.cycleSupport_mapIso {V W : Type*} {G : SimpleGraph V}
     (w.mapIso e).cycleSupport = w.cycleSupport.map e := by
   simp [ClosedWalk.mapIso, ClosedWalk.cycleSupport, SimpleGraph.Walk.support_map,
     List.map_dropLast]
-
-lemma ClosedWalk.mapIso_injective {V W : Type*} {G : SimpleGraph V}
-    {H : SimpleGraph W} (e : G ≃g H) :
-    Function.Injective (ClosedWalk.mapIso e : ClosedWalk G 12 → ClosedWalk H 12) := by
-  intro w z h
-  apply ClosedWalk.cycleSupport_injective
-  apply (List.map_injective_iff.mpr e.injective)
-  rw [← w.cycleSupport_mapIso e, ← z.cycleSupport_mapIso e,
-    congrArg ClosedWalk.cycleSupport h]
 
 def swapConflict {L R : Type*} (C : (L ⊕ R) → (L ⊕ R) → Prop) :
     (R ⊕ L) → (R ⊕ L) → Prop :=
@@ -2666,12 +2414,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos147/Regularization.lean` -/
 
 section
-open Filter
-open Asymptotics
-open scoped SimpleGraph Topology
-
-
-
 set_option autoImplicit false
 
 noncomputable def walkTotal {V : Type*} [Fintype V] [DecidableEq V]
@@ -3043,11 +2785,6 @@ def ClosedWalk.mapHom12 {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (f : G →g H) (w : ClosedWalk G 12) : ClosedWalk H 12 :=
   ⟨f w.1, ⟨w.2.1.map f, by simpa using w.2.2⟩⟩
 
-@[simp] lemma ClosedWalk.mapHom12_getVert {V W : Type*} {G : SimpleGraph V}
-    {H : SimpleGraph W} (f : G →g H) (w : ClosedWalk G 12) (i : ℕ) :
-    (w.mapHom12 f).2.1.getVert i = f (w.2.1.getVert i) := by
-  simp [ClosedWalk.mapHom12, SimpleGraph.Walk.getVert_map]
-
 lemma all_closedWalks_conflicting_of_free
     {L R V : Type*} [Fintype L] [Fintype R] [Fintype V]
     [DecidableEq L] [DecidableEq R] [DecidableEq V]
@@ -3349,20 +3086,6 @@ lemma degreeBinRel_edge_card_le_card_mul_upper
       _ = Fintype.card (DegreeBin200 G b hdegree i) *
           (b ^ (i.1 + 1) : ℕ) := by simp
   exact_mod_cast hreal
-
-lemma relEdgeFinset_transpose_card
-    {L R : Type*} [Fintype L] [Fintype R]
-    (B : L → R → Prop) [∀ l r, Decidable (B l r)] :
-    (relEdgeFinset (fun r l ↦ B l r)).card = (relEdgeFinset B).card := by
-  classical
-  apply Finset.card_bij (fun e _ ↦ (e.2, e.1))
-  · intro e he
-    simpa using (mem_relEdgeFinset (fun r l ↦ B l r) e.1 e.2).mp he
-  · intro e₁ h₁ e₂ h₂ h
-    exact Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h)
-  · intro e he
-    refine ⟨(e.2, e.1), ?_, rfl⟩
-    simpa using (mem_relEdgeFinset B e.1 e.2).mp he
 
 /-- The explicit absolute constant in the seventh-power bound for the
 ordered-pair auxiliary graph.  Its size is irrelevant; keeping it factored

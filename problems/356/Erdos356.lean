@@ -20,17 +20,11 @@ collision-energy estimate gives the count. Note the question fails for the obvio
 `aᵢ = i`.
 
 `consecutiveSums a` is the image, over pairs `u ≤ v`, of `∑ i ∈ Finset.Icc u v, a i`.
+
+Declarations that `erdos_356` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos822/FiniteEnergy.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Finite collision energy for Erdős Problem 822
@@ -106,44 +100,9 @@ theorem card_sq_le_image_card_mul_collisionEnergy (A : Finset α) (f : α → β
   rw [card_eq_sum_fiberCount A f, collisionEnergy_eq_sum_sq A f]
   exact sq_sum_le_card_mul_sum_sq
 
-/-- Reindexing a finite family through an injective map does not change its
-collision energy. -/
-theorem collisionEnergy_image_eq_of_injOn
-    {γ : Type*} [DecidableEq α] (A : Finset γ) (g : γ → α) (f : α → β)
-    (hg : Set.InjOn g A) :
-    collisionEnergy (A.image g) f = collisionEnergy A (fun a ↦ f (g a)) := by
-  rw [← collisionPairs_card_eq_collisionEnergy,
-    ← collisionPairs_card_eq_collisionEnergy]
-  symm
-  apply Finset.card_bij
-    (fun z _ ↦ (g z.1, g z.2))
-  · intro z hz
-    rw [collisionPairs, Finset.mem_filter, Finset.mem_product] at hz ⊢
-    exact ⟨⟨Finset.mem_image_of_mem g hz.1.1,
-      Finset.mem_image_of_mem g hz.1.2⟩, hz.2⟩
-  · intro z hz w hw hzw
-    rw [collisionPairs, Finset.mem_filter, Finset.mem_product] at hz hw
-    have hleft : z.1 = w.1 := hg hz.1.1 hw.1.1
-      (Prod.ext_iff.mp hzw).1
-    have hright : z.2 = w.2 := hg hz.1.2 hw.1.2
-      (Prod.ext_iff.mp hzw).2
-    exact Prod.ext hleft hright
-  · intro z hz
-    rw [collisionPairs, Finset.mem_filter, Finset.mem_product] at hz
-    obtain ⟨u, hu, huEq⟩ := Finset.mem_image.mp hz.1.1
-    obtain ⟨v, hv, hvEq⟩ := Finset.mem_image.mp hz.1.2
-    refine ⟨(u, v), ?_, ?_⟩
-    rw [collisionPairs, Finset.mem_filter, Finset.mem_product]
-    refine ⟨⟨hu, hv⟩, ?_⟩
-    simpa [huEq, hvEq] using hz.2
-    exact Prod.ext huEq hvEq
-
 end FiniteEnergy
 
 end Erdos822
-
-end
-
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos356.lean` -/
 
@@ -176,10 +135,6 @@ explicit construction.  Its partial sums are
 where eventually we take `b = Nat.sqrt N`.  A finite collision-energy estimate
 then gives the result.  The accompanying mathematical proof is `tex/356.tex`.
 -/
-
-open scoped BigOperators Topology
-
-
 
 open Filter Finset
 
@@ -372,16 +327,6 @@ lemma collision_linear_equation {N b : ℕ} (hb : 0 < b)
   have hz := congrArg (fun n : ℕ ↦ (n : ℤ)) hxy
   norm_num only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at hz
   linear_combination hz
-
-lemma collision_delta_bounds {N b : ℕ} (x y : BoxInterval N) :
-    -(1 : ℤ) ≤
-        (divCarry b y.1.val (y.2.val + 1) : ℤ) -
-          divCarry b x.1.val (x.2.val + 1) ∧
-      (divCarry b y.1.val (y.2.val + 1) : ℤ) -
-          divCarry b x.1.val (x.2.val + 1) ≤ 1 := by
-  have hx := divCarry_le_one b x.1.val (x.2.val + 1)
-  have hy := divCarry_le_one b y.1.val (y.2.val + 1)
-  omega
 
 /-- If a nonnegative integer is very close to a multiple of `b`, then its
 canonical remainder is close to one of the two ends of `[0,b)`. -/

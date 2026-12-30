@@ -25,11 +25,12 @@ constructive content lives in the witness: `erdos_29` is discharged by
 `exists_solvesErdos29`, whose witness is `explicitBasis = MixedRadix.basis explicitSystem`,
 a concrete mixed-radix set with no probabilistic step. The named-witness form is available
 directly above as `explicitBasis_solves : SolvesErdos29 explicitBasis`.
+
+Declarations that `erdos_29` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/AllowedNonsquare.lean` -/
 
-section
 /-!
 # An allowed nonsquare for the local construction in Erdős Problem 29
 
@@ -289,12 +290,8 @@ theorem parabolaCoefficients_add_ne_zero {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤
   · simpa [add_comm] using hcross
   · exact hdouble t⁻¹ hti1
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/QuadraticFiber.lean` -/
 
-section
 /-!
 # Quadratic fiber bounds
 
@@ -335,19 +332,6 @@ theorem quadraticRoots_card_le_two (a b c : K) (ha : a ≠ 0) :
       Polynomial.card_le_degree_of_subset_roots hsubset
     _ = 2 := Polynomial.natDegree_quadratic ha
 
-/-- The same quadratic root bound without the helper-definition wrapper. -/
-theorem univ_filter_quadratic_card_le_two (a b c : K) (ha : a ≠ 0) :
-    (Finset.univ.filter fun x : K ↦ a * x ^ 2 + b * x + c = 0).card ≤ 2 := by
-  simpa only [quadraticRoots] using quadraticRoots_card_le_two a b c ha
-
-/-- The subtype of solutions of a nondegenerate quadratic equation has at
-most two elements. -/
-theorem fintypeCard_quadratic_solution_le_two (a b c : K) (ha : a ≠ 0) :
-    Fintype.card {x : K // a * x ^ 2 + b * x + c = 0} ≤ 2 := by
-  classical
-  rw [Fintype.card_subtype]
-  exact univ_filter_quadratic_card_le_two a b c ha
-
 /-- Ordered pairs lying simultaneously on a line `x + y = u` and on the
 diagonal quadratic curve `c*x² + d*y² = v`. -/
 def lineQuadraticFiber (c d u v : K) : Finset (K × K) :=
@@ -384,28 +368,10 @@ theorem lineQuadraticFiber_card_le_two (c d u v : K) (hcd : c + d ≠ 0) :
       simpa only [T] using
         quadraticRoots_card_le_two (c + d) (-2 * d * u) (d * u ^ 2 - v) hcd
 
-/-- The pair-fiber estimate stated directly for an unwrapped filter. -/
-theorem univ_filter_line_quadratic_card_le_two (c d u v : K) (hcd : c + d ≠ 0) :
-    (Finset.univ.filter fun xy : K × K ↦
-      xy.1 + xy.2 = u ∧ c * xy.1 ^ 2 + d * xy.2 ^ 2 = v).card ≤ 2 := by
-  simpa only [lineQuadraticFiber] using lineQuadraticFiber_card_le_two c d u v hcd
-
-/-- The subtype form of the line--quadratic fiber estimate. -/
-theorem fintypeCard_line_quadratic_solution_le_two (c d u v : K) (hcd : c + d ≠ 0) :
-    Fintype.card {xy : K × K //
-      xy.1 + xy.2 = u ∧ c * xy.1 ^ 2 + d * xy.2 ^ 2 = v} ≤ 2 := by
-  classical
-  rw [Fintype.card_subtype]
-  exact univ_filter_line_quadratic_card_le_two c d u v hcd
-
 end QuadraticFiber
-
-end
-
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/ModularLift.lean` -/
 
-section
 /-!
 # The uniform `p^2` modular lift for Erdős Problem 29
 
@@ -428,8 +394,6 @@ carry, the first low coordinate satisfies a genuine quadratic.
 
 namespace ModularLift
 
-open scoped BigOperators
-
 private abbrev F (p : ℕ) := ZMod p
 
 /-- Abstract finite-field data required by the uniform lift. -/
@@ -442,9 +406,6 @@ structure CoefficientSystem (p : ℕ) where
 /-- The two carry-correcting high-coordinate shifts, `-1` and `0`. -/
 def shift (p : ℕ) : Fin 2 → F p
   | i => if i = 0 then -1 else 0
-
-@[simp] theorem shift_zero (p : ℕ) : shift p 0 = -1 := by simp [shift]
-@[simp] theorem shift_one (p : ℕ) : shift p 1 = 0 := by simp [shift]
 
 /-- A tagged lifted atom: coefficient tag, shift tag, and low coordinate. -/
 abbrev Parameter (p : ℕ) := Fin 3 × Fin 2 × F p
@@ -467,17 +428,6 @@ def residueDigitSet {p : ℕ} [NeZero p]
 def digitSet {p : ℕ} [NeZero p] (S : CoefficientSystem p) : Finset ℕ :=
   (residueDigitSet S).image ZMod.val
 
-@[simp] theorem value_mem_residueDigitSet {p : ℕ} [NeZero p]
-    (S : CoefficientSystem p)
-    (a : Parameter p) : value S a ∈ residueDigitSet S := by
-  classical
-  exact Finset.mem_image.mpr ⟨a, Finset.mem_univ _, rfl⟩
-
-theorem value_val_mem_digitSet {p : ℕ} [NeZero p] (S : CoefficientSystem p)
-    (a : Parameter p) : (value S a).val ∈ digitSet S := by
-  classical
-  exact Finset.mem_image.mpr ⟨value S a, value_mem_residueDigitSet S a, rfl⟩
-
 theorem mem_digitSet_lt {p : ℕ} [NeZero p]
     (S : CoefficientSystem p) (hp0 : 0 < p)
     {d : ℕ} (hd : d ∈ digitSet S) : d < p ^ 2 := by
@@ -485,84 +435,6 @@ theorem mem_digitSet_lt {p : ℕ} [NeZero p]
   rcases Finset.mem_image.mp hd with ⟨z, _hz, rfl⟩
   haveI : NeZero (p ^ 2) := ⟨pow_ne_zero _ (Nat.ne_of_gt hp0)⟩
   exact z.val_lt
-
-private theorem value_add_eq_of_carry {p : ℕ} (hp0 : 0 < p)
-    (S : CoefficientSystem p) (a b : Parameter p) (u : ZMod (p ^ 2))
-    (r h e : ℕ)
-    (hlow : a.2.2.val + b.2.2.val = r + p * e)
-    (hhigh : high S a + high S b + (e : F p) = (h : F p))
-    (hu : u.val = r + p * h) :
-    value S a + value S b = u := by
-  haveI : NeZero p := ⟨Nat.ne_of_gt hp0⟩
-  haveI : NeZero (p ^ 2) := ⟨pow_ne_zero _ (Nat.ne_of_gt hp0)⟩
-  have hm : (high S a).val + (high S b).val + e ≡ h [MOD p] := by
-    rw [← ZMod.natCast_eq_natCast_iff]
-    simpa only [Nat.cast_add, ZMod.natCast_zmod_val] using hhigh
-  have hm' := hm.mul_left' p
-  have hm'' := Nat.ModEq.add_left r hm'
-  rw [← u.natCast_zmod_val]
-  change ((a.2.2.val + p * (high S a).val : ℕ) : ZMod (p ^ 2)) +
-      (b.2.2.val + p * (high S b).val : ℕ) = (u.val : ZMod (p ^ 2))
-  rw [← Nat.cast_add]
-  apply (ZMod.natCast_eq_natCast_iff _ _ _).2
-  have hraw : a.2.2.val + p * (high S a).val +
-      (b.2.2.val + p * (high S b).val) =
-      r + p * ((high S a).val + (high S b).val + e) := by
-    calc
-      a.2.2.val + p * (high S a).val +
-          (b.2.2.val + p * (high S b).val) =
-          (a.2.2.val + b.2.2.val) +
-            p * ((high S a).val + (high S b).val) := by ring
-      _ = (r + p * e) + p * ((high S a).val + (high S b).val) := by rw [hlow]
-      _ = r + p * ((high S a).val + (high S b).val + e) := by ring
-  rw [hraw, hu]
-  simpa only [pow_two] using hm''
-
-/-- Every residue modulo `p^2` is the sum of two tagged lifted atoms. -/
-theorem exists_value_add_eq {p : ℕ} (hp : p.Prime) (S : CoefficientSystem p)
-    (u : ZMod (p ^ 2)) :
-    ∃ a b : Parameter p, value S a + value S b = u := by
-  letI : Fact p.Prime := ⟨hp⟩
-  have hp0 : 0 < p := hp.pos
-  haveI : NeZero p := ⟨hp.ne_zero⟩
-  haveI : NeZero (p ^ 2) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let r := u.val % p
-  let h := u.val / p
-  have hr : r < p := Nat.mod_lt _ hp0
-  have hu : u.val = r + p * h := by
-    dsimp [r, h]
-    exact (Nat.mod_add_div u.val p).symm
-  rcases S.cover (r : F p) (h : F p) with ⟨i, j, x, y, hxy, hcurve⟩
-  have haddval : (x + y).val = r := by
-    rw [hxy]
-    exact ZMod.val_natCast_of_lt hr
-  by_cases hs : x.val + y.val < p
-  · have hlow : x.val + y.val = r := by
-      rw [← ZMod.val_add_of_lt hs, haddval]
-    refine ⟨(i, 1, x), (j, 1, y),
-      value_add_eq_of_carry hp0 S _ _ u r h 0 ?_ ?_ hu⟩
-    · simpa using hlow
-    · simp only [high, shift_one, add_zero, Nat.cast_zero]
-      simpa using hcurve
-  · have hlow : x.val + y.val = r + p := by
-      calc
-        x.val + y.val = (x + y).val + p :=
-          ZMod.val_add_val_of_le (not_lt.mp hs)
-        _ = r + p := by rw [haddval]
-    refine ⟨(i, 0, x), (j, 1, y),
-      value_add_eq_of_carry hp0 S _ _ u r h 1 ?_ ?_ hu⟩
-    · simpa using hlow
-    · simp only [high, shift_zero, shift_one, add_zero, Nat.cast_one]
-      linear_combination hcurve
-
-/-- The residue digit set is an additive basis of `ZMod (p^2)`. -/
-theorem residueDigitSet_add_cover {p : ℕ} [NeZero p]
-    (hp : p.Prime) (S : CoefficientSystem p)
-    (u : ZMod (p ^ 2)) :
-    ∃ a ∈ residueDigitSet S, ∃ b ∈ residueDigitSet S, a + b = u := by
-  rcases exists_value_add_eq hp S u with ⟨a, b, hab⟩
-  exact ⟨value S a, value_mem_residueDigitSet S a,
-    value S b, value_mem_residueDigitSet S b, hab⟩
 
 /-! ## Uniform tagged representation bound -/
 
@@ -792,11 +664,6 @@ theorem residueRepresentations_card_le {p : ℕ} [NeZero p] (hp : p.Prime)
   exact (Finset.card_le_card_of_surjOn f hsurj).trans
     (taggedRepresentations_card_le hp S u)
 
-/-- Ordered representations by standard natural digit representatives. -/
-def digitRepresentations {p : ℕ} [NeZero p]
-    (S : CoefficientSystem p) (n : ℕ) : Finset (ℕ × ℕ) :=
-  ((digitSet S).product (digitSet S)).filter fun ab ↦ ab.1 + ab.2 = n
-
 theorem natCast_mem_residueDigitSet {p : ℕ} [NeZero p]
     (S : CoefficientSystem p) {d : ℕ} (hd : d ∈ digitSet S) :
     (d : ZMod (p ^ 2)) ∈ residueDigitSet S := by
@@ -804,57 +671,6 @@ theorem natCast_mem_residueDigitSet {p : ℕ} [NeZero p]
   rcases Finset.mem_image.mp hd with ⟨z, hz, hzd⟩
   rw [← hzd, z.natCast_zmod_val]
   exact hz
-
-/-- The natural representative digit set has at most `144` ordered
-representations of every integer. -/
-theorem digitRepresentations_card_le {p : ℕ} [NeZero p] (hp : p.Prime)
-    (S : CoefficientSystem p) (n : ℕ) :
-    (digitRepresentations S n).card ≤ 144 := by
-  classical
-  let f : ℕ × ℕ → ZMod (p ^ 2) × ZMod (p ^ 2) :=
-    fun ab ↦ (ab.1, ab.2)
-  have hmaps : Set.MapsTo f (digitRepresentations S n : Set _)
-      (residueRepresentations S (n : ZMod (p ^ 2)) : Set _) := by
-    rintro ⟨x, y⟩ hab
-    have hprod := (Finset.mem_filter.mp hab).1
-    have hsum := (Finset.mem_filter.mp hab).2
-    have hxa := (Finset.mem_product.mp hprod).1
-    have hxb := (Finset.mem_product.mp hprod).2
-    rcases Finset.mem_image.mp hxa with ⟨za, hza, hxaeq⟩
-    rcases Finset.mem_image.mp hxb with ⟨zb, hzb, hxbeq⟩
-    simp only at hsum hxaeq hxbeq
-    subst x
-    subst y
-    change f (za.val, zb.val) ∈
-      ((residueDigitSet S).product (residueDigitSet S)).filter
-        (fun ab ↦ ab.1 + ab.2 = (n : ZMod (p ^ 2)))
-    apply Finset.mem_filter.mpr
-    refine ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
-    · simpa [f] using hza
-    · simpa [f] using hzb
-    · dsimp [f]
-      rw [← Nat.cast_add, hsum]
-  have hinj : Set.InjOn f (digitRepresentations S n : Set _) := by
-    intro ab hab cd hcd heq
-    have habp := (Finset.mem_filter.mp hab).1
-    have hcdp := (Finset.mem_filter.mp hcd).1
-    have hab1 := (Finset.mem_product.mp habp).1
-    have hab2 := (Finset.mem_product.mp habp).2
-    have hcd1 := (Finset.mem_product.mp hcdp).1
-    have hcd2 := (Finset.mem_product.mp hcdp).2
-    have ha_lt := mem_digitSet_lt S hp.pos hab1
-    have hb_lt := mem_digitSet_lt S hp.pos hab2
-    have hc_lt := mem_digitSet_lt S hp.pos hcd1
-    have hd_lt := mem_digitSet_lt S hp.pos hcd2
-    apply Prod.ext
-    · have hz := congrArg Prod.fst heq
-      simpa [f, ZMod.val_natCast_of_lt ha_lt, ZMod.val_natCast_of_lt hc_lt] using
-        congrArg ZMod.val hz
-    · have hz := congrArg Prod.snd heq
-      simpa [f, ZMod.val_natCast_of_lt hb_lt, ZMod.val_natCast_of_lt hd_lt] using
-        congrArg ZMod.val hz
-  exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
-    (residueRepresentations_card_le hp S (n : ZMod (p ^ 2)))
 
 /-- Ordered natural digit pairs whose sum lies in a prescribed residue class
 modulo `p^2`.  This is the local multiplicity interface used in the global
@@ -907,54 +723,10 @@ theorem digitModRepresentations_card_le {p : ℕ} [NeZero p]
   exact (Finset.card_le_card_of_injOn f hmaps hinj).trans
     (residueRepresentations_card_le hp S (r : ZMod (p ^ 2)))
 
-/-- Carry-aware local coverage in exactly the form required by the
-mixed-radix construction. -/
-theorem digit_carryCover {p : ℕ} [NeZero p] (hp : p.Prime)
-    (S : CoefficientSystem p) (r c : ℕ) (hr : r < p ^ 2) (hc : c ≤ 1) :
-    ∃ x ∈ digitSet S, ∃ y ∈ digitSet S, ∃ c' ≤ 1,
-      x + y + c = r + p ^ 2 * c' := by
-  classical
-  let u : ZMod (p ^ 2) := (r : ZMod (p ^ 2)) - c
-  rcases residueDigitSet_add_cover hp S u with ⟨a, ha, b, hb, hab⟩
-  let x := a.val
-  let y := b.val
-  have hx : x ∈ digitSet S := Finset.mem_image.mpr ⟨a, ha, rfl⟩
-  have hy : y ∈ digitSet S := Finset.mem_image.mpr ⟨b, hb, rfl⟩
-  have hxlt : x < p ^ 2 := mem_digitSet_lt S hp.pos hx
-  have hylt : y < p ^ 2 := mem_digitSet_lt S hp.pos hy
-  let N := x + y + c
-  have hcast : (N : ZMod (p ^ 2)) = (r : ZMod (p ^ 2)) := by
-    dsimp [N, x, y]
-    rw [Nat.cast_add, Nat.cast_add, ZMod.natCast_zmod_val,
-      ZMod.natCast_zmod_val, hab]
-    dsimp [u]
-    ring
-  have hmodEq : N ≡ r [MOD p ^ 2] := by
-    rw [← ZMod.natCast_eq_natCast_iff]
-    exact hcast
-  have hmod : N % (p ^ 2) = r := by
-    rw [hmodEq]
-    exact Nat.mod_eq_of_lt hr
-  let c' := N / (p ^ 2)
-  have hbase : 0 < p ^ 2 := pow_pos hp.pos 2
-  have hNlt : N < 2 * (p ^ 2) := by
-    dsimp [N, x, y]
-    omega
-  have hc'lt : c' < 2 := by
-    exact (Nat.div_lt_iff_lt_mul hbase).2 (by simpa [Nat.mul_comm] using hNlt)
-  refine ⟨x, hx, y, hy, c', by omega, ?_⟩
-  have hdecomp := Nat.mod_add_div N (p ^ 2)
-  dsimp [c']
-  omega
-
 end ModularLift
-
-end
-
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/Modular.lean` -/
 
-section
 /-!
 # The finite modular ingredient for Erdős Problem 29
 
@@ -965,36 +737,7 @@ the elementary lift from `ZMod p × ZMod p` to `ZMod (p ^ 2)`.
 
 namespace Modular
 
-open scoped BigOperators
-
 private abbrev F (p : ℕ) := ZMod p
-
-/-- The three quadratic coefficients `3, 4, 6`. -/
-def coefficient (p : ℕ) : Fin 3 → F p
-  | i => if i = 0 then 3 else if i = 1 then 4 else 6
-
-/-- The three carry-correcting shifts `-1, 0, 1`. -/
-def shift (p : ℕ) : Fin 3 → F p
-  | i => if i = 0 then -1 else if i = 1 then 0 else 1
-
-@[simp] lemma coefficient_zero (p : ℕ) : coefficient p 0 = 3 := by simp [coefficient]
-@[simp] lemma coefficient_one (p : ℕ) : coefficient p 1 = 4 := by simp [coefficient]
-@[simp] lemma coefficient_two (p : ℕ) : coefficient p 2 = 6 := by simp [coefficient]
-
-@[simp] lemma shift_zero (p : ℕ) : shift p 0 = -1 := by simp [shift]
-@[simp] lemma shift_one (p : ℕ) : shift p 1 = 0 := by simp [shift]
-@[simp] lemma shift_two (p : ℕ) : shift p 2 = 1 := by simp [shift]
-
-/-- A tagged point on one of the three shifted parabolas. -/
-abbrev Parameter (p : ℕ) := Fin 3 × Fin 3 × F p
-
-/-- The high coordinate of a tagged point. -/
-def high (p : ℕ) (a : Parameter p) : F p :=
-  2 * coefficient p a.1 * a.2.2 ^ 2 + shift p a.2.1
-
-/-- The unshifted parabola equation used to cover `F_p²`. -/
-def parabolaEquation (c d x y : F p) (q : F p × F p) : Prop :=
-  x + y = q.1 ∧ c * x ^ 2 + d * y ^ 2 = q.2
 
 private lemma two_ne_zero {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) : (2 : F p) ≠ 0 := by
   change ¬ (((2 : ℕ) : ZMod p) = 0)
@@ -1003,221 +746,9 @@ private lemma two_ne_zero {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) : (2 : F p)
   have := Nat.le_of_dvd (by omega) h
   omega
 
-private lemma three_ne_zero {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) : (3 : F p) ≠ 0 := by
-  change ¬ (((3 : ℕ) : ZMod p) = 0)
-  rw [ZMod.natCast_eq_zero_iff]
-  intro h
-  have := Nat.le_of_dvd (by omega) h
-  omega
-
-private lemma four_ne_zero {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) : (4 : F p) ≠ 0 := by
-  change ¬ (((4 : ℕ) : ZMod p) = 0)
-  rw [ZMod.natCast_eq_zero_iff]
-  intro h
-  have := Nat.le_of_dvd (by omega) h
-  omega
-
-/-- The two pairs of parabolas cover every point of `F_p²` when `2` is a
-nonsquare.  This is the finite-field heart of Ruzsa's construction. -/
-theorem exists_parabola_representation {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
-    (h2 : ¬ IsSquare (2 : F p)) (u v : F p) :
-    (∃ x y, x + y = u ∧ 3 * x ^ 2 + 6 * y ^ 2 = v) ∨
-      ∃ x y, x + y = u ∧ 4 * x ^ 2 + 4 * y ^ 2 = v := by
-  letI : Fact p.Prime := ⟨hp⟩
-  let T : F p := v - 2 * u ^ 2
-  by_cases hT : IsSquare T
-  · rcases hT with ⟨z, hz⟩
-    left
-    refine ⟨(2 * u + z) / 3, (u - z) / 3, ?_, ?_⟩
-    · field_simp [three_ne_zero hp hp11]
-      ring
-    · dsimp [T] at hz
-      have hv : v = 2 * u ^ 2 + z ^ 2 := by
-        linear_combination hz
-      rw [hv]
-      field_simp [three_ne_zero hp hp11]
-      ring
-  · have hT0 : T ≠ 0 := fun h ↦ hT (h ▸ IsSquare.zero)
-    have h20 : (2 : F p) ≠ 0 := fun h ↦ h2 (h ▸ IsSquare.zero)
-    have hchar : ringChar (F p) ≠ 2 := by
-      rw [ZMod.ringChar_zmod_n]
-      omega
-    have hprod : IsSquare ((2 : F p) * T) := by
-      have hc2 : quadraticChar (F p) (2 : F p) = -1 :=
-        quadraticChar_neg_one_iff_not_isSquare.mpr h2
-      have hcT : quadraticChar (F p) T = -1 :=
-        quadraticChar_neg_one_iff_not_isSquare.mpr hT
-      have hc : quadraticChar (F p) ((2 : F p) * T) = 1 := by
-        rw [map_mul, hc2, hcT]
-        norm_num
-      exact (quadraticChar_one_iff_isSquare (mul_ne_zero h20 hT0)).mp hc
-    rcases hprod with ⟨z, hz⟩
-    right
-    refine ⟨(2 * u + z) / 4, (2 * u - z) / 4, ?_, ?_⟩
-    · field_simp [four_ne_zero hp hp11]
-      ring
-    · dsimp [T] at hz
-      have hv : v = 2 * u ^ 2 + z ^ 2 / 2 := by
-        field_simp [two_ne_zero hp hp11]
-        linear_combination hz
-      rw [hv]
-      field_simp [two_ne_zero hp hp11, four_ne_zero hp hp11]
-      ring
-
 /-- Encode a low coordinate and a high coordinate as a residue modulo `p²`. -/
 def encode (p : ℕ) (x q : F p) : ZMod (p ^ 2) :=
   (x.val + p * q.val : ℕ)
-
-/-- The residue represented by a tagged shifted-parabola parameter. -/
-def value (p : ℕ) (a : Parameter p) : ZMod (p ^ 2) :=
-  encode p a.2.2 (high p a)
-
-/-- The explicit finite modular digit set. -/
-def legacyDigitSetZMod (p : ℕ) : Finset (ZMod (p ^ 2)) :=
-  if hp : 0 < p then
-    letI : NeZero p := ⟨Nat.ne_of_gt hp⟩
-    Finset.univ.image (value p)
-  else ∅
-
-@[simp] theorem value_mem_legacyDigitSetZMod (p : ℕ) (hp : 0 < p) (a : Parameter p) :
-    value p a ∈ legacyDigitSetZMod p := by
-  classical
-  simp only [legacyDigitSetZMod, dif_pos hp, Finset.mem_image, Finset.mem_univ, true_and]
-  exact ⟨a, rfl⟩
-
-private lemma value_add_eq_of_carry {p : ℕ} (hp0 : 0 < p) (a b : Parameter p)
-    (u : ZMod (p ^ 2)) (r h e : ℕ)
-    (hlow : a.2.2.val + b.2.2.val = r + p * e)
-    (hhigh : high p a + high p b + (e : F p) = (h : F p))
-    (hu : u.val = r + p * h) : value p a + value p b = u := by
-  haveI : NeZero p := ⟨Nat.ne_of_gt hp0⟩
-  haveI : NeZero (p ^ 2) := ⟨pow_ne_zero _ (Nat.ne_of_gt hp0)⟩
-  have hm : (high p a).val + (high p b).val + e ≡ h [MOD p] := by
-    rw [← ZMod.natCast_eq_natCast_iff]
-    simpa only [Nat.cast_add, ZMod.natCast_zmod_val] using hhigh
-  have hm' := hm.mul_left' p
-  have hm'' := Nat.ModEq.add_left r hm'
-  rw [← u.natCast_zmod_val]
-  change ((a.2.2.val + p * (high p a).val : ℕ) : ZMod (p ^ 2)) +
-      (b.2.2.val + p * (high p b).val : ℕ) = (u.val : ZMod (p ^ 2))
-  rw [← Nat.cast_add]
-  apply (ZMod.natCast_eq_natCast_iff _ _ _).2
-  have hraw : a.2.2.val + p * (high p a).val +
-      (b.2.2.val + p * (high p b).val) =
-      r + p * ((high p a).val + (high p b).val + e) := by
-    calc
-      a.2.2.val + p * (high p a).val + (b.2.2.val + p * (high p b).val) =
-          (a.2.2.val + b.2.2.val) + p * ((high p a).val + (high p b).val) := by ring
-      _ = (r + p * e) + p * ((high p a).val + (high p b).val) := by rw [hlow]
-      _ = r + p * ((high p a).val + (high p b).val + e) := by ring
-  rw [hraw, hu]
-  simpa only [pow_two] using hm''
-
-private lemma high_add_eq {p : ℕ} (i j s t : Fin 3) (x y : F p) (q e η h : ℕ)
-    (hcurve : coefficient p i * x ^ 2 + coefficient p j * y ^ 2 = (q : F p))
-    (hshift : shift p s + shift p t + (e : F p) = (η : F p))
-    (hh : 2 * q + η = h) :
-    high p (i, s, x) + high p (j, t, y) + (e : F p) = (h : F p) := by
-  have hh' : ((2 * q + η : ℕ) : F p) = (h : F p) := congrArg (· : ℕ → F p) hh
-  simp only [Nat.cast_add, Nat.cast_mul] at hh'
-  dsimp [high]
-  linear_combination 2 * hcurve + hshift + hh'
-
-/-- Every residue modulo `p²` is the sum of two tagged values. -/
-theorem exists_value_add_eq {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
-    (h2 : ¬ IsSquare (2 : F p)) (u : ZMod (p ^ 2)) :
-    ∃ a b : Parameter p, value p a + value p b = u := by
-  letI : Fact p.Prime := ⟨hp⟩
-  have hp0 : 0 < p := hp.pos
-  haveI : NeZero p := ⟨hp.ne_zero⟩
-  haveI : NeZero (p ^ 2) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let r := u.val % p
-  let h := u.val / p
-  let q := h / 2
-  let η := h % 2
-  have hr : r < p := Nat.mod_lt _ hp0
-  have hhval : h < p := by
-    apply (Nat.div_lt_iff_lt_mul hp0).2
-    simpa only [pow_two] using u.val_lt
-  have hη : η = 0 ∨ η = 1 := Nat.mod_two_eq_zero_or_one h
-  have hhq : 2 * q + η = h := by
-    dsimp [q, η]
-    omega
-  have hu : u.val = r + p * h := by
-    dsimp [r, h]
-    exact (Nat.mod_add_div u.val p).symm
-  rcases exists_parabola_representation hp hp11 h2 (r : F p) (q : F p) with
-      h36 | h44
-  · rcases h36 with ⟨x, y, hxy, hcurve⟩
-    have haddval : (x + y).val = r := by
-      rw [hxy]
-      exact ZMod.val_natCast_of_lt hr
-    have hlow : x.val + y.val = r ∨ x.val + y.val = r + p := by
-      by_cases hs : x.val + y.val < p
-      · left
-        rw [← ZMod.val_add_of_lt hs, haddval]
-      · right
-        calc
-          x.val + y.val = (x + y).val + p := ZMod.val_add_val_of_le (not_lt.mp hs)
-          _ = r + p := by rw [haddval]
-    rcases hlow with hlow | hlow
-    · rcases hη with hη | hη
-      · refine ⟨(0, 1, x), (2, 1, y), value_add_eq_of_carry hp0 _ _ u r h 0 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 0) (η := 0) (h := h) <;>
-            simp_all [coefficient, shift]
-      · refine ⟨(0, 2, x), (2, 1, y), value_add_eq_of_carry hp0 _ _ u r h 0 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 0) (η := 1) (h := h) <;>
-            simp_all [coefficient, shift]
-    · rcases hη with hη | hη
-      · refine ⟨(0, 0, x), (2, 1, y), value_add_eq_of_carry hp0 _ _ u r h 1 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 1) (η := 0) (h := h) <;>
-            simp_all [coefficient, shift]
-      · refine ⟨(0, 1, x), (2, 1, y), value_add_eq_of_carry hp0 _ _ u r h 1 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 1) (η := 1) (h := h) <;>
-            simp_all [coefficient, shift]
-  · rcases h44 with ⟨x, y, hxy, hcurve⟩
-    have haddval : (x + y).val = r := by
-      rw [hxy]
-      exact ZMod.val_natCast_of_lt hr
-    have hlow : x.val + y.val = r ∨ x.val + y.val = r + p := by
-      by_cases hs : x.val + y.val < p
-      · left
-        rw [← ZMod.val_add_of_lt hs, haddval]
-      · right
-        calc
-          x.val + y.val = (x + y).val + p := ZMod.val_add_val_of_le (not_lt.mp hs)
-          _ = r + p := by rw [haddval]
-    rcases hlow with hlow | hlow
-    · rcases hη with hη | hη
-      · refine ⟨(1, 1, x), (1, 1, y), value_add_eq_of_carry hp0 _ _ u r h 0 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 0) (η := 0) (h := h) <;>
-            simp_all [coefficient, shift]
-      · refine ⟨(1, 2, x), (1, 1, y), value_add_eq_of_carry hp0 _ _ u r h 0 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 0) (η := 1) (h := h) <;>
-            simp_all [coefficient, shift]
-    · rcases hη with hη | hη
-      · refine ⟨(1, 0, x), (1, 1, y), value_add_eq_of_carry hp0 _ _ u r h 1 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 1) (η := 0) (h := h) <;>
-            simp_all [coefficient, shift]
-      · refine ⟨(1, 1, x), (1, 1, y), value_add_eq_of_carry hp0 _ _ u r h 1 ?_ ?_ hu⟩
-        · simpa using hlow
-        · apply high_add_eq (q := q) (e := 1) (η := 1) (h := h) <;>
-            simp_all [coefficient, shift]
-
-/-- The explicit digit set covers every residue by two summands. -/
-theorem legacyDigitSetZMod_add_cover {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
-    (h2 : ¬ IsSquare (2 : F p)) (u : ZMod (p ^ 2)) :
-    ∃ a ∈ legacyDigitSetZMod p, ∃ b ∈ legacyDigitSetZMod p, a + b = u := by
-  rcases exists_value_add_eq hp hp11 h2 u with ⟨a, b, hab⟩
-  exact ⟨value p a, value_mem_legacyDigitSetZMod p hp.pos a,
-    value p b, value_mem_legacyDigitSetZMod p hp.pos b, hab⟩
 
 /-! ## The all-prime refinement -/
 
@@ -1237,9 +768,6 @@ def allCoefficient (p : ℕ) (t : F p) : Fin 3 → F p
 /-- The two lift shifts `-1,0`. -/
 def allShift (p : ℕ) : Fin 2 → F p
   | i => if i = 0 then -1 else 0
-
-@[simp] lemma allShift_zero (p : ℕ) : allShift p 0 = -1 := by simp [allShift]
-@[simp] lemma allShift_one (p : ℕ) : allShift p 1 = 0 := by simp [allShift]
 
 /-- The three all-prime parabolas cover every point of `F_p²`. -/
 theorem exists_all_parabola_representation {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
@@ -1449,30 +977,6 @@ theorem digitSet_eq_lift {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
     ModularLift.digitSet, ModularLift.residueDigitSet]
   congr 2
 
-/-- Carry-aware local coverage, with an incoming and outgoing carry in
-`{0,1}`, in the exact natural-number form used by mixed-radix arguments. -/
-theorem digitSet_carryCover {p r c : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
-    (hr : r < p ^ 2) (hc : c ≤ 1) :
-    ∃ x ∈ digitSet p, ∃ y ∈ digitSet p, ∃ c' ≤ 1,
-      x + y + c = r + p ^ 2 * c' := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  rw [digitSet_eq_lift hp hp11]
-  exact ModularLift.digit_carryCover hp (allPrimeCoefficientSystem p hp hp11)
-    r c hr hc
-
-/-- Ordered representations of `n` by the explicit natural local digits. -/
-def digitRepresentations (p n : ℕ) : Finset (ℕ × ℕ) :=
-  ((digitSet p).product (digitSet p)).filter fun ab ↦ ab.1 + ab.2 = n
-
-/-- Every integer has at most `144` ordered exact-sum representations by the
-local digit set. -/
-theorem digitRepresentations_card_le {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
-    (n : ℕ) : (digitRepresentations p n).card ≤ 144 := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
-  rw [digitRepresentations, digitSet_eq_lift hp hp11]
-  exact ModularLift.digitRepresentations_card_le hp
-    (allPrimeCoefficientSystem p hp hp11) n
-
 /-- Ordered natural digit pairs whose sum is a prescribed residue modulo
 `p^2`. -/
 def digitModRepresentations (p r : ℕ) : Finset (ℕ × ℕ) :=
@@ -1490,12 +994,8 @@ theorem digitModRepresentations_card_le {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ 
 
 end Modular
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/Schedule.lean` -/
 
-section
 /-!
 # The explicit radix schedule for Erdős problem 29
 
@@ -1509,8 +1009,6 @@ product of the first `k` radices.
 -/
 
 
-
-open scoped BigOperators
 
 /-- The finite search space used to choose the prime at level `i`. -/
 def primeCandidates (i : ℕ) : Finset ℕ :=
@@ -1548,45 +1046,12 @@ theorem primeAt_ge (i : ℕ) : i + 12 ≤ primeAt i := by
 theorem primeAt_upper (i : ℕ) : primeAt i ≤ 2 * (i + 11) := by
   exact (Finset.mem_Icc.mp (Finset.mem_of_mem_filter (primeAt i) (primeAt_mem i))).2
 
-theorem primeAt_minimal {i q : ℕ} (hqPrime : Nat.Prime q)
-    (hqLower : i + 11 < q) (hqUpper : q ≤ 2 * (i + 11)) : primeAt i ≤ q := by
-  apply Finset.min'_le
-  simp only [primeCandidates, Finset.mem_filter, Finset.mem_Icc]
-  exact ⟨⟨by omega, hqUpper⟩, hqPrime⟩
-
-theorem primeAt_mono : Monotone primeAt := by
-  intro i j hij
-  by_cases hq : primeAt j ≤ 2 * (i + 11)
-  · apply primeAt_minimal (primeAt_prime j)
-    · exact lt_of_le_of_lt (Nat.add_le_add_right hij 11) (primeAt_lower j)
-    · exact hq
-  · exact (primeAt_upper i).trans (Nat.le_of_lt (not_le.mp hq))
-
-theorem twelve_le_primeAt (i : ℕ) : 12 ≤ primeAt i := by
-  have h := primeAt_ge i
-  omega
-
 /-- The mixed-radix base at level `i`. -/
 def radix (i : ℕ) : ℕ := (primeAt i) ^ 2
-
-theorem radix_eq (i : ℕ) : radix i = (primeAt i) ^ 2 := rfl
-
-theorem radix_prime_sq (i : ℕ) : ∃ p : ℕ, Nat.Prime p ∧ radix i = p ^ 2 := by
-  exact ⟨primeAt i, primeAt_prime i, rfl⟩
 
 theorem radix_pos (i : ℕ) : 0 < radix i := by
   simp only [radix, pow_two]
   exact Nat.mul_pos (primeAt_prime i).pos (primeAt_prime i).pos
-
-theorem radix_ne_zero (i : ℕ) : radix i ≠ 0 := (radix_pos i).ne'
-
-theorem one_lt_radix (i : ℕ) : 1 < radix i := by
-  have hp := twelve_le_primeAt i
-  simp only [radix, pow_two]
-  nlinarith
-
-theorem radix_lower_index (i : ℕ) : (i + 12) ^ 2 ≤ radix i := by
-  exact Nat.pow_le_pow_left (primeAt_ge i) 2
 
 theorem radix_lower_factorial (i : ℕ) : (i + 1) ^ 2 ≤ radix i := by
   apply Nat.pow_le_pow_left
@@ -1605,10 +1070,6 @@ theorem radix_upper (i : ℕ) : radix i ≤ 4 * (i + 11) ^ 2 := by
     radix i ≤ (2 * (i + 11)) ^ 2 := Nat.pow_le_pow_left (primeAt_upper i) 2
     _ = 4 * (i + 11) ^ 2 := by ring
 
-theorem radix_mono : Monotone radix := by
-  intro i j hij
-  exact Nat.pow_le_pow_left (primeAt_mono hij) 2
-
 /-- The place value immediately above the first `k` digits. -/
 def place (k : ℕ) : ℕ := ∏ i ∈ Finset.range k, radix i
 
@@ -1617,40 +1078,6 @@ def place (k : ℕ) : ℕ := ∏ i ∈ Finset.range k, radix i
 
 theorem place_succ (k : ℕ) : place (k + 1) = place k * radix k := by
   simp [place, Finset.prod_range_succ]
-
-theorem place_pos (k : ℕ) : 0 < place k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-      rw [show k + 1 = Nat.succ k by omega, place_succ]
-      exact Nat.mul_pos ih (radix_pos k)
-
-theorem place_ne_zero (k : ℕ) : place k ≠ 0 := (place_pos k).ne'
-
-theorem place_lt_place_succ (k : ℕ) : place k < place (k + 1) := by
-  rw [place_succ]
-  exact lt_mul_of_one_lt_right (place_pos k) (one_lt_radix k)
-
-theorem place_strictMono : StrictMono place :=
-  strictMono_nat_of_lt_succ place_lt_place_succ
-
-theorem place_mono : Monotone place := place_strictMono.monotone
-
-theorem place_dvd_place_succ (k : ℕ) : place k ∣ place (k + 1) := by
-  rw [place_succ]
-  exact dvd_mul_right _ _
-
-theorem place_dvd_place {i j : ℕ} (hij : i ≤ j) : place i ∣ place j := by
-  induction hij with
-  | refl => exact dvd_rfl
-  | @step j _ ih => exact ih.trans (place_dvd_place_succ j)
-
-theorem pow_radix_lower_le_place (k : ℕ) : 121 ^ k ≤ place k := by
-  simp only [place]
-  calc
-    121 ^ k = ∏ _i ∈ Finset.range k, 121 := by simp
-    _ ≤ ∏ i ∈ Finset.range k, radix i := by
-      exact Finset.prod_le_prod' fun i _hi ↦ one_hundred_twenty_one_le_radix i
 
 theorem factorial_sq_le_place (k : ℕ) : (Nat.factorial k) ^ 2 ≤ place k := by
   rw [← Finset.prod_range_add_one_eq_factorial]
@@ -1681,31 +1108,8 @@ theorem half_pow_le_factorial_sq (k : ℕ) : (k / 2) ^ k ≤ (Nat.factorial k) ^
 theorem half_pow_le_place (k : ℕ) : (k / 2) ^ k ≤ place k :=
   (half_pow_le_factorial_sq k).trans (factorial_sq_le_place k)
 
-theorem place_upper (k : ℕ) : place k ≤ (4 * (k + 11) ^ 2) ^ k := by
-  simp only [place]
-  calc
-    (∏ i ∈ Finset.range k, radix i) ≤
-        ∏ _i ∈ Finset.range k, (4 * (k + 11) ^ 2) := by
-      apply Finset.prod_le_prod'
-      intro i hi
-      refine (radix_upper i).trans ?_
-      exact Nat.mul_le_mul_left 4
-        (Nat.pow_le_pow_left (by simpa using (Finset.mem_range.mp hi).le : i + 11 ≤ k + 11) 2)
-    _ = (4 * (k + 11) ^ 2) ^ k := by simp
-
-theorem index_lt_place_succ (n : ℕ) : n < place (n + 1) := by
-  calc
-    n < 2 ^ n := n.lt_two_pow_self
-    _ ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    _ ≤ 121 ^ (n + 1) := Nat.pow_le_pow_left (by norm_num) (n + 1)
-    _ ≤ place (n + 1) := pow_radix_lower_le_place (n + 1)
-
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/Digital.lean` -/
 
-section
 /-!
 # Mixed-radix gluing for Erdős Problem 29
 
@@ -2441,9 +1845,6 @@ theorem tendsto_level : Filter.Tendsto (level S) Filter.atTop Filter.atTop := by
 
 end MixedRadix
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/Analytic.lean` -/
 
 section
@@ -2482,8 +1883,6 @@ bounds.
 open Filter Topology
 
 namespace Analytic
-
-open scoped NNReal
 
 /-! ## Polynomial times exponential growth along a level map -/
 
@@ -2634,7 +2033,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29/Assembly.lean` -/
 
-section
 /-!
 # Assembly of the mixed-radix construction for Erdős Problem 29
 
@@ -2691,14 +2089,6 @@ theorem scheduleSystem_place (digits : ℕ → Finset ℕ)
   | succ k ih =>
       rw [MixedRadix.place_succ, place_succ, ih]
       rfl
-
-/-- The level selected by the scheduled mixed-radix system tends to infinity. -/
-theorem scheduleSystem_level_tendsto (digits : ℕ → Finset ℕ)
-    (hdigit : ∀ i d, d ∈ digits i → d < radix i)
-    (hcover : ∀ i r, r < radix i →
-      ∃ x ∈ digits i, ∃ y ∈ digits i, (x + y) % radix i = r) :
-    Tendsto (MixedRadix.level (scheduleSystem digits hdigit hcover)) atTop atTop :=
-  MixedRadix.tendsto_level (scheduleSystem digits hdigit hcover)
 
 /-- An integer dominates the superexponential scale associated with its
 active scheduled level. -/
@@ -2804,9 +2194,6 @@ theorem assemble_schedule
 
 end Assembly
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos29.lean` -/
 
 section
@@ -2835,7 +2222,6 @@ URLs:
 
 
 
-open Filter
 open scoped Pointwise Real
 
 /-- The ordered number of representations of `n` as a sum of two members of `A`. -/
@@ -2902,9 +2288,6 @@ theorem explicitBasis_solves : SolvesErdos29 explicitBasis := by
   · exact hcover
   · intro ε hε
     simpa only [addRepCount_explicitBasis, explicitSystem] using hsmall ε hε
-
-theorem exists_solvesErdos29 : ∃ A : Set ℕ, SolvesErdos29 A :=
-  ⟨explicitBasis, explicitBasis_solves⟩
 
 /-- **Erdős Problem 29.**  The explicitly constructed set `explicitBasis` of
 Jain--Pham--Sawhney--Zakharov is an additive basis whose ordered representation

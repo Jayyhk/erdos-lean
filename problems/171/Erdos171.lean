@@ -23,16 +23,11 @@ due to the Polymath project.
 `Combinatorics.Line`, which carries the properness requirement that at least one coordinate
 actually varies — so the line cannot degenerate to a single point. `N₀` is chosen after `ε`
 and `t`, which is the "sufficiently large" of the question.
+
+Declarations that `erdos_171` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/IncrementArithmetic.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Arithmetic for the density-increment step in Erdős 171
@@ -50,8 +45,6 @@ Corollary 11, and the last tiling/averaging step of that proof.
 -/
 
 namespace IncrementArithmetic
-
-open scoped BigOperators
 
 /-- The line-correlation threshold, with `q` possible line templates. -/
 noncomputable def theta (δ q : ℝ) : ℝ := δ / (4 * q)
@@ -155,22 +148,6 @@ theorem theta_div_four_lt {θ η : ℝ} (hθ : 0 < θ) (hη : η < 1 / 2) :
     mul_pos hθ (by nlinarith)
   nlinarith
 
-/-- The main conditional-density calculation in Lemma 10.
-
-After deleting a structured set of density at least `θ/4`, at most `3η` of
-the mass of `A` has been lost.  With the paper's choice `η = δθ/48`, the
-remaining conditional density is strictly larger than `δ + 6η`.
--/
-theorem conditional_density_increment {δ θ : ℝ}
-    (hδ : 0 < δ) (hθ : 0 < θ) (hθ_four : θ < 4) :
-    δ + 6 * eta δ θ < (δ - 3 * eta δ θ) / (1 - θ / 4) := by
-  have hden : 0 < 1 - θ / 4 := by nlinarith
-  rw [lt_div_iff₀ hden]
-  unfold eta
-  have hδθ : 0 < δ * θ := mul_pos hδ hθ
-  have hδθθ : 0 ≤ (δ * θ) * θ := mul_nonneg hδθ.le hθ.le
-  nlinarith
-
 /-- The multiplicative form of the conditional-density estimate with
 parameters frozen at a lower density `δ₀`, but the current density equal to
 some `ρ ≥ δ₀`.  This is the form needed for a rigorous density-increment
@@ -184,16 +161,6 @@ theorem fixed_lower_density_increment_mul {δ₀ ρ θ : ℝ}
   have hδθθ : 0 ≤ (δ₀ * θ) * θ := mul_nonneg hδθ.le hθ.le
   unfold eta
   nlinarith
-
-/-- Quotient form of `fixed_lower_density_increment_mul`.  The paper has
-`0 < θ ≤ 1`, which in particular makes the denominator positive. -/
-theorem fixed_lower_conditional_density_increment {δ₀ ρ θ : ℝ}
-    (hδ₀ : 0 < δ₀) (hδρ : δ₀ ≤ ρ)
-    (hθ : 0 < θ) (hθ_one : θ ≤ 1) :
-    ρ + 6 * eta δ₀ θ < (ρ - 3 * eta δ₀ θ) / (1 - θ / 4) := by
-  have hden : 0 < 1 - θ / 4 := by nlinarith
-  rw [lt_div_iff₀ hden]
-  exact fixed_lower_density_increment_mul hδ₀ hδρ hθ
 
 /-- The density of the structured piece selected in Corollary 11 exceeds
 `γ`.  The hypotheses `δ,θ ≤ 1` are the coarse bounds available in DKT. -/
@@ -262,15 +229,6 @@ theorem fixed_parameter_bounds {δ₀ θ k : ℝ}
   exact ⟨hη, hηθ, h3η, hγ, hγsq, hγ3, hγδ,
     hγδ.trans_le hδ₀_one,
     lt_trans (hγδ.trans_le hδ₀_one) (by norm_num)⟩
-
-/-- In particular, the frozen increment stays below every later density
-`ρ ≥ δ₀`. -/
-theorem fixed_gamma_lt_current_density {δ₀ ρ θ k : ℝ}
-    (hδ₀ : 0 < δ₀) (hδ₀_one : δ₀ ≤ 1) (hδρ : δ₀ ≤ ρ)
-    (hθ : 0 < θ) (hθ_one : θ ≤ 1) (hk : 2 ≤ k) :
-    gamma δ₀ (eta δ₀ θ) k < ρ := by
-  have hbounds := fixed_parameter_bounds hδ₀ hδ₀_one hθ hθ_one hk
-  exact hbounds.2.2.2.2.2.2.1.trans_le hδρ
 
 /-- A weighted partition whose total relative density is too large has a
 part which is simultaneously non-negligible and has increased relative
@@ -360,9 +318,6 @@ theorem tiling_error_lt_gamma {γ : ℝ} (hγ : 0 < γ) (hγ_two : γ < 2) :
 
 end IncrementArithmetic
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/Basic.lean` -/
 
 section
@@ -402,11 +357,6 @@ theorem containsLine_iff {t n : ℕ} {A : Set (Word t n)} :
     refine ⟨l, ?_⟩
     rintro _ ⟨a, rfl⟩
     exact hl a
-
-theorem ContainsLine.mono {t n : ℕ} {A B : Set (Word t n)}
-    (hA : ContainsLine A) (hAB : A ⊆ B) : ContainsLine B := by
-  obtain ⟨l, hl⟩ := hA
-  exact ⟨l, hl.trans hAB⟩
 
 theorem containsLine_coe_finset_iff {t n : ℕ} {A : Finset (Word t n)} :
     ContainsLine (A : Set (Word t n)) ↔
@@ -485,21 +435,6 @@ private theorem _root_.Combinatorics.Line.card_eq_templates_sub_words {α ι : T
   simpa using
     (card_eq_templates_sub_words (α := Fin k) (ι := Fin m))
 
-/-- A proper combinatorial line is injective in its alphabet parameter. -/
-private theorem _root_.Combinatorics.Line.parameter_injective {α ι : Type*} (l : Line α ι) : Function.Injective l := by
-  intro a b hab
-  obtain ⟨i, hi⟩ := l.proper
-  have hiab := congrFun hab i
-  simpa only [l.apply_none a i hi, l.apply_none b i hi] using hiab
-
-private theorem _root_.Combinatorics.Line.ncard_range [Finite α] {ι : Type*} (l : Line α ι) :
-    Set.ncard (Set.range l) = Nat.card α := by
-  rw [Set.ncard_range_of_injective l.parameter_injective]
-
-private theorem _root_.Combinatorics.Line.card_range {ι : Type*} [Fintype α] [DecidableEq (ι → α)] (l : Line α ι) :
-    (Finset.univ.image l).card = Fintype.card α := by
-  rw [Finset.card_image_of_injective _ l.parameter_injective, Finset.card_univ]
-
 end
 
 section
@@ -528,26 +463,6 @@ private def _root_.Combinatorics.Subspace.lineMap {η α ι : Type*} (U : Subspa
     obtain ⟨i, hi⟩ := U.proper e
     exact ⟨i, by simp [hi, he]⟩
 
-@[simp] private theorem _root_.Combinatorics.Subspace.lineMap_idxFun_inl {η α ι : Type*} (U : Subspace η α ι)
-    (l : Line α η) {i : ι} {a : α} (hi : U.idxFun i = Sum.inl a) :
-    (U.lineMap l).idxFun i = some a := by
-  simp [lineMap, hi]
-
-@[simp] private theorem _root_.Combinatorics.Subspace.lineMap_idxFun_inr {η α ι : Type*} (U : Subspace η α ι)
-    (l : Line α η) {i : ι} {e : η} (hi : U.idxFun i = Sum.inr e) :
-    (U.lineMap l).idxFun i = l.idxFun e := by
-  simp [lineMap, hi]
-
-/-- Distinct parameter-space lines remain distinct after composition with a proper subspace. -/
-private theorem _root_.Combinatorics.Subspace.lineMap_injective {η α ι : Type*} (U : Subspace η α ι) :
-    Function.Injective U.lineMap := by
-  intro l₁ l₂ h
-  apply Line.ext
-  funext e
-  obtain ⟨i, hi⟩ := U.proper e
-  have hcoord := congrArg (fun l : Line α ι ↦ l.idxFun i) h
-  simpa [lineMap, hi] using hcoord
-
 @[simp] private theorem _root_.Combinatorics.Subspace.lineMap_apply {η α ι : Type*} (U : Subspace η α ι)
     (l : Line α η) (a : α) : U.lineMap l a = U (l a) := by
   funext i
@@ -556,25 +471,6 @@ private theorem _root_.Combinatorics.Subspace.lineMap_injective {η α ι : Type
   | inr e =>
       cases he : l.idxFun e <;>
         simp [lineMap, Line.coe_apply, Subspace.coe_apply, hi, he]
-
-private theorem _root_.Combinatorics.Subspace.lineMap_range {η α ι : Type*} (U : Subspace η α ι) (l : Line α η) :
-    Set.range (U.lineMap l) = U '' Set.range l := by
-  ext x
-  constructor
-  · rintro ⟨a, rfl⟩
-    exact ⟨l a, ⟨a, rfl⟩, (lineMap_apply U l a).symm⟩
-  · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-    exact ⟨a, lineMap_apply U l a⟩
-
-private theorem _root_.Combinatorics.Subspace.ncard_range [Finite η] [Finite α] {ι : Type*} (U : Subspace η α ι) :
-    Set.ncard (Set.range U) = Nat.card (η → α) := by
-  rw [Set.ncard_range_of_injective U.parameter_injective]
-
-private theorem _root_.Combinatorics.Subspace.card_range {ι : Type*} [Fintype η] [DecidableEq η] [Fintype α]
-    [DecidableEq (ι → α)]
-    (U : Subspace η α ι) :
-    (Finset.univ.image U).card = Fintype.card (η → α) := by
-  rw [Finset.card_image_of_injective _ U.parameter_injective, Finset.card_univ]
 
 end
 
@@ -585,11 +481,6 @@ end
 /-- Embed a word over `Fin k` into the same-length cube over `Fin (k+1)`. -/
 def restrictWord {k m : ℕ} (w : Word k m) : Word (k + 1) m :=
   fun i ↦ Fin.castSucc (w i)
-
-theorem restrictWord_injective {k m : ℕ} : Function.Injective (restrictWord (k := k) (m := m)) := by
-  intro x y h
-  funext i
-  exact Fin.castSucc_inj.mp (by simpa only [restrictWord] using congrFun h i)
 
 /-- A word over `Fin (k+1)` lies entirely in its initial `Fin k` alphabet. -/
 def IsRestrictedWord {k m : ℕ} (w : Word (k + 1) m) : Prop :=
@@ -705,30 +596,6 @@ theorem templateEndpoint_injective {k m : ℕ} :
   apply (templateEndpointEquiv k m).injective
   apply Subtype.ext
   exact h
-
-theorem range_templateEndpoint {k m : ℕ} :
-    Set.range (templateEndpoint (k := k) (m := m)) =
-      {w : Word (k + 1) m | ¬ IsRestrictedWord w} := by
-  ext w
-  constructor
-  · rintro ⟨l, rfl⟩
-    exact templateEndpoint_not_restricted l
-  · intro hw
-    let w' : {w : Word (k + 1) m // ¬ IsRestrictedWord w} := ⟨w, hw⟩
-    refine ⟨(templateEndpointEquiv k m).symm w', ?_⟩
-    exact congrArg Subtype.val ((templateEndpointEquiv k m).apply_symm_apply w')
-
-theorem range_templateEndpoint_eq_compl_restrictWord {k m : ℕ} :
-    Set.range (templateEndpoint (k := k) (m := m)) =
-      (Set.range (restrictWord (k := k) (m := m)))ᶜ := by
-  rw [range_templateEndpoint, range_restrictWord]
-  rfl
-
-@[simp] theorem ncard_range_templateEndpoint (k m : ℕ) :
-    Set.ncard (Set.range (templateEndpoint (k := k) (m := m))) =
-      (k + 1) ^ m - k ^ m := by
-  rw [Set.ncard_range_of_injective templateEndpoint_injective]
-  simp only [Nat.card_eq_fintype_card, Combinatorics.Line.card_fin]
 
 /-- A line in a subspace pullback gives a line in the original set. -/
 theorem containsLine_of_subspace_preimage {t m n : ℕ}
@@ -859,64 +726,11 @@ theorem average_mul_const [Fintype α] (f : α → ℝ) (c : ℝ) :
     average (fun x ↦ f x * c) = average f * c := by
   simp [average, Finset.expect_mul]
 
-theorem average_const_mul [Fintype α] (c : ℝ) (f : α → ℝ) :
-    average (fun x ↦ c * f x) = c * average f := by
-  simp [average, Finset.mul_expect]
-
-/-- Fubini's identity for the uniform average on a finite product. -/
-theorem average_product [Fintype α] [Fintype β] (f : α × β → ℝ) :
-    average f = average fun a ↦ average fun b ↦ f (a, b) := by
-  unfold average
-  rw [← Finset.univ_product_univ]
-  exact Finset.expect_product Finset.univ Finset.univ f
-
-/-- Uniform finite averages commute. -/
-theorem average_comm [Fintype α] [Fintype β] (f : α → β → ℝ) :
-    average (fun a ↦ average fun b ↦ f a b) =
-      average (fun b ↦ average fun a ↦ f a b) := by
-  unfold average
-  exact Finset.expect_comm Finset.univ Finset.univ f
-
-/-- The elementary second-moment inequality for a uniform finite average. -/
-theorem sq_average_le_average_sq [Fintype α] (f : α → ℝ) :
-    (average f) ^ 2 ≤ average fun x ↦ (f x) ^ 2 := by
-  simpa only [average_eq_sum_div_card, Finset.card_univ] using
-    (sum_div_card_sq_le_sum_sq_div_card
-      (s := Finset.univ) (f := f))
-
-/-- The average of a function over a specified finite subset. -/
-noncomputable def averageOn (A : Finset α) (f : α → ℝ) : ℝ :=
-  𝔼 x ∈ A, f x
-
-@[simp]
-theorem averageOn_eq_sum_div_card (A : Finset α) (f : α → ℝ) :
-    averageOn A f = (∑ x ∈ A, f x) / A.card := by
-  simp [averageOn, Finset.expect_eq_sum_div_card]
-
-/-- Some point of a nonempty finite set attains at least the average on that set. -/
-theorem exists_averageOn_le {A : Finset α} (hA : A.Nonempty) (f : α → ℝ) :
-    ∃ x ∈ A, averageOn A f ≤ f x := by
-  by_contra! h
-  have hsum : (∑ x ∈ A, f x) < ∑ _x ∈ A, averageOn A f :=
-    Finset.sum_lt_sum_of_nonempty hA (fun x hx ↦ h x hx)
-  have hcard : (A.card : ℝ) ≠ 0 := by exact_mod_cast hA.card_ne_zero
-  rw [averageOn_eq_sum_div_card, Finset.sum_const, nsmul_eq_mul] at hsum
-  have hcancel : (A.card : ℝ) * ((∑ x ∈ A, f x) / A.card) = ∑ x ∈ A, f x := by
-    rw [mul_comm]
-    exact div_mul_cancel₀ _ hcard
-  rw [hcancel] at hsum
-  exact hsum.false
-
 theorem average_mono [Fintype α] {f g : α → ℝ} (h : ∀ x, f x ≤ g x) :
     average f ≤ average g := by
   simp only [average_eq_sum_div_card]
   gcongr with x
   exact h x
-
-theorem average_nonneg [Fintype α] {f : α → ℝ} (h : ∀ x, 0 ≤ f x) :
-    0 ≤ average f := by
-  simpa only [average, Finset.expect_const_zero] using
-    average_mono (f := fun _ : α ↦ 0) (g := f) h
 
 theorem average_le_const [Fintype α] [Nonempty α] {f : α → ℝ} {c : ℝ}
     (h : ∀ x, f x ≤ c) : average f ≤ c := by
@@ -942,24 +756,10 @@ theorem exists_average_le [Fintype α] [Nonempty α] (f : α → ℝ) :
   rw [hcancel] at hsum
   exact hsum.false
 
-/-- Some value of a function is at most its uniform average. -/
-theorem exists_le_average [Fintype α] [Nonempty α] (f : α → ℝ) :
-    ∃ x, f x ≤ average f := by
-  obtain ⟨x, hx⟩ := exists_average_le (fun x ↦ -f x)
-  have hneg : average (fun x ↦ -f x) = -average f := by
-    simp [average_eq_sum_div_card]
-    ring
-  exact ⟨x, by rw [hneg] at hx; linarith⟩
-
 theorem exists_ge_of_le_average [Fintype α] [Nonempty α] {f : α → ℝ} {c : ℝ}
     (h : c ≤ average f) : ∃ x, c ≤ f x := by
   obtain ⟨x, hx⟩ := exists_average_le f
   exact ⟨x, h.trans hx⟩
-
-theorem exists_gt_of_lt_average [Fintype α] [Nonempty α] {f : α → ℝ} {c : ℝ}
-    (h : c < average f) : ∃ x, c < f x := by
-  obtain ⟨x, hx⟩ := exists_average_le f
-  exact ⟨x, h.trans_le hx⟩
 
 /-- A fibre of a subset of a product, with the first coordinate fixed. -/
 noncomputable def fiber [Fintype β] (A : Finset (α × β)) (a : α) : Finset β :=
@@ -1058,19 +858,6 @@ theorem average_le_density_mul_add [Fintype α] [Nonempty α] [DecidableEq α]
   · simpa [hx] using hA x hx
   · simpa [hx] using hAc x hx
 
-/-- A pointwise lower bound on and off a set gives the corresponding lower bound
-for the uniform average. -/
-theorem density_mul_add_le_average [Fintype α] [Nonempty α] [DecidableEq α]
-    (A : Finset α) (f : α → ℝ) (a b : ℝ)
-    (hA : ∀ x ∈ A, a ≤ f x) (hAc : ∀ x ∉ A, b ≤ f x) :
-    density A * a + (1 - density A) * b ≤ average f := by
-  rw [← average_piecewise_const A a b]
-  apply average_mono
-  intro x
-  by_cases hx : x ∈ A
-  · simpa [hx] using hA x hx
-  · simpa [hx] using hAc x hx
-
 /-- The set on which a real-valued function is at least a given threshold. -/
 noncomputable def superlevel [Fintype α] (f : α → ℝ) (c : ℝ) : Finset α := by
   classical
@@ -1081,22 +868,6 @@ theorem mem_superlevel [Fintype α] (f : α → ℝ) (c : ℝ) (x : α) :
     x ∈ superlevel f c ↔ c ≤ f x := by
   classical
   simp [superlevel]
-
-/-- Quantitative averaging: if `f ≤ B` and its average is at least `μ`, then
-the density of the set where `f ≥ c` is at least `(μ-c)/(B-c)`. -/
-theorem density_superlevel_ge [Fintype α] [Nonempty α] [DecidableEq α]
-    (f : α → ℝ) {μ c B : ℝ} (havg : μ ≤ average f)
-    (hub : ∀ x, f x ≤ B) (hcB : c < B) :
-    (μ - c) / (B - c) ≤ density (superlevel f c) := by
-  have havg' : average f ≤ density (superlevel f c) * B +
-      (1 - density (superlevel f c)) * c := by
-    apply average_le_density_mul_add
-    · intro x _
-      exact hub x
-    · intro x hx
-      exact le_of_lt (not_le.1 (by simpa using hx))
-  rw [div_le_iff₀ (sub_pos.2 hcB)]
-  nlinarith
 
 /-- The particularly useful half-threshold form of quantitative averaging. -/
 theorem half_le_density_superlevel [Fintype α] [Nonempty α] [DecidableEq α]
@@ -1112,18 +883,6 @@ theorem half_le_density_superlevel [Fintype α] [Nonempty α] [DecidableEq α]
   have hδle : δ ≤ 1 := havg.trans (average_le_const hub)
   nlinarith
 
-/-- Markov's inequality for the finite uniform distribution. -/
-theorem density_superlevel_le [Fintype α] [Nonempty α] [DecidableEq α]
-    (f : α → ℝ) {μ c : ℝ} (havg : average f ≤ μ)
-    (hnonneg : ∀ x, 0 ≤ f x) (hc : 0 < c) :
-    density (superlevel f c) ≤ μ / c := by
-  have hlower : density (superlevel f c) * c ≤ average f := by
-    convert density_mul_add_le_average (superlevel f c) f c 0
-      (fun x hx ↦ (mem_superlevel f c x).1 hx)
-      (fun x _ ↦ hnonneg x) using 1 <;> ring
-  rw [le_div_iff₀ hc]
-  exact hlower.trans havg
-
 /-- Turn a set into the finset of all its elements in a finite ambient type. -/
 noncomputable def setFinset [Fintype α] (A : Set α) : Finset α := by
   classical
@@ -1138,50 +897,6 @@ theorem mem_setFinset [Fintype α] (A : Set α) (x : α) :
 /-- Uniform density of a set in a finite ambient type. -/
 noncomputable def setDensity [Fintype α] (A : Set α) : ℝ :=
   density (setFinset A)
-
-@[simp]
-theorem setDensity_empty [Fintype α] : setDensity (∅ : Set α) = 0 := by
-  classical
-  simp [setDensity, setFinset]
-
-@[simp]
-theorem setDensity_univ [Fintype α] [Nonempty α] :
-    setDensity (Set.univ : Set α) = 1 := by
-  classical
-  simp [setDensity, setFinset]
-
-theorem setDensity_nonneg [Fintype α] (A : Set α) : 0 ≤ setDensity A :=
-  density_nonneg _
-
-theorem setDensity_le_one [Fintype α] (A : Set α) : setDensity A ≤ 1 :=
-  density_le_one _
-
-theorem setDensity_mono [Fintype α] {A B : Set α} (h : A ⊆ B) :
-    setDensity A ≤ setDensity B := by
-  apply density_mono
-  intro x hx
-  exact (mem_setFinset B x).2 (h (mem_setFinset A x |>.1 hx))
-
-/-- A fibre of a set in a product. -/
-def setFiber (A : Set (α × β)) (a : α) : Set β :=
-  {b | (a, b) ∈ A}
-
-@[simp]
-theorem mem_setFiber (A : Set (α × β)) (a : α) (b : β) :
-    b ∈ setFiber A a ↔ (a, b) ∈ A := Iff.rfl
-
-/-- Set-valued version of the exact product/fibre density identity. -/
-theorem setDensity_eq_average_fiber [Fintype α] [Fintype β]
-    (A : Set (α × β)) :
-    setDensity A = average fun a ↦ setDensity (setFiber A a) := by
-  classical
-  rw [setDensity, density_eq_average_fiber]
-  apply congrArg average
-  funext a
-  unfold setDensity
-  congr 1
-  ext b
-  simp [setFiber]
 
 /-- Density is preserved by equivalences of finite ambient types. -/
 theorem density_map_equiv [Fintype α] [Fintype β] (e : α ≃ β) (A : Finset α) :
@@ -1242,14 +957,6 @@ def relationRow (R : α → β → Prop) (a : α) : Set β :=
 def relationColumn (R : α → β → Prop) (b : β) : Set α :=
   {a | R a b}
 
-@[simp]
-theorem mem_relationRow (R : α → β → Prop) (a : α) (b : β) :
-    b ∈ relationRow R a ↔ R a b := Iff.rfl
-
-@[simp]
-theorem mem_relationColumn (R : α → β → Prop) (a : α) (b : β) :
-    a ∈ relationColumn R b ↔ R a b := Iff.rfl
-
 /-- Predicate/set form of finite incidence double-counting. -/
 theorem average_setDensity_relationRow_eq_relationColumn [Fintype α] [Fintype β]
     (R : α → β → Prop) :
@@ -1265,71 +972,6 @@ theorem average_setDensity_relationRow_eq_relationColumn [Fintype α] [Fintype �
     simp [A, relationColumn]
   simpa only [setDensity, hrow, hcolumn] using average_density_fiber_eq_columnFiber A
 
-/-- The average density of pairwise row intersections is the average square of
-the column densities.  This is the second-moment form of incidence Fubini. -/
-theorem average_pairwise_intersection_relationRow [Fintype α] [Fintype β]
-    (R : α → β → Prop) :
-    average (fun p : α × α ↦
-      setDensity (relationRow R p.1 ∩ relationRow R p.2)) =
-      average (fun b ↦ (setDensity (relationColumn R b)) ^ 2) := by
-  classical
-  let R₂ : α × α → β → Prop := fun p b ↦ R p.1 b ∧ R p.2 b
-  have hfubini := average_setDensity_relationRow_eq_relationColumn R₂
-  calc
-    average (fun p : α × α ↦
-        setDensity (relationRow R p.1 ∩ relationRow R p.2)) =
-        average (fun p ↦ setDensity (relationRow R₂ p)) := by
-      apply congrArg average
-      funext p
-      congr 1
-    _ = average (fun b ↦ setDensity (relationColumn R₂ b)) := hfubini
-    _ = average (fun b ↦ setDensity {p : α × α | R p.1 b ∧ R p.2 b}) := by
-      apply congrArg average
-      funext b
-      congr 1
-    _ = average (fun b ↦ (setDensity (relationColumn R b)) ^ 2) := by
-      apply congrArg average
-      funext b
-      unfold setDensity
-      have hprod : setFinset {p : α × α | R p.1 b ∧ R p.2 b} =
-          setFinset (relationColumn R b) ×ˢ setFinset (relationColumn R b) := by
-        ext p
-        simp [relationColumn]
-      rw [hprod, density_product, pow_two]
-
-/-- Nested-average version of `average_pairwise_intersection_relationRow`. -/
-theorem average_average_intersection_relationRow [Fintype α] [Fintype β]
-    (R : α → β → Prop) :
-    average (fun a ↦ average fun a' ↦
-      setDensity (relationRow R a ∩ relationRow R a')) =
-      average (fun b ↦ (setDensity (relationColumn R b)) ^ 2) := by
-  calc
-    average (fun a ↦ average fun a' ↦
-        setDensity (relationRow R a ∩ relationRow R a')) =
-        average (fun p : α × α ↦
-          setDensity (relationRow R p.1 ∩ relationRow R p.2)) :=
-      (average_product (fun p : α × α ↦
-        setDensity (relationRow R p.1 ∩ relationRow R p.2))).symm
-    _ = average (fun b ↦ (setDensity (relationColumn R b)) ^ 2) :=
-      average_pairwise_intersection_relationRow R
-
-/-- A relation of average row density `δ` has average pairwise-row-intersection
-density at least `δ²`. -/
-theorem sq_average_relationRow_le_average_pairwise_intersection
-    [Fintype α] [Fintype β] (R : α → β → Prop) :
-    (average (fun a ↦ setDensity (relationRow R a))) ^ 2 ≤
-      average (fun p : α × α ↦
-        setDensity (relationRow R p.1 ∩ relationRow R p.2)) := by
-  calc
-    (average (fun a ↦ setDensity (relationRow R a))) ^ 2 =
-        (average (fun b ↦ setDensity (relationColumn R b))) ^ 2 := by
-      rw [average_setDensity_relationRow_eq_relationColumn]
-    _ ≤ average (fun b ↦ (setDensity (relationColumn R b)) ^ 2) :=
-      sq_average_le_average_sq _
-    _ = average (fun p : α × α ↦
-        setDensity (relationRow R p.1 ∩ relationRow R p.2)) :=
-      (average_pairwise_intersection_relationRow R).symm
-
 section Lattice
 
 variable [Fintype α] [DecidableEq α]
@@ -1344,10 +986,6 @@ theorem density_sdiff_add_density_inter (A B : Finset α) :
   simp only [density_eq_coe_dens]
   exact_mod_cast Finset.dens_sdiff_add_dens_inter A B
 
-theorem density_inter_add_density_sdiff (A B : Finset α) :
-    density (A ∩ B) + density (A \ B) = density A := by
-  rw [add_comm, density_sdiff_add_density_inter]
-
 /-- The elementary union-bound form most useful in density arguments. -/
 theorem density_add_sub_one_le_density_inter (A B : Finset α) :
     density A + density B - 1 ≤ density (A ∩ B) := by
@@ -1360,9 +998,6 @@ theorem density_union_le_add (A B : Finset α) :
   have h := density_union_add_density_inter A B
   have hi := density_nonneg (A ∩ B)
   linarith
-
-theorem density_inter_le_left (A B : Finset α) : density (A ∩ B) ≤ density A :=
-  density_mono Finset.inter_subset_left
 
 theorem density_inter_le_right (A B : Finset α) : density (A ∩ B) ≤ density B :=
   density_mono Finset.inter_subset_right
@@ -1423,57 +1058,10 @@ private def _root_.Combinatorics.Subspace.comp (U : Subspace η α ι) (V : Subs
     obtain ⟨i, hi⟩ := U.proper e
     exact ⟨i, by simp [hi, he]⟩
 
-@[simp] private theorem _root_.Combinatorics.Subspace.comp_idxFun (U : Subspace η α ι) (V : Subspace ζ α η) (i : ι) :
-    (U.comp V).idxFun i = (U.idxFun i).elim Sum.inl V.idxFun := rfl
-
 @[simp] private theorem _root_.Combinatorics.Subspace.comp_apply (U : Subspace η α ι) (V : Subspace ζ α η)
     (x : ζ → α) : U.comp V x = U (V x) := by
   funext i
   cases hi : U.idxFun i <;> simp [comp, coe_apply, hi]
-
-private theorem _root_.Combinatorics.Subspace.comp_assoc (U : Subspace η α ι) (V : Subspace ζ α η)
-    (W : Subspace ξ α ζ) :
-    (U.comp V).comp W = U.comp (V.comp W) := by
-  ext i
-  cases hU : U.idxFun i with
-  | inl a => simp [comp, hU]
-  | inr e =>
-      cases hV : V.idxFun e <;> simp [comp, hU, hV]
-
-private theorem _root_.Combinatorics.Subspace.comp_parameter_injective (U : Subspace η α ι) (V : Subspace ζ α η) :
-    Function.Injective (U.comp V) :=
-  (U.comp V).parameter_injective
-
-private theorem _root_.Combinatorics.Subspace.range_comp (U : Subspace η α ι) (V : Subspace ζ α η) :
-    Set.range (U.comp V) = U '' Set.range V := by
-  ext y
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨V x, ⟨x, rfl⟩, (comp_apply U V x).symm⟩
-  · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
-    exact ⟨x, comp_apply U V x⟩
-
-private theorem _root_.Combinatorics.Subspace.range_comp_subset_range (U : Subspace η α ι) (V : Subspace ζ α η) :
-    Set.range (U.comp V) ⊆ Set.range U := by
-  rw [range_comp]
-  exact Set.image_subset_range U _
-
-private theorem _root_.Combinatorics.Subspace.range_comp_subset_iff (U : Subspace η α ι) (V : Subspace ζ α η)
-    (A : Set (ι → α)) :
-    Set.range (U.comp V) ⊆ A ↔ Set.range V ⊆ U ⁻¹' A := by
-  simp only [Set.range_subset_iff, Set.mem_preimage, comp_apply]
-
-private theorem _root_.Combinatorics.Subspace.image_comp (U : Subspace η α ι) (V : Subspace ζ α η)
-    (A : Set (ζ → α)) :
-    U '' (V '' A) = U.comp V '' A := by
-  rw [Set.image_image]
-  simp only [comp_apply]
-
-private theorem _root_.Combinatorics.Subspace.preimage_comp (U : Subspace η α ι) (V : Subspace ζ α η)
-    (A : Set (ι → α)) :
-    U.comp V ⁻¹' A = V ⁻¹' (U ⁻¹' A) := by
-  ext x
-  simp [comp_apply]
 
 @[simp] private theorem _root_.Combinatorics.Subspace.lineMap_comp (U : Subspace η α ι) (V : Subspace ζ α η)
     (l : Line α ζ) :
@@ -1499,14 +1087,6 @@ private def _root_.Combinatorics.Subspace.sum (U : Subspace η α ι) (V : Subsp
         obtain ⟨j, hj⟩ := V.proper f
         exact ⟨Sum.inr j, by simp [hj]⟩
 
-@[simp] private theorem _root_.Combinatorics.Subspace.sum_idxFun_inl (U : Subspace η α ι) (V : Subspace ζ α κ)
-    (i : ι) :
-    (U.sum V).idxFun (Sum.inl i) = (U.idxFun i).map id Sum.inl := rfl
-
-@[simp] private theorem _root_.Combinatorics.Subspace.sum_idxFun_inr (U : Subspace η α ι) (V : Subspace ζ α κ)
-    (j : κ) :
-    (U.sum V).idxFun (Sum.inr j) = (V.idxFun j).map id Sum.inr := rfl
-
 @[simp] private theorem _root_.Combinatorics.Subspace.sum_apply_inl (U : Subspace η α ι) (V : Subspace ζ α κ)
     (x : η ⊕ ζ → α) (i : ι) :
     U.sum V x (Sum.inl i) = U (x ∘ Sum.inl) i := by
@@ -1527,58 +1107,6 @@ private def _root_.Combinatorics.Subspace.sumWord (x : η → α) (y : ζ → α
 @[simp] private theorem _root_.Combinatorics.Subspace.sumWord_inr (x : η → α) (y : ζ → α) (f : ζ) :
     sumWord x y (Sum.inr f) = y f := rfl
 
-private theorem _root_.Combinatorics.Subspace.sumWord_injective :
-    Function.Injective2 (sumWord : (η → α) → (ζ → α) → η ⊕ ζ → α) := by
-  intro x y x' y' h
-  constructor
-  · funext e
-    exact congrFun h (Sum.inl e)
-  · funext f
-    exact congrFun h (Sum.inr f)
-
-@[simp] private theorem _root_.Combinatorics.Subspace.sum_apply_sumWord (U : Subspace η α ι) (V : Subspace ζ α κ)
-    (x : η → α) (y : ζ → α) :
-    U.sum V (sumWord x y) = sumWord (U x) (V y) := by
-  have hx : sumWord x y ∘ Sum.inl = x := by funext e; rfl
-  have hy : sumWord x y ∘ Sum.inr = y := by funext f; rfl
-  funext q
-  cases q with
-  | inl i => simpa [hx] using sum_apply_inl U V (sumWord x y) i
-  | inr j => simpa [hy] using sum_apply_inr U V (sumWord x y) j
-
-private theorem _root_.Combinatorics.Subspace.sum_parameter_injective (U : Subspace η α ι) (V : Subspace ζ α κ) :
-    Function.Injective (U.sum V) :=
-  (U.sum V).parameter_injective
-
-/-- Concatenate two ambient coordinate blocks while sharing the same parameter
-directions. -/
-private def _root_.Combinatorics.Subspace.concat (U : Subspace η α ι) (V : Subspace η α κ) :
-    Subspace η α (ι ⊕ κ) where
-  idxFun
-    | Sum.inl i => U.idxFun i
-    | Sum.inr j => V.idxFun j
-  proper e := by
-    obtain ⟨i, hi⟩ := U.proper e
-    exact ⟨Sum.inl i, hi⟩
-
-@[simp] private theorem _root_.Combinatorics.Subspace.concat_idxFun_inl (U : Subspace η α ι) (V : Subspace η α κ)
-    (i : ι) : (U.concat V).idxFun (Sum.inl i) = U.idxFun i := rfl
-
-@[simp] private theorem _root_.Combinatorics.Subspace.concat_idxFun_inr (U : Subspace η α ι) (V : Subspace η α κ)
-    (j : κ) : (U.concat V).idxFun (Sum.inr j) = V.idxFun j := rfl
-
-@[simp] private theorem _root_.Combinatorics.Subspace.concat_apply (U : Subspace η α ι) (V : Subspace η α κ)
-    (x : η → α) :
-    U.concat V x = sumWord (U x) (V x) := by
-  funext q
-  cases q with
-  | inl i => simp [concat, coe_apply, sumWord]
-  | inr j => simp [concat, coe_apply, sumWord]
-
-private theorem _root_.Combinatorics.Subspace.concat_parameter_injective (U : Subspace η α ι) (V : Subspace η α κ) :
-    Function.Injective (U.concat V) :=
-  (U.concat V).parameter_injective
-
 /-- Extend a subspace by a block of fixed suffix coordinates. -/
 private def _root_.Combinatorics.Subspace.extendRightWord (U : Subspace η α ι) (y : κ → α) :
     Subspace η α (ι ⊕ κ) where
@@ -1589,12 +1117,6 @@ private def _root_.Combinatorics.Subspace.extendRightWord (U : Subspace η α ι
     obtain ⟨i, hi⟩ := U.proper e
     exact ⟨Sum.inl i, hi⟩
 
-@[simp] private theorem _root_.Combinatorics.Subspace.extendRightWord_idxFun_inl (U : Subspace η α ι) (y : κ → α)
-    (i : ι) : (U.extendRightWord y).idxFun (Sum.inl i) = U.idxFun i := rfl
-
-@[simp] private theorem _root_.Combinatorics.Subspace.extendRightWord_idxFun_inr (U : Subspace η α ι) (y : κ → α)
-    (j : κ) : (U.extendRightWord y).idxFun (Sum.inr j) = Sum.inl (y j) := rfl
-
 @[simp] private theorem _root_.Combinatorics.Subspace.extendRightWord_apply (U : Subspace η α ι) (y : κ → α)
     (x : η → α) :
     U.extendRightWord y x = sumWord (U x) y := by
@@ -1602,10 +1124,6 @@ private def _root_.Combinatorics.Subspace.extendRightWord (U : Subspace η α ι
   cases q with
   | inl i => simp [extendRightWord, coe_apply, sumWord]
   | inr j => simp [extendRightWord, coe_apply, sumWord]
-
-private theorem _root_.Combinatorics.Subspace.extendRightWord_parameter_injective (U : Subspace η α ι) (y : κ → α) :
-    Function.Injective (U.extendRightWord y) :=
-  (U.extendRightWord y).parameter_injective
 
 /-- The canonical coordinate face on the first `m₀` coordinates.  All later
 coordinates are fixed at `default`. -/
@@ -1616,37 +1134,6 @@ private def _root_.Combinatorics.Subspace.coordinateFace {m₀ m : ℕ} [Inhabit
     refine ⟨Fin.castLE h e, ?_⟩
     simp [e.isLt]
 
-@[simp] private theorem _root_.Combinatorics.Subspace.coordinateFace_idxFun_castLE {m₀ m : ℕ} [Inhabited α]
-    (h : m₀ ≤ m) (e : Fin m₀) :
-    (coordinateFace (α := α) h).idxFun (Fin.castLE h e) = Sum.inr e := by
-  simp [coordinateFace, e.isLt]
-
-@[simp] private theorem _root_.Combinatorics.Subspace.coordinateFace_apply_castLE {m₀ m : ℕ} [Inhabited α]
-    (h : m₀ ≤ m) (x : Fin m₀ → α) (e : Fin m₀) :
-    coordinateFace (α := α) h x (Fin.castLE h e) = x e := by
-  rw [apply_inr (coordinateFace_idxFun_castLE h e)]
-
-private theorem _root_.Combinatorics.Subspace.coordinateFace_apply {m₀ m : ℕ} [Inhabited α] (h : m₀ ≤ m)
-    (x : Fin m₀ → α) (i : Fin m) :
-    coordinateFace (α := α) h x i =
-      if hi : i.val < m₀ then x ⟨i.val, hi⟩ else default := by
-  by_cases hi : i.val < m₀ <;> simp [coordinateFace, coe_apply, hi]
-
-private theorem _root_.Combinatorics.Subspace.coordinateFace_parameter_injective {m₀ m : ℕ} [Inhabited α]
-    (h : m₀ ≤ m) :
-    Function.Injective (coordinateFace (α := α) h) :=
-  (coordinateFace (α := α) h).parameter_injective
-
-@[simp] private theorem _root_.Combinatorics.Subspace.coordinateFace_comp {m₀ m₁ m₂ : ℕ} [Inhabited α]
-    (h₀₁ : m₀ ≤ m₁) (h₁₂ : m₁ ≤ m₂) :
-    (coordinateFace (α := α) h₁₂).comp (coordinateFace (α := α) h₀₁) =
-      coordinateFace (α := α) (h₀₁.trans h₁₂) := by
-  ext i
-  by_cases h₀ : i.val < m₀
-  · have h₁ : i.val < m₁ := lt_of_lt_of_le h₀ h₀₁
-    simp [comp, coordinateFace, h₀, h₁]
-  · by_cases h₁ : i.val < m₁ <;> simp [comp, coordinateFace, h₀, h₁]
-
 /-- Map all fixed letters of a subspace through a function.  Variable
 coordinates are unchanged. -/
 private def _root_.Combinatorics.Subspace.mapAlphabet (U : Subspace η α ι) (f : α → υ) : Subspace η υ ι where
@@ -1655,74 +1142,19 @@ private def _root_.Combinatorics.Subspace.mapAlphabet (U : Subspace η α ι) (f
     obtain ⟨i, hi⟩ := U.proper e
     exact ⟨i, by simp [hi]⟩
 
-@[simp] private theorem _root_.Combinatorics.Subspace.mapAlphabet_idxFun (U : Subspace η α ι) (f : α → υ) (i : ι) :
-    (U.mapAlphabet f).idxFun i = (U.idxFun i).map f id := rfl
-
 @[simp] private theorem _root_.Combinatorics.Subspace.mapAlphabet_apply (U : Subspace η α ι) (f : α → υ)
     (x : η → α) :
     U.mapAlphabet f (f ∘ x) = f ∘ U x := by
   funext i
   cases hi : U.idxFun i <;> simp [mapAlphabet, coe_apply, hi]
 
-@[simp] private theorem _root_.Combinatorics.Subspace.mapAlphabet_id (U : Subspace η α ι) :
-    U.mapAlphabet id = U := by
-  ext i
-  cases hi : U.idxFun i <;> simp [mapAlphabet, hi]
-
-private theorem _root_.Combinatorics.Subspace.mapAlphabet_comp (U : Subspace η α ι) (f : α → υ) (g : υ → ξ) :
-    (U.mapAlphabet f).mapAlphabet g = U.mapAlphabet (g ∘ f) := by
-  ext i
-  cases hi : U.idxFun i <;> simp [mapAlphabet, hi]
-
 end
 
 end
 
 
-
-open Set
 
 variable {η ζ α ι κ : Type*}
-
-/-- The product set of two families of words on disjoint coordinate types. -/
-def sumSet (A : Set (η → α)) (B : Set (ζ → α)) : Set (η ⊕ ζ → α) :=
-  {x | (x ∘ Sum.inl) ∈ A ∧ (x ∘ Sum.inr) ∈ B}
-
-@[simp] theorem mem_sumSet {A : Set (η → α)} {B : Set (ζ → α)}
-    {x : η ⊕ ζ → α} :
-    x ∈ sumSet A B ↔ (x ∘ Sum.inl) ∈ A ∧ (x ∘ Sum.inr) ∈ B :=
-  Iff.rfl
-
-@[simp] theorem sumWord_mem_sumSet {A : Set (η → α)} {B : Set (ζ → α)}
-    {x : η → α} {y : ζ → α} :
-    Combinatorics.Subspace.sumWord x y ∈ sumSet A B ↔ x ∈ A ∧ y ∈ B := by
-  rfl
-
-theorem range_sum (U : Combinatorics.Subspace η α ι)
-    (V : Combinatorics.Subspace ζ α κ) :
-    Set.range (U.sum V) = sumSet (Set.range U) (Set.range V) := by
-  ext w
-  constructor
-  · rintro ⟨z, rfl⟩
-    exact ⟨⟨z ∘ Sum.inl, by funext i; simp⟩,
-      ⟨z ∘ Sum.inr, by funext j; simp⟩⟩
-  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
-    refine ⟨Combinatorics.Subspace.sumWord x y, ?_⟩
-    rw [Combinatorics.Subspace.sum_apply_sumWord, hx, hy]
-    funext q
-    cases q <;> rfl
-
-theorem preimage_sumSet (U : Combinatorics.Subspace η α ι)
-    (V : Combinatorics.Subspace ζ α κ) (A : Set (ι → α)) (B : Set (κ → α)) :
-    U.sum V ⁻¹' sumSet A B = sumSet (U ⁻¹' A) (V ⁻¹' B) := by
-  ext x
-  have hleft : (U.sum V x) ∘ Sum.inl = U (x ∘ Sum.inl) := by
-    funext i
-    exact U.sum_apply_inl V x i
-  have hright : (U.sum V x) ∘ Sum.inr = V (x ∘ Sum.inr) := by
-    funext j
-    exact U.sum_apply_inr V x j
-  simp only [Set.mem_preimage, mem_sumSet, hleft, hright]
 
 section FinAlphabet
 
@@ -1732,46 +1164,10 @@ variable {k : ℕ}
 def liftWord (x : η → Fin k) : η → Fin (k + 1) :=
   fun e ↦ (x e).castSucc
 
-@[simp] theorem liftWord_apply (x : η → Fin k) (e : η) :
-    liftWord x e = (x e).castSucc := rfl
-
 theorem liftWord_injective : Function.Injective (liftWord : (η → Fin k) → η → Fin (k + 1)) := by
   intro x y h
   funext e
   exact Fin.castSucc_injective k (congrFun h e)
-
-/-- Image of a set of words under inclusion of the old alphabet. -/
-def liftSet (A : Set (η → Fin k)) : Set (η → Fin (k + 1)) :=
-  liftWord '' A
-
-/-- Pull a set over the enlarged alphabet back to words using only old letters. -/
-def restrictSet (B : Set (η → Fin (k + 1))) : Set (η → Fin k) :=
-  liftWord ⁻¹' B
-
-@[simp] theorem mem_restrictSet {B : Set (η → Fin (k + 1))} {x : η → Fin k} :
-    x ∈ restrictSet B ↔ liftWord x ∈ B :=
-  Iff.rfl
-
-@[simp] theorem liftWord_mem_liftSet {A : Set (η → Fin k)} {x : η → Fin k} :
-    liftWord x ∈ liftSet A ↔ x ∈ A := by
-  constructor
-  · rintro ⟨y, hy, hxy⟩
-    exact (liftWord_injective hxy).symm ▸ hy
-  · exact fun hx ↦ ⟨x, hx, rfl⟩
-
-@[simp] theorem restrictSet_liftSet (A : Set (η → Fin k)) :
-    restrictSet (liftSet A) = A := by
-  ext x
-  simp
-
-theorem liftSet_restrictSet (B : Set (η → Fin (k + 1))) :
-    liftSet (restrictSet B) = B ∩ Set.range liftWord := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨hy, ⟨y, rfl⟩⟩
-  · rintro ⟨hx, y, rfl⟩
-    exact ⟨y, hx, rfl⟩
 
 /-- Finset version of `liftSet`. -/
 def liftFinset [DecidableEq (η → Fin (k + 1))] (A : Finset (η → Fin k)) :
@@ -1796,10 +1192,6 @@ section
 open Combinatorics
 
 section
-open Combinatorics.Subspace
-
-open Erdos171
-
 variable {η ι : Type*} {k : ℕ}
 
 /-- Lift a small-alphabet subspace into the alphabet with one new last letter. -/
@@ -1810,154 +1202,16 @@ private def _root_.Combinatorics.Subspace.finLift (U : Subspace η (Fin k) ι) :
     U.finLift (liftWord x) = liftWord (U x) := by
   exact U.mapAlphabet_apply Fin.castSucc x
 
-private theorem _root_.Combinatorics.Subspace.finLift_parameter_injective (U : Subspace η (Fin k) ι) :
-    Function.Injective U.finLift :=
-  U.finLift.parameter_injective
-
-/-- A large-alphabet subspace has only old fixed letters. -/
-private def _root_.Combinatorics.Subspace.FixedLettersOld (U : Subspace η (Fin (k + 1)) ι) : Prop :=
-  ∀ i a, U.idxFun i = Sum.inl a → a ≠ Fin.last k
-
-private theorem _root_.Combinatorics.Subspace.FixedLettersOld.ne_last {U : Subspace η (Fin (k + 1)) ι}
-    (hU : U.FixedLettersOld) {i : ι} {a : Fin (k + 1)}
-    (hi : U.idxFun i = Sum.inl a) : a ≠ Fin.last k :=
-  hU i a hi
-
-private theorem _root_.Combinatorics.Subspace.finLift_fixedLettersOld (U : Subspace η (Fin k) ι) :
-    U.finLift.FixedLettersOld := by
-  intro i a hi ha
-  cases hU : U.idxFun i with
-  | inl b =>
-      have hab : b.castSucc = a := by simpa [finLift, mapAlphabet, hU] using hi
-      rw [← hab] at ha
-      exact Fin.castSucc_ne_last b ha
-  | inr e =>
-      simp [finLift, mapAlphabet, hU] at hi
-
-/-- A total retraction from `Fin (k + 1)` to the old alphabet.  Its value on the
-new last letter is irrelevant; on every old letter it is inverse to
-`Fin.castSucc`. -/
-private def _root_.Combinatorics.Subspace.dropLast [Inhabited (Fin k)] (a : Fin (k + 1)) : Fin k :=
-  if h : a = Fin.last k then default else a.castPred h
-
-@[simp] private theorem _root_.Combinatorics.Subspace.dropLast_castSucc [Inhabited (Fin k)] (a : Fin k) :
-    dropLast a.castSucc = a := by
-  simp [dropLast, Fin.castSucc_ne_last, Fin.castPred_castSucc]
-
-private theorem _root_.Combinatorics.Subspace.castSucc_dropLast [Inhabited (Fin k)] {a : Fin (k + 1)}
-    (ha : a ≠ Fin.last k) :
-    (dropLast a).castSucc = a := by
-  simp [dropLast, ha, Fin.castSucc_castPred]
-
-/-- Restrict the fixed letters of a large-alphabet subspace through `dropLast`.
-When all fixed letters are old, `finLift` recovers the original subspace. -/
-private def _root_.Combinatorics.Subspace.finRestrict [Inhabited (Fin k)] (U : Subspace η (Fin (k + 1)) ι) :
-    Subspace η (Fin k) ι :=
-  U.mapAlphabet dropLast
-
-@[simp] private theorem _root_.Combinatorics.Subspace.finRestrict_apply
-    [Inhabited (Fin k)]
-    (U : Subspace η (Fin (k + 1)) ι)
-    (hU : U.FixedLettersOld) (x : η → Fin k) :
-    liftWord (U.finRestrict x) = U (liftWord x) := by
-  funext i
-  cases hi : U.idxFun i with
-  | inl a =>
-      simp [finRestrict, mapAlphabet, coe_apply, hi,
-        castSucc_dropLast (hU.ne_last hi)]
-  | inr e =>
-      simp [finRestrict, mapAlphabet, coe_apply, hi]
-
-@[simp] private theorem _root_.Combinatorics.Subspace.finRestrict_finLift [Inhabited (Fin k)]
-    (U : Subspace η (Fin k) ι) :
-    U.finLift.finRestrict = U := by
-  ext i
-  cases hi : U.idxFun i with
-  | inl a =>
-      simp [finRestrict, finLift, mapAlphabet, hi]
-  | inr e =>
-      simp [finRestrict, finLift, mapAlphabet, hi]
-
-@[simp] private theorem _root_.Combinatorics.Subspace.finLift_finRestrict
-    [Inhabited (Fin k)]
-    (U : Subspace η (Fin (k + 1)) ι)
-    (hU : U.FixedLettersOld) :
-    U.finRestrict.finLift = U := by
-  ext i
-  cases hi : U.idxFun i with
-  | inl a =>
-      simp [finRestrict, finLift, mapAlphabet, hi,
-        castSucc_dropLast (hU.ne_last hi)]
-  | inr e =>
-      simp [finRestrict, finLift, mapAlphabet, hi]
-
 end
 
 end
 
 
-
-open Set
-
-variable {η ι : Type*} {k : ℕ}
-
-section FinAlphabet
-
-/-- Pull back an ambient set along a subspace while restricting its parameters
-to old-alphabet words. -/
-def restrictedPreimage (U : Combinatorics.Subspace η (Fin (k + 1)) ι)
-    (A : Set (ι → Fin (k + 1))) : Set (η → Fin k) :=
-  {x | U (liftWord x) ∈ A}
-
-@[simp] theorem mem_restrictedPreimage
-    {U : Combinatorics.Subspace η (Fin (k + 1)) ι}
-    {A : Set (ι → Fin (k + 1))} {x : η → Fin k} :
-    x ∈ restrictedPreimage U A ↔ U (liftWord x) ∈ A :=
-  Iff.rfl
-
-theorem restrictedPreimage_eq (U : Combinatorics.Subspace η (Fin (k + 1)) ι)
-    (A : Set (ι → Fin (k + 1))) :
-    restrictedPreimage U A = liftWord ⁻¹' (U ⁻¹' A) :=
-  rfl
-
-theorem restricted_image_subset_iff
-    (U : Combinatorics.Subspace η (Fin (k + 1)) ι)
-    (A : Set (ι → Fin (k + 1))) (B : Set (η → Fin k)) :
-    (fun x ↦ U (liftWord x)) '' B ⊆ A ↔ B ⊆ restrictedPreimage U A := by
-  rw [Set.image_subset_iff]
-  rfl
-
-theorem restricted_range_subset_iff
-    (U : Combinatorics.Subspace η (Fin (k + 1)) ι)
-    (A : Set (ι → Fin (k + 1))) :
-    Set.range (fun x ↦ U (liftWord x)) ⊆ A ↔ restrictedPreimage U A = Set.univ := by
-  rw [Set.range_subset_iff]
-  constructor
-  · intro h
-    ext x
-    simp [h]
-  · intro h x
-    have hx : x ∈ restrictedPreimage U A := by rw [h]; trivial
-    exact hx
-
-theorem restricted_parameter_injective
-    (U : Combinatorics.Subspace η (Fin (k + 1)) ι) :
-    Function.Injective (fun x : η → Fin k ↦ U (liftWord x)) :=
-  U.parameter_injective.comp liftWord_injective
-
-end FinAlphabet
 
 end
 
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/Framework.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Finitary density-Hales--Jewett frameworks
@@ -1971,23 +1225,9 @@ state the corresponding finite-dimensional-subspace property.
 
 
 
-open scoped BigOperators
-
 /-- A set of words contains an `m`-dimensional combinatorial subspace. -/
 def ContainsSubspace (m : ℕ) {t n : ℕ} (A : Set (Word t n)) : Prop :=
   ∃ U : Combinatorics.Subspace (Fin m) (Fin t) (Fin n), Set.range U ⊆ A
-
-theorem containsSubspace_iff (m : ℕ) {t n : ℕ} {A : Set (Word t n)} :
-    ContainsSubspace m A ↔
-      ∃ U : Combinatorics.Subspace (Fin m) (Fin t) (Fin n),
-        ∀ x : Word t m, U x ∈ A := by
-  constructor
-  · rintro ⟨U, hU⟩
-    exact ⟨U, fun x ↦ hU ⟨x, rfl⟩⟩
-  · rintro ⟨U, hU⟩
-    refine ⟨U, ?_⟩
-    rintro _ ⟨x, rfl⟩
-    exact hU x
 
 /-- One-witness formulation of density Hales--Jewett. -/
 def FiniteDensityHJ (t : ℕ) : Prop :=
@@ -2346,9 +1586,6 @@ theorem FiniteDensityMDHJ.eventual {t m : ℕ} (h : FiniteDensityMDHJ t m)
     simp [e]
   simpa [heq] using hmemA
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/Iteration.lean` -/
 
 section
@@ -2387,10 +1624,6 @@ open Combinatorics
 def FiniteDensityHJAt (t : ℕ) (delta : ℝ) : Prop :=
   ∃ n : ℕ, ∀ A : Finset (Word t n),
     delta ≤ density A → ContainsLine (A : Set (Word t n))
-
-theorem finiteDensityHJ_iff_forall_at {t : ℕ} :
-    FiniteDensityHJ t ↔ ∀ delta : ℝ, 0 < delta → FiniteDensityHJAt t delta := by
-  rfl
 
 /-- Pull an ambient family back to the parameter cube of a subspace.  This
 local version keeps the iteration independent of the later quantitative
@@ -2443,11 +1676,6 @@ def backwardDimension (step : DensityIncrementStep t delta) : ℕ → ℕ
 
 @[simp] theorem backwardDimension_zero (step : DensityIncrementStep t delta) :
     backwardDimension step 0 = 0 := rfl
-
-@[simp] theorem backwardDimension_succ (step : DensityIncrementStep t delta)
-    (r : ℕ) :
-    backwardDimension step (r + 1) =
-      step.threshold (backwardDimension step r) := rfl
 
 /-- A line in the finite pullback of a family gives a line in the family. -/
 theorem containsLine_of_pullbackFinset
@@ -2601,10 +1829,6 @@ def replaceLastLetter (i : Fin k) (a : Fin (k + 1)) : Fin (k + 1) :=
     replaceLastLetter i (Fin.last k) = i.castSucc := by
   simp [replaceLastLetter]
 
-@[simp] theorem replaceLastLetter_castSucc (i a : Fin k) :
-    replaceLastLetter i a.castSucc = a.castSucc := by
-  simp [replaceLastLetter, Fin.castSucc_ne_last]
-
 theorem replaceLastLetter_ne_last (i : Fin k) (a : Fin (k + 1)) :
     replaceLastLetter i a ≠ Fin.last k := by
   by_cases h : a = Fin.last k
@@ -2623,11 +1847,6 @@ def replaceLast (i : Fin k) (x : Word (k + 1) n) : Word (k + 1) n :=
 @[simp] theorem replaceLast_apply (i : Fin k) (x : Word (k + 1) n) (r : Fin n) :
     replaceLast i x r = replaceLastLetter i (x r) := rfl
 
-@[simp] theorem replaceLast_idem (i : Fin k) (x : Word (k + 1) n) :
-    replaceLast i (replaceLast i x) = replaceLast i x := by
-  funext r
-  exact replaceLastLetter_idem i (x r)
-
 theorem replaceLast_ne_last (i : Fin k) (x : Word (k + 1) n) (r : Fin n) :
     replaceLast i x r ≠ Fin.last k :=
   replaceLastLetter_ne_last i (x r)
@@ -2635,17 +1854,6 @@ theorem replaceLast_ne_last (i : Fin k) (x : Word (k + 1) n) (r : Fin n) :
 /-- The word in the smaller alphabet obtained by treating every last letter as `i`. -/
 def endpoint (i : Fin k) (x : Word (k + 1) n) : Word k n :=
   fun r ↦ (replaceLast i x r).castPred (replaceLast_ne_last i x r)
-
-@[simp] theorem endpoint_last (i : Fin k) (r : Fin n) :
-    endpoint i (fun _ : Fin n ↦ Fin.last k) r = i := by
-  apply Fin.castSucc_injective
-  simp [endpoint]
-
-@[simp] theorem endpoint_castSucc (i : Fin k) (x : Word k n) :
-    endpoint i (fun r ↦ (x r).castSucc) = x := by
-  funext r
-  apply Fin.castSucc_injective
-  simp [endpoint]
 
 @[simp] theorem castSucc_endpoint (i : Fin k) (x : Word (k + 1) n) (r : Fin n) :
     (endpoint i x r).castSucc = replaceLast i x r := by
@@ -2670,35 +1878,10 @@ def LastEquivalent (i : Fin k) (x y : Word (k + 1) n) : Prop :=
 @[refl] theorem LastEquivalent.refl (i : Fin k) (x : Word (k + 1) n) :
     LastEquivalent i x x := rfl
 
-@[symm] theorem LastEquivalent.symm (i : Fin k) {x y : Word (k + 1) n}
-    (h : LastEquivalent i x y) : LastEquivalent i y x := Eq.symm h
-
-@[trans] theorem LastEquivalent.trans (i : Fin k) {x y z : Word (k + 1) n}
-    (hxy : LastEquivalent i x y) (hyz : LastEquivalent i y z) :
-    LastEquivalent i x z := Eq.trans hxy hyz
-
-theorem lastEquivalent_equivalence (i : Fin k) :
-    Equivalence (LastEquivalent (n := n) i) :=
-  ⟨LastEquivalent.refl i, LastEquivalent.symm i, LastEquivalent.trans i⟩
-
 theorem lastEquivalent_iff_endpoint_eq (i : Fin k) (x y : Word (k + 1) n) :
     LastEquivalent i x y ↔ endpoint i x = endpoint i y := by
   rw [endpoint_eq_iff_replaceLast_eq]
   rfl
-
-theorem lastEquivalent_replaceLast_left (i : Fin k) (x : Word (k + 1) n) :
-    LastEquivalent i (replaceLast i x) x := by
-  exact replaceLast_idem i x
-
-theorem lastEquivalent_iff_coordinatewise (i : Fin k) (x y : Word (k + 1) n) :
-    LastEquivalent i x y ↔
-      ∀ r, x r = y r ∨
-        ((x r = i.castSucc ∨ x r = Fin.last k) ∧
-          (y r = i.castSucc ∨ y r = Fin.last k)) := by
-  simp only [LastEquivalent, funext_iff, replaceLast_apply]
-  apply forall_congr'
-  intro r
-  grind [replaceLastLetter]
 
 end Replacement
 
@@ -2709,84 +1892,6 @@ variable {k n : ℕ}
 /-- A set is `(i,last)`-insensitive when it is constant on `LastEquivalent` classes. -/
 def IsLastInsensitive (i : Fin k) (C : Set (Word (k + 1) n)) : Prop :=
   ∀ x y, LastEquivalent i x y → (x ∈ C ↔ y ∈ C)
-
-theorem isLastInsensitive_iff_mem_replaceLast (i : Fin k)
-    (C : Set (Word (k + 1) n)) :
-    IsLastInsensitive i C ↔ ∀ x, x ∈ C ↔ replaceLast i x ∈ C := by
-  constructor
-  · intro h x
-    exact (h (replaceLast i x) x (lastEquivalent_replaceLast_left i x)).symm
-  · intro h x y hxy
-    rw [h x, h y, hxy]
-
-theorem isLastInsensitive_iff_saturated (i : Fin k)
-    (C : Set (Word (k + 1) n)) :
-    IsLastInsensitive i C ↔ replaceLast i ⁻¹' (replaceLast i '' C) = C := by
-  rw [isLastInsensitive_iff_mem_replaceLast]
-  constructor
-  · intro h
-    ext x
-    constructor
-    · rintro ⟨y, hy, hyx⟩
-      rw [h x]
-      rw [← hyx]
-      simpa only [replaceLast_idem] using (h y).mp hy
-    · intro hx
-      exact ⟨x, hx, rfl⟩
-  · intro h x
-    constructor
-    · intro hx
-      have hx' : replaceLast i x ∈ replaceLast i ⁻¹' (replaceLast i '' C) :=
-        ⟨x, hx, (replaceLast_idem i x).symm⟩
-      simpa only [h] using hx'
-    · intro hx
-      rw [← h]
-      exact ⟨replaceLast i x, hx, replaceLast_idem i x⟩
-
-theorem isLastInsensitive_iff_preimage (i : Fin k)
-    (C : Set (Word (k + 1) n)) :
-    IsLastInsensitive i C ↔ ∃ B : Set (Word k n), C = endpoint i ⁻¹' B := by
-  constructor
-  · intro h
-    refine ⟨endpoint i '' C, ?_⟩
-    ext x
-    constructor
-    · intro hx
-      exact ⟨x, hx, rfl⟩
-    · rintro ⟨y, hy, hyx⟩
-      exact (h x y ((lastEquivalent_iff_endpoint_eq i x y).2 hyx.symm)).mpr hy
-  · rintro ⟨B, rfl⟩ x y hxy
-    simpa only [Set.mem_preimage, (lastEquivalent_iff_endpoint_eq i x y).mp hxy]
-
-theorem IsLastInsensitive.compl {i : Fin k} {C : Set (Word (k + 1) n)}
-    (hC : IsLastInsensitive i C) : IsLastInsensitive i Cᶜ := by
-  intro x y hxy
-  simpa only [Set.mem_compl_iff] using not_congr (hC x y hxy)
-
-theorem IsLastInsensitive.inter {i : Fin k} {C D : Set (Word (k + 1) n)}
-    (hC : IsLastInsensitive i C) (hD : IsLastInsensitive i D) :
-    IsLastInsensitive i (C ∩ D) := by
-  intro x y hxy
-  simpa only [Set.mem_inter_iff] using and_congr (hC x y hxy) (hD x y hxy)
-
-theorem IsLastInsensitive.union {i : Fin k} {C D : Set (Word (k + 1) n)}
-    (hC : IsLastInsensitive i C) (hD : IsLastInsensitive i D) :
-    IsLastInsensitive i (C ∪ D) := by
-  intro x y hxy
-  simpa only [Set.mem_union] using or_congr (hC x y hxy) (hD x y hxy)
-
-theorem IsLastInsensitive.diff {i : Fin k} {C D : Set (Word (k + 1) n)}
-    (hC : IsLastInsensitive i C) (hD : IsLastInsensitive i D) :
-    IsLastInsensitive i (C \ D) := by
-  intro x y hxy
-  simpa only [Set.mem_sdiff] using and_congr (hC x y hxy) (not_congr (hD x y hxy))
-
-theorem IsLastInsensitive.iInter {i : Fin k} {J : Type*}
-    {C : J → Set (Word (k + 1) n)} (hC : ∀ j, IsLastInsensitive i (C j)) :
-    IsLastInsensitive i (⋂ j, C j) := by
-  intro x y hxy
-  simp only [Set.mem_iInter]
-  exact forall_congr' fun j ↦ hC j x y hxy
 
 end Insensitive
 
@@ -2807,11 +1912,6 @@ theorem endpointCylinder_isLastInsensitive (i : Fin k) (A : Set (Word k n)) :
   intro x y hxy
   simpa only [mem_endpointCylinder, (lastEquivalent_iff_endpoint_eq i x y).mp hxy]
 
-@[simp] theorem mem_iInter_endpointCylinder (A : Set (Word k n))
-    (x : Word (k + 1) n) :
-    x ∈ ⋂ i : Fin k, endpointCylinder i A ↔ ∀ i : Fin k, endpoint i x ∈ A := by
-  simp
-
 /-- Taking the `i`-endpoint of the wildcard word attached to a line recovers
 the `i`-point of that line. -/
 @[simp] theorem endpoint_templateEndpoint (i : Fin k)
@@ -2823,33 +1923,6 @@ the `i`-point of that line. -/
       simp [endpoint, replaceLast, replaceLastLetter, Combinatorics.Line.coe_apply, hr]
   | some a =>
       simp [endpoint, replaceLast, replaceLastLetter, Combinatorics.Line.coe_apply, hr]
-
-@[simp] theorem endpoint_templateExtension_last (i : Fin k)
-    (l : Combinatorics.Line (Fin k) (Fin n)) :
-    endpoint i (templateExtension l (Fin.last k)) = l i := by
-  simp
-
-@[simp] theorem endpoint_templateExtension_castSucc (i a : Fin k)
-    (l : Combinatorics.Line (Fin k) (Fin n)) :
-    endpoint i (templateExtension l a.castSucc) = l a := by
-  rw [templateExtension_castSucc]
-  change endpoint i (fun r ↦ (l a r).castSucc) = l a
-  exact endpoint_castSucc i (l a)
-
-/-- The wildcard endpoint of a line belongs to all of the insensitive cylinders
-generated by `A` exactly when every point of the original line belongs to `A`. -/
-@[simp] theorem templateEndpoint_mem_iInter_endpointCylinder_iff
-    (A : Set (Word k n)) (l : Combinatorics.Line (Fin k) (Fin n)) :
-    templateEndpoint l ∈ ⋂ i : Fin k, endpointCylinder i A ↔
-      Set.range l ⊆ A := by
-  rw [mem_iInter_endpointCylinder]
-  simp only [endpoint_templateEndpoint]
-  constructor
-  · intro h _ hx
-    obtain ⟨i, rfl⟩ := hx
-    exact h i
-  · intro h i
-    exact h ⟨i, rfl⟩
 
 /-- A word containing the last letter encodes a proper line in the restricted cube: last-letter
 coordinates are wildcard coordinates, and every other coordinate is held constant. -/
@@ -2869,29 +1942,6 @@ def endpointLine (x : Word (k + 1) n)
       replaceLastLetter, h]
   · simp [endpointLine, Combinatorics.Line.coe_apply, endpoint, replaceLast,
       replaceLastLetter, h]
-
-theorem iInter_endpointCylinder_iff_line (A : Set (Word k n))
-    (x : Word (k + 1) n) (hx : ∃ r, x r = Fin.last k) :
-    x ∈ ⋂ i : Fin k, endpointCylinder i A ↔
-      Set.range (endpointLine x hx) ⊆ A := by
-  rw [mem_iInter_endpointCylinder]
-  constructor
-  · intro h _ hy
-    obtain ⟨i, rfl⟩ := hy
-    simpa only [endpointLine_apply] using h i
-  · intro h i
-    exact h ⟨i, by simp⟩
-
-theorem iInter_endpointCylinder_subset_lineEndpoints (A : Set (Word k n)) :
-    (⋂ i : Fin k, endpointCylinder i A) ∩
-        {x : Word (k + 1) n | ∃ r, x r = Fin.last k} =
-      {x | ∃ hx : ∃ r, x r = Fin.last k, Set.range (endpointLine x hx) ⊆ A} := by
-  ext x
-  constructor
-  · rintro ⟨hxC, hxlast⟩
-    exact ⟨hxlast, (iInter_endpointCylinder_iff_line A x hxlast).mp hxC⟩
-  · rintro ⟨hxlast, hxline⟩
-    exact ⟨(iInter_endpointCylinder_iff_line A x hxlast).mpr hxline, hxlast⟩
 
 end EndpointConstruction
 
@@ -2917,10 +1967,6 @@ such ranges.  The density lemmas below are deliberately stated for arbitrary
 finite families, so that the final intersection argument can sum a relative
 error estimate over all of its large tiles.
 -/
-
-open scoped BigOperators
-
-
 
 open Combinatorics
 
@@ -2961,12 +2007,6 @@ noncomputable def subspacePoints [Fintype (eta → alpha)]
     (subspacePoints U).card = q ^ m := by
   rw [card_subspacePoints, Fintype.card_fun]
   simp
-
-theorem subspacePoints_nonempty [Fintype (eta → alpha)]
-    [Nonempty (eta → alpha)] [DecidableEq (iota → alpha)]
-    (U : Subspace eta alpha iota) : (subspacePoints U).Nonempty := by
-  inhabit eta → alpha
-  exact ⟨U default, by simp⟩
 
 end SubspacePoints
 
@@ -3074,17 +2114,6 @@ theorem subspacePoints_comp_subset_iff [Fintype (zeta → alpha)]
       rw [mem_subspacePoints]
       exact ⟨z, rfl⟩
     simpa only [Subspace.comp_apply] using hz
-
-theorem subspacePoints_comp_subset [Fintype (zeta → alpha)]
-    [Fintype (eta → alpha)] [DecidableEq (eta → alpha)]
-    [DecidableEq (iota → alpha)] (U : Subspace eta alpha iota)
-    (V : Subspace zeta alpha eta) :
-    subspacePoints (U.comp V) ⊆ subspacePoints U := by
-  rw [subspacePoints_comp]
-  intro x hx
-  simp only [Finset.mem_image] at hx
-  obtain ⟨y, _hy, rfl⟩ := hx
-  simp
 
 end Pullback
 
@@ -3201,17 +2230,6 @@ variable {kappa : Type*} [DecidableEq (kappa → alpha)]
 def ambientWordEquiv (e : iota ≃ kappa) :
     (iota → alpha) ≃ (kappa → alpha) :=
   e.arrowCongr (Equiv.refl alpha)
-
-theorem ambientWordEquiv_symm (e : iota ≃ kappa) :
-    (ambientWordEquiv (alpha := alpha) e).symm = ambientWordEquiv e.symm := by
-  ext x j
-  rfl
-
-@[simp] theorem mem_map_ambientWordEquiv (e : iota ≃ kappa)
-    (D : Finset (iota → alpha)) (x : kappa → alpha) :
-    x ∈ D.map (ambientWordEquiv e).toEmbedding ↔
-      (ambientWordEquiv e).symm x ∈ D := by
-  exact mem_finsetMap_equiv (ambientWordEquiv e) D x
 
 theorem ambientReindex_injective (e : iota ≃ kappa) :
     Function.Injective (fun U : Subspace eta alpha iota ↦
@@ -3392,11 +2410,6 @@ theorem density_sdiff_covered_ambientReindex
 
 end AmbientReindexContainment
 
-theorem card_covered (T : SubspaceTiling eta alpha iota) :
-    T.covered.card = ∑ U ∈ T.tiles, (subspacePoints U).card := by
-  classical
-  exact Finset.card_biUnion T.pairwiseDisjoint
-
 theorem comp_left_injective (U : Subspace eta alpha iota) :
     Function.Injective (U.comp : Subspace zeta alpha eta → Subspace zeta alpha iota) := by
   intro V W hVW
@@ -3526,21 +2539,7 @@ theorem covered_bind (T : SubspaceTiling eta alpha iota)
     change A ∈ T.tiles.biUnion (fun V ↦ ((R V).comp V).tiles)
     exact Finset.mem_biUnion.mpr ⟨U, hU, hAU⟩
 
-theorem density_covered [Fintype (iota → alpha)]
-    (T : SubspaceTiling eta alpha iota) :
-    density T.covered = ∑ U ∈ T.tiles, density (subspacePoints U) := by
-  classical
-  simp only [density]
-  rw [T.card_covered]
-  push_cast
-  rw [Finset.sum_div]
-
 end SubspaceTiling
-
-/-- A set is tiled by `eta`-dimensional combinatorial subspaces if it is the
-covered set of a pairwise-disjoint finite subspace family. -/
-def IsSubspaceTiled (E : Finset (iota → alpha)) : Prop :=
-  ∃ T : SubspaceTiling eta alpha iota, T.covered = E
 
 end Families
 
@@ -3575,26 +2574,7 @@ theorem density_biUnion_le_mul_density_biUnion
   gcongr with i hi
   exact hlocal i hi
 
-/-- A convenient cardinality form of the preceding lemma. -/
-theorem density_biUnion_le_mul_of_card
-    {s : Finset I} {p q : I → Finset A}
-    (hp : (s : Set I).PairwiseDisjoint p)
-    (hq : ∀ i ∈ s, q i ⊆ p i) {c : ℝ}
-    (hcard : ∀ i ∈ s, (q i).card ≤ c * (p i).card) :
-    density (s.biUnion q) ≤ c * density (s.biUnion p) := by
-  apply density_biUnion_le_mul_density_biUnion hp hq
-  intro i hi
-  simp only [density_eq_card_div_card]
-  have hA : 0 ≤ (Fintype.card A : ℝ) := by positivity
-  calc
-    (q i).card / (Fintype.card A : ℝ) ≤
-        (c * (p i).card) / (Fintype.card A : ℝ) :=
-      div_le_div_of_nonneg_right (hcard i hi) hA
-    _ = c * ((p i).card / (Fintype.card A : ℝ)) := by ring
-
 end DensityOfDisjointUnions
-
-section TilingStatements
 
 /-- Intersection of a finite family of finsets, taken inside the full finite
 ambient type. -/
@@ -3608,11 +2588,6 @@ noncomputable def familyInter {X : Type*} [Fintype X] {r : ℕ}
     x ∈ familyInter D ↔ ∀ j, x ∈ D j := by
   classical
   simp [familyInter]
-
-theorem familyInter_subset {X : Type*} [Fintype X] {r : ℕ}
-    (D : Fin r → Finset X) (j : Fin r) : familyInter D ⊆ D j := by
-  intro x hx
-  exact (mem_familyInter D x).1 hx j
 
 @[simp] theorem familyInter_one {X : Type*} [Fintype X]
     (D : Fin 1 → Finset X) : familyInter D = D 0 := by
@@ -3788,33 +2763,6 @@ theorem InsensitiveIntersectionTilingAt.succ {k r F m n : ℕ} {beta : ℝ}
   push_cast
   nlinarith
 
-/-- Qualitative form of DKT Corollary 13.  If the one-insensitive-set tiling
-lemma is available in some dimension for every requested tile dimension,
-then the same is true for every nonempty finite intersection of insensitive
-sets. -/
-theorem exists_insensitiveIntersectionTilingAt {k : ℕ} {beta : ℝ}
-    (hbeta : 0 < beta)
-    (hone : ∀ m, ∃ n, OneInsensitiveTilingAt k m n beta) :
-    ∀ r m, ∃ n, InsensitiveIntersectionTilingAt k (r + 1) m n beta := by
-  intro r
-  induction r with
-  | zero =>
-      intro m
-      obtain ⟨n, hn⟩ := hone m
-      refine ⟨n, ?_⟩
-      intro label D hD hden
-      have hden₀ : 2 * beta < density (D 0) := by
-        simpa [familyInter_one] using hden
-      obtain ⟨T, hTsub, hTloss⟩ := hn (label 0) (D 0) (hD 0) hden₀
-      refine ⟨T, ?_, ?_⟩
-      · simpa [familyInter_one] using hTsub
-      · simpa [familyInter_one] using hTloss
-  | succ r ihr =>
-      intro m
-      obtain ⟨F, hF⟩ := hone m
-      obtain ⟨n, hn⟩ := ihr F
-      exact ⟨n, hn.succ hbeta (Nat.succ_pos r) hF⟩
-
 /-- Lower-bound-preserving form of the qualitative intersection tiling
 theorem.  Only the outermost recursive tiling needs to meet the requested
 ambient-dimension bound; dimensions used for the inner tilings may be chosen
@@ -3842,8 +2790,6 @@ theorem exists_insensitiveIntersectionTilingAt_ge {k : ℕ} {beta : ℝ}
       obtain ⟨F, _hzeroF, hF⟩ := hone m 0
       obtain ⟨n, hNn, hn⟩ := ihr F N
       exact ⟨n, hNn, hn.succ hbeta (Nat.succ_pos r) hF⟩
-
-end TilingStatements
 
 end
 
@@ -3874,12 +2820,6 @@ The second half gives two exact counting identities used repeatedly later:
   density and the average of the corresponding containment indicator.
 -/
 
-open scoped BigOperators
-
-
-
-open Set
-
 attribute [local instance 1] Classical.dec
 
 variable {η ζ α ι κ : Type*}
@@ -3899,104 +2839,10 @@ noncomputable def pullbackFinset [Fintype (η → α)]
   classical
   simp [pullbackFinset]
 
-/-- Pull an ambient set back to the parameter cube, represented as a finset. -/
-noncomputable def pullbackSetFinset [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Set (ι → α)) :
-    Finset (η → α) := by
-  classical
-  exact Finset.univ.filter fun x ↦ U x ∈ A
-
-@[simp] theorem mem_pullbackSetFinset [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Set (ι → α)) (x : η → α) :
-    x ∈ pullbackSetFinset U A ↔ U x ∈ A := by
-  classical
-  simp [pullbackSetFinset]
-
-@[simp] theorem pullback_setFinset [Fintype (η → α)] [Fintype (ι → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Set (ι → α)) :
-    pullbackFinset U (setFinset A) = pullbackSetFinset U A := by
-  classical
-  ext x
-  simp
-
 /-- Density of an ambient finset when viewed in the coordinates of a subspace. -/
 noncomputable def subspaceDensityFinset [Fintype (η → α)]
     (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) : ℝ :=
   density (pullbackFinset U A)
-
-/-- Density of an ambient set when viewed in the coordinates of a subspace. -/
-noncomputable def subspaceDensity [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Set (ι → α)) : ℝ :=
-  density (pullbackSetFinset U A)
-
-@[simp] theorem subspaceDensity_setFinset [Fintype (η → α)] [Fintype (ι → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Set (ι → α)) :
-    subspaceDensityFinset U (setFinset A) = subspaceDensity U A := by
-  rw [subspaceDensityFinset, subspaceDensity, pullback_setFinset]
-
-/-- The finite image of a subspace. -/
-noncomputable def subspaceImageFinset [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) : Finset (ι → α) := by
-  classical
-  exact Finset.univ.image U
-
-@[simp] theorem mem_subspaceImageFinset [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (y : ι → α) :
-    y ∈ subspaceImageFinset U ↔ y ∈ Set.range U := by
-  classical
-  simp [subspaceImageFinset]
-
-theorem card_subspaceImageFinset [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) :
-    (subspaceImageFinset U).card = Fintype.card (η → α) := by
-  classical
-  simp [subspaceImageFinset, Finset.card_image_of_injective _ U.parameter_injective]
-
-/-- Relative density of `A` inside the finite reference family `S`. -/
-noncomputable def relativeDensityFinset {γ : Type*} [DecidableEq γ]
-    (A S : Finset γ) : ℝ :=
-  ((A ∩ S).card : ℝ) / S.card
-
-/-- Relative density of `A` inside `S`, for sets in a finite ambient type. -/
-noncomputable def relativeDensity [Fintype α] [DecidableEq α]
-    (A S : Set α) : ℝ :=
-  relativeDensityFinset (setFinset A) (setFinset S)
-
-theorem card_pullback_eq_inter_image [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    (pullbackFinset U A).card = (A ∩ subspaceImageFinset U).card := by
-  classical
-  refine Finset.card_bij (fun x _ ↦ U x) ?_ ?_ ?_
-  · intro x hx
-    exact Finset.mem_inter.2 ⟨(mem_pullbackFinset U A x).1 hx,
-      (mem_subspaceImageFinset U (U x)).2 ⟨x, rfl⟩⟩
-  · intro x hx y hy hxy
-    exact U.parameter_injective hxy
-  · intro y hy
-    obtain ⟨hyA, hyU⟩ := Finset.mem_inter.1 hy
-    obtain ⟨x, rfl⟩ := (mem_subspaceImageFinset U y).1 hyU
-    exact ⟨x, (mem_pullbackFinset U A x).2 hyA, rfl⟩
-
-/-- Pullback density is relative density inside the subspace image. -/
-theorem subspaceDensityFinset_eq_relative [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    subspaceDensityFinset U A = relativeDensityFinset A (subspaceImageFinset U) := by
-  rw [subspaceDensityFinset, density_eq_card_div_card, relativeDensityFinset,
-    card_pullback_eq_inter_image, card_subspaceImageFinset]
-
-theorem setFinset_range_subspace [Fintype (η → α)] [Fintype (ι → α)]
-    (U : Combinatorics.Subspace η α ι) :
-    setFinset (Set.range U) = subspaceImageFinset U := by
-  classical
-  ext y
-  simp
-
-/-- Set-valued form of pullback density as relative density in the image. -/
-theorem subspaceDensity_eq_relative [Fintype (η → α)] [Fintype (ι → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Set (ι → α)) :
-    subspaceDensity U A = relativeDensity A (Set.range U) := by
-  rw [← subspaceDensity_setFinset, subspaceDensityFinset_eq_relative,
-    relativeDensity, setFinset_range_subspace]
 
 @[simp] theorem pullbackFinset_comp [Fintype (η → α)] [Fintype (ζ → α)]
     (U : Combinatorics.Subspace η α ι) (V : Combinatorics.Subspace ζ α η)
@@ -4006,54 +2852,9 @@ theorem subspaceDensity_eq_relative [Fintype (η → α)] [Fintype (ι → α)]
   ext x
   simp [Combinatorics.Subspace.comp_apply]
 
-@[simp] theorem pullbackSetFinset_comp [Fintype (η → α)] [Fintype (ζ → α)]
-    (U : Combinatorics.Subspace η α ι) (V : Combinatorics.Subspace ζ α η)
-    (A : Set (ι → α)) :
-    pullbackSetFinset (U.comp V) A = pullbackSetFinset V (U ⁻¹' A) := by
-  classical
-  ext x
-  simp [Combinatorics.Subspace.comp_apply]
-
-@[simp] theorem subspaceDensityFinset_comp [Fintype (η → α)] [Fintype (ζ → α)]
-    (U : Combinatorics.Subspace η α ι) (V : Combinatorics.Subspace ζ α η)
-    (A : Finset (ι → α)) :
-    subspaceDensityFinset (U.comp V) A =
-      subspaceDensityFinset V (pullbackFinset U A) := by
-  simp [subspaceDensityFinset]
-
-@[simp] theorem subspaceDensity_comp [Fintype (η → α)] [Fintype (ζ → α)]
-    (U : Combinatorics.Subspace η α ι) (V : Combinatorics.Subspace ζ α η)
-    (A : Set (ι → α)) :
-    subspaceDensity (U.comp V) A = subspaceDensity V (U ⁻¹' A) := by
-  simp [subspaceDensity]
-
 /-! ## Exact average over fixed-suffix extensions -/
 
 
-
-section
-open Combinatorics
-
-section
-open Combinatorics.Subspace
-
-/-- The identity combinatorial subspace. -/
-private def _root_.Combinatorics.Subspace.coordinateIdentity (α η : Type*) : Subspace η α η where
-  idxFun := Sum.inr
-  proper e := ⟨e, rfl⟩
-
-@[simp] private theorem _root_.Combinatorics.Subspace.coordinateIdentity_apply (x : η → α) :
-    coordinateIdentity α η x = x := by
-  funext e
-  rfl
-
-end
-
-end
-
-
-
-open Set
 
 attribute [local instance 1] Classical.dec
 
@@ -4095,139 +2896,7 @@ theorem density_extensionPullback_eq_average
   rw [fiber_extensionPullback]
   rfl
 
-/-- Rebracket a pair `(suffix, parameter)` as a word on a sum of coordinate
-types. -/
-def extensionWordEquiv : ((κ → α) × (η → α)) ≃ (η ⊕ κ → α) where
-  toFun p := Combinatorics.Subspace.sumWord p.2 p.1
-  invFun z := (z ∘ Sum.inr, z ∘ Sum.inl)
-  left_inv p := by
-    ext q
-    · rfl
-    · rfl
-  right_inv z := by
-    funext q
-    cases q <;> rfl
-
-theorem extensionWord_mem_sumPullback
-    [Fintype (η ⊕ κ → α)] [Fintype (κ → α)] [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι ⊕ κ → α))
-    (p : (κ → α) × (η → α)) :
-    extensionWordEquiv p ∈
-        pullbackFinset (U.sum (Combinatorics.Subspace.coordinateIdentity α κ)) A ↔
-      p ∈ extensionPullback U A := by
-  classical
-  simp [extensionWordEquiv, Combinatorics.Subspace.sum_apply_sumWord]
-
-theorem card_extensionPullback_eq_sumPullback
-    [Fintype (η ⊕ κ → α)] [Fintype (κ → α)] [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι ⊕ κ → α)) :
-    (extensionPullback U A).card =
-      (pullbackFinset
-        (U.sum (Combinatorics.Subspace.coordinateIdentity α κ)) A).card := by
-  classical
-  refine Finset.card_bij (fun p _ ↦ extensionWordEquiv p) ?_ ?_ ?_
-  · intro p hp
-    exact (extensionWord_mem_sumPullback U A p).2 hp
-  · intro p hp q hq hpq
-    exact extensionWordEquiv.injective hpq
-  · intro z hz
-    refine ⟨extensionWordEquiv.symm z, ?_, extensionWordEquiv.apply_symm_apply z⟩
-    apply (extensionWord_mem_sumPullback U A (extensionWordEquiv.symm z)).1
-    rw [extensionWordEquiv.apply_symm_apply]
-    exact hz
-
-/-- The pair-model extension pullback and the sum-subspace pullback have the
-same density, including their ambient denominators. -/
-theorem density_extensionPullback_eq_sumSubspaceDensity
-    [Fintype (η ⊕ κ → α)] [Fintype (κ → α)] [Fintype (η → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι ⊕ κ → α)) :
-    density (extensionPullback U A) =
-      subspaceDensityFinset
-        (U.sum (Combinatorics.Subspace.coordinateIdentity α κ)) A := by
-  unfold subspaceDensityFinset density
-  rw [card_extensionPullback_eq_sumPullback]
-  congr 1
-  norm_cast
-  rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card]
-  exact Nat.card_congr
-    (extensionWordEquiv : ((κ → α) × (η → α)) ≃ (η ⊕ κ → α))
-
-/-- Exact average of the densities on all fixed-suffix extensions. -/
-theorem average_subspaceDensity_extendRightWord
-    [Fintype (η ⊕ κ → α)] [Fintype (η → α)] [Fintype (κ → α)]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι ⊕ κ → α)) :
-    average (fun y : κ → α ↦ subspaceDensityFinset (U.extendRightWord y) A) =
-      subspaceDensityFinset
-        (U.sum (Combinatorics.Subspace.coordinateIdentity α κ)) A := by
-  rw [← density_extensionPullback_eq_average,
-    density_extensionPullback_eq_sumSubspaceDensity]
-
 /-! ## Counting internal lines -/
-
-/-- Internal parameter lines all of whose points map into `A`. -/
-noncomputable def internalLines [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    Finset (Combinatorics.Line α η) := by
-  classical
-  exact Finset.univ.filter fun l ↦ ∀ a, U (l a) ∈ A
-
-@[simp] theorem mem_internalLines [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α))
-    (l : Combinatorics.Line α η) :
-    l ∈ internalLines U A ↔ ∀ a, U (l a) ∈ A := by
-  classical
-  simp [internalLines]
-
-/-- Fraction of the internal lines of `U` that are contained in `A`. -/
-noncomputable def internalLineFraction [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) : ℝ :=
-  density (internalLines U A)
-
-theorem internalLineFraction_eq_card [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    internalLineFraction U A =
-      ((internalLines U A).card : ℝ) / Fintype.card (Combinatorics.Line α η) := by
-  rfl
-
-theorem internalLineFraction_nonneg [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    0 ≤ internalLineFraction U A :=
-  density_nonneg _
-
-theorem internalLineFraction_le_one [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    internalLineFraction U A ≤ 1 :=
-  density_le_one _
-
-/-- Internal-line fraction as an exact average of containment indicators. -/
-theorem internalLineFraction_eq_average_indicator [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    internalLineFraction U A =
-      average fun l : Combinatorics.Line α η ↦
-        if ∀ a, U (l a) ∈ A then (1 : ℝ) else 0 := by
-  classical
-  rw [internalLineFraction, ← average_indicator]
-  apply congrArg average
-  funext l
-  simp
-
-/-- Equivalent product form of the internal-line containment indicator. -/
-theorem internalLineFraction_eq_average_prod [Fintype η] [Fintype α]
-    (U : Combinatorics.Subspace η α ι) (A : Finset (ι → α)) :
-    internalLineFraction U A =
-      average fun l : Combinatorics.Line α η ↦
-        ∏ a, if U (l a) ∈ A then (1 : ℝ) else 0 := by
-  rw [internalLineFraction_eq_average_indicator]
-  apply congrArg average
-  funext l
-  classical
-  by_cases h : ∀ a, U (l a) ∈ A
-  · simp [h]
-  · push Not at h
-    obtain ⟨a, ha⟩ := h
-    have hn : ¬ ∀ b, U (l b) ∈ A := fun hall ↦ ha (hall a)
-    simp only [hn, if_false]
-    exact (Finset.prod_eq_zero (Finset.mem_univ a) (by simp [ha])).symm
 
 end
 
@@ -4269,32 +2938,6 @@ finset of parameter words. -/
   ext x
   simp
 
-/-- The density API's finite subspace image is the tiling API's tile. -/
-@[simp] theorem subspaceImageFinset_eq_subspacePoints
-    [Fintype (eta → alpha)] [DecidableEq (iota → alpha)]
-    (U : Subspace eta alpha iota) :
-    subspaceImageFinset U = subspacePoints U := by
-  classical
-  ext x
-  simp
-
-/-- Pullback density may equivalently be expressed using the tiling pullback. -/
-theorem subspaceDensityFinset_eq_density_subspacePullback
-    [Fintype (eta → alpha)]
-    (U : Subspace eta alpha iota) (D : Finset (iota → alpha)) :
-    subspaceDensityFinset U D = density (subspacePullback U D) := by
-  rw [subspaceDensityFinset, pullbackFinset_eq_subspacePullback]
-
-/-- Relative density inside the density API's image is the same expression
-with the tiling API's tile. -/
-theorem subspaceDensityFinset_eq_relative_subspacePoints
-    [Fintype (eta → alpha)] [DecidableEq (iota → alpha)]
-    (U : Subspace eta alpha iota) (D : Finset (iota → alpha)) :
-    subspaceDensityFinset U D = relativeDensityFinset D (subspacePoints U) := by
-  rw [subspaceDensityFinset_eq_relative,
-    subspaceImageFinset_eq_subspacePoints]
-  congr
-
 /-- The iteration module's specialized pullback is the canonical density
 pullback. -/
 @[simp] theorem iterationPullback_eq_pullbackFinset {d t n : ℕ}
@@ -4312,42 +2955,6 @@ theorem iterationPullback_eq_subspacePullback {d t n : ℕ}
     pullbackFinset_eq_subspacePullback]
 
 end SubspaceAPIs
-
-section AlphabetInclusion
-
-variable {eta : Type*} {k : ℕ}
-
-/-- The older finite-word name and the generic sum-coordinate name for the
-alphabet inclusion agree.  The orientation makes mixed files normalize to
-`liftWord`. -/
-@[simp] theorem restrictWord_eq_liftWord {m : ℕ} (x : Word k m) :
-    restrictWord x = liftWord x :=
-  rfl
-
-/-- Exact density after including a finset into the alphabet with one new
-letter.  Its cardinality is unchanged, but the uniform ambient denominator is
-the cardinality of the enlarged word cube. -/
-theorem density_liftFinset_exact
-    [Fintype (eta → Fin (k + 1))] [DecidableEq (eta → Fin (k + 1))]
-    (A : Finset (eta → Fin k)) :
-    density (liftFinset A) =
-      (A.card : ℝ) / Fintype.card (eta → Fin (k + 1)) := by
-  rw [density_eq_card_div_card, card_liftFinset]
-
-/-- Natural-number specialization of `density_liftFinset_exact`: the new
-ambient cube has exactly `(k+1)^m` words. -/
-theorem density_liftFinset_fin_exact {m : ℕ} (A : Finset (Word k m)) :
-    density (liftFinset A) = (A.card : ℝ) / (k + 1) ^ m := by
-  rw [density_liftFinset_exact]
-  simp [Word]
-
-/-- The numerator in the preceding formula is unchanged. -/
-theorem card_liftFinset_exact
-    [DecidableEq (eta → Fin (k + 1))] (A : Finset (eta → Fin k)) :
-    (liftFinset A).card = A.card :=
-  card_liftFinset A
-
-end AlphabetInclusion
 
 end
 
@@ -4380,7 +2987,6 @@ obstruction is absent here.
 
 
 
-open Function
 open Combinatorics
 
 namespace GrahamRothschild
@@ -4939,13 +3545,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/Correlation.lean` -/
 
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # Correlated sections and many restricted lines
 
@@ -4961,10 +3560,6 @@ increment, and the average fraction of restricted internal lines is at least
 connects this statement with combinatorial subspaces and correlated tail
 sections.
 -/
-
-open scoped BigOperators
-
-
 
 /-! ## Pure finite averaging (DKT Lemma 8) -/
 
@@ -5090,13 +3685,6 @@ noncomputable def restrictedInternalLineFraction {η ι : Type*} {k : ℕ}
     (U : Combinatorics.Subspace η (Fin (k + 1)) ι)
     (A : Finset (ι → Fin (k + 1))) : ℝ :=
   density (restrictedInternalLines U A)
-
-theorem restrictedInternalLineFraction_nonneg {η ι : Type*} {k : ℕ}
-    [Fintype η]
-    (U : Combinatorics.Subspace η (Fin (k + 1)) ι)
-    (A : Finset (ι → Fin (k + 1))) :
-    0 ≤ restrictedInternalLineFraction U A :=
-  density_nonneg _
 
 theorem restrictedInternalLineFraction_le_one {η ι : Type*} {k : ℕ}
     [Fintype η]
@@ -5507,12 +4095,8 @@ theorem density_increment_or_many_restricted_lines
         (fun y ↦ hinc (U.extendRightWord y)) hcorrelation
     exact ⟨U.extendRightWord y, hyDensity, hyLines⟩
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/UniformFibres.lean` -/
 
-section
 /-!
 # Uniform fibres by a finite energy-increment argument
 
@@ -5523,8 +4107,6 @@ inequalities for the rest of the development.
 -/
 
 
-
-open scoped BigOperators
 
 abbrev BlockTower.{u} (X Y : Type u) : Nat → Type u
   | 0 => Y
@@ -5588,11 +4170,6 @@ def wordEquiv (t m s : ℕ) : ∀ r : ℕ,
         (wordAddEquiv t m (r * m + s)).symm.trans <|
           Equiv.piCongrLeft (fun _ : Fin ((r + 1) * m + s) ↦ Fin t) <|
             finCongr (by simp [Nat.add_mul, Nat.add_comm, Nat.add_left_comm])
-
-@[simp] theorem dens_map_wordEquiv (t m s r : ℕ)
-    (A : Finset (BlockTower (Word t m) (Word t s) r)) :
-    (A.map (wordEquiv t m s r).toEmbedding).dens = A.dens := by
-  exact Finset.dens_map_equiv _
 
 end BlockTower
 
@@ -5707,20 +4284,11 @@ def prepend {X Y : Type u} : {r q : ℕ} → FrozenPrefix X r q →
   | _, _, .nil _, z => z
   | _, _, .cons x p, z => (x, prepend p z)
 
-theorem prepend_injective {X Y : Type u} : ∀ {r q : ℕ}
-    (p : FrozenPrefix X r q), Function.Injective (prepend (Y := Y) p)
-  | _, _, .nil _ => Function.injective_id
-  | _, _, .cons _ p => fun _ _ h ↦ prepend_injective p (congrArg Prod.snd h)
-
 noncomputable def iterFibre {X Y : Type u} [Fintype X] [Fintype Y] :
     {r q : ℕ} → FrozenPrefix X r q → Finset (BlockTower X Y r) →
       Finset (BlockTower X Y q)
   | _, _, .nil _, A => A
   | _, _, .cons x p, A => iterFibre p (BlockTower.fibre A x)
-
-@[simp] theorem iterFibre_nil {X Y : Type u} [Fintype X] [Fintype Y]
-    (r : ℕ) (A : Finset (BlockTower X Y r)) :
-    iterFibre (.nil r : FrozenPrefix X r r) A = A := rfl
 
 @[simp] theorem iterFibre_cons {X Y : Type u} [Fintype X] [Fintype Y]
     {r q : ℕ} (x : X) (p : FrozenPrefix X r q)
@@ -5855,17 +4423,7 @@ theorem exists_uniform_frozenPrefix_real [Nonempty X]
 
 end UniformFibres
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/RestrictedMDHJ.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Restricted multidimensional density Hales--Jewett
@@ -5917,9 +4475,6 @@ def functionEquiv (t M s : ℕ) : ∀ r : ℕ,
       ((Equiv.refl (Word t M)).prodCongr (functionEquiv t M s r)).trans
         (Equiv.sumArrowEquivProdArrow (Fin M) (BlockCoord M s r) (Fin t)).symm
 
-@[simp] theorem functionEquiv_zero_apply (t M s : ℕ) (z : Word t s) :
-    functionEquiv t M s 0 z = z := rfl
-
 @[simp] theorem functionEquiv_succ_apply (t M s r : ℕ)
     (z : Word t M) (y : BlockTower (Word t M) (Word t s) r) :
     functionEquiv t M s (r + 1) (z, y) =
@@ -5963,8 +4518,6 @@ def fixedLeft {eta alpha iota kappa : Type*} (z : kappa → alpha)
   cases i <;> simp [fixedLeft, Combinatorics.Subspace.coe_apply]
 
 namespace UniformFibres.FrozenPrefix
-
-open BlockTower
 
 /-- Realize a frozen prefix, a subspace in the next block, and a fixed
 remaining suffix as a subspace in the original flattened word cube. -/
@@ -6038,13 +4591,6 @@ theorem containsRestrictedSubspace_iff (m : ℕ) {k n : ℕ}
     refine ⟨U, ?_⟩
     rintro _ ⟨x, rfl⟩
     exact hU x
-
-theorem ContainsRestrictedSubspace.mono {m k n : ℕ}
-    {A B : Set (Word (k + 1) n)}
-    (hA : ContainsRestrictedSubspace m A) (hAB : A ⊆ B) :
-    ContainsRestrictedSubspace m B := by
-  obtain ⟨U, hU⟩ := hA
-  exact ⟨U, hU.trans hAB⟩
 
 /-- One-witness form of the restricted multidimensional density theorem. -/
 def FiniteRestrictedMDHJ (k m : ℕ) : Prop :=
@@ -6172,9 +4718,6 @@ theorem FiniteRestrictedMDHJ.positiveWitness {k m : ℕ}
   refine ⟨max n₀ 1, lt_of_lt_of_le Nat.zero_lt_one (Nat.le_max_right _ _), ?_⟩
   exact hn₀ _ (Nat.le_max_left _ _)
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/UniformWordFibres.lean` -/
 
 section
@@ -6200,117 +4743,6 @@ open UniformFibres
 
 namespace UniformWordFibres
 
-/-- The subspace obtained by letting the first block vary and fixing the
-flattened remainder of a block tower. -/
-def towerHeadSubspace {t m s r : ℕ}
-    (z : BlockTower (Word t m) (Word t s) r) :
-    Combinatorics.Subspace (Fin m) (Fin t) (Fin ((r + 1) * m + s)) :=
-  ((default : Combinatorics.Subspace (Fin m) (Fin t) (Fin m)).extendRightWord
-      (wordEquiv t m s r z)).reindex (Equiv.refl _) (Equiv.refl _) <|
-    finSumFinEquiv.trans (finCongr (by
-      simp [Nat.add_mul, Nat.add_comm, Nat.add_left_comm]))
-
-@[simp] theorem towerHeadSubspace_apply {t m s r : ℕ}
-    (z : BlockTower (Word t m) (Word t s) r) (x : Word t m) :
-    towerHeadSubspace z x = wordEquiv t m s (r + 1) (x, z) := by
-  funext i
-  simp [towerHeadSubspace, BlockTower.wordEquiv, BlockTower.wordAddEquiv,
-    Combinatorics.Subspace.reindex_apply,
-    Combinatorics.Subspace.extendRightWord_apply,
-    Combinatorics.Subspace.sumWord, Equiv.piCongrLeft_apply]
-  cases h : finSumFinEquiv.symm (Fin.cast _ i) <;> rfl
-
-/-- Add one fixed word block in front of a subspace which already describes
-the remaining block tower. -/
-def towerPrependSubspace {t m s r : ℕ} (a : Word t m)
-    (U : Combinatorics.Subspace (Fin m) (Fin t) (Fin (r * m + s))) :
-    Combinatorics.Subspace (Fin m) (Fin t) (Fin ((r + 1) * m + s)) :=
-  (U.extendRightWord a).reindex (Equiv.refl _) (Equiv.refl _) <|
-    (((Equiv.sumComm (Fin (r * m + s)) (Fin m)).trans finSumFinEquiv).trans
-      (finCongr (by
-        simp [Nat.add_mul, Nat.add_comm, Nat.add_left_comm])))
-
-@[simp] theorem towerPrependSubspace_apply {t m s r : ℕ} (a : Word t m)
-    (U : Combinatorics.Subspace (Fin m) (Fin t) (Fin (r * m + s)))
-    (x : Word t m) :
-    towerPrependSubspace a U x =
-      wordEquiv t m s (r + 1) (a, (wordEquiv t m s r).symm (U x)) := by
-  funext i
-  simp [towerPrependSubspace, BlockTower.wordEquiv, BlockTower.wordAddEquiv,
-    Combinatorics.Subspace.reindex_apply,
-    Combinatorics.Subspace.extendRightWord_apply,
-    Combinatorics.Subspace.sumWord, Equiv.piCongrLeft_apply]
-  cases h : finSumFinEquiv.symm (Fin.cast _ i) <;> rfl
-
-/-- Generic version of `towerPrependSubspace`: the parameter type is
-arbitrary, so the subspace may involve any collection of directions in all
-remaining tower coordinates. -/
-def towerPrependSubspaceGeneric {η : Type*} {t m s r : ℕ} (a : Word t m)
-    (U : Combinatorics.Subspace η (Fin t) (Fin (r * m + s))) :
-    Combinatorics.Subspace η (Fin t) (Fin ((r + 1) * m + s)) :=
-  (U.extendRightWord a).reindex (Equiv.refl _) (Equiv.refl _) <|
-    (((Equiv.sumComm (Fin (r * m + s)) (Fin m)).trans finSumFinEquiv).trans
-      (finCongr (by
-        simp [Nat.add_mul, Nat.add_comm, Nat.add_left_comm])))
-
-@[simp] theorem towerPrependSubspaceGeneric_apply {η : Type*}
-    {t m s r : ℕ} (a : Word t m)
-    (U : Combinatorics.Subspace η (Fin t) (Fin (r * m + s)))
-    (x : η → Fin t) :
-    towerPrependSubspaceGeneric a U x =
-      wordEquiv t m s (r + 1) (a, (wordEquiv t m s r).symm (U x)) := by
-  funext i
-  simp [towerPrependSubspaceGeneric, BlockTower.wordEquiv,
-    BlockTower.wordAddEquiv, Combinatorics.Subspace.reindex_apply,
-    Combinatorics.Subspace.extendRightWord_apply,
-    Combinatorics.Subspace.sumWord, Equiv.piCongrLeft_apply]
-  cases h : finSumFinEquiv.symm (Fin.cast _ i) <;> rfl
-
-/-- Recursively insert an arbitrary subspace on all remaining flattened tower
-coordinates behind a frozen prefix. -/
-def frozenPrefixSubspaceGeneric {η : Type*} {t m s : ℕ} : {r q : ℕ} →
-    (p : FrozenPrefix (Word t m) r q) →
-    Combinatorics.Subspace η (Fin t) (Fin (q * m + s)) →
-      Combinatorics.Subspace η (Fin t) (Fin (r * m + s))
-  | _, _, .nil _, U => U
-  | _, _, .cons a p, U =>
-      towerPrependSubspaceGeneric a (frozenPrefixSubspaceGeneric p U)
-
-@[simp] theorem frozenPrefixSubspaceGeneric_apply {η : Type*}
-    {t m s : ℕ} : ∀ {r q : ℕ}
-    (p : FrozenPrefix (Word t m) r q)
-    (U : Combinatorics.Subspace η (Fin t) (Fin (q * m + s)))
-    (x : η → Fin t),
-    frozenPrefixSubspaceGeneric p U x =
-      wordEquiv t m s r
-        (p.prepend ((wordEquiv t m s q).symm (U x)))
-  | _, _, .nil _, U, x => by
-      simp [frozenPrefixSubspaceGeneric, FrozenPrefix.prepend]
-  | _, _, .cons a p, U, x => by
-      rw [frozenPrefixSubspaceGeneric, towerPrependSubspaceGeneric_apply,
-        frozenPrefixSubspaceGeneric_apply]
-      simp [FrozenPrefix.prepend]
-
-/-- The concrete `m`-dimensional subspace selected by a frozen prefix, after
-also fixing one word in the surviving suffix cube. -/
-def frozenPrefixSubspace {t m s : ℕ} : {r q : ℕ} →
-    (p : FrozenPrefix (Word t m) r (q + 1)) →
-    BlockTower (Word t m) (Word t s) q →
-      Combinatorics.Subspace (Fin m) (Fin t) (Fin (r * m + s))
-  | _, _, .nil _, z => towerHeadSubspace z
-  | _, _, .cons a p, z => towerPrependSubspace a (frozenPrefixSubspace p z)
-
-@[simp] theorem frozenPrefixSubspace_apply {t m s : ℕ} : ∀ {r q : ℕ}
-    (p : FrozenPrefix (Word t m) r (q + 1))
-    (z : BlockTower (Word t m) (Word t s) q) (x : Word t m),
-    frozenPrefixSubspace p z x =
-      wordEquiv t m s r (p.prepend (x, z))
-  | _, _, .nil _, z, x => towerHeadSubspace_apply z x
-  | _, _, .cons a p, z, x => by
-      rw [frozenPrefixSubspace, towerPrependSubspace_apply,
-        frozenPrefixSubspace_apply]
-      simp [FrozenPrefix.prepend]
-
 /-- Pull a finite set of ordinary words back to the corresponding block tower. -/
 noncomputable def towerPullback (t m s r : ℕ)
     (A : Finset (Word t (r * m + s))) :
@@ -6321,78 +4753,6 @@ noncomputable def towerPullback (t m s r : ℕ)
     (A : Finset (Word t (r * m + s))) :
     (towerPullback t m s r A).dens = A.dens := by
   simp [towerPullback]
-
-/-- After freezing `p`, flatten all remaining tower coordinates back to one
-ordinary word cube. -/
-noncomputable def frozenPrefixWordPullback {t m s r q : ℕ}
-    (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q) :
-    Finset (Word t (q * m + s)) :=
-  (p.iterFibre (towerPullback t m s r A)).map
-    (wordEquiv t m s q).toEmbedding
-
-@[simp] theorem dens_frozenPrefixWordPullback {t m s r q : ℕ}
-    (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q) :
-    (frozenPrefixWordPullback A p).dens =
-      (p.iterFibre (towerPullback t m s r A)).dens := by
-  simp [frozenPrefixWordPullback]
-
-@[simp] theorem mem_frozenPrefixWordPullback {t m s r q : ℕ}
-    (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q) (z : Word t (q * m + s)) :
-    z ∈ frozenPrefixWordPullback A p ↔
-      wordEquiv t m s r
-        (p.prepend ((wordEquiv t m s q).symm z)) ∈ A := by
-  simp [frozenPrefixWordPullback]
-  simp [towerPullback]
-
-/-- Pulling the frozen-prefix word set back along an arbitrary remaining
-subspace is exactly the same membership test as evaluating its realization
-in the original cube. -/
-@[simp] theorem mem_frozenPrefixWordPullback_subspace {η : Type*}
-    {t m s r q : ℕ} (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q)
-    (U : Combinatorics.Subspace η (Fin t) (Fin (q * m + s)))
-    (x : η → Fin t) :
-    U x ∈ frozenPrefixWordPullback A p ↔
-      frozenPrefixSubspaceGeneric p U x ∈ A := by
-  rw [mem_frozenPrefixWordPullback, frozenPrefixSubspaceGeneric_apply]
-
-theorem frozenPrefixSubspaceGeneric_mem_iff {η : Type*}
-    {t m s r q : ℕ} (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q)
-    (U : Combinatorics.Subspace η (Fin t) (Fin (q * m + s)))
-    (x : η → Fin t) :
-    frozenPrefixSubspaceGeneric p U x ∈ A ↔
-      U x ∈ frozenPrefixWordPullback A p :=
-  (mem_frozenPrefixWordPullback_subspace A p U x).symm
-
-/-- A line in the remaining word pullback maps to a line in the original set. -/
-theorem containsLine_of_frozenPrefixWordPullback {t m s r q : ℕ}
-    (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q)
-    (h : ContainsLine
-      (frozenPrefixWordPullback A p : Set (Word t (q * m + s)))) :
-    ContainsLine (A : Set (Word t (r * m + s))) := by
-  obtain ⟨l, hl⟩ := h
-  let I : Combinatorics.Subspace (Fin (q * m + s)) (Fin t)
-      (Fin (q * m + s)) := default
-  let U := frozenPrefixSubspaceGeneric p I
-  refine ⟨U.lineMap l, ?_⟩
-  rintro _ ⟨a, rfl⟩
-  rw [Combinatorics.Subspace.lineMap_apply]
-  apply (mem_frozenPrefixWordPullback_subspace A p I (l a)).1
-  change l a ∈ frozenPrefixWordPullback A p
-  exact hl ⟨a, rfl⟩
-
-theorem not_containsLine_frozenPrefixWordPullback {t m s r q : ℕ}
-    (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r q)
-    (hA : ¬ ContainsLine (A : Set (Word t (r * m + s)))) :
-    ¬ ContainsLine
-      (frozenPrefixWordPullback A p : Set (Word t (q * m + s))) :=
-  fun h ↦ hA (containsLine_of_frozenPrefixWordPullback A p h)
 
 /-- The suffix fibre, expressed again as an ordinary word cube, after freezing
 the prefix recorded by `p` and assigning `x` to the selected `m`-letter block. -/
@@ -6420,16 +4780,6 @@ noncomputable def wordFibre {t m s r q : ℕ}
   simp [wordFibre]
   rw [FrozenPrefix.mem_iterFibre]
   simp [towerPullback]
-
-/-- Membership in a suffix fibre is the same as membership of the
-corresponding point of the concrete selected block subspace. -/
-@[simp] theorem frozenPrefixSubspace_mem_iff_wordFibre {t m s r q : ℕ}
-    (A : Finset (Word t (r * m + s)))
-    (p : FrozenPrefix (Word t m) r (q + 1))
-    (x : Word t m) (z : Word t (q * m + s)) :
-    frozenPrefixSubspace p ((wordEquiv t m s q).symm z) x ∈ A ↔
-      z ∈ wordFibre A p x := by
-  simpa only [frozenPrefixSubspace_apply] using (mem_wordFibre A p x z).symm
 
 /-- Ordinary-word version of the uniform-fibres lemma, with an arbitrary
 terminal suffix length `s`.  The total dimension is `(R+1)m+s`; after a
@@ -6470,22 +4820,6 @@ theorem exists_uniform_wordFibres_zeroSuffix (t m : ℕ) (ht : 2 ≤ t)
         ∀ x : Word t m,
           (A.dens : ℝ) - e ≤ (wordFibre (s := 0) A p x).dens := by
   simpa using exists_uniform_wordFibres t m 0 ht hm e he
-
-/-- Packaged form exposing both the uniform density estimate and the concrete
-subspace whose points realize the suffix fibres. -/
-theorem exists_uniform_wordFibres_with_subspaces (t m s : ℕ)
-    (ht : 2 ≤ t) (hm : 0 < m) (e : ℝ) (he : 0 < e) :
-    ∃ R : ℕ, ∀ A : Finset (Word t ((R + 1) * m + s)),
-      ∃ q : ℕ, ∃ p : FrozenPrefix (Word t m) (R + 1) (q + 1),
-        (∀ x : Word t m,
-          (A.dens : ℝ) - e ≤ (wordFibre A p x).dens) ∧
-        ∀ (x : Word t m) (z : Word t (q * m + s)),
-          frozenPrefixSubspace p ((wordEquiv t m s q).symm z) x ∈ A ↔
-            z ∈ wordFibre A p x := by
-  obtain ⟨R, hR⟩ := exists_uniform_wordFibres t m s ht hm e he
-  refine ⟨R, fun A ↦ ?_⟩
-  obtain ⟨q, p, hp⟩ := hR A
-  exact ⟨q, p, hp, fun x z ↦ frozenPrefixSubspace_mem_iff_wordFibre A p x z⟩
 
 end UniformWordFibres
 
@@ -6550,14 +4884,6 @@ theorem eventually_density_liftFinset_univ_lt (k : ℕ) {eta : ℝ}
     (tendsto_order.mp (tendsto_density_liftFinset_univ k)).2 eta heta
   exact Filter.eventually_atTop.mp hevent
 
-/-- Explicitly quantified version used by the density-increment argument. -/
-theorem exists_faceDensity_lt (k : ℕ) (_hk : 0 < k) :
-    ∀ eta : ℝ, 0 < eta →
-      ∃ M : ℕ, ∀ m ≥ M,
-        density (liftFinset (Finset.univ : Finset (Word k m))) < eta := by
-  intro eta heta
-  exact eventually_density_liftFinset_univ_lt k heta
-
 end
 
 
@@ -6578,10 +4904,6 @@ The numerical parameters `eta` and `gamma` are frozen at an initial density
 floor `delta0`, while `rho` is the density at the current stage of the
 iteration.
 -/
-
-open scoped BigOperators
-
-
 
 attribute [local instance] Classical.dec
 
@@ -7167,67 +5489,6 @@ theorem structured_correlation_of_correlated_sections
       delta0 rho theta hdelta0 hdelta0_one hdelta_rho htheta htheta_one
       hface hWdense hWlines
 
-/-- Lemma 7 followed by Lemma 8 and Corollary 11.  This is the uniform-section
-interface used by the density-increment iteration: once all point sections of
-a sufficiently large prefix subspace have the required lower bound, the
-conclusion is a structured relative increment on an `m`-dimensional subspace. -/
-theorem structured_correlation_of_uniform_sections
-    (k m0 m : ℕ) (hk : 2 ≤ k) (hm0 : 0 < m0) (hm0m : m0 ≤ m)
-    {iota kappa : Type*} [Fintype kappa]
-    (delta0 : ℝ) (hdelta0 : 0 < delta0) (hdelta0_one : delta0 ≤ 1)
-    (htheta : 0 < IncrementArithmetic.theta delta0
-      (Fintype.card (Combinatorics.Line (Fin k) (Fin m0))))
-    (htheta_one : IncrementArithmetic.theta delta0
-      (Fintype.card (Combinatorics.Line (Fin k) (Fin m0))) ≤ 1)
-    (herror : (IncrementArithmetic.eta delta0
-      (IncrementArithmetic.theta delta0
-        (Fintype.card (Combinatorics.Line (Fin k) (Fin m0))))) ^ 2 / 2 ≤
-        delta0 / 2)
-    (hface : density (liftFinset (Finset.univ : Finset (Word k m))) <
-      IncrementArithmetic.eta delta0
-        (IncrementArithmetic.theta delta0
-          (Fintype.card (Combinatorics.Line (Fin k) (Fin m0)))))
-    (hDHJ : ∀ B : Finset (Word k m0),
-      delta0 / 4 ≤ density B → ContainsLine (B : Set (Word k m0))) :
-    ∃ N : ℕ, ∀ r ≥ N,
-      ∀ (U : Combinatorics.Subspace (Fin r) (Fin (k + 1)) iota)
-        (A : Finset (iota ⊕ kappa → Fin (k + 1))) (rho : ℝ),
-        delta0 ≤ rho →
-        ¬ContainsLineOn (A : Set (iota ⊕ kappa → Fin (k + 1))) →
-        (∀ x : Word (k + 1) r,
-          rho - (IncrementArithmetic.eta delta0
-            (IncrementArithmetic.theta delta0
-              (Fintype.card (Combinatorics.Line (Fin k) (Fin m0))))) ^ 2 / 2 ≤
-            density (sectionTails U A x)) →
-        ∃ W : Combinatorics.Subspace (Fin m) (Fin (k + 1)) (iota ⊕ kappa),
-          ∃ D : Fin k → Finset (Word (k + 1) m),
-            (∀ i, IsLastInsensitive i (D i : Set (Word (k + 1) m))) ∧
-            IncrementArithmetic.gamma delta0
-                (IncrementArithmetic.eta delta0
-                  (IncrementArithmetic.theta delta0
-                    (Fintype.card (Combinatorics.Line (Fin k) (Fin m0))))) k <
-              density (familyInter D) ∧
-            (rho + IncrementArithmetic.gamma delta0
-                (IncrementArithmetic.eta delta0
-                  (IncrementArithmetic.theta delta0
-                    (Fintype.card (Combinatorics.Line (Fin k) (Fin m0))))) k) *
-                density (familyInter D) <
-              density (pullbackFinset W A ∩ familyInter D) := by
-  let theta : ℝ := IncrementArithmetic.theta delta0
-    (Fintype.card (Combinatorics.Line (Fin k) (Fin m0)))
-  let eta : ℝ := IncrementArithmetic.eta delta0 theta
-  have hkpos : 0 < k := lt_of_lt_of_le (by omega) hk
-  have hm : 0 < m := hm0.trans_le hm0m
-  obtain ⟨N, hN⟩ := exists_correlated_subspace_of_uniform_sections
-    k m0 m hkpos hm0 hm0m delta0 eta hdelta0 herror hDHJ
-  refine ⟨N, ?_⟩
-  intro r hr U A rho hdelta_rho hlineFree hsection
-  obtain ⟨V, hVsection, hVcorrelation⟩ :=
-    hN r hr U A rho hdelta_rho hsection
-  exact structured_correlation_of_correlated_sections hk hm V A hlineFree
-    delta0 rho theta hdelta0 hdelta0_one hdelta_rho htheta htheta_one
-    hface hVsection hVcorrelation
-
 end
 
 
@@ -7248,8 +5509,6 @@ noncomputable local instance instFintypeBlockCoord (M s r : ℕ) :
   Fintype.ofEquiv (Fin (r * M + s)) (BlockCoord.equivFin M s r).symm
 
 namespace FrozenPrefix
-
-open BlockTower
 
 def freeBlockTailNested {t M s q : ℕ} : ∀ {r : ℕ},
     UniformFibres.FrozenPrefix (Word t M) r (q + 1) →
@@ -7660,22 +5919,6 @@ theorem subspacePoints_subset_of_restricted_of_isLastInsensitive
         simp [replaceLast, Subspace.coe_apply, hr, liftWord,
           castSucc_endpoint]
   exact (hD _ _ heq).mp (hU (endpoint i y))
-
-/-- The restricted multidimensional theorem extracts a full tile from every
-dense insensitive set. -/
-theorem FiniteRestrictedMDHJ.exists_subspacePoints_subset_of_insensitive
-    {k d : ℕ} (hMDHJ : FiniteRestrictedMDHJ k d)
-    (beta : ℝ) (hbeta : 0 < beta) :
-    ∃ n : ℕ, ∀ (i : Fin k) (D : Finset (Word (k + 1) n)),
-      IsLastInsensitive i (D : Set (Word (k + 1) n)) →
-      beta ≤ density D →
-      ∃ U : Subspace (Fin d) (Fin (k + 1)) (Fin n),
-        subspacePoints U ⊆ D := by
-  obtain ⟨n, hn⟩ := hMDHJ beta hbeta
-  refine ⟨n, ?_⟩
-  intro i D hD hden
-  obtain ⟨U, hU⟩ := (containsRestrictedSubspace_iff d).mp (hn D hden)
-  exact ⟨U, subspacePoints_subset_of_restricted_of_isLastInsensitive i D hD U hU⟩
 
 section CommonBlock
 
@@ -8421,49 +6664,10 @@ theorem FiniteRestrictedMDHJ.exists_oneInsensitiveTilingAt_ge
 
 end OneInsensitiveTiling
 
-section FiniteGreedyIteration
-
-variable {Omega : Type*} [Fintype Omega]
-
-/-- A process which gains a fixed positive density whenever it has not
-terminated must terminate before more than `1 / theta` steps.  The geometric
-fresh-block lemmas supply `covered`, `remainder`, and the step inequality. -/
-theorem exists_small_remainder_of_density_gain
-    (covered remainder : ℕ → Finset Omega) (theta beta : ℝ) (R : ℕ)
-    (htheta : 0 < theta) (hR : 1 < (R : ℝ) * theta)
-    (hstep : ∀ j < R, ¬ density (remainder j) < 2 * beta →
-      density (covered j) + theta ≤ density (covered (j + 1))) :
-    ∃ j ≤ R, density (remainder j) < 2 * beta := by
-  by_contra hstop
-  push_neg at hstop
-  have hlower : ∀ j ≤ R, (j : ℝ) * theta ≤ density (covered j) := by
-    intro j hj
-    induction j with
-    | zero =>
-        simpa using density_nonneg (covered 0)
-    | succ j ih =>
-        have hjR : j < R := by omega
-        have hgain := hstep j hjR (not_lt.mpr (hstop j (by omega)))
-        have hprev := ih (by omega)
-        push_cast
-        nlinarith
-  have hcap := density_le_one (covered R)
-  have := hlower R le_rfl
-  nlinarith
-
-end FiniteGreedyIteration
-
 end
 
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/Binary.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The binary density Hales--Jewett theorem
@@ -8475,8 +6679,6 @@ shows that this bound has density tending to zero.
 -/
 
 
-
-open Finset Set Function
 
 /-- The support of a binary word: the coordinates carrying the letter `1`. -/
 def binarySupport {n : ℕ} (x : Word 2 n) : Finset (Fin n) :=
@@ -8562,17 +6764,6 @@ theorem containsLine_of_binaryLine {n : ℕ} {A : Set (Word 2 n)}
   fin_cases a
   · simpa using hx
   · simpa using hy
-
-/-- The endpoints `0` and `1` of every proper binary line form an oriented
-binary pair. -/
-theorem binaryLine_zero_one (l : Combinatorics.Line (Fin 2) (Fin n)) :
-    BinaryLine (l 0) (l 1) := by
-  constructor
-  · exact l.parameter_injective.ne (by decide)
-  · intro i
-    cases hi : l.idxFun i with
-    | none => simp [Combinatorics.Line.coe_apply, hi]
-    | some a => simp [Combinatorics.Line.coe_apply, hi]
 
 theorem antichain_image_binarySupport {n : ℕ} (A : Finset (Word 2 n))
     (hA : ∀ x ∈ A, ∀ y ∈ A, ¬ BinaryLine x y) :
@@ -8701,32 +6892,7 @@ theorem exists_containsLine_of_dense_binary_finset (eps : ℝ) (heps : 0 < eps) 
     nlinarith
   exact (not_lt_of_ge hcoef) hlarge
 
-/-- Set-valued form of the binary density Hales--Jewett theorem. -/
-theorem exists_containsLine_of_dense_binary (eps : ℝ) (heps : 0 < eps) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ A : Set (Word 2 n),
-      eps * (2 : ℝ) ^ n ≤ A.ncard → ContainsLine A := by
-  obtain ⟨N, hN⟩ := exists_containsLine_of_dense_binary_finset eps heps
-  refine ⟨N, ?_⟩
-  intro n hn A hdense
-  let hfin : A.Finite := Set.toFinite A
-  let s := hfin.toFinset
-  have hsCard : s.card = A.ncard := by
-    exact (Set.ncard_eq_toFinset_card A hfin).symm
-  have hsLine : ContainsLine (s : Set (Word 2 n)) :=
-    hN n hn s (by simpa [hsCard] using hdense)
-  simpa [s, Set.Finite.coe_toFinset] using hsLine
-
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/BaseCases.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The one-letter base case of density Hales--Jewett
@@ -8738,19 +6904,11 @@ positive-density set contains its unique word and hence contains a line.
 
 
 
-open Set
-
 /-- The all-wildcard line over the one-letter alphabet. -/
 def oneLetterLine (n : ℕ) (hn : 1 ≤ n) :
     Combinatorics.Line (Fin 1) (Fin n) where
   idxFun _ := none
   proper := ⟨⟨0, hn⟩, rfl⟩
-
-@[simp] theorem oneLetterLine_apply (n : ℕ) (hn : 1 ≤ n) (a : Fin 1) :
-    oneLetterLine n hn a = fun _ ↦ 0 := by
-  funext i
-  simpa [oneLetterLine, Combinatorics.Line.coe_apply] using
-    (Subsingleton.elim a (0 : Fin 1))
 
 /-- Every nonempty set in a positive-dimensional one-letter cube contains a
 proper combinatorial line. -/
@@ -8760,29 +6918,6 @@ theorem containsLine_one_of_nonempty {n : ℕ} (hn : 1 ≤ n)
   refine ⟨oneLetterLine n hn, ?_⟩
   rintro _ ⟨a, rfl⟩
   convert hw using 1
-
-/-- Set/cardinality form of the eventual density Hales--Jewett theorem for the
-one-letter alphabet.  The exact threshold is `N = 1`. -/
-theorem exists_containsLine_of_dense_one (eps : ℝ) (heps : 0 < eps) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ A : Set (Word 1 n),
-      eps * (1 : ℝ) ^ n ≤ A.ncard → ContainsLine A := by
-  refine ⟨1, ?_⟩
-  intro n hn A hdense
-  have hncardR : 0 < (A.ncard : ℝ) := by
-    have hle : eps ≤ (A.ncard : ℝ) := by simpa using hdense
-    exact heps.trans_le hle
-  have hncard : 0 < A.ncard := by exact_mod_cast hncardR
-  exact containsLine_one_of_nonempty hn ((Set.ncard_pos (Set.toFinite A)).mp hncard)
-
-/-- Finset form of the same exact one-letter base case. -/
-theorem exists_containsLine_of_dense_one_finset (eps : ℝ) (heps : 0 < eps) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ A : Finset (Word 1 n),
-      eps * (1 : ℝ) ^ n ≤ A.card → ContainsLine (A : Set (Word 1 n)) := by
-  obtain ⟨N, hN⟩ := exists_containsLine_of_dense_one eps heps
-  refine ⟨N, ?_⟩
-  intro n hn A hdense
-  apply hN n hn (A : Set (Word 1 n))
-  simpa only [Set.ncard_coe_finset] using hdense
 
 /-- Predicate-level wrapper for the exact eventual density-Hales--Jewett
 framework at alphabet size one. -/
@@ -8816,17 +6951,7 @@ theorem finiteDensityHJ_two : FiniteDensityHJ 2 := by
   obtain ⟨n₀, hn₀⟩ := eventualDensityHJ_two delta hdelta
   exact ⟨n₀, hn₀ n₀ le_rfl⟩
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/Packaging.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Public statement of Erdős Problem 171
@@ -8842,93 +6967,6 @@ theorems take `EventualDensityHJ t` as an explicit hypothesis.
 -/
 
 
-
-open Set
-
-/-- A parametrized family of words has the coordinate pattern of a proper
-combinatorial line: every coordinate is either the parameter itself or is
-constant, and at least one coordinate is the parameter. -/
-def IsCoordinateLine {t n : ℕ} (p : Fin t → Word t n) : Prop :=
-  (∀ j : Fin n,
-      (∀ a : Fin t, p a j = a) ∨
-        ∃ c : Fin t, ∀ a : Fin t, p a j = c) ∧
-    ∃ j : Fin n, ∀ a : Fin t, p a j = a
-
-/-- The wildcard coordinate makes a coordinatewise line parametrization
-injective, so its range really consists of `t` parametrized points. -/
-theorem IsCoordinateLine.injective {t n : ℕ} {p : Fin t → Word t n}
-    (hp : IsCoordinateLine p) : Function.Injective p := by
-  intro a b hab
-  obtain ⟨j, hj⟩ := hp.2
-  have hcoord := congrFun hab j
-  simpa only [hj a, hj b] using hcoord
-
-/-- A coordinatewise line over `Fin t` has exactly `t` points. -/
-theorem IsCoordinateLine.ncard_range {t n : ℕ} {p : Fin t → Word t n}
-    (hp : IsCoordinateLine p) : Set.ncard (Set.range p) = t := by
-  rw [Set.ncard_range_of_injective hp.injective]
-  simp
-
-/-- Evaluation of a Mathlib combinatorial line has the coordinatewise form
-used in the statement of Erdős Problem 171. -/
-theorem isCoordinateLine_of_line {t n : ℕ}
-    (l : Combinatorics.Line (Fin t) (Fin n)) : IsCoordinateLine l := by
-  constructor
-  · intro j
-    cases hj : l.idxFun j with
-    | none =>
-        exact Or.inl fun a ↦ l.apply_none a j hj
-    | some c =>
-        exact Or.inr ⟨c, fun _ ↦ l.apply_some hj⟩
-  · obtain ⟨j, hj⟩ := l.proper
-    exact ⟨j, fun a ↦ l.apply_none a j hj⟩
-
-/-- A coordinatewise line parametrization determines Mathlib's proper
-combinatorial line with exactly the same evaluation map. -/
-theorem exists_line_eq_of_isCoordinateLine {t n : ℕ} {p : Fin t → Word t n}
-    (hp : IsCoordinateLine p) :
-    ∃ l : Combinatorics.Line (Fin t) (Fin n), (⇑l) = p := by
-  classical
-  let idx : Fin n → Option (Fin t) := fun j ↦
-    if h : ∀ a : Fin t, p a j = a then none
-    else some (Classical.choose ((hp.1 j).resolve_left h))
-  have hproper : ∃ j, idx j = none := by
-    obtain ⟨j, hj⟩ := hp.2
-    exact ⟨j, by simp [idx, hj]⟩
-  let l : Combinatorics.Line (Fin t) (Fin n) :=
-    { idxFun := idx
-      proper := hproper }
-  refine ⟨l, ?_⟩
-  funext a j
-  by_cases hj : ∀ b : Fin t, p b j = b
-  · simp [l, idx, hj, Combinatorics.Line.coe_apply]
-  · have hc := Classical.choose_spec ((hp.1 j).resolve_left hj)
-    simpa [l, idx, hj, Combinatorics.Line.coe_apply] using (hc a).symm
-
-/-- Coordinatewise characterization of `ContainsLine`, including membership
-of every parametrized word in the ambient set. -/
-theorem containsLine_iff_exists_coordinateLine {t n : ℕ}
-    {A : Set (Word t n)} :
-    ContainsLine A ↔
-      ∃ p : Fin t → Word t n,
-        IsCoordinateLine p ∧ ∀ a : Fin t, p a ∈ A := by
-  constructor
-  · rintro ⟨l, hl⟩
-    exact ⟨l, isCoordinateLine_of_line l, fun a ↦ hl ⟨a, rfl⟩⟩
-  · rintro ⟨p, hp, hA⟩
-    obtain ⟨l, rfl⟩ := exists_line_eq_of_isCoordinateLine hp
-    exact (containsLine_iff (A := A)).2 ⟨l, hA⟩
-
-/-- Finset version of the coordinatewise characterization of
-`ContainsLine`. -/
-theorem containsLine_coe_finset_iff_exists_coordinateLine {t n : ℕ}
-    {A : Finset (Word t n)} :
-    ContainsLine (A : Set (Word t n)) ↔
-      ∃ p : Fin t → Word t n,
-        IsCoordinateLine p ∧ ∀ a : Fin t, p a ∈ A := by
-  simpa only [Finset.mem_coe] using
-    (containsLine_iff_exists_coordinateLine
-      (A := (A : Set (Word t n))))
 
 /-- The cardinality formulation of the eventual density Hales--Jewett
 property for the alphabet `Fin t`.  This is the literal quantitative
@@ -8952,25 +6990,6 @@ theorem EventualDensityHJ.cardinality {t : ℕ} (ht : 0 < t)
   simpa only [Nat.cast_pow] using
     (le_div_iff₀ (by positivity : (0 : ℝ) < (t : ℝ) ^ N)).2 hcard
 
-/-- For a nonempty alphabet, the cardinality formulation also implies the
-real-valued density formulation. -/
-theorem CardinalityEventualDensityHJ.eventual {t : ℕ} (ht : 0 < t)
-    (h : CardinalityEventualDensityHJ t) : EventualDensityHJ t := by
-  intro δ hδ
-  obtain ⟨N₀, hN₀⟩ := h δ hδ
-  refine ⟨N₀, ?_⟩
-  intro N hN A hdensity
-  apply hN₀ N hN A
-  rw [density_eq_card_div_card, card_word] at hdensity
-  apply (le_div_iff₀ (by positivity : (0 : ℝ) < (t : ℝ) ^ N)).1
-  simpa only [Nat.cast_pow] using hdensity
-
-/-- For every positive alphabet size, the internal real-density statement and
-the cardinality statement from Erdős Problem 171 are equivalent. -/
-theorem eventualDensityHJ_iff_cardinality {t : ℕ} (ht : 0 < t) :
-    EventualDensityHJ t ↔ CardinalityEventualDensityHJ t :=
-  ⟨fun h ↦ h.cardinality ht, fun h ↦ h.eventual ht⟩
-
 /-- The exact all-alphabet statement asked in Erdős Problem 171. -/
 def Erdos171Statement : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ t : ℕ, 1 ≤ t →
@@ -8986,17 +7005,7 @@ theorem erdos171Statement_of_eventualDensityHJ
   intro ε hε t ht
   exact (h t (by omega)).cardinality (by omega) ε hε
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/AlphabetInduction.lean` -/
-
-section
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Alphabet induction for Erdős Problem 171
@@ -9069,9 +7078,6 @@ theorem erdos171Statement_of_alphabetDensityIncrement
   intro t ht
   exact eventualDensityHJ_all_of_alphabetDensityIncrement step t (by omega)
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171/DKT.lean` -/
 
 section
@@ -9111,20 +7117,6 @@ def vacuousDensityIncrementStep {t : ℕ} {delta : ℝ} (hdelta : 1 < delta) :
   force _ A hA := by
     exfalso
     exact (not_lt_of_ge (hA.trans (density_le_one A))) hdelta
-
-/-- The qualitative intersection-tiling theorem specialized to the `k`
-insensitive factors produced by structured correlation. -/
-theorem exists_k_intersection_tiling
-    {k : ℕ} (hk : 0 < k) {beta : ℝ} (hbeta : 0 < beta)
-    (hone : ∀ d, ∃ n, OneInsensitiveTilingAt k d n beta) :
-    ∀ d, ∃ n, InsensitiveIntersectionTilingAt k k d n beta := by
-  intro d
-  obtain ⟨n, hn⟩ :=
-    exists_insensitiveIntersectionTilingAt hbeta hone (k - 1) d
-  have hpred : k - 1 + 1 = k := Nat.sub_add_cancel hk
-  have hn' : InsensitiveIntersectionTilingAt k k d n beta := by
-    simpa only [hpred] using hn
-  exact ⟨n, hn'⟩
 
 /-- The preceding specialization while preserving a prescribed lower bound
 on the ambient tiling dimension. -/
@@ -9202,145 +7194,6 @@ theorem exists_frozen_DKT_parameters
   exact ⟨htheta, htheta_one, by linarith, hbounds.1,
     hbounds.2.2.2.1, hbounds.2.2.2.2.2.2.2.2⟩
 
-namespace BlockCoord
-
-/-- Finiteness of a nested block-coordinate type, transported from its
-ordinary finite index type. -/
-noncomputable instance instFintype (M s r : ℕ) :
-    Fintype (BlockCoord M s r) :=
-  Fintype.ofEquiv (Fin (r * M + s)) (equivFin M s r).symm
-
-end BlockCoord
-
-namespace UniformFibres.FrozenPrefix
-
-open BlockTower
-
-/-- A frozen prefix leaves one distinguished word block and the whole
-remaining suffix free.  This subspace exposes those two pieces as one sum
-parameter cube. -/
-def freeBlockTailNested {t M s q : ℕ} : ∀ {r : ℕ},
-    FrozenPrefix (Word t M) r (q + 1) →
-      Subspace (Fin M ⊕ BlockCoord M s q) (Fin t) (BlockCoord M s r)
-  | _, .nil _ => default
-  | _, .cons z p => fixedLeft z (freeBlockTailNested p)
-
-@[simp] theorem freeBlockTailNested_apply {t M s q : ℕ} : ∀ {r : ℕ}
-    (p : FrozenPrefix (Word t M) r (q + 1))
-    (x : Word t M) (y : BlockCoord M s q → Fin t),
-    freeBlockTailNested (s := s) p (Subspace.sumWord x y) =
-      BlockTower.functionEquiv t M s r
-        (p.prepend (x, (BlockTower.functionEquiv t M s q).symm y))
-  | _, .nil _, x, y => by
-      change Sum.elim x y =
-        BlockTower.functionEquiv t M s (q + 1)
-          (x, (BlockTower.functionEquiv t M s q).symm y)
-      rw [BlockTower.functionEquiv_succ_apply]
-      simp
-  | _, .cons z p, x, y => by
-      rw [freeBlockTailNested, fixedLeft_apply,
-        BlockTower.functionEquiv_succ_apply]
-      exact congrArg (Sum.elim z)
-        (freeBlockTailNested_apply (s := s) p x y)
-
-/-- Flatten `freeBlockTailNested` back to the ordinary `Fin`-indexed ambient
-cube. -/
-def freeBlockTail {t M s q r : ℕ}
-    (p : FrozenPrefix (Word t M) r (q + 1)) :
-    Subspace (Fin M ⊕ BlockCoord M s q) (Fin t) (Fin (r * M + s)) :=
-  (freeBlockTailNested (s := s) p).reindex (Equiv.refl _) (Equiv.refl _)
-    (BlockCoord.equivFin M s r)
-
-@[simp] theorem freeBlockTail_apply_sumWord {t M s q r : ℕ}
-    (p : FrozenPrefix (Word t M) r (q + 1))
-    (x : Word t M) (y : BlockCoord M s q → Fin t) :
-    freeBlockTail p (Subspace.sumWord x y) =
-      BlockTower.coordinateWordEquiv t M s r
-        (p.prepend (x, (BlockTower.functionEquiv t M s q).symm y)) := by
-  funext i
-  simp [freeBlockTail, BlockTower.coordinateWordEquiv_apply,
-    Subspace.reindex_apply]
-
-end UniformFibres.FrozenPrefix
-
-@[simp] theorem defaultSubspace_apply {α ι : Type*}
-    (x : ι → α) : (default : Subspace ι α ι) x = x := rfl
-
-/-- Change from the block flattening used by `UniformWordFibres` to the
-explicit nested-coordinate flattening used by `freeBlockTail`. -/
-noncomputable def uniformCoordinatePullback (t M s r : ℕ)
-    (A : Finset (Word t (r * M + s))) :
-    Finset (Word t (r * M + s)) :=
-  A.map (((BlockTower.wordEquiv t M s r).symm.trans
-    (BlockTower.coordinateWordEquiv t M s r)).symm.toEmbedding)
-
-@[simp] theorem density_uniformCoordinatePullback (t M s r : ℕ)
-    (A : Finset (Word t (r * M + s))) :
-    density (uniformCoordinatePullback t M s r A) = density A := by
-  rw [uniformCoordinatePullback, density_map_equiv]
-
-@[simp] theorem wordEquiv_mem_uniformCoordinatePullback
-    (t M s r : ℕ) (A : Finset (Word t (r * M + s)))
-    (z : BlockTower (Word t M) (Word t s) r) :
-    BlockTower.wordEquiv t M s r z ∈ uniformCoordinatePullback t M s r A ↔
-      BlockTower.coordinateWordEquiv t M s r z ∈ A := by
-  simp only [uniformCoordinatePullback, Finset.mem_map,
-    Equiv.toEmbedding_apply]
-  constructor
-  · rintro ⟨a, ha, h⟩
-    have hz : (BlockTower.coordinateWordEquiv t M s r).symm a = z := by
-      apply (BlockTower.wordEquiv t M s r).injective
-      exact h
-    have haeq : a = BlockTower.coordinateWordEquiv t M s r z := by
-      apply (BlockTower.coordinateWordEquiv t M s r).symm.injective
-      simpa using hz
-    exact haeq ▸ ha
-  · intro hz
-    exact ⟨BlockTower.coordinateWordEquiv t M s r z, hz, by simp⟩
-
-/-- The tails in the pullback through `freeBlockTail` are precisely the word
-fibres selected by the uniform-fibres lemma, up to the canonical coordinate
-equivalence on the tail. -/
-theorem density_sectionTails_freeBlockTail_eq_wordFibre
-    {k M s q r : ℕ}
-    (A : Finset (Word (k + 1) (r * M + s)))
-    (p : UniformFibres.FrozenPrefix (Word (k + 1) M) r (q + 1))
-    (x : Word (k + 1) M) :
-    density (sectionTails
-      (default : Subspace (Fin M) (Fin (k + 1)) (Fin M))
-      (pullbackFinset p.freeBlockTail A) x) =
-      density (UniformWordFibres.wordFibre
-        (uniformCoordinatePullback (k + 1) M s r A) p x) := by
-  classical
-  let e : (BlockCoord M s q → Fin (k + 1)) ≃ Word (k + 1) (q * M + s) :=
-    (BlockTower.functionEquiv (k + 1) M s q).symm.trans
-      (BlockTower.wordEquiv (k + 1) M s q)
-  have hset :
-      sectionTails (default : Subspace (Fin M) (Fin (k + 1)) (Fin M))
-          (pullbackFinset p.freeBlockTail A) x =
-        (UniformWordFibres.wordFibre
-          (uniformCoordinatePullback (k + 1) M s r A) p x).map
-            e.symm.toEmbedding := by
-    ext y
-    simp only [mem_sectionTails, mem_pullbackFinset, Finset.mem_map,
-      Equiv.toEmbedding_apply, UniformWordFibres.mem_wordFibre,
-      wordEquiv_mem_uniformCoordinatePullback, defaultSubspace_apply]
-    change p.freeBlockTail (Subspace.sumWord x y) ∈ A ↔ _
-    rw [UniformFibres.FrozenPrefix.freeBlockTail_apply_sumWord p x y]
-    constructor
-    · intro hy
-      refine ⟨e y, ?_, ?_⟩
-      · simpa [e] using hy
-      · exact e.symm_apply_apply y
-    · rintro ⟨a, ha, hay⟩
-      have haeq : a = e y := by
-        apply e.symm.injective
-        simpa using hay
-      subst a
-      simpa [e] using ha
-  rw [hset]
-  exact density_map_equiv e.symm _
-
 /-- Pulling back through a composite subspace is the same as performing the
 two pullbacks successively. -/
 @[simp] theorem iterationPullback_comp
@@ -9350,21 +7203,6 @@ two pullbacks successively. -/
     iterationPullback (U.comp V) A =
       iterationPullback V (iterationPullback U A) := by
   simp only [iterationPullback_eq_pullbackFinset, pullbackFinset_comp]
-
-/-- A line in a pullback over an arbitrary finite coordinate type maps to a
-line in the original family. -/
-theorem not_containsLineOn_pullbackFinset
-    {alpha eta iota : Type*} [Fintype (eta → alpha)]
-    (U : Subspace eta alpha iota) (A : Finset (iota → alpha))
-    (hA : ¬ContainsLineOn (A : Set (iota → alpha))) :
-    ¬ContainsLineOn (pullbackFinset U A : Set (eta → alpha)) := by
-  intro h
-  apply hA
-  obtain ⟨l, hl⟩ := h
-  refine ⟨U.lineMap l, ?_⟩
-  rintro _ ⟨a, rfl⟩
-  rw [Subspace.lineMap_apply]
-  exact (mem_pullbackFinset U A (l a)).1 (hl ⟨a, rfl⟩)
 
 /-- Removing the part of `D` not covered by a tiling loses at most its whole
 density from the correlation with `A`. -/
@@ -9734,31 +7572,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos171.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 171.
-https://www.erdosproblems.com/forum/thread/171
-
-Informal authors:
-- Pandelis Dodos
-- Vassilis Kanellopoulos
-- Konstantinos Tyros
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos171.md
--/
-/-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # Erdős Problem 171
 
@@ -9781,8 +7594,6 @@ theorem erdos_171 :
         ε * (t : ℝ) ^ N ≤ (A.card : ℝ) →
           ContainsLine (A : Set (Word t N)) :=
   erdos171Statement_of_alphabetDensityIncrement alphabetDensityIncrement
-
-end
 
 #print axioms erdos_171
 -- 'Erdos171.erdos_171' depends on axioms: [propext, Classical.choice, Quot.sound]

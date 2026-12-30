@@ -25,12 +25,13 @@ edges, and `correction m = Nat.findGreatest (Guarantees m) m` is the integral ve
 `f(m)`. Since `f(mᵢ) → ∞` iff its floor does, the integral form is equivalent for the
 question asked. The subgraph lives on the same vertex type with unused vertices isolated,
 and quantifying over all finite types is the same as over all finite unlabelled graphs.
+
+Declarations that `erdos_127` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos127/BalancedCut.lean` -/
 
 section
-open scoped Sym2
 open Finset
 
 section
@@ -67,11 +68,6 @@ private def _root_.SimpleGraph.colorCrosses {q : ℕ} (c : V → Fin q) (A : Fin
     (e : Sym2 V) : Prop :=
   e ∈ Sym2.fromRel (r := fun u v : V ↦ (c u ∈ A) ≠ (c v ∈ A))
     ⟨fun _ _ ↦ ne_comm.mp⟩
-
-@[simp] private lemma _root_.SimpleGraph.colorCrosses_mk {q : ℕ} (c : V → Fin q)
-    (A : Finset (Fin q)) (u v : V) :
-    colorCrosses c A s(u, v) ↔ ((c u ∈ A) ≠ (c v ∈ A)) := by
-  simp [colorCrosses]
 
 private instance _root_.SimpleGraph.colorCrosses_decidablePred {q : ℕ} (c : V → Fin q)
     (A : Finset (Fin q)) : DecidablePred (colorCrosses c A) := fun e ↦ by
@@ -162,25 +158,6 @@ private lemma _root_.SimpleGraph.central_choose_step (n : ℕ) (hn : 1 ≤ n) :
     simpa only [htop, hidx] using Nat.choose_succ_succ' (2 * n - 1) (n - 1)
   have hsym : (2 * n - 1).choose (n - 1) = (2 * n - 1).choose n := by
     exact Nat.choose_symm_of_eq_add (by omega)
-  omega
-
-private lemma _root_.SimpleGraph.odd_middle_step_le (n : ℕ) (hn : 1 ≤ n) :
-    (2 * n - 1).choose (n - 1) ≤ 2 * (2 * n - 2).choose (n - 1) := by
-  by_cases hn1 : n = 1
-  · subst n
-    norm_num
-  have hn2 : 2 ≤ n := by omega
-  have hrec :
-      (2 * n - 1).choose (n - 1) =
-        (2 * n - 2).choose (n - 2) + (2 * n - 2).choose (n - 1) := by
-    have htop : 2 * n - 2 + 1 = 2 * n - 1 := by omega
-    have hidx : n - 2 + 1 = n - 1 := by omega
-    simpa only [htop, hidx] using Nat.choose_succ_succ' (2 * n - 2) (n - 2)
-  have hmono :
-      (2 * n - 2).choose (n - 2) ≤ (2 * n - 2).choose (n - 1) := by
-    have hlt : n - 2 < (2 * n - 2) / 2 := by omega
-    have h := Nat.choose_le_succ_of_lt_half_left hlt
-    simpa only [show n - 2 + 1 = n - 1 by omega] using h
   omega
 
 private lemma _root_.SimpleGraph.balanced_choose_ineq {q : ℕ} (hq : 2 ≤ q) :
@@ -297,7 +274,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos127/CriticalClique.lean` -/
 
 section
-open scoped ENat
 open Finset
 
 section
@@ -422,29 +398,6 @@ private lemma _root_.SimpleGraph.le_minDegree_of_delete_vertex_colorable
   intro v
   by_contra! hdeg
   exact hnot (colorable_of_induce_compl_singleton_colorable_of_degree_lt G v q (hdel v) hdeg)
-
-/-- Packaged structural consequence: a finite `q`-chromatic graph has an
-induced `q`-critical subgraph of minimum degree at least `q - 1`. -/
-private lemma _root_.SimpleGraph.exists_induced_critical_minDegree
-    (G : SimpleGraph V) [DecidableEq V] [DecidableRel G.Adj]
-    (q : ℕ) (hq : 0 < q) (hχ : G.chromaticNumber = q) :
-    ∃ s : Finset V,
-      (G.induce (s : Set V)).chromaticNumber = q ∧
-      q - 1 ≤ (G.induce (s : Set V)).minDegree := by
-  obtain ⟨s, hsχ, hsdel⟩ := exists_induced_vertex_critical G q hq hχ
-  have hcard : q ≤ Fintype.card s := by
-    have h := (G.induce (s : Set V)).chromaticNumber_le_card
-    rw [hsχ, ENat.natCast_le_natCast] at h
-    exact h
-  have hsne : s.Nonempty := Finset.card_pos.mp (by simpa using hq.trans_le hcard)
-  letI : Nonempty s := hsne.to_subtype
-  refine ⟨s, hsχ, ?_⟩
-  apply le_minDegree_of_delete_vertex_colorable
-  · intro hc
-    have := hc.chromaticNumber_le
-    rw [hsχ, ENat.natCast_le_natCast] at this
-    omega
-  · exact hsdel
 
 /-- If a `q`-coloring cannot be improved to `q-1` colors, representatives of
 two singleton color classes must be adjacent. -/
@@ -621,10 +574,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos127/Chromatic.lean` -/
 
 section
-open scoped ENat
-open Finset
-
-section
 open SimpleGraph
 
 variable {V : Type*} [Fintype V]
@@ -643,15 +592,6 @@ private lemma _root_.SimpleGraph.exists_optimal_coloring_toNat (G : SimpleGraph 
   let C : G.Coloring (Fin q) := hcol.some
   have hqχ : Fintype.card (Fin q) ≤ G.chromaticNumber := by simp [hχ]
   exact ⟨C, hχ, card_le_chromaticNumber_iff_forall_surjective.mp hqχ C⟩
-
-/-- An induced subgraph has no more edges than the original graph. -/
-private lemma _root_.SimpleGraph.card_edgeFinset_induce_le (G : SimpleGraph V) [DecidableEq V]
-    [DecidableRel G.Adj] (s : Set V) [DecidablePred (· ∈ s)] :
-    (G.induce s).edgeFinset.card ≤ G.edgeFinset.card := by
-  have h := congrArg Finset.card (G.map_edgeFinset_induce (s := s))
-  rw [Finset.card_map] at h
-  rw [h]
-  exact Finset.card_le_card Finset.inter_subset_left
 
 /-- Instance-independent edge-count monotonicity for induced subgraphs. -/
 private lemma _root_.SimpleGraph.ncard_edgeSet_induce_le (G : SimpleGraph V) (s : Set V) :
@@ -706,13 +646,9 @@ private lemma _root_.SimpleGraph.chromatic_toNat_mul_pred_le_twice_card_edges
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos127/CutComposition.lean` -/
 
 section
-open scoped Sym2
 open Finset
 
 section
@@ -1102,8 +1038,6 @@ section
 open Finset
 
 section
-open Finset
-
 variable {α : Type*} [DecidableEq α]
 
 /-- Among an even number of nonnegative integer weights, one can choose half the
@@ -1303,10 +1237,6 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos127/HighChromClique.lean` -/
 
 section
-open scoped ENat
-open Finset
-
-section
 open SimpleGraph
 
 variable {V : Type*} [Fintype V]
@@ -1369,9 +1299,6 @@ private lemma _root_.SimpleGraph.exists_exact_clique_of_high_chromatic
 
 end
 
-end
-
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos127.lean` -/
 
 section
@@ -1399,10 +1326,6 @@ of a graph with a prescribed number of edges.
 -/
 
 open Filter Finset Set
-open scoped ENNReal Topology
-
-
-
 /-- The Edwards baseline in Problem 127. -/
 noncomputable def baseline (m : ℕ) : ℝ :=
   (m : ℝ) / 2 + (Real.sqrt (8 * (m : ℝ) + 1) - 1) / 8
@@ -1455,94 +1378,6 @@ lemma le_correction_of_guarantees {m k : ℕ} (h : Guarantees m k) :
   classical
   unfold correction
   exact Nat.le_findGreatest (guarantees_le_edges h) h
-
-/-- Edwards' theorem in the exact form used in Problem 127. -/
-theorem exists_edwards_bipartite_subgraph {V : Type*} [Fintype V]
-    (G : SimpleGraph V) :
-    ∃ H : SimpleGraph V, H ≤ G ∧ H.IsBipartite ∧
-      baseline G.edgeSet.ncard ≤ (H.edgeSet.ncard : ℝ) := by
-  classical
-  letI : DecidableRel G.Adj := Classical.decRel _
-  by_cases hedge : G.edgeFinset.Nonempty
-  · let q := ENat.toNat G.chromaticNumber
-    obtain ⟨C, hχ, hsurj⟩ := G.exists_optimal_coloring_toNat
-    have hnebot : G ≠ ⊥ := by
-      intro hbot
-      subst G
-      simpa using hedge
-    have h2χ : (2 : ℕ∞) ≤ G.chromaticNumber :=
-      SimpleGraph.two_le_chromaticNumber_iff_ne_bot.mpr hnebot
-    have hq : 2 ≤ q := by
-      rw [hχ] at h2χ
-      exact_mod_cast h2χ
-    obtain ⟨S, hle, hbip, hcut⟩ := G.exists_bipartite_cut_mul_bound hq C hsurj
-    let H := G.between (S : Set V) (S : Set V)ᶜ
-    let m := G.edgeFinset.card
-    let c := H.edgeFinset.card
-    have hchrom : q * (q - 1) ≤ 2 * m := by
-      simpa only [m] using G.chromatic_toNat_mul_pred_le_twice_card_edges hedge
-    have hm : G.edgeSet.ncard = m := by
-      rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
-    have hc : H.edgeSet.ncard = c := by
-      rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
-    have hqR : (0 : ℝ) < q := by positivity
-    have hmR : (0 : ℝ) ≤ m := by exact_mod_cast Nat.zero_le m
-    have hchromR' : (q : ℝ) * ((q - 1 : ℕ) : ℝ) ≤ 2 * m := by
-      exact_mod_cast hchrom
-    have hchromR : (q : ℝ) * (q - 1) ≤ 2 * m := by
-      simpa [Nat.cast_sub (by omega : 1 ≤ q)] using hchromR'
-    have hcutR : ((q + 1) * m : ℕ) ≤ 2 * q * c := by
-      simpa only [H, m, c] using hcut
-    have hcutR' : ((q : ℝ) + 1) * m ≤ 2 * q * c := by exact_mod_cast hcutR
-    have hsqrt : Real.sqrt (8 * (m : ℝ) + 1) ≤ 4 * m / q + 1 := by
-      have hright : 0 ≤ (4 : ℝ) * m / q + 1 := by
-        have : 0 ≤ (4 : ℝ) * m / q := div_nonneg (mul_nonneg (by norm_num) hmR) hqR.le
-        linarith
-      rw [Real.sqrt_le_left hright]
-      have hcore : 0 ≤ (2 : ℝ) * m - q * (q - 1) := by linarith
-      have hprod : 0 ≤ (8 : ℝ) * m * ((2 : ℝ) * m - q * (q - 1)) :=
-        mul_nonneg (mul_nonneg (by positivity) hmR) hcore
-      field_simp
-      nlinarith
-    have hbonus : (Real.sqrt (8 * (m : ℝ) + 1) - 1) / 8 ≤ m / (2 * q) := by
-      have hsub := sub_le_sub_right hsqrt 1
-      have hdiv := div_le_div_of_nonneg_right hsub (by norm_num : (0 : ℝ) ≤ 8)
-      calc
-        (Real.sqrt (8 * (m : ℝ) + 1) - 1) / 8 ≤ (4 * m / q) / 8 := by
-          simpa only [add_sub_cancel_right] using hdiv
-        _ = m / (2 * q) := by
-          field_simp
-          ring
-    have hbalanced : (m : ℝ) / 2 + m / (2 * q) ≤ c := by
-      have hid : (m : ℝ) / 2 + m / (2 * q) = ((q + 1) * m) / (2 * q) := by
-        field_simp
-      rw [hid, div_le_iff₀ (by positivity : (0 : ℝ) < 2 * q)]
-      simpa [mul_comm, mul_left_comm, mul_assoc] using hcutR'
-    refine ⟨H, hle, hbip, ?_⟩
-    rw [hm, hc]
-    unfold baseline
-    linarith
-  · have hempty : G.edgeFinset = ∅ := Finset.not_nonempty_iff_eq_empty.mp hedge
-    have hm : G.edgeSet.ncard = 0 := by
-      rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset, hempty]
-      simp
-    refine ⟨⊥, bot_le, ?_, ?_⟩
-    · exact ⟨SimpleGraph.Coloring.mk (fun _ ↦ 0) (by simp)⟩
-    simp [baseline, hm]
-
-theorem guarantees_zero (m : ℕ) : Guarantees m 0 := by
-  intro V _ G hm
-  obtain ⟨H, hle, hbip, hbound⟩ := exists_edwards_bipartite_subgraph G
-  exact ⟨H, hle, hbip, by simpa [hm] using hbound⟩
-
-lemma correction_spec (m : ℕ) : Guarantees m (correction m) := by
-  classical
-  unfold correction
-  exact Nat.findGreatest_spec (Nat.zero_le m) (guarantees_zero m)
-
-lemma correction_isGreatest (m : ℕ) :
-    IsGreatest {k : ℕ | Guarantees m k} (correction m) :=
-  ⟨correction_spec m, fun _ hk ↦ le_correction_of_guarantees hk⟩
 
 /-- A division-free coarse consequence of Edwards' coloring argument. -/
 theorem exists_coarse_cut {V : Type*} [Fintype V] [DecidableEq V]

@@ -22,11 +22,12 @@ Those files are concatenated here in dependency order, with their project-intern
 removed so that `Mathlib` is the only import, each module's contents kept in a `section`
 carrying its own `open` lines, and the whole wrapped once in `namespace Erdos219` with the
 upstream trust-base print line removed. No mathematical content is changed.
+
+Declarations that `erdos_219` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Finite/Mean.lean` -/
 
-section
 /-!
 # Normalized averages on finite types
 
@@ -128,11 +129,8 @@ theorem mean₂_comm {α β : Type*} [Fintype α] [Fintype β]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/LinearForms/Basic.lean` -/
 
-section
 /-!
 # Affine forms and the arithmetic-progression linear-forms system
 
@@ -150,8 +148,6 @@ Conlon--Fox--Zhao linear-forms condition.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- A finitely supported affine form, represented by all of its coefficients
 on a finite index type. -/
 structure AffineForm (ι R : Type*) [Zero R] where
@@ -164,12 +160,6 @@ namespace AffineForm
 def eval {ι R : Type*} [Fintype ι] [Semiring R]
     (ψ : AffineForm ι R) (x : ι → R) : R :=
   ψ.constant + ∑ i, ψ.coefficient i * x i
-
-@[simp]
-theorem eval_zero {ι R : Type*} [Fintype ι] [Semiring R]
-    (ψ : AffineForm ι R) :
-    ψ.eval (fun _ => 0) = ψ.constant := by
-  simp [eval]
 
 end AffineForm
 
@@ -210,19 +200,10 @@ def HasLinearFormsCondition (k N : ℕ) [NeZero N]
   ∀ e : LinearFormsExponent k,
     |mean (linearFormsProduct k N ν e) - 1| ≤ η
 
-theorem HasLinearFormsCondition.mono {k N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η η' : ℝ}
-    (hν : HasLinearFormsCondition k N ν η) (hη : η ≤ η') :
-    HasLinearFormsCondition k N ν η' :=
-  fun e => (hν e).trans hη
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/LinearForms/Independence.lean` -/
 
-section
 /-!
 # Independence of the Conlon--Fox--Zhao forms
 
@@ -381,11 +362,8 @@ theorem cfzCoefficients_pairwise_not_proportional {k : ℕ} (hk : 2 ≤ k) :
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/LinearForms/Geometry.lean` -/
 
-section
 /-!
 # Geometry of integer affine-form systems
 
@@ -404,12 +382,6 @@ def linearPart {ι R : Type*} [Zero R]
     (ψ : AffineForm ι R) : ι → R :=
   ψ.coefficient
 
-@[simp]
-theorem linearPart_apply {ι R : Type*} [Zero R]
-    (ψ : AffineForm ι R) (i : ι) :
-    ψ.linearPart i = ψ.coefficient i :=
-  rfl
-
 end AffineForm
 
 /-- No form in a system has the zero coefficient vector. -/
@@ -423,18 +395,6 @@ def PairwiseIndependentCoefficients {κ ι : Type*}
   Pairwise fun q r =>
     ¬IntCoefficientProportional
       (forms q).coefficient (forms r).coefficient
-
-/-- Every integer linear coefficient has absolute value at most `L`.
-Affine constants are deliberately not bounded. -/
-def CoefficientBound {κ ι : Type*}
-    (forms : κ → AffineForm ι ℤ) (L : ℕ) : Prop :=
-  ∀ q i, Int.natAbs ((forms q).coefficient i) ≤ L
-
-theorem CoefficientBound.mono {κ ι : Type*}
-    {forms : κ → AffineForm ι ℤ} {L L' : ℕ}
-    (h : CoefficientBound forms L) (hLL' : L ≤ L') :
-    CoefficientBound forms L' :=
-  fun q i => (h q i).trans hLL'
 
 /-- The integer affine form underlying one CFZ index. -/
 def cfzAffineForm {k : ℕ} (q : CFZFormIndex k) :
@@ -483,11 +443,8 @@ theorem cfzCoefficient_natAbs_le {k : ℕ}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ExceptionalPrimes.lean` -/
 
-section
 /-!
 # Explicit exceptional moduli for integer affine forms
 
@@ -660,11 +617,8 @@ theorem exists_minor_cast_ne_zero_of_bound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/LocalFactors.lean` -/
 
-section
 /-!
 # Elementary local densities of affine forms
 
@@ -1036,11 +990,8 @@ theorem mean_zeroFinsetZMod_of_bound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Finite/Bonferroni.lean` -/
 
-section
 /-!
 # Elementary finite Bonferroni bounds
 
@@ -1051,8 +1002,6 @@ overcount that avoids choosing an order on the index type.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A normalized finite mean commutes with a finite sum. -/
 theorem mean_finset_sum {α κ : Type*}
@@ -1067,11 +1016,8 @@ theorem mean_finset_sum {α κ : Type*}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/LocalEulerFactors.lean` -/
 
-section
 /-!
 # Elementary Euler factors for affine-form systems
 
@@ -1085,27 +1031,8 @@ These are the first two local identities in the Euler-product calculation
 for the Goldston--Yıldırım estimate.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-/-- The unnormalized indicator that no form in the system vanishes modulo
-`p`, written as a product of complementary zero indicators. -/
-noncomputable def localAvoidanceProduct
-    {κ ι : Type*} [Fintype κ] [DecidableEq κ]
-    [Fintype ι] [DecidableEq ι]
-    (p : ℕ) [NeZero p] (forms : κ → AffineForm ι ℤ)
-    (x : ι → ZMod p) : ℝ :=
-  ∏ q, (1 -
-    finsetIndicator ((forms q).zeroFinsetZMod p) x)
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Finite/ProductMean.lean` -/
 
-section
 /-!
 # Products of independent finite means
 
@@ -1115,8 +1042,6 @@ Fubini identity used when expanding products of generalized convolutions.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A normalized mean over a product type is the corresponding iterated
 normalized mean. -/
@@ -1165,11 +1090,8 @@ theorem prod_mean
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CongruenceAverage.lean` -/
 
-section
 /-!
 # Congruence averages on finite boxes
 
@@ -1189,8 +1111,6 @@ The second model makes quotient--remainder reindexing transparent, and
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## LCM bounds -/
 
@@ -1286,16 +1206,6 @@ residue classes modulo `D`. -/
 def PeriodicInEachCoordinate {ι A : Type*}
     (F : (ι → ℕ) → A) (D : ℕ) : Prop :=
   ∀ x y, (∀ i, x i % D = y i % D) → F x = F y
-
-/-- The coordinatewise residue representative of a natural vector. -/
-def coordinateResidue {ι : Type*} (D : ℕ) (x : ι → ℕ) : ι → ℕ :=
-  fun i ↦ x i % D
-
-@[simp]
-theorem coordinateResidue_apply {ι : Type*}
-    (D : ℕ) (x : ι → ℕ) (i : ι) :
-    coordinateResidue D x i = x i % D :=
-  rfl
 
 /-- A constant function is coordinatewise periodic for every modulus. -/
 theorem periodicInEachCoordinate_const
@@ -1456,11 +1366,8 @@ theorem abs_boxSum_sub_trimmed_le_explicit {ι : Type*}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Primes/ReducedResidues.lean` -/
 
-section
 namespace Wikipedia.SzemeredisTheorem
 
 open Finset
@@ -1580,11 +1487,8 @@ theorem exists_reducedResidue_for_primes_above
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/TruncatedDivisorSum.lean` -/
 
-section
 /-!
 # Smooth truncated divisor sums
 
@@ -1596,8 +1500,6 @@ these elementary identities.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 /-- Smooth truncated divisor sum
 
@@ -1767,11 +1669,8 @@ theorem normalizedSelbergMajorant_prime_of_lt
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Primes/WTrick.lean` -/
 
-section
 /-!
 # W-tricked prime weight and Selberg majorant
 
@@ -1875,15 +1774,6 @@ theorem wTrickedPrimeWeight_eq {N : ℕ} [NeZero N]
         Real.log (wTrickedValue W b n) := by
   simp [wTrickedPrimeWeight, hn, hp]
 
-@[simp]
-theorem wTrickedMajorant_eq {N : ℕ} [NeZero N]
-    (χ : ℝ → ℝ) (cχ : ℝ) (R W b : ℕ) (n : ZMod N)
-    (hn : n.val ∈ greenTaoInterval N) :
-    wTrickedMajorant χ cχ R W b n =
-      normalizedSelbergMajorant χ cχ R W
-        (wTrickedValue W b n) := by
-  simp [wTrickedMajorant, hn]
-
 /-- Pointwise domination reduced to its only substantive case: a prime
 inside the short interval. -/
 theorem wTrickedPrimeWeight_le_majorant_of_prime_bound
@@ -1946,11 +1836,8 @@ theorem wTrickedPrimeWeight_le_majorant
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SmoothCutoff.lean` -/
 
-section
 /-!
 # Smooth sieve cutoffs
 
@@ -1980,16 +1867,6 @@ namespace SmoothSieveCutoff
 
 instance : CoeFun SmoothSieveCutoff fun _ ↦ ℝ → ℝ :=
   ⟨SmoothSieveCutoff.toFun⟩
-
-@[simp]
-theorem coe_apply (χ : SmoothSieveCutoff) (x : ℝ) :
-    χ x = χ.toFun x :=
-  rfl
-
-/-- Pointwise range formulation of the two bound fields. -/
-theorem mem_Icc (χ : SmoothSieveCutoff) (x : ℝ) :
-    χ x ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨χ.nonneg x, χ.le_one x⟩
 
 /-- The derivative-square energy normalizing the Selberg majorant. -/
 noncomputable def normalizer (χ : SmoothSieveCutoff) : ℝ :=
@@ -2090,22 +1967,14 @@ noncomputable def standardSmoothSieveCutoff : SmoothSieveCutoff where
     apply ContDiffBump.one_of_mem_closedBall standardSmoothSieveBump
     simp [standardSmoothSieveBump]
 
-@[simp]
-theorem standardSmoothSieveCutoff_apply_zero :
-    standardSmoothSieveCutoff 0 = 1 :=
-  standardSmoothSieveCutoff.value_zero
-
 theorem standardSmoothSieveCutoff_normalizer_pos :
     0 < standardSmoothSieveCutoff.normalizer :=
   standardSmoothSieveCutoff.normalizer_pos
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SmoothMajorant.lean` -/
 
-section
 /-!
 # The smooth cutoff instantiated in the Selberg majorant
 
@@ -2138,11 +2007,8 @@ noncomputable def SmoothSieveCutoff.wTrickedMajorant
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/LinearFormsExpansion.lean` -/
 
-section
 /-!
 # Exact finite expansion of Selberg weights along linear forms
 
@@ -2167,8 +2033,6 @@ steps.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Bounded divisor choices and congruence densities -/
 
@@ -2594,11 +2458,8 @@ theorem cfzWTrickedLinearValue_pos
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/PairedDivisibilityCRT.lean` -/
 
-section
 /-!
 # CRT factorization of paired divisibility densities
 
@@ -2625,8 +2486,6 @@ false independence statement.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Collapsing paired divisibility conditions -/
 
@@ -2758,31 +2617,6 @@ theorem prod_mean_pi
   rw [Finset.prod_div_distrib, Fintype.prod_sum]
   simp
 
-/-- Coordinatewise two-modulus Chinese remainder equivalence. -/
-def coordinateChineseRemainderEquiv
-    {ι : Type*} {m n : ℕ} (h : m.Coprime n) :
-    (ι → ZMod (m * n)) ≃
-      ((ι → ZMod m) × (ι → ZMod n)) :=
-  (Equiv.piCongrRight fun _ =>
-      (ZMod.chineseRemainder h).toEquiv).trans
-    piProdEquiv
-
-@[simp]
-theorem coordinateChineseRemainderEquiv_apply_fst
-    {ι : Type*} {m n : ℕ} (h : m.Coprime n)
-    (x : ι → ZMod (m * n)) (i : ι) :
-    (coordinateChineseRemainderEquiv h x).1 i =
-      (ZMod.chineseRemainder h (x i)).1 :=
-  rfl
-
-@[simp]
-theorem coordinateChineseRemainderEquiv_apply_snd
-    {ι : Type*} {m n : ℕ} (h : m.Coprime n)
-    (x : ι → ZMod (m * n)) (i : ι) :
-    (coordinateChineseRemainderEquiv h x).2 i =
-      (ZMod.chineseRemainder h (x i)).2 :=
-  rfl
-
 /-! ## Canonical prime-power CRT -/
 
 /-- Coordinatewise CRT for the canonical prime-power factorization of a
@@ -2868,11 +2702,8 @@ theorem pairedDivisibilityDensity_eq_prod_primePowerMeans
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/PairedLocalFactors.lean` -/
 
-section
 /-!
 # Squarefree paired divisors and finite-family local factors
 
@@ -2893,8 +2724,6 @@ rather than asserting an unavailable estimate.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Squarefree divisor choices -/
 
@@ -3274,19 +3103,6 @@ theorem affineFamilyZeroDensity_singleton_of_bound
 
 /-! ## Exact arbitrary-family local factor formula -/
 
-/-- The additional input needed beyond the exact zero-, one-, and two-form
-calculations: a user-supplied bound for every higher common-zero density at
-good primes.  No such bound is asserted here. -/
-def HasGoodPrimeHigherOrderDensityEstimate
-    {κ ι : Type*} [Fintype κ] [DecidableEq κ]
-    [Fintype ι] [DecidableEq ι]
-    (forms : κ → AffineForm ι ℤ)
-    (majorant : ℕ → Finset κ → ℝ) : Prop :=
-  ∀ (p : ℕ) [NeZero p], p.Prime →
-    exceptionalPrimeBound forms < p →
-    ∀ s : Finset κ, 3 ≤ s.card →
-      |affineFamilyZeroDensity p forms s| ≤ majorant p s
-
 /-! ## Localization of the canonical CRT factors -/
 
 /-- For a squarefree global LCM, transport a canonical prime-power residue
@@ -3450,11 +3266,8 @@ theorem pairedDivisibilityDensity_eq_prod_affineFamilyZeroDensity
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/GoodPrimeAffineRank.lean` -/
 
-section
 /-!
 # Rank-two affine densities at good primes
 
@@ -3478,35 +3291,7 @@ estimate together with the exact local-factor inclusion--exclusion formula.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## An explicit finite exceptional set for rank two -/
-
-/-- Sum of the absolute values of all ordered two-form coefficient minors.
-Unlike `exceptionalPrimeBound`, this bound contains only the determinants
-relevant to rank two. -/
-def affineRankTwoMinorBound
-    {κ ι : Type*} [Fintype κ] [Fintype ι]
-    (forms : κ → AffineForm ι ℤ) : ℕ :=
-  ∑ q : κ, ∑ r : κ, ∑ i : ι, ∑ j : ι,
-    Int.natAbs
-      ((forms q).coefficientMinor (forms r) i j)
-
-/-- A conservative finite set containing every prime at which a nonzero
-integer minor might vanish: all primes at most the explicit minor bound. -/
-def affineRankTwoExceptionalPrimes
-    {κ ι : Type*} [Fintype κ] [Fintype ι]
-    (forms : κ → AffineForm ι ℤ) : Finset ℕ :=
-  (Finset.range (affineRankTwoMinorBound forms + 1)).filter
-    Nat.Prime
-
-@[simp]
-theorem mem_affineRankTwoExceptionalPrimes
-    {κ ι : Type*} [Fintype κ] [Fintype ι]
-    (forms : κ → AffineForm ι ℤ) (p : ℕ) :
-    p ∈ affineRankTwoExceptionalPrimes forms ↔
-      p.Prime ∧ p ≤ affineRankTwoMinorBound forms := by
-  simp [affineRankTwoExceptionalPrimes, and_comm]
 
 /-- Every two distinct forms have a nonzero two-by-two minor modulo a
 rank-two good prime. -/
@@ -3654,33 +3439,10 @@ theorem affineFamilyZeroDensity_le_inv_sq_of_goodPrime
 
 /-! ## CFZ specialization -/
 
-/-- Explicit determinant-only cutoff for the full CFZ affine family. -/
-def cfzRankTwoMinorBound (k : ℕ) : ℕ :=
-  affineRankTwoMinorBound
-    (fun q : CFZFormIndex k => cfzAffineForm q)
-
-/-- Explicit finite set of potentially rank-degenerate primes for the full
-CFZ family. -/
-def cfzRankTwoExceptionalPrimes (k : ℕ) : Finset ℕ :=
-  affineRankTwoExceptionalPrimes
-    (fun q : CFZFormIndex k => cfzAffineForm q)
-
-@[simp]
-theorem mem_cfzRankTwoExceptionalPrimes
-    (k p : ℕ) :
-    p ∈ cfzRankTwoExceptionalPrimes k ↔
-      p.Prime ∧ p ≤ cfzRankTwoMinorBound k := by
-  exact
-    mem_affineRankTwoExceptionalPrimes
-      (fun q : CFZFormIndex k => cfzAffineForm q) p
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/EulerProductControl.lean` -/
 
-section
 /-!
 # Euler-product control from square-decaying local errors
 
@@ -3700,8 +3462,6 @@ one.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- Reciprocal squares are summable over the subtype of natural primes. -/
 theorem summable_prime_inv_sq :
     Summable
@@ -3716,133 +3476,14 @@ theorem summable_prime_inv_sq :
   rw [Real.rpow_neg (by positivity), Real.rpow_two]
   rw [one_div]
 
-/-- Uniform square-decay control for a family of real local factors. -/
-def HasPrimeSquareError
-    (C : ℝ) (localFactor : Nat.Primes → ℝ) : Prop :=
-  0 ≤ C ∧
-    ∀ p, |localFactor p - 1| ≤ C / (p : ℝ) ^ 2
-
-namespace HasPrimeSquareError
-
-theorem error_le
-    {C : ℝ} {localFactor : Nat.Primes → ℝ}
-    (h : HasPrimeSquareError C localFactor)
-    (p : Nat.Primes) :
-    |localFactor p - 1| ≤ C / (p : ℝ) ^ 2 :=
-  h.2 p
-
-/-- The square-decay majorant itself is summable. -/
-theorem summable_majorant
-    {C : ℝ} {localFactor : Nat.Primes → ℝ}
-    (_h : HasPrimeSquareError C localFactor) :
-    Summable
-      (fun p : Nat.Primes =>
-        C / (p : ℝ) ^ 2) := by
-  simpa [div_eq_mul_inv] using
-    summable_prime_inv_sq.mul_left C
-
-/-- The absolute local errors form a summable series. -/
-theorem summable_abs_error
-    {C : ℝ} {localFactor : Nat.Primes → ℝ}
-    (h : HasPrimeSquareError C localFactor) :
-    Summable
-      (fun p : Nat.Primes =>
-        |localFactor p - 1|) := by
-  exact Summable.of_nonneg_of_le
-    (fun _ => abs_nonneg _)
-    h.error_le
-    h.summable_majorant
-
-/-- Norm-valued form used by Mathlib's infinite-product API. -/
-theorem summable_norm_error
-    {C : ℝ} {localFactor : Nat.Primes → ℝ}
-    (h : HasPrimeSquareError C localFactor) :
-    Summable
-      (fun p : Nat.Primes =>
-        ‖localFactor p - 1‖) := by
-  simpa [Real.norm_eq_abs] using h.summable_abs_error
-
-/-- A square-decaying family of local factors has a convergent unordered
-Euler product. -/
-theorem multipliable
-    {C : ℝ} {localFactor : Nat.Primes → ℝ}
-    (h : HasPrimeSquareError C localFactor) :
-    Multipliable localFactor := by
-  have hm :=
-    multipliable_one_add_of_summable
-      (f := fun p : Nat.Primes => localFactor p - 1)
-      h.summable_norm_error
-  have heq :
-      (fun p : Nat.Primes =>
-        1 + (localFactor p - 1)) =
-        localFactor := by
-    funext p
-    ring
-  rw [heq] at hm
-  exact hm
-
-end HasPrimeSquareError
-
 /-! ## Removing finitely many exceptional primes -/
-
-/-- Replace the local factors in a finite exceptional set by one. -/
-def maskedPrimeLocalFactor
-    (bad : Finset Nat.Primes)
-    (localFactor : Nat.Primes → ℝ) :
-    Nat.Primes → ℝ :=
-  fun p => if p ∈ bad then 1 else localFactor p
-
-@[simp]
-theorem maskedPrimeLocalFactor_of_mem
-    {bad : Finset Nat.Primes}
-    {localFactor : Nat.Primes → ℝ}
-    {p : Nat.Primes} (hp : p ∈ bad) :
-    maskedPrimeLocalFactor bad localFactor p = 1 := by
-  simp [maskedPrimeLocalFactor, hp]
-
-@[simp]
-theorem maskedPrimeLocalFactor_of_not_mem
-    {bad : Finset Nat.Primes}
-    {localFactor : Nat.Primes → ℝ}
-    {p : Nat.Primes} (hp : p ∉ bad) :
-    maskedPrimeLocalFactor bad localFactor p =
-      localFactor p := by
-  simp [maskedPrimeLocalFactor, hp]
 
 /-! ## Masking by a numerical cutoff -/
 
-/-- Replace every prime at most `B` by the neutral local factor.  This form
-is convenient when the exceptional set is specified by an explicit natural
-bound rather than an enumerated `Finset`. -/
-def boundedMaskedPrimeLocalFactor
-    (B : ℕ) (localFactor : Nat.Primes → ℝ) :
-    Nat.Primes → ℝ :=
-  fun p => if (p : ℕ) ≤ B then 1 else localFactor p
-
-@[simp]
-theorem boundedMaskedPrimeLocalFactor_of_le
-    {B : ℕ} {localFactor : Nat.Primes → ℝ}
-    {p : Nat.Primes} (hp : (p : ℕ) ≤ B) :
-    boundedMaskedPrimeLocalFactor B localFactor p = 1 := by
-  simp [boundedMaskedPrimeLocalFactor, hp]
-
-@[simp]
-theorem boundedMaskedPrimeLocalFactor_of_lt
-    {B : ℕ} {localFactor : Nat.Primes → ℝ}
-    {p : Nat.Primes} (hp : B < (p : ℕ)) :
-    boundedMaskedPrimeLocalFactor B localFactor p =
-      localFactor p := by
-  have hnot : ¬(p : ℕ) ≤ B :=
-    Nat.not_le.mpr hp
-  simp [boundedMaskedPrimeLocalFactor, hnot]
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/GoodPrimeLocalFactorBound.lean` -/
 
-section
 /-!
 # Quantitative good-prime local-factor remainder
 
@@ -3865,18 +3506,7 @@ infinite Euler product or convergence statement is made here.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Weighted finite inclusion--exclusion -/
-
-/-- A real-weighted version of the local avoidance product. -/
-noncomputable def weightedLocalAvoidanceProduct
-    {κ ι : Type*} [Fintype κ] [DecidableEq κ]
-    [Fintype ι] [DecidableEq ι]
-    (p : ℕ) [NeZero p] (forms : κ → AffineForm ι ℤ)
-    (a : κ → ℝ) (x : ι → ZMod p) : ℝ :=
-  ∏ q, (1 -
-    a q * finsetIndicator ((forms q).zeroFinsetZMod p) x)
 
 /-! ## Separating empty and singleton supports -/
 
@@ -3898,26 +3528,12 @@ theorem mem_higherOrderSelectedSupports
 
 /-! ## The existing unweighted local Euler factor -/
 
-@[simp]
-theorem weightedLocalAvoidanceProduct_one
-    {κ ι : Type*} [Fintype κ] [DecidableEq κ]
-    [Fintype ι] [DecidableEq ι]
-    (p : ℕ) [NeZero p] (forms : κ → AffineForm ι ℤ) :
-    weightedLocalAvoidanceProduct p forms (fun _q => 1) =
-      localAvoidanceProduct p forms := by
-  funext x
-  simp [weightedLocalAvoidanceProduct,
-    localAvoidanceProduct]
-
 /-! ## CFZ specialization -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZEulerProductControl.lean` -/
 
-section
 /-!
 # CFZ good-prime ratios and Euler-product control
 
@@ -3941,17 +3557,12 @@ this Euler product; that remains part of the Fourier/Mellin argument.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## CFZ specialization -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SmoothCutoffFourier.lean` -/
 
-section
 /-!
 # Fourier inversion for the smooth sieve cutoff
 
@@ -4016,12 +3627,6 @@ theorem fourierInput_hasCompactSupport (χ : SmoothSieveCutoff) :
 noncomputable def fourierInputSchwartz
     (χ : SmoothSieveCutoff) : 𝓢(ℝ, ℂ) :=
   χ.fourierInput_hasCompactSupport.toSchwartzMap χ.fourierInput_contDiff
-
-@[simp]
-theorem fourierInputSchwartz_apply
-    (χ : SmoothSieveCutoff) (x : ℝ) :
-    χ.fourierInputSchwartz x = χ.fourierInput x :=
-  rfl
 
 /-- The Fourier transform of `x ↦ exp(x) χ(x)`, with Mathlib's analyst
 normalization. -/
@@ -4246,11 +3851,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ComplexLocalFactorControl.lean` -/
 
-section
 /-!
 # Complex good-prime local factors after Fourier inversion
 
@@ -4933,11 +4535,8 @@ theorem hasComplexPrimeSquareError_boundedMasked
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/WTrickedLocalFactors.lean` -/
 
-section
 /-!
 # Small-prime local factors for W-tricked affine forms
 
@@ -4953,8 +4552,6 @@ produced by paired Fourier inversion, exactly one.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The integer affine form obtained from `ψ` by the `W`-trick:
 `x ↦ W * ψ(x) + b`. -/
@@ -5014,11 +4611,8 @@ theorem natCast_ne_zero_of_prime_dvd_of_coprime
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCongruenceBoundary.lean` -/
 
-section
 /-!
 # Finite-box congruence boundaries for the CFZ divisor expansion
 
@@ -5043,31 +4637,7 @@ on which every modular reduction has a fixed integer lift.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Why cyclic representatives need a compatibility or carry argument -/
-
-/-- A carry cell records a region on which every cyclic CFZ form has a fixed
-integer lift.  An unconditional replacement of the cyclic density by affine
-local factors needs:
-
-1. a finite partition of the natural box into sets satisfying this
-   predicate, for a bounded family of carry vectors; and
-2. a residue-class discrepancy estimate on each such (rational polyhedral)
-   cell, with total error `O(D * N^(card-1))`.
-
-Rectangular trimming proves the second item only for boxes, which is why the
-compatibility hypothesis appears in the theorem below. -/
-def IsCFZCarryCell
-    {κ : Type*} {k N : ℕ}
-    (forms : κ → CFZFormIndex k)
-    (carry : κ → ℤ)
-    (cell : Finset (CFZVariable k → ℕ)) : Prop :=
-  ∀ x ∈ cell, ∀ q,
-    (cfzAffineForm (forms q)).eval (fun v => (x v : ℤ)) =
-      (apLinearForm k N (forms q).1 (forms q).2
-        (fun i b => (x (i, b) : ZMod N))).val +
-        (N : ℤ) * carry q
 
 /-! ## Weighted lifts through two moduli -/
 
@@ -5077,12 +4647,6 @@ def IsCFZCarryCell
 def cubePointOfNat {k N : ℕ}
     (x : CFZVariable k → ℕ) : CubePoint k N :=
   fun i b => (x (i, b) : ZMod N)
-
-@[simp]
-theorem cubePointOfNat_apply {k N : ℕ}
-    (x : CFZVariable k → ℕ) (i : Fin k) (b : Bool) :
-    cubePointOfNat (N := N) x i b = (x (i, b) : ZMod N) :=
-  rfl
 
 /-- Casting an integer affine evaluation agrees with first reducing all
 inputs and coefficients modulo the target modulus. -/
@@ -5294,21 +4858,6 @@ def finiteBoxEquivZModVector
     funext i
     exact ZMod.natCast_zmod_val (x i)
 
-@[simp]
-theorem finiteBoxEquivZModVector_apply
-    {ι : Type*} (D : ℕ) [NeZero D]
-    (x : FiniteBox (fun _ : ι => D)) (i : ι) :
-    finiteBoxEquivZModVector D x i = (x i : ℕ) :=
-  rfl
-
-@[simp]
-theorem finiteBoxEquivZModVector_symm_apply_val
-    {ι : Type*} (D : ℕ) [NeZero D]
-    (x : ι → ZMod D) (i : ι) :
-    ((finiteBoxEquivZModVector D).symm x i : ℕ) =
-      (x i).val :=
-  rfl
-
 /-- The exact residue-box mean can be reindexed by standard `ZMod`
 representatives. -/
 theorem meanMod_eq_mean_zmodVector
@@ -5341,15 +4890,6 @@ def finiteBoxEquivCubePoint
     funext i b
     exact ZMod.natCast_zmod_val (x i b)
 
-@[simp]
-theorem finiteBoxEquivCubePoint_apply
-    (k N : ℕ) [NeZero N]
-    (x : FiniteBox (fun _ : CFZVariable k => N))
-    (i : Fin k) (b : Bool) :
-    finiteBoxEquivCubePoint k N x i b =
-      (x (i, b) : ℕ) :=
-  rfl
-
 /-- A mean on the cyclic CFZ cube is exactly the natural-box mean of its
 standard-representative pullback. -/
 theorem mean_cubePoint_eq_boxMean
@@ -5368,24 +4908,6 @@ theorem mean_cubePoint_eq_boxMean
 /-! ## CFZ periodicity under lift compatibility -/
 
 /-! ## The exact affine residue model -/
-
-/-- Natural representative of the W-tricked integer affine form evaluated
-modulo `D`.  Its divisibility conditions at every divisor of `D` are exactly
-the corresponding affine zero congruences. -/
-def cfzWTrickedAffineResidueValue
-    {k D : ℕ} [NeZero D]
-    (W b : ℕ) (q : CFZFormIndex k)
-    (x : CFZVariable k → ZMod D) : ℕ :=
-  ((wTrickedAffineForm W b (cfzAffineForm q)).evalZMod D x).val
-
-@[simp]
-theorem natCast_cfzWTrickedAffineResidueValue
-    {k D : ℕ} [NeZero D]
-    (W b : ℕ) (q : CFZFormIndex k)
-    (x : CFZVariable k → ZMod D) :
-    (cfzWTrickedAffineResidueValue W b q x : ZMod D) =
-      (wTrickedAffineForm W b (cfzAffineForm q)).evalZMod D x := by
-  exact ZMod.natCast_zmod_val _
 
 /-! ## Normalized trimming loss -/
 
@@ -5484,11 +5006,8 @@ theorem cast_pow_sub_trimToMultiple_pow_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryBlockBoundary.lean` -/
 
-section
 /-!
 # Carry-block boundaries for the cyclic CFZ lift
 
@@ -5507,8 +5026,6 @@ codimension-one cardinality bound.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Coordinate quotient blocks -/
 
 /-- Two natural vectors lie in the same coordinatewise quotient block of
@@ -5516,37 +5033,6 @@ side `D`. -/
 def SameQuotientBlock {ι : Type*} (D : ℕ)
     (x y : ι → ℕ) : Prop :=
   ∀ i, x i / D = y i / D
-
-theorem SameQuotientBlock.symm {ι : Type*} {D : ℕ}
-    {x y : ι → ℕ} (hxy : SameQuotientBlock D x y) :
-    SameQuotientBlock D y x :=
-  fun i => (hxy i).symm
-
-theorem SameQuotientBlock.trans {ι : Type*} {D : ℕ}
-    {x y z : ι → ℕ}
-    (hxy : SameQuotientBlock D x y)
-    (hyz : SameQuotientBlock D y z) :
-    SameQuotientBlock D x z :=
-  fun i => (hxy i).trans (hyz i)
-
-/-- The part of the standard `N`-box in the quotient block containing `x`. -/
-noncomputable def quotientBlock {ι : Type*}
-    [Fintype ι] [DecidableEq ι]
-    (N D : ℕ) (x : ι → ℕ) : Finset (ι → ℕ) :=
-  by
-    classical
-    exact
-      (natBox (fun _ : ι => N)).filter
-        (SameQuotientBlock D x)
-
-@[simp]
-theorem mem_quotientBlock {ι : Type*}
-    [Fintype ι] [DecidableEq ι]
-    {N D : ℕ} {x y : ι → ℕ} :
-    y ∈ quotientBlock N D x ↔
-      y ∈ natBox (fun _ : ι => N) ∧
-        SameQuotientBlock D x y := by
-  simp [quotientBlock]
 
 /-- Coordinates in the same positive-side quotient block differ by less
 than the block side. -/
@@ -6436,37 +5922,10 @@ theorem abs_boxMean_sub_boxMean_le_bad
 
 /-! ## Carry-dependent affine residue model -/
 
-/-- Residue value of the carry-adjusted affine form whose carry is sampled
-at the lower corner of the point's quotient block. -/
-def cfzCarryBlockAffineResidueValue
-    {k N M : ℕ} [NeZero N] [NeZero M]
-    (D W b : ℕ) (q : CFZFormIndex k)
-    (x : CFZVariable k → ℕ) : ℕ :=
-  ((cfzCarryAdjustedAffineForm N W b q
-      (cfzCarry (N := N) q
-        (quotientBlockBase D x))).evalZMod M
-      (fun v => (x v : ZMod M))).val
-
-@[simp]
-theorem natCast_cfzCarryBlockAffineResidueValue
-    {k N M : ℕ} [NeZero N] [NeZero M]
-    (D W b : ℕ) (q : CFZFormIndex k)
-    (x : CFZVariable k → ℕ) :
-    (cfzCarryBlockAffineResidueValue
-        (N := N) (M := M) D W b q x : ZMod M) =
-      (cfzCarryAdjustedAffineForm N W b q
-        (cfzCarry (N := N) q
-          (quotientBlockBase D x))).evalZMod M
-        (fun v => (x v : ZMod M)) := by
-  exact ZMod.natCast_zmod_val _
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCarryCellPartition.lean` -/
 
-section
 /-!
 # Canonical carry-cell partition independent of divisor choices
 
@@ -6488,8 +5947,6 @@ these rational polyhedral cells, uniform in the paired divisor modulus.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Carry vectors and their finite range -/
 
@@ -6656,11 +6113,8 @@ theorem sum_cfzCanonicalCarryCell_eq_sum_natBox
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ZetaNearOne.lean` -/
 
-section
 /-!
 # Uniform zeta control near the pole at one
 
@@ -6889,11 +6343,8 @@ theorem normalizedZetaSystemFactor_eq_prod
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/FourierZetaParameters.lean` -/
 
-section
 /-!
 # Fourier parameters for the zeta comparison
 
@@ -7293,11 +6744,8 @@ theorem exists_threshold_cutoffZetaSystemFactor_close
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ComplexZetaModelComparison.lean` -/
 
-section
 /-!
 # Comparing Fourier local factors with zeta Euler models
 
@@ -7330,8 +6778,6 @@ prime-product identity and no multivariate Fourier integration is asserted.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## A generic finite-product second-order remainder -/
 
@@ -8166,11 +7612,8 @@ theorem norm_pairedFourierArithmeticToZetaLocalRatio_sub_one_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SmoothCutoffFourierTail.lean` -/
 
-section
 /-!
 # Fourier tails for the smooth sieve cutoff
 
@@ -8187,8 +7630,6 @@ The last statements specialize the radius to the conventional growing box
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Set
-open scoped Topology
-
 namespace SmoothSieveCutoff
 
 /-- The nonnegative density of the `k`-th absolute Fourier moment. -/
@@ -8225,11 +7666,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SmoothCutoffFourierProductTail.lean` -/
 
-section
 /-!
 # Finite-product Fourier tails
 
@@ -8248,8 +7686,6 @@ the sup-norm box of radius `T`, including the standard radius
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Set
-open scoped BigOperators Topology
-
 namespace SmoothSieveCutoff
 
 /-- Product of the cutoff Fourier transforms over a finite coordinate
@@ -8304,11 +7740,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/MultivariateFourierExpansion.lean` -/
 
-section
 /-!
 # Multivariate Fourier rewrite of the divisor expansion
 
@@ -8325,8 +7758,6 @@ arbitrary real coefficient, ready for the Euler-product comparison.
 namespace Wikipedia.SzemeredisTheorem
 
 open MeasureTheory
-open scoped ArithmeticFunction.Moebius BigOperators
-
 namespace SmoothSieveCutoff
 
 /-- One `κ`-variable half of the transformed paired-divisor coefficient. -/
@@ -8499,11 +7930,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CyclicMajorant.lean` -/
 
-section
 /-!
 # The global cyclic Selberg majorant
 
@@ -8522,8 +7950,6 @@ tested by `HasLinearFormsCondition`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The smooth Selberg majorant evaluated on the standard representative of
 a W-tricked cyclic residue, without interval localization. -/
@@ -8683,11 +8109,8 @@ theorem SmoothSieveCutoff.mean_linearFormsProduct_cyclicMajorant_eq_divisorExpan
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/WTrickedGoodPrime.lean` -/
 
-section
 /-!
 # Large-prime geometry for W-tricked affine systems
 
@@ -8715,8 +8138,6 @@ cutoff.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Modular one-form geometry -/
 
@@ -9001,11 +8422,8 @@ theorem selectedCFZAffineRankTwoGoodPrime
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SelectedCFZAffineLocalProduct.lean` -/
 
-section
 /-!
 # Exact squarefree CRT products for selected CFZ affine families
 
@@ -9023,8 +8441,6 @@ nontrivial support.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## The squarefree CRT component is ordinary reduction modulo `p` -/
 
@@ -9145,11 +8561,8 @@ theorem castHom_affineForm_evalZMod
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryBlockEulerBridge.lean` -/
 
-section
 /-!
 # Carry-block Euler products for selected CFZ families
 
@@ -9184,8 +8597,6 @@ usual exact cardinality-at-most-two formula and the uniform `p⁻²` bound.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## A generic natural representative for an affine residue -/
 
@@ -9276,16 +8687,6 @@ theorem pairedDivisibilityDensity_affineFormResidueValue_eq_prod
 
 /-! ## Complete quotient blocks and their affine families -/
 
-/-- The carry-adjusted affine family attached to the lower corner `D a` of
-a quotient block. -/
-def cfzCarryAdjustedFamilyAtBlock
-    {κ : Type*} {k N : ℕ} [NeZero N]
-    (D W b : ℕ) (forms : κ → CFZFormIndex k)
-    (a : CFZVariable k → ℕ) (q : κ) :
-    AffineForm (CFZVariable k) ℤ :=
-  cfzCarryAdjustedAffineForm N W b (forms q)
-    (cfzCarry (N := N) (forms q) (fun v => D * a v))
-
 /-- The lower corner of `r + D a`, with `r` in the standard residue box,
 is exactly `D a`. -/
 theorem quotientBlockBase_residue_add_block
@@ -9302,24 +8703,6 @@ theorem quotientBlockBase_residue_add_block
 /-! ## Good complete quotient blocks -/
 
 /-! ## Exact blockwise CRT and averaged Euler products -/
-
-/-- Mean over all complete quotient blocks of their exact local-factor
-products.  The quotient side `N / D` deliberately omits the final partial
-block in each coordinate. -/
-noncomputable def cfzCarryBlockEulerAverage
-    {κ : Type*} [Fintype κ] [DecidableEq κ]
-    {k N : ℕ} [NeZero N]
-    (W b : ℕ) (forms : κ → CFZFormIndex k)
-    (z : κ → ℕ × ℕ) : ℝ :=
-  mean (fun a :
-      FiniteBox (fun _ : CFZVariable k =>
-        N / pairedDivisorLcm z) =>
-    ∏ p : (pairedDivisorLcm z).primeFactors,
-      affineFamilyZeroDensity (p : ℕ)
-        (cfzCarryAdjustedFamilyAtBlock
-          (N := N) (pairedDivisorLcm z) W b forms
-          (fun v => (a v : ℕ)))
-        (pairedPrimeSupport z p))
 
 /-- A box whose side is `q_v D` is the iterated mean over quotient blocks
 and residues.  No periodicity is assumed. -/
@@ -9445,40 +8828,7 @@ theorem abs_boxMean_sub_trimmedBoxMean_le_boundary
 
 /-! ## Selected-family specialization -/
 
-/-- The averaged block Euler product for the selected CFZ subfamily encoded
-by `e`. -/
-noncomputable def selectedCFZCarryBlockEulerAverage
-    {k N : ℕ} [NeZero N]
-    (e : LinearFormsExponent k)
-    (W b : ℕ)
-    (z : SelectedCFZFormIndex e → ℕ × ℕ) : ℝ :=
-  cfzCarryBlockEulerAverage
-    (N := N) W b
-    (fun q : SelectedCFZFormIndex e => q.1) z
-
 /-! ## Carry-dependent constants and primes dividing `W` -/
-
-@[simp]
-theorem cfzCarryAdjustedFamilyAtBlock_constant
-    {κ : Type*} {k N : ℕ} [NeZero N]
-    (D W b : ℕ) (forms : κ → CFZFormIndex k)
-    (a : CFZVariable k → ℕ) (q : κ) :
-    (cfzCarryAdjustedFamilyAtBlock
-      (N := N) D W b forms a q).constant =
-      (b : ℤ) - (W : ℤ) * (N : ℤ) *
-        cfzCarry (N := N) (forms q) (fun v => D * a v) := by
-  simp [cfzCarryAdjustedFamilyAtBlock]
-
-@[simp]
-theorem cfzCarryAdjustedFamilyAtBlock_coefficient
-    {κ : Type*} {k N : ℕ} [NeZero N]
-    (D W b : ℕ) (forms : κ → CFZFormIndex k)
-    (a : CFZVariable k → ℕ) (q : κ)
-    (v : CFZVariable k) :
-    (cfzCarryAdjustedFamilyAtBlock
-      (N := N) D W b forms a q).coefficient v =
-      (W : ℤ) * cfzCoefficient (forms q) v := by
-  simp [cfzCarryAdjustedFamilyAtBlock]
 
 /-- Modulo a divisor of `W`, the carry correction and all linear
 coefficients vanish, leaving the same reduced residue `b` on every block. -/
@@ -9587,11 +8937,8 @@ theorem affineRankTwoGoodPrime_cfzCarryAdjusted
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCarryCellDiscrepancy.lean` -/
 
-section
 /-!
 # Residue discrepancy on canonical CFZ carry cells
 
@@ -9614,8 +8961,6 @@ assumption.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Point and quotient-block indicators -/
 
@@ -10213,11 +9558,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCarryEulerBridge.lean` -/
 
-section
 /-!
 # Fixed-family Euler products on canonical CFZ carry cells
 
@@ -10234,8 +9576,6 @@ unrestricted prime-support Euler series.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## A fixed family attached to one canonical carry vector -/
 
@@ -11035,11 +10375,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ZetaEulerProductIdentification.lean` -/
 
-section
 /-!
 # Identifying the zeta-model Euler product
 
@@ -11059,8 +10396,6 @@ into the elementary singular factor and the removable completed factor from
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Direct (rather than inverse) local Euler factor for the zeta function. -/
 theorem riemannZeta_directEulerProduct_hasProd
@@ -11211,11 +10546,8 @@ theorem cutoffZetaEulerLocalFactor_hasProd
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ComplexEulerProductComparison.lean` -/
 
-section
 /-!
 # The complex arithmetic Euler product as zeta model times correction
 
@@ -11251,8 +10583,6 @@ average can in principle vanish.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter
-open scoped BigOperators
-
 /-! ## Prime-indexed local factors and the common cutoff -/
 
 /-- Natural-valued copy of the arithmetic/zeta ratio error constant. -/
@@ -11738,11 +11068,8 @@ theorem tprod_pairedFourierPrimeLocalFactor_eq
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ComplexEulerProductTail.lean` -/
 
-section
 /-!
 # Uniform tails of complex Euler products
 
@@ -11864,11 +11191,8 @@ theorem tendsto_tprod_boundedMaskedComplexPrimeLocalFactor_one
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/DivisorCoefficientBounds.lean` -/
 
-section
 /-!
 # Uniform bounds for finite smooth-divisor expansions
 
@@ -11892,8 +11216,6 @@ prefactors occurring in the normalized Selberg expansion.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 namespace SmoothSieveCutoff
 
@@ -11973,11 +11295,8 @@ theorem card_smoothDivisorFamilyChoices
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryDivisorExpansion.lean` -/
 
-section
 /-!
 # Summing the CFZ carry-block error through the divisor expansion
 
@@ -12005,8 +11324,6 @@ No common Euler product across carry blocks is asserted.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 /-! ## LCM mass of the finite divisor expansion -/
 
@@ -12084,11 +11401,8 @@ noncomputable def selectedCFZCyclicDivisorSum
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/SelectedCFZDivisorEulerBridge.lean` -/
 
-section
 /-!
 # Selected CFZ divisor sums and exact affine Euler products
 
@@ -12113,9 +11427,6 @@ modular good-prime estimate.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open MeasureTheory
-open scoped ArithmeticFunction.Moebius BigOperators
-
 /-! ## A total affine-residue density -/
 
 /-! ## Exact termwise and finite-sum Euler products -/
@@ -12126,11 +11437,8 @@ open scoped ArithmeticFunction.Moebius BigOperators
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryFourierBridge.lean` -/
 
-section
 /-!
 # Fourier inversion with the CFZ carry-block average retained
 
@@ -12152,9 +11460,6 @@ Fourier-box comparison and tail estimate.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open MeasureTheory
-open scoped ArithmeticFunction.Moebius BigOperators
 
 namespace SmoothSieveCutoff
 
@@ -12187,11 +11492,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryEulerTail.lean` -/
 
-section
 /-!
 # Uniform Euler tails on CFZ carry blocks
 
@@ -12210,64 +11512,7 @@ tends to one as `w → ∞`.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open Filter Topology
-open scoped BigOperators
-
 /-! ## A dependent package for a varying carry block -/
-
-/-- All data needed for one selected-CFZ carry-block Fourier local factor.
-
-The selected family, smooth scale, cyclic modulus, paired divisor choice,
-quotient-block point, residue class, and Fourier variables are fields of the
-package.  Thus a family of these packages may vary in every one of those
-parameters while `k` stays fixed. -/
-structure SelectedCFZCarryFourierBlockData (k : ℕ) where
-  N : ℕ
-  N_neZero : NeZero N
-  R : ℕ
-  w : ℕ
-  b : ℕ
-  e : LinearFormsExponent k
-  z : SelectedCFZFormIndex e → ℕ × ℕ
-  block :
-    FiniteBox (fun _ : CFZVariable k =>
-      N / pairedDivisorLcm z)
-  t : SelectedCFZFormIndex e → ℝ
-  u : SelectedCFZFormIndex e → ℝ
-
-namespace SelectedCFZCarryFourierBlockData
-
-/-- The affine family frozen on the packaged quotient block. -/
-noncomputable def carryAdjustedFamily
-    {k : ℕ} (d : SelectedCFZCarryFourierBlockData k) :
-    SelectedCFZFormIndex d.e → AffineForm (CFZVariable k) ℤ := by
-  letI : NeZero d.N := d.N_neZero
-  exact
-    cfzCarryAdjustedFamilyAtBlock
-      (N := d.N) (pairedDivisorLcm d.z)
-      (primorial d.w) d.b
-      (fun q : SelectedCFZFormIndex d.e => q.1)
-      (fun v => (d.block v : ℕ))
-
-/-- The carry-block arithmetic/zeta ratio at a natural prime. -/
-noncomputable def primeArithmeticToZetaLocalRatio
-    {k : ℕ} (d : SelectedCFZCarryFourierBlockData k)
-    (p : Nat.Primes) : ℂ := by
-  letI : NeZero d.N := d.N_neZero
-  letI : NeZero (p : ℕ) := ⟨p.prop.ne_zero⟩
-  exact
-    pairedFourierArithmeticToZetaLocalRatio
-      d.R (p : ℕ) d.carryAdjustedFamily d.t d.u
-
-/-- The large-prime carry-block correction, with every prime at most `w`
-masked to one. -/
-noncomputable def largePrimeEulerCorrection
-    {k : ℕ} (d : SelectedCFZCarryFourierBlockData k) : ℂ :=
-  ∏' p : Nat.Primes,
-    boundedMaskedComplexPrimeLocalFactor
-      d.w d.primeArithmeticToZetaLocalRatio p
-
-end SelectedCFZCarryFourierBlockData
 
 /-! ## Direct modular local estimate -/
 
@@ -12444,11 +11689,8 @@ theorem complexArithmeticZetaRatioErrorConstant_mono
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/UnrestrictedPrimeSupportEulerSeries.lean` -/
 
-section
 /-!
 # Unrestricted finite-prime-support Euler series
 
@@ -12475,8 +11717,6 @@ coordinatewise truncation remains a separate approximation theorem.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Generic absolutely convergent support expansion -/
 
 /-- The contribution of one finite set of active primes to an unrestricted
@@ -12485,12 +11725,6 @@ noncomputable def unrestrictedPrimeSupportTerm
     (localFactor : Nat.Primes → ℂ)
     (S : Finset Nat.Primes) : ℂ :=
   ∏ p ∈ S, (localFactor p - 1)
-
-@[simp]
-theorem unrestrictedPrimeSupportTerm_empty
-    (localFactor : Nat.Primes → ℂ) :
-    unrestrictedPrimeSupportTerm localFactor ∅ = 1 := by
-  simp [unrestrictedPrimeSupportTerm]
 
 /-- On a fixed finite prime set, summing over all active sub-supports gives
 the corresponding finite Euler product. -/
@@ -12969,11 +12203,8 @@ theorem tsum_unrestrictedPairedFourierPrimeSupportTerm_eq
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryFourierTailBound.lean` -/
 
-section
 /-!
 # Honest Fourier-tail bounds for the carry-block divisor expansion
 
@@ -13006,30 +12237,9 @@ count.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Set
-open scoped ArithmeticFunction.Moebius BigOperators Topology
-
 namespace SmoothSieveCutoff
 
 /-! ## The exact coefficient mass retained by triangle domination -/
-
-/-- The Möbius mass in one transformed paired-divisor family.  It is zero
-as soon as any selected divisor is nonsquarefree. -/
-noncomputable def pairedDivisorMoebiusMass
-    {κ : Type*} [Fintype κ]
-    (z : κ → ℕ × ℕ) : ℝ :=
-  (∏ q, |(ArithmeticFunction.moebius (z q).1 : ℝ)|) *
-    ∏ q, |(ArithmeticFunction.moebius (z q).2 : ℝ)|
-
-/-- The arithmetic `L¹` mass which is actually paid by pointwise triangle
-domination.  It retains the carry Euler average and all Möbius zeros. -/
-noncomputable def selectedCFZCarryFourierCoefficientMass
-    {k N : ℕ} [NeZero N]
-    (R W b : ℕ) (e : LinearFormsExponent k) : ℝ :=
-  ∑ z ∈ smoothDivisorFamilyChoices
-        (SelectedCFZFormIndex e) R,
-    |selectedCFZCarryBlockEulerAverage
-        (N := N) e W b z| *
-      pairedDivisorMoebiusMass z
 
 /-! ## Elementary bounds for the retained arithmetic coefficients -/
 
@@ -13117,11 +12327,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryHarmonicLcmEulerBound.lean` -/
 
-section
 /-!
 # A finite Euler majorant for the carry harmonic LCM mass
 
@@ -13144,50 +12351,13 @@ coordinatewise-truncated divisor family is asserted.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped ArithmeticFunction.Moebius BigOperators
-
 namespace SmoothSieveCutoff
 
 /-! ## Prime-occurrence assignments -/
 
-/-- The two divisor occurrences attached to every member of `κ`. -/
-abbrev PairedDivisorOccurrence (κ : Type*) := Sum κ κ
-
-/-- Read a paired divisor family as a function on its two copies of `κ`. -/
-def pairedDivisorOccurrenceValue
-    {κ : Type*} (z : κ → ℕ × ℕ) :
-    PairedDivisorOccurrence κ → ℕ :=
-  Sum.elim (fun q => (z q).1) (fun q => (z q).2)
-
-/-- An unrestricted assignment gives, for every prime at most `R`, the set
-of divisor occurrences in which that prime appears. -/
-abbrev PairedPrimeOccurrenceAssignment
-    (κ : Type*) [Fintype κ] (R : ℕ) :=
-  (p : (Nat.primesLE R : Finset ℕ)) →
-    Finset (PairedDivisorOccurrence κ)
-
-/-- The prime-occurrence assignment encoded by a paired divisor family. -/
-noncomputable def pairedPrimeOccurrenceAssignmentOf
-    {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (R : ℕ) (z : κ → ℕ × ℕ) :
-    PairedPrimeOccurrenceAssignment κ R :=
-  fun p =>
-    Finset.univ.filter fun i =>
-      (p : ℕ) ∣ pairedDivisorOccurrenceValue z i
-
 /-! ## The unrestricted assignment sum -/
 
 /-! ## Encoding supported divisor families -/
-
-@[simp]
-theorem mem_pairedPrimeOccurrenceAssignmentOf
-    {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (R : ℕ) (z : κ → ℕ × ℕ)
-    (p : (Nat.primesLE R : Finset ℕ))
-    (i : PairedDivisorOccurrence κ) :
-    i ∈ pairedPrimeOccurrenceAssignmentOf R z p ↔
-      (p : ℕ) ∣ pairedDivisorOccurrenceValue z i := by
-  simp [pairedPrimeOccurrenceAssignmentOf]
 
 theorem primeFactors_pairedDivisorLcm_subset_primesLE
     {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -13255,11 +12425,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/PrimeHarmonicProductBound.lean` -/
 
-section
 /-!
 # Polylogarithmic bounds for a finite prime Euler product
 
@@ -13278,9 +12445,6 @@ formalized Mertens theorem.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open Filter Set
-open scoped BigOperators Topology
 
 /-- On the real half-line to the right of one, the zeta function has the
 elementary integral-test bound `ζ(s) ≤ 1 + 1 / (s - 1)`. -/
@@ -13405,15 +12569,6 @@ noncomputable def primesLEAsPrimes (R : ℕ) : Finset Nat.Primes :=
         apply Subtype.ext
         exact congrArg (fun z : Nat.Primes => (z : ℕ)) h }
 
-theorem prod_primesLEAsPrimes
-    (R : ℕ) (f : ℕ → ℝ) :
-    (∏ p ∈ primesLEAsPrimes R, f p) =
-      ∏ p ∈ Nat.primesLE R, f p := by
-  classical
-  unfold primesLEAsPrimes
-  rw [Finset.prod_map]
-  exact Finset.prod_attach _ f
-
 theorem le_of_mem_primesLEAsPrimes
     {R : ℕ} {p : Nat.Primes}
     (hp : p ∈ primesLEAsPrimes R) :
@@ -13428,11 +12583,8 @@ theorem le_of_mem_primesLEAsPrimes
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalDivisorExpansion.lean` -/
 
-section
 /-!
 # Canonical fixed-carry divisor expansions
 
@@ -13448,8 +12600,6 @@ coordinatewise-truncation splice, with no divisor-dependent affine family.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped ArithmeticFunction.Moebius BigOperators
 
 /-! ## Generic finite prime-support assignments -/
 
@@ -14231,11 +13381,8 @@ theorem sum_transformedPairedDivisorFamily_mul_cfzCanonicalCarryEulerAverage_eq_
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalDivisorTruncation.lean` -/
 
-section
 /-!
 # Canonical divisor truncation bounds
 
@@ -14255,9 +13402,6 @@ hidden in that discrepancy.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open Filter
-open scoped BigOperators Topology
 
 /-! ## Exhaustion of natural primes -/
 
@@ -14389,11 +13533,8 @@ theorem norm_pairedCutoffFourierEnvelope
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryFourierTailPolylog.lean` -/
 
-section
 /-!
 # Polylogarithmic closure of the carry Fourier tail
 
@@ -14413,8 +13554,6 @@ the complementary carry Fourier integral vanish at
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Set
-open scoped BigOperators Topology
-
 namespace SmoothSieveCutoff
 
 /-! ## Arbitrarily high paired Fourier moments -/
@@ -14791,11 +13930,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalDivisorRankinTruncation.lean` -/
 
-section
 /-!
 # Rankin bounds for canonical coordinatewise divisor truncation
 
@@ -14820,8 +13956,6 @@ and compact support of the cutoff, is the separate interior step.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Set
-open scoped ArithmeticFunction.Moebius BigOperators Topology
-
 /-! ## Exact phase scale and the critical Rankin obstruction -/
 
 theorem SmoothSieveCutoff.norm_divisorMultiplicativePhase_eq_rpow
@@ -15303,11 +14437,8 @@ theorem integrable_cfzCanonicalCarryTruncationDiscrepancy
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalDivisorIntegralCancellation.lean` -/
 
-section
 /-!
 # Full-space cancellation of the canonical divisor truncation error
 
@@ -15321,8 +14452,6 @@ unrestricted integral is exactly the coordinatewise-truncated integral.
 namespace Wikipedia.SzemeredisTheorem
 
 open MeasureTheory
-open scoped ArithmeticFunction.Moebius BigOperators
-
 namespace SmoothSieveCutoff
 
 theorem divisorMultiplicativePhase_finsetProd
@@ -16708,11 +15837,8 @@ theorem integral_cfzCanonicalCarryTruncationDiscrepancy_eq_zero
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalDivisorRankinMassPolylog.lean` -/
 
-section
 /-!
 # Polylogarithmic growth of the canonical Rankin mass
 
@@ -16738,9 +15864,6 @@ Selberg-scale estimate supplies one additional logarithm per selected form.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open Filter Topology
-open scoped BigOperators
 
 /-! ## The canonical carry cells form a probability partition -/
 
@@ -16799,11 +15922,8 @@ theorem sum_cfzCanonicalCarryCellDensity_eq_one
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalDivisorTruncationLimit.lean` -/
 
-section
 /-!
 # Vanishing of the canonical divisor-truncation error
 
@@ -16813,16 +15933,8 @@ integral eventually, the interior box is the negative of that complement.
 This file records that composition in the primorial regime.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-open Filter MeasureTheory Topology
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/ArithmeticProgression/Count.lean` -/
 
-section
 /-!
 # Weighted arithmetic-progression counts
 
@@ -16832,8 +15944,6 @@ that count and proves its elementary positivity and monotonicity properties.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The `j`th term of a cyclic arithmetic progression. -/
 def cyclicAPTerm {k N : ℕ} (a d : ZMod N) (j : Fin k) : ZMod N :=
@@ -16855,22 +15965,12 @@ theorem cyclicAPProduct_nonneg {k N : ℕ} {f : ZMod N → ℝ}
     0 ≤ cyclicAPProduct k N f a d := by
   exact Finset.prod_nonneg fun j _ => hf (cyclicAPTerm a d j)
 
-@[simp]
-theorem cyclicAPProduct_const (k N : ℕ) (c : ℝ) (a d : ZMod N) :
-    cyclicAPProduct k N (fun _ => c) a d = c ^ k := by
-  simp [cyclicAPProduct]
-
 theorem cyclicAPProduct_smul
     (k N : ℕ) (c : ℝ) (f : ZMod N → ℝ)
     (a d : ZMod N) :
     cyclicAPProduct k N (fun x => c * f x) a d =
       c ^ k * cyclicAPProduct k N f a d := by
   simp [cyclicAPProduct, Finset.prod_mul_distrib]
-
-@[simp]
-theorem cyclicAPCount_const (k N : ℕ) [NeZero N] (c : ℝ) :
-    cyclicAPCount k N (fun _ => c) = c ^ k := by
-  simp [cyclicAPCount, mean₂]
 
 theorem cyclicAPCount_smul
     (k N : ℕ) [NeZero N] (c : ℝ) (f : ZMod N → ℝ) :
@@ -16898,11 +15998,8 @@ theorem cyclicAPCount_mono {k N : ℕ} [NeZero N]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/ArithmeticProgression/CountExtraction.lean` -/
 
-section
 /-!
 # Extracting an off-diagonal cyclic progression
 
@@ -16913,8 +16010,6 @@ and avoids dividing by `N - 1`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The unnormalized mass of all cyclic `k`-term progressions. -/
 noncomputable def cyclicAPMass (k N : ℕ) [NeZero N]
@@ -17113,11 +16208,8 @@ theorem exists_cyclicAP_of_offDiagMass_pos
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Statement.lean` -/
 
-section
 /-!
 # The Lean Eval statement of Szemerédi's theorem
 
@@ -17128,19 +16220,14 @@ easy to compare verbatim with the challenge statement.
 
 namespace SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- A set contains arithmetic progressions of every finite length. -/
 def ContainsArbitraryAPs (A : Set ℕ) : Prop :=
   ∀ k : ℕ, ∃ a b : ℕ, 1 ≤ b ∧ ∀ j : ℕ, j < k → a + b * j ∈ A
 
 end SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/ArithmeticProgression/Basic.lean` -/
 
-section
 namespace Wikipedia.SzemeredisTheorem
 
 /-- `IsAPIn A k a d` says that the first `k` terms of the natural-number
@@ -17210,11 +16297,8 @@ theorem ContainsAP.affine {A : Set ℕ} {k W r : ℕ}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/ArithmeticProgression/ShortInterval.lean` -/
 
-section
 /-!
 # Unwrapping cyclic progressions in a short interval
 
@@ -17352,11 +16436,8 @@ theorem cyclicAPVal_isIntegerAP {k N : ℕ} [NeZero N]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/ArithmeticProgression/ShortIntervalLift.lean` -/
 
-section
 /-!
 # Lifting a short cyclic progression to the natural numbers
 
@@ -17424,11 +16505,8 @@ theorem containsAP_of_cyclicAPVal_shortInterval
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Primes/Extraction.lean` -/
 
-section
 /-!
 # Extracting a prime progression from positive W-tricked mass
 
@@ -17490,11 +16568,8 @@ theorem containsAP_primes_of_wTricked_offDiagMass_pos
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Primes/SmallProgressions.lean` -/
 
-section
 /-!
 # Prime progressions of length at most two
 
@@ -17523,11 +16598,8 @@ theorem containsAP_primes_of_le_two {k : ℕ} (hk : k ≤ 2) :
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Assembly.lean` -/
 
-section
 /-!
 # Final elementary assembly
 
@@ -17549,36 +16621,6 @@ def HasPrimeProgressionMass : Prop :=
           cyclicAPOffDiagMass k (M + 1)
             (wTrickedPrimeWeight α W b)
 
-/-- A more analytic-facing sufficient interface.  Besides positivity of the
-W-trick parameters, it asks for a pointwise height bound and for the
-normalized progression count to dominate the resulting diagonal bound. -/
-def HasPrimeProgressionCount : Prop :=
-  ∀ k : ℕ, 3 ≤ k →
-    ∃ (M : ℕ) (α : ℝ) (W b : ℕ) (B : ℝ),
-      0 < α ∧ 0 < W ∧
-        (∀ x : ZMod (M + 1),
-          wTrickedPrimeWeight α W b x ≤ B) ∧
-        B ^ (k - 1) *
-            mean (wTrickedPrimeWeight α W b :
-              ZMod (M + 1) → ℝ) <
-          (M + 1 : ℝ) *
-            cyclicAPCount k (M + 1)
-              (wTrickedPrimeWeight α W b)
-
-/-- The normalized-count interface implies positive off-diagonal mass by
-the diagonal estimate. -/
-theorem HasPrimeProgressionCount.toMass
-    (hcount : HasPrimeProgressionCount) :
-    HasPrimeProgressionMass := by
-  intro k hk
-  obtain ⟨M, α, W, b, B, hα, hW, hB, hcount'⟩ :=
-    hcount k hk
-  refine ⟨M, α, W, b, hα, hW, ?_⟩
-  exact cyclicAPOffDiagMass_pos_of_count
-    (by omega)
-    (wTrickedPrimeWeight_nonneg hα.le W b)
-    hB (by simpa [Nat.cast_add, Nat.cast_one] using hcount')
-
 /-- The full benchmark follows from the positive-mass interface. -/
 theorem containsArbitraryAPs_primes_of_mass
     (hmass : HasPrimeProgressionMass) :
@@ -17596,11 +16638,8 @@ theorem containsArbitraryAPs_primes_of_mass
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Parameters.lean` -/
 
-section
 /-!
 # Quantitative parameters for the Green--Tao argument
 
@@ -17754,11 +16793,8 @@ theorem eventually_two_le_sieveLevel {k : ℕ} (hk : 3 ≤ k) :
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Majorization.lean` -/
 
-section
 /-!
 # Assembly-facing prime-weight majorization
 
@@ -18117,11 +17153,8 @@ theorem exists_threshold_wTrickedPrimeWeight_le_cyclicMajorant
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/DiagonalNegligibility.lean` -/
 
-section
 /-!
 # Negligibility of diagonal progressions
 
@@ -18318,69 +17351,10 @@ theorem eventually_wTrickedPrimeWeight_height_pow_lt_linear
 
 /-! ## Asymptotic final interface -/
 
-/-- The exact asymptotic output needed from the sieve and transference
-layers.  For each progression length, all W-trick parameters and the
-positive count lower bound are fixed before the cyclic modulus tends to
-infinity.
-
-Writing the modulus as `M + 1` keeps the proposition free of a dependent
-`NeZero` argument. -/
-def HasEventuallyWTrickedPrimeProgressionCountLower : Prop :=
-  ∀ k : ℕ, 3 ≤ k →
-    ∃ (α : ℝ) (W : ℕ) (c : ℝ),
-      0 < α ∧ 0 < W ∧ 0 < c ∧
-        ∀ᶠ M : ℕ in atTop,
-          ∃ b : ℕ, b < W ∧
-            c ≤
-              cyclicAPCount k (M + 1)
-                (wTrickedPrimeWeight α W b)
-
-/-- An eventual positive lower bound for the full W-tricked cyclic count
-implies the positive off-diagonal mass interface.  The only extra input is
-the elementary fact that fixed logarithmic height is `o(N)`. -/
-theorem HasEventuallyWTrickedPrimeProgressionCountLower.toMass
-    (hcount : HasEventuallyWTrickedPrimeProgressionCountLower) :
-    HasPrimeProgressionMass := by
-  intro k hk
-  obtain ⟨α, W, c, hα, hW, hc, heventualCount⟩ :=
-    hcount k hk
-  rw [eventually_atTop] at heventualCount
-  obtain ⟨Mcount, hcountFrom⟩ := heventualCount
-  have heventualHeight :=
-    eventually_wTrickedPrimeWeight_height_pow_lt_linear
-      α c k hc
-  rw [eventually_atTop] at heventualHeight
-  obtain ⟨Nheight, hheightFrom⟩ := heventualHeight
-  let M : ℕ := max Mcount (max (2 * W) Nheight)
-  have hMcount : Mcount ≤ M :=
-    le_max_left _ _
-  have hNheight : Nheight ≤ M + 1 := by
-    exact (le_max_right (2 * W) Nheight).trans
-      ((le_max_right Mcount _).trans (Nat.le_succ M))
-  obtain ⟨b, hb, hcountLower⟩ :=
-    hcountFrom M hMcount
-  have htwoW : 2 * W ≤ M :=
-    (le_max_left (2 * W) Nheight).trans
-      (le_max_right Mcount _)
-  have hWB : W + b ≤ M + 1 := by
-    omega
-  have hheight :
-      (2 * α * Real.log ((M + 1 : ℕ) : ℝ)) ^ k <
-        ((M + 1 : ℕ) : ℝ) * c :=
-    hheightFrom (M + 1) hNheight
-  refine ⟨M, α, W, b, hα, hW, ?_⟩
-  exact
-    wTrickedPrimeWeight_offDiagMass_pos_of_count_lower
-      (by omega) hα.le hW (by omega) hWB
-      hcountLower hheight
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Primes/Chebyshev.lean` -/
 
-section
 namespace Wikipedia.SzemeredisTheorem
 
 open Finset Real
@@ -18565,11 +17539,8 @@ theorem eventually_log_two_div_four_mul_div_log_le_card :
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Primes/WTrickDensity.lean` -/
 
-section
 /-!
 # From primes in a quarter interval to a dense W-tricked prime weight
 
@@ -18582,8 +17553,6 @@ in `greenTaoInterval` make this quotient lie in `[N / 64, N / 4]`.
 namespace Wikipedia.SzemeredisTheorem
 
 open Finset Real Filter
-open scoped BigOperators
-
 /-- The scale at which primes are sampled before applying the `W`-trick. -/
 def wTrickPrimeScale (W N : ℕ) : ℕ :=
   W * (N / 8)
@@ -18711,14 +17680,6 @@ theorem untrickPrimeZMod_injOn {W N b : ℕ} [NeZero N]
 def untrickedPrimeResidues (N W b : ℕ) : Finset (ZMod N) :=
   (quarterIntervalResidueClass W N b).image
     (untrickPrimeZMod N W b)
-
-/-- No primes are lost when the selected class is embedded into `ZMod N`. -/
-@[simp]
-theorem card_untrickedPrimeResidues {W N b : ℕ} [NeZero N]
-    (hW : 0 < W) :
-    #(untrickedPrimeResidues N W b) =
-      #(quarterIntervalResidueClass W N b) := by
-  exact Finset.card_image_of_injOn (untrickPrimeZMod_injOn hW)
 
 /-- Exact value of the localized prime weight on an untricked prime. -/
 @[simp]
@@ -18964,60 +17925,6 @@ theorem exists_reducedResidue_chebyshev_mean_lower_bound
             ZMod N → ℝ) :=
       hmean
 
-/-- Once the scale is at least four, the quantitative Chebyshev estimate
-forces the mean W-tricked prime weight to be strictly positive. -/
-theorem exists_reducedResidue_mean_pos_of_chebyshev
-    {w N : ℕ} [NeZero N] {α : ℝ} (hα : 0 < α)
-    (hw : w ≤ wTrickPrimeScale (primorial w) N / 4)
-    (hscale : 4 ≤ wTrickPrimeScale (primorial w) N)
-    (hchebyshev :
-      log 2 / 4 * (wTrickPrimeScale (primorial w) N : ℝ) /
-          log (wTrickPrimeScale (primorial w) N) ≤
-        (#(primesInQuarterInterval
-          (wTrickPrimeScale (primorial w) N)) : ℝ)) :
-    ∃ b ∈ reducedResidues (primorial w),
-      0 < mean
-        (wTrickedPrimeWeight α (primorial w) b :
-          ZMod N → ℝ) := by
-  obtain ⟨b, hb, hmean⟩ :=
-    exists_reducedResidue_chebyshev_mean_lower_bound hα.le hw hchebyshev
-  refine ⟨b, hb, ?_⟩
-  have hWreal : 0 < (primorial w : ℝ) := by
-    exact_mod_cast primorial_pos w
-  have hXreal :
-      0 < (wTrickPrimeScale (primorial w) N : ℝ) := by
-    exact_mod_cast (lt_of_lt_of_le (by norm_num : 0 < (4 : ℕ)) hscale)
-  have hlogX :
-      0 < log (wTrickPrimeScale (primorial w) N : ℝ) :=
-    Real.log_pos (by
-      exact_mod_cast (lt_of_lt_of_le (by norm_num : 1 < (4 : ℕ)) hscale))
-  have hcutoff :
-      1 <
-        ((wTrickPrimeScale (primorial w) N / 4 + 1 : ℕ) : ℝ) := by
-    exact_mod_cast (show
-      1 < wTrickPrimeScale (primorial w) N / 4 + 1 by
-        rw [Nat.lt_succ_iff]
-        exact (Nat.le_div_iff_mul_le (by norm_num : 0 < (4 : ℕ))).2
-          (by simpa using hscale))
-  have hNreal : 0 < (N : ℝ) := by
-    exact_mod_cast NeZero.pos N
-  have hlower :
-      0 <
-        (((α / (primorial w : ℝ)) *
-          (log 2 / 4 * (wTrickPrimeScale (primorial w) N : ℝ) /
-            log (wTrickPrimeScale (primorial w) N)) *
-          log (wTrickPrimeScale (primorial w) N / 4 + 1 : ℕ)) / N) := by
-    exact div_pos
-      (mul_pos
-        (mul_pos
-          (div_pos hα hWreal)
-          (div_pos
-            (mul_pos log_two_div_four_pos hXreal)
-            hlogX))
-        (Real.log_pos hcutoff))
-      hNreal
-  exact hlower.trans_le hmean
-
 /-- For every positive `W`, the scale `W * (N / 8)` tends to infinity with
 `N`.  This is the elementary reindexing fact needed to pull back the
 Chebyshev estimate. -/
@@ -19153,49 +18060,6 @@ theorem chebyshev_wTrick_lower_bound
           log (X / 4 + 1 : ℕ)) / N) := by
       ring
 
-/-- Pulled-back Green--Tao density statement with a locally supplied
-`NeZero N` instance.  For every sufficiently large positive natural `N`,
-one reduced residue modulo `primorial w` has strictly positive W-tricked
-prime mean. -/
-theorem eventually_forall_pos_exists_reducedResidue_mean_pos
-    {w : ℕ} {α : ℝ} (hα : 0 < α) :
-    ∀ᶠ N : ℕ in atTop,
-      ∀ hN : 0 < N,
-        letI : NeZero N := ⟨hN.ne'⟩
-        ∃ b ∈ reducedResidues (primorial w),
-          0 < mean
-            (wTrickedPrimeWeight α (primorial w) b :
-              ZMod N → ℝ) := by
-  have hscaleTends :
-      Tendsto (wTrickPrimeScale (primorial w)) atTop atTop :=
-    tendsto_wTrickPrimeScale_atTop (primorial_pos w)
-  have hchebyshev :
-      ∀ᶠ N : ℕ in atTop,
-        log 2 / 4 * (wTrickPrimeScale (primorial w) N : ℝ) /
-            log (wTrickPrimeScale (primorial w) N) ≤
-          (#(primesInQuarterInterval
-            (wTrickPrimeScale (primorial w) N)) : ℝ) :=
-    hscaleTends.eventually
-      eventually_log_two_div_four_mul_div_log_le_card
-  have hscaleFour :
-      ∀ᶠ N : ℕ in atTop,
-        4 ≤ wTrickPrimeScale (primorial w) N :=
-    hscaleTends.eventually (eventually_ge_atTop 4)
-  have hscaleFourW :
-      ∀ᶠ N : ℕ in atTop,
-        4 * w ≤ wTrickPrimeScale (primorial w) N :=
-    hscaleTends.eventually (eventually_ge_atTop (4 * w))
-  filter_upwards [hchebyshev, hscaleFour, hscaleFourW] with
-    N hchebyshev hscaleFour hscaleFourW
-  intro hN
-  letI : NeZero N := ⟨hN.ne'⟩
-  apply exists_reducedResidue_mean_pos_of_chebyshev
-    hα
-  · exact (Nat.le_div_iff_mul_le (by norm_num : 0 < (4 : ℕ))).2
-      (by simpa [Nat.mul_comm] using hscaleFourW)
-  · exact hscaleFour
-  · exact hchebyshev
-
 /-- Uniform-density strengthening of
 `eventually_forall_pos_exists_reducedResidue_mean_pos`: the lower bound is
 independent of `N`. -/
@@ -19290,31 +18154,10 @@ theorem exists_threshold_reducedResidue_mean_ge_densityTarget
     (densityTarget_le_primeScale_mul_log_div hk hnorm).trans
       hmean⟩
 
-/-- Clean eventual existence form.  The positive witness is recorded only
-to install the local `NeZero N` instance required by `ZMod N`; the
-mathematical conclusion is the existence of a reduced class with positive
-mean for every sufficiently large natural `N`. -/
-theorem eventually_exists_reducedResidue_mean_pos
-    {w : ℕ} {α : ℝ} (hα : 0 < α) :
-    ∀ᶠ N : ℕ in atTop,
-      ∃ hN : 0 < N,
-        letI : NeZero N := ⟨hN.ne'⟩
-        ∃ b ∈ reducedResidues (primorial w),
-          0 < mean
-            (wTrickedPrimeWeight α (primorial w) b :
-              ZMod N → ℝ) := by
-  filter_upwards [
-    eventually_forall_pos_exists_reducedResidue_mean_pos hα,
-    eventually_gt_atTop 0] with N hmean hN
-  exact ⟨hN, hmean hN⟩
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/AsymptoticAssembly.lean` -/
 
-section
 /-!
 # Asymptotic Green--Tao assembly
 
@@ -19329,101 +18172,8 @@ bound.  Combining the two implications yields the exact eventual interface
 consumed by `DiagonalNegligibility`.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open Filter
-
-/-- Uniform eventual transference for the W-tricked prime weight at fixed
-parameters.  The statement is uniform over every standard residue `b<W`
-whose prime weight has the required mean.
-
-No density theorem is included in this predicate; that input is supplied
-separately by `WTrickDensity`. -/
-def EventuallyUniformWTrickedPrimeProgressionCount
-    (k : ℕ) (α : ℝ) (W : ℕ) (δ c : ℝ) : Prop :=
-  ∀ᶠ M : ℕ in atTop,
-    ∀ b : ℕ, b < W →
-      δ ≤
-        mean
-          (wTrickedPrimeWeight α W b :
-            ZMod (M + 1) → ℝ) →
-      c ≤
-        cyclicAPCount k (M + 1)
-          (wTrickedPrimeWeight α W b)
-
-/-- Chebyshev plus reduced-residue pigeonholing, rewritten with modulus
-`M+1` and with only the standard-representative bound on the selected
-residue retained. -/
-theorem eventually_exists_reducedResidue_mean_ge_densityTarget_succ
-    {k w : ℕ} (hk : 3 ≤ k) :
-    ∀ᶠ M : ℕ in atTop,
-      ∃ b : ℕ, b < primorial w ∧
-        densityTarget k standardSmoothSieveCutoff.normalizer ≤
-          mean
-            (wTrickedPrimeWeight
-              (primeScale k
-                standardSmoothSieveCutoff.normalizer)
-              (primorial w) b :
-                ZMod (M + 1) → ℝ) := by
-  obtain ⟨N₀, hN₀⟩ :=
-    exists_threshold_reducedResidue_mean_ge_densityTarget
-      (w := w) hk
-        standardSmoothSieveCutoff_normalizer_pos
-  filter_upwards [eventually_ge_atTop N₀] with M hM
-  have hN₀M : N₀ ≤ M + 1 :=
-    hM.trans (Nat.le_succ M)
-  obtain ⟨b, hb, hmean⟩ :=
-    hN₀ (M + 1) hN₀M (by omega)
-  exact ⟨b, (mem_reducedResidues.mp hb).1, hmean⟩
-
-/-- The sole remaining eventual count interface after fixing the canonical
-smooth cutoff.  For each nontrivial length one may choose the W-trick cutoff
-`w` and a positive count lower bound; all later moduli and all eligible
-residue classes use those fixed parameters. -/
-def HasEventuallyStandardWTrickedPrimeProgressionCounts : Prop :=
-  ∀ k : ℕ, 3 ≤ k →
-    ∃ (w : ℕ) (c : ℝ), 0 < c ∧
-      EventuallyUniformWTrickedPrimeProgressionCount
-        k
-        (primeScale k
-          standardSmoothSieveCutoff.normalizer)
-        (primorial w)
-        (densityTarget k
-          standardSmoothSieveCutoff.normalizer)
-        c
-
-/-- Uniform eventual transference, combined with the proved W-tricked
-density theorem, supplies the eventual count-lower-bound interface used by
-the diagonal extraction. -/
-theorem HasEventuallyStandardWTrickedPrimeProgressionCounts.toCountLower
-    (htransfer :
-      HasEventuallyStandardWTrickedPrimeProgressionCounts) :
-    HasEventuallyWTrickedPrimeProgressionCountLower := by
-  intro k hk
-  obtain ⟨w, c, hc, htransferEventual⟩ :=
-    htransfer k hk
-  refine ⟨
-    primeScale k standardSmoothSieveCutoff.normalizer,
-    primorial w, ?_⟩
-  refine ⟨c,
-    primeScale_pos hk
-      standardSmoothSieveCutoff_normalizer_pos,
-    primorial_pos w, hc, ?_⟩
-  have hdensity :=
-    eventually_exists_reducedResidue_mean_ge_densityTarget_succ
-      (w := w) hk
-  filter_upwards [hdensity, htransferEventual] with
-    M hdensityM htransferM
-  obtain ⟨b, hb, hmean⟩ := hdensityM
-  exact ⟨b, hb, htransferM b hb hmean⟩
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/CofinalPrimeModulusAssembly.lean` -/
 
-section
 /-!
 # Green--Tao assembly along cofinal prime moduli
 
@@ -19507,74 +18257,7 @@ theorem containsArbitraryAPs_primes_of_cofinal_prime_count_lower
 
 /-! ## Standard cutoff and reduced-residue selection -/
 
-/-- Uniform transference at cofinally many prime moduli.  The modulus may
-depend on the requested lower bound, but the estimate is uniform over every
-standard residue `b<W` meeting the density hypothesis. -/
-def CofinalPrimeUniformWTrickedPrimeProgressionCount
-    (k : ℕ) (α : ℝ) (W : ℕ) (δ c : ℝ) : Prop :=
-  ∀ M₀ : ℕ,
-    ∃ M : ℕ,
-      M₀ ≤ M ∧ Nat.Prime (M + 1) ∧
-        ∀ b : ℕ, b < W →
-          δ ≤
-            mean
-              (wTrickedPrimeWeight α W b :
-                ZMod (M + 1) → ℝ) →
-          c ≤
-            cyclicAPCount k (M + 1)
-              (wTrickedPrimeWeight α W b)
-
-/-- The sole standard-cutoff transference obligation with the correct
-prime-modulus quantifier. -/
-def HasCofinalPrimeStandardWTrickedPrimeProgressionCounts : Prop :=
-  ∀ k : ℕ, 3 ≤ k →
-    ∃ (w : ℕ) (c : ℝ), 0 < c ∧
-      CofinalPrimeUniformWTrickedPrimeProgressionCount
-        k
-        (primeScale k
-          standardSmoothSieveCutoff.normalizer)
-        (primorial w)
-        (densityTarget k
-          standardSmoothSieveCutoff.normalizer)
-        c
-
-/-- Cofinal prime-modulus transference, combined with the already proved
-Chebyshev density selection, gives the cofinal count-lower-bound interface.
--/
-theorem HasCofinalPrimeStandardWTrickedPrimeProgressionCounts.toCountLower
-    (htransfer :
-      HasCofinalPrimeStandardWTrickedPrimeProgressionCounts) :
-    HasCofinalPrimeWTrickedPrimeProgressionCountLower := by
-  intro k hk
-  obtain ⟨w, c, hc, htransferCofinal⟩ :=
-    htransfer k hk
-  refine
-    ⟨primeScale k standardSmoothSieveCutoff.normalizer,
-      primorial w, c,
-      primeScale_pos hk
-        standardSmoothSieveCutoff_normalizer_pos,
-      primorial_pos w, hc, ?_⟩
-  have hdensity :=
-    eventually_exists_reducedResidue_mean_ge_densityTarget_succ
-      (w := w) hk
-  rw [eventually_atTop] at hdensity
-  obtain ⟨Mdensity, hdensityFrom⟩ := hdensity
-  intro M₀
-  obtain ⟨M, hMlarge, hprime, htransferM⟩ :=
-    htransferCofinal (max M₀ Mdensity)
-  have hM₀ : M₀ ≤ M :=
-    (le_max_left M₀ Mdensity).trans hMlarge
-  have hMdensity : Mdensity ≤ M :=
-    (le_max_right M₀ Mdensity).trans hMlarge
-  obtain ⟨b, hb, hmean⟩ :=
-    hdensityFrom M hMdensity
-  exact
-    ⟨M, hM₀, hprime, b, hb,
-      htransferM b hb hmean⟩
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/FormalConjectures139.lean` -/
 
@@ -19585,8 +18268,6 @@ Copyright (c) 2026 Boris Alexeev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: OpenAI Codex
 -/
-
-open scoped BigOperators Topology
 
 variable {α : Type*} [AddCommMonoid α]
 
@@ -19599,29 +18280,10 @@ def IsAPOfLengthWith (s : Set α) (l : ℕ∞) (a d : α) : Prop :=
 def IsAPOfLength (s : Set α) (l : ℕ∞) : Prop :=
   ∃ a d : α, IsAPOfLengthWith s l a d
 
-section
-
 theorem IsAPOfLength.card {s : Set α} {l : ℕ∞} (h : IsAPOfLength s l) : ENat.card s = l :=
   h.choose_spec.choose_spec.1
 
-end
-
-/-- A set is free of nontrivial arithmetic progressions of length `l`. -/
-def IsAPOfLengthFree (s : Set α) (l : ℕ∞) : Prop :=
-  ∀ t ⊆ s, IsAPOfLength t l → l ≤ 1
-
-section
-
-/-- The largest cardinality of a `k`-AP-free subset of `{1, ..., N}`. -/
-noncomputable def IsAPOfLengthFree.maxCard (k : ℕ) (N : ℕ) : ℕ :=
-  sSup {Finset.card S | (S) (_ : S ⊆ Finset.Icc 1 N)
-    (_ : IsAPOfLengthFree (S : Set ℕ) k)}
-
-end
-
 namespace SzemeredisTheorem
-
-noncomputable abbrev r := IsAPOfLengthFree.maxCard
 
 private lemma arithmeticProgressionSet_card
     (a d k : ℕ) (hd : 0 < d) :
@@ -19664,7 +18326,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Finite/CauchySchwarz.lean` -/
 
-section
 /-!
 # Finite Cauchy--Schwarz elimination
 
@@ -19840,11 +18501,8 @@ theorem cauchySchwarz_eliminate_outer_factor
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleCounting.lean` -/
 
-section
 /-!
 # Hypergraph bundles and the counting-lemma decomposition
 
@@ -19871,8 +18529,6 @@ Tao's proof.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A finite hypergraph bundle over a fixed finite base hypergraph `H`.
 The projection is required to be injective on every bundle edge, and every
@@ -20110,17 +18766,6 @@ theorem bundleCount_nonneg
     (hA : B.WeightsInUnitInterval A) :
     0 ≤ B.bundleCount A :=
   mean_nonneg (B.bundleProduct_nonneg hA)
-
-/-- Unit-interval bounds survive erasing an occurrence edge. -/
-theorem WeightsInUnitInterval.eraseEdge
-    (B : HypergraphBundle J K H)
-    {A : (g : Finset K) →
-      ({v : K // v ∈ g} → G) → ℝ}
-    (hA : B.WeightsInUnitInterval A)
-    (g₀ : Finset K) :
-    (B.eraseEdge g₀).WeightsInUnitInterval A := by
-  intro g hg y
-  exact hA g (Finset.mem_of_mem_erase hg) y
 
 /-- The product left after removing one selected occurrence edge. -/
 noncomputable def edgeRemainder
@@ -20458,11 +19103,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleDuplication.lean` -/
 
-section
 /-!
 # Duplicating the variables outside one bundle edge
 
@@ -20479,8 +19121,6 @@ therefore produces another valid bundle over the same base hypergraph.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -20560,17 +19200,6 @@ def splitDoubledAssignmentEquiv
   right_inv p := by
     rcases p with ⟨y, zfalse, ztrue⟩
     rfl
-
-omit [DecidableEq K] in
-@[simp]
-theorem splitDoubledAssignmentEquiv_symm_apply
-    (g₀ : Finset K)
-    (y : {v : K // v ∈ g₀} → G)
-    (z : (EdgeComplement g₀ → G) ×
-      (EdgeComplement g₀ → G)) :
-    (splitDoubledAssignmentEquiv g₀).symm (y, z) =
-      doubledAssignment g₀ y z :=
-  rfl
 
 /-- Fubini decomposition for the doubled occurrence variables. -/
 theorem mean_splitDoubledAssignment
@@ -21119,11 +19748,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleIndicatorDuplication.lean` -/
 
-section
 /-!
 # Indicator weights on a duplicated hypergraph bundle
 
@@ -21136,8 +19762,6 @@ repeated idempotent factor.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -21469,11 +20093,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleFiltration.lean` -/
 
-section
 /-!
 # Filtrations of hypergraph bundles
 
@@ -21490,8 +20111,6 @@ lower-order edge contributes two distinct copies.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -21532,13 +20151,6 @@ theorem mem_filterEdges_edges
     g ∈ (B.filterEdges P).edges ↔
       g ∈ B.edges ∧ P g := by
   simp [filterEdges]
-
-@[simp]
-theorem filterEdges_projection
-    (B : HypergraphBundle J K H)
-    (P : Finset K → Prop) [DecidablePred P] :
-    (B.filterEdges P).projection = B.projection :=
-  rfl
 
 /-- Edge filtering cannot increase the number of occurrence edges. -/
 theorem card_filterEdges_edges_le
@@ -21661,16 +20273,6 @@ noncomputable def bundleMainProduct
     (B : HypergraphBundle J K H)
     (p : Finset J → ℝ) : ℝ :=
   ∏ g ∈ B.edges, p (g.image B.projection)
-
-@[simp]
-theorem bundleMainProduct_filterEdges
-    (B : HypergraphBundle J K H)
-    (P : Finset K → Prop) [DecidablePred P]
-    (p : Finset J → ℝ) :
-    (B.filterEdges P).bundleMainProduct p =
-      ∏ g ∈ B.edges.filter P,
-        p (g.image B.projection) :=
-  rfl
 
 @[simp]
 theorem bundleMainProduct_lowerOrder
@@ -21925,11 +20527,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleGeneralizedCounting.lean` -/
 
-section
 /-!
 # Generalized counting for closed hypergraph bundles
 
@@ -21954,8 +20553,6 @@ of `α`, while the common frozen-uniformity error may lose powers of `μ`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -22706,11 +21303,8 @@ theorem IsBundleCountingEnvelope.lower_correction_nonneg
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleEnvelopeSelection.lean` -/
 
-section
 /-!
 # Small parameters for the bundle-counting envelope
 
@@ -22738,68 +21332,7 @@ recurrence remains a globally continuous function of `t`.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open Filter Topology
-
 /-! ## The equality schedule -/
-
-/-- The contribution added while adjoining the `(n + 1)`st occurrence
-edge at the next order. -/
-noncomputable def bundleCommonStepIncrement
-    (a t : ℝ) (lower : ℕ → ℝ) (n : ℕ) : ℝ :=
-  Real.sqrt
-        (t ^ 2 *
-          (1 + lower (n + 1)) *
-          (1 + lower (2 * (n + 1)))) /
-      a ^ (n + 1) +
-    t ^ 2 / a ^ (n + 1)
-
-/-- Given the complete error row at lower order, form the next row by
-summing the one-edge increments. -/
-noncomputable def bundleCommonNextRow
-    (a t : ℝ) (lower : ℕ → ℝ) : ℕ → ℝ
-  | 0 => 0
-  | n + 1 =>
-      bundleCommonNextRow a t lower n +
-        bundleCommonStepIncrement a t lower n
-
-/-- The common-floor bundle-counting error schedule.
-
-Order zero is exact.  Each positive-order row is obtained from the
-preceding row by `bundleCommonNextRow`. -/
-noncomputable def bundleCommonEnvelopeError
-    (a t : ℝ) : ℕ → ℕ → ℝ
-  | 0 => fun _ => 0
-  | d + 1 =>
-      bundleCommonNextRow a t
-        (bundleCommonEnvelopeError a t d)
-
-@[simp]
-theorem bundleCommonNextRow_zero
-    (a t : ℝ) (lower : ℕ → ℝ) :
-    bundleCommonNextRow a t lower 0 = 0 :=
-  rfl
-
-@[simp]
-theorem bundleCommonNextRow_succ
-    (a t : ℝ) (lower : ℕ → ℝ) (n : ℕ) :
-    bundleCommonNextRow a t lower (n + 1) =
-      bundleCommonNextRow a t lower n +
-        bundleCommonStepIncrement a t lower n :=
-  rfl
-
-@[simp]
-theorem bundleCommonEnvelopeError_zero_order
-    (a t : ℝ) (n : ℕ) :
-    bundleCommonEnvelopeError a t 0 n = 0 :=
-  rfl
-
-@[simp]
-theorem bundleCommonEnvelopeError_succ_order
-    (a t : ℝ) (d n : ℕ) :
-    bundleCommonEnvelopeError a t (d + 1) n =
-      bundleCommonNextRow a t
-        (bundleCommonEnvelopeError a t d) n :=
-  rfl
 
 /-! ## Positivity and monotonicity -/
 
@@ -22807,44 +21340,10 @@ theorem bundleCommonEnvelopeError_succ_order
 
 /-! ## Vanishing at the origin and finite-horizon selection -/
 
-/-- At zero defect and zero frozen-uniformity error, the schedule is
-identically zero. -/
-@[simp]
-theorem bundleCommonNextRow_zero_parameter
-    (a : ℝ) (lower : ℕ → ℝ)
-    (hlower : ∀ n, lower n = 0) :
-    ∀ n, bundleCommonNextRow a 0 lower n = 0 := by
-  intro n
-  induction n with
-  | zero =>
-      simp
-  | succ n ihn =>
-      rw [bundleCommonNextRow_succ, ihn]
-      simp [bundleCommonStepIncrement, hlower]
-
-/-- Every fixed entry of the schedule is zero at the origin. -/
-@[simp]
-theorem bundleCommonEnvelopeError_zero_parameter
-    (a : ℝ) :
-    ∀ d n, bundleCommonEnvelopeError a 0 d n = 0 := by
-  intro d
-  induction d with
-  | zero =>
-      intro n
-      simp
-  | succ d ihd =>
-      intro n
-      rw [bundleCommonEnvelopeError_succ_order]
-      exact bundleCommonNextRow_zero_parameter a
-        (bundleCommonEnvelopeError a 0 d) ihd n
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/RankwiseBundleEnvelopeSelection.lean` -/
 
-section
 /-!
 # Rankwise numerical envelopes for bundle counting
 
@@ -22861,8 +21360,6 @@ recurrence.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open Filter Topology
 
 /-! ## Prefix density floors -/
 
@@ -23104,63 +21601,7 @@ theorem bundleRankwiseEnvelopeError_isEnvelope
 
 /-! ## Vanishing and continuous rankwise parameter paths -/
 
-/-- If every rank defect and the frozen-uniformity error vanish, the next
-row is zero over a zero lower row. -/
-@[simp]
-theorem bundleRankwiseNextRow_zero_parameters
-    (α μ : ℕ → ℝ) (d : ℕ) (lower : ℕ → ℝ)
-    (hlower : ∀ n, lower n = 0) :
-    ∀ n,
-      bundleRankwiseNextRow α (fun _ => 0) μ 0 d lower n = 0 := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [bundleRankwiseNextRow_succ, ih]
-      simp [bundleRankwiseStepIncrement, hlower]
-
-/-- The complete rankwise schedule vanishes when all analytic errors do. -/
-@[simp]
-theorem bundleRankwiseEnvelopeError_zero_parameters
-    (α μ : ℕ → ℝ) :
-    ∀ d n,
-      bundleRankwiseEnvelopeError α (fun _ => 0) μ 0 d n = 0 := by
-  intro d
-  induction d with
-  | zero =>
-      intro n
-      simp
-  | succ d ih =>
-      intro n
-      rw [bundleRankwiseEnvelopeError_succ_order]
-      exact bundleRankwiseNextRow_zero_parameters α μ d _ ih n
-
 /-! ## Density-scaled finite-horizon selection -/
-
-/-- A defect schedule whose rank-`d` reserve uses only `α d` (besides the
-common scalar and the caller-chosen exponent). -/
-noncomputable def bundleRankwiseScaledDefect
-    (α : ℕ → ℝ) (power : ℕ → ℕ) (t : ℝ) (d : ℕ) : ℝ :=
-  (t * (α d) ^ (power d)) ^ 2
-
-/-- A frozen-uniformity reserve scaled by the prefix density floor at the
-finite rank horizon. -/
-noncomputable def bundleRankwiseScaledUniformity
-    (α : ℕ → ℝ) (rankBound uniformPower : ℕ) (t : ℝ) : ℝ :=
-  (t *
-      (bundleRankwiseDensityFloor α rankBound) ^ uniformPower) ^ 2
-
-@[simp]
-theorem bundleRankwiseScaledDefect_zero
-    (α : ℕ → ℝ) (power : ℕ → ℕ) (d : ℕ) :
-    bundleRankwiseScaledDefect α power 0 d = 0 := by
-  simp [bundleRankwiseScaledDefect]
-
-@[simp]
-theorem bundleRankwiseScaledUniformity_zero
-    (α : ℕ → ℝ) (rankBound uniformPower : ℕ) :
-    bundleRankwiseScaledUniformity α rankBound uniformPower 0 = 0 := by
-  simp [bundleRankwiseScaledUniformity]
 
 /-! ## Explicit finite-horizon sufficient bounds -/
 
@@ -23432,11 +21873,8 @@ theorem bundleRankwiseEnvelope_and_error_lt_half_of_reverseDoublingBudget
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/ConditionalAverage.lean` -/
 
-section
 /-!
 # Conditional averages on finite partitions
 
@@ -23499,34 +21937,6 @@ theorem conditionalMean_smul {Ω : Type*}
     conditionalMean P (fun y => c * f y) x =
       c * conditionalMean P f x := by
   exact (Finset.mul_expect (P.part x) f c).symm
-
-@[simp]
-theorem conditionalMean_const {Ω : Type*}
-    [Fintype Ω] [DecidableEq Ω]
-    (P : Finpartition (Finset.univ : Finset Ω))
-    (c : ℝ) (x : Ω) :
-    conditionalMean P (fun _ => c) x = c := by
-  rw [conditionalMean]
-  exact Finset.expect_const (by simp) c
-
-/-- Averaging a conditional average over the same partition does nothing. -/
-@[simp]
-theorem conditionalMean_idem {Ω : Type*}
-    [Fintype Ω] [DecidableEq Ω]
-    (P : Finpartition (Finset.univ : Finset Ω))
-    (f : Ω → ℝ) (x : Ω) :
-    conditionalMean P (conditionalMean P f) x =
-      conditionalMean P f x := by
-  rw [conditionalMean]
-  calc
-    Finset.expect (P.part x) (conditionalMean P f) =
-        Finset.expect (P.part x)
-          (fun _ => conditionalMean P f x) := by
-      apply Finset.expect_congr rfl
-      intro y hy
-      exact conditionalMean_eq_of_mem_part P f hy
-    _ = conditionalMean P f x :=
-      Finset.expect_const (by simp) _
 
 /-- On one atom, summing its conditional average recovers the original
 sum on that atom. -/
@@ -23623,11 +22033,8 @@ theorem partitionEnergy_le_mean_sq {Ω : Type*}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/FacePartition.lean` -/
 
-section
 /-!
 # Finite face partitions
 
@@ -23649,25 +22056,6 @@ abbrev FacePartition (Ω : Type*) [Fintype Ω] [DecidableEq Ω] :=
 namespace FacePartition
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-/-- A face partition is determined by its atom lookup function. -/
-theorem ext_of_part_eq {P Q : FacePartition Ω}
-    (h : ∀ x, P.part x = Q.part x) : P = Q := by
-  apply Finpartition.ext
-  ext s
-  constructor
-  · intro hs
-    obtain ⟨x, hx⟩ := P.nonempty_of_mem_parts hs
-    have hxs : Q.part x = s :=
-      (h x).symm.trans (P.part_eq_of_mem hs hx)
-    rw [← hxs]
-    exact Q.part_mem.2 (Finset.mem_univ x)
-  · intro hs
-    obtain ⟨x, hx⟩ := Q.nonempty_of_mem_parts hs
-    have hxs : P.part x = s :=
-      (h x).trans (Q.part_eq_of_mem hs hx)
-    rw [← hxs]
-    exact P.part_mem.2 (Finset.mem_univ x)
 
 /-- Refinement shrinks the atom containing every point. -/
 theorem part_subset_of_le {P Q : FacePartition Ω}
@@ -23695,10 +22083,6 @@ theorem le_iff_part_subset {P Q : FacePartition Ω} :
 def indiscrete : FacePartition Ω :=
   ⊤
 
-/-- The discrete face partition. -/
-def discrete : FacePartition Ω :=
-  ⊥
-
 @[simp]
 theorem part_indiscrete (x : Ω) :
     (indiscrete : FacePartition Ω).part x = Finset.univ := by
@@ -23710,14 +22094,6 @@ theorem part_indiscrete (x : Ω) :
   exact Finset.mem_singleton.mp
     (Finpartition.parts_top_subset
       (Finset.univ : Finset Ω) hmem)
-
-@[simp]
-theorem part_discrete (x : Ω) :
-    (discrete : FacePartition Ω).part x = {x} := by
-  apply Finpartition.part_eq_of_mem
-  · rw [discrete, Finpartition.mem_bot_iff]
-    exact ⟨x, Finset.mem_univ x, rfl⟩
-  · exact Finset.mem_singleton_self x
 
 /-- Partition complexity measured by the number of atoms. -/
 def complexity (P : FacePartition Ω) : ℕ :=
@@ -23733,17 +22109,6 @@ theorem representative_mem
     (P : FacePartition Ω) (a : P.parts) :
     P.representative a ∈ a.1 :=
   Classical.choose_spec (P.nonempty_of_mem_parts a.2)
-
-/-- Looking up the atom of its representative recovers the chosen atom. -/
-theorem part_representative
-    (P : FacePartition Ω) (a : P.parts) :
-    P.part (P.representative a) = a.1 :=
-  P.part_eq_of_mem a.2 (P.representative_mem a)
-
-@[simp]
-theorem complexity_discrete :
-    complexity (discrete : FacePartition Ω) = Fintype.card Ω := by
-  simp [complexity, discrete]
 
 @[simp]
 theorem complexity_indiscrete [Nonempty Ω] :
@@ -23932,25 +22297,6 @@ theorem complexity_generatedBy_le (F : Finset (Finset Ω)) :
     complexity (generatedBy F) ≤ 2 ^ F.card := by
   exact Finpartition.card_atomise_le
 
-/-- No cuts generate the indiscrete partition. -/
-@[simp]
-theorem generatedBy_empty :
-    generatedBy (∅ : Finset (Finset Ω)) =
-      indiscrete := by
-  apply ext_of_part_eq
-  intro x
-  ext y
-  simp [mem_part_generatedBy_iff, part_indiscrete]
-
-/-- The equivalence relation of belonging to the same atom. -/
-abbrev atomSetoid (P : FacePartition Ω) : Setoid Ω :=
-  Setoid.ker P.part
-
-@[simp]
-theorem atomSetoid_rel (P : FacePartition Ω) (x y : Ω) :
-    atomSetoid P x y ↔ P.part x = P.part y :=
-  Iff.rfl
-
 /-- The same-atom relation transported along a map. -/
 def pullbackSetoid {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
     (f : Ω → Λ) (Q : FacePartition Λ) : Setoid Ω where
@@ -24018,24 +22364,12 @@ theorem pullback_mono {Λ : Type*}
   rw [mem_part_pullback_iff_image_mem] at hy ⊢
   exact part_subset_of_le h (f x) hy
 
-/-- Pullback along the identity map does not change a partition. -/
-@[simp]
-theorem pullback_id (P : FacePartition Ω) :
-    pullback id P = P := by
-  apply ext_of_part_eq
-  intro x
-  ext y
-  simp only [mem_part_pullback_iff_image_mem, id_eq]
-
 end FacePartition
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Energy.lean` -/
 
-section
 /-!
 # Energy under refinement of finite face partitions
 
@@ -24047,8 +22381,6 @@ conditional averages.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
@@ -24268,11 +22600,8 @@ theorem partitionEnergy_mono
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Regularity.lean` -/
 
-section
 /-!
 # A finite energy-increment regularity step
 
@@ -24297,8 +22626,6 @@ increment.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
@@ -24350,12 +22677,6 @@ theorem of_le {P Q : FacePartition Ω} {g : Ω → ℝ}
   intro x y hy
   exact hg x y (FacePartition.part_subset_of_le hPQ x hy)
 
-/-- Every conditional average is measurable for its partition. -/
-theorem conditionalMean (P : FacePartition Ω) (f : Ω → ℝ) :
-    IsPartitionMeasurable P (conditionalMean P f) := by
-  intro x y hy
-  exact conditionalMean_eq_of_mem_part P f hy
-
 end IsPartitionMeasurable
 
 /-- The indicator of a generator is measurable for the partition generated
@@ -24380,12 +22701,6 @@ theorem booleanCut_measurable_generatedBy (A : BooleanCutTest Ω) :
 /-- Minimal regularity state for one finite face space. -/
 structure FaceRegularityState (Ω : Type*) [Fintype Ω] [DecidableEq Ω] where
   partition : FacePartition Ω
-
-/-- A collection of per-edge (or per-face-type) regularity states. -/
-abbrev FaceRegularitySystem
-    (ι : Type*) (face : ι → Type*)
-    [∀ i, Fintype (face i)] [∀ i, DecidableEq (face i)] :=
-  ∀ i, FaceRegularityState (face i)
 
 namespace FaceRegularityState
 
@@ -24439,28 +22754,6 @@ theorem booleanCut_measurable_refineBy (S : FaceRegularityState Ω)
     (FacePartition.join_le_right S.partition
       (FacePartition.generatedBy ({A} : Finset (Finset Ω))))
   exact booleanCut_measurable_generatedBy A
-
-/-- The residual has conditional mean zero on every current atom. -/
-@[simp]
-theorem conditionalMean_residual (S : FaceRegularityState Ω)
-    (f : Ω → ℝ) (x : Ω) :
-    conditionalMean S.partition (S.residual f) x = 0 := by
-  change
-    conditionalMean S.partition
-      (fun y => f y - conditionalMean S.partition f y) x = 0
-  rw [conditionalMean_sub]
-  rw [conditionalMean_idem]
-  ring
-
-/-- The residual has global mean zero. -/
-@[simp]
-theorem mean_residual (S : FaceRegularityState Ω) (f : Ω → ℝ) :
-    mean (S.residual f) = 0 := by
-  change
-    mean (fun x => f x - conditionalMean S.partition f x) = 0
-  rw [mean_sub]
-  rw [mean_conditionalMean]
-  ring
 
 /-- Projecting the old residual onto a refinement gives exactly the change
 in structured components. -/
@@ -24596,111 +22889,12 @@ theorem energy_increment_of_booleanCut [Nonempty Ω]
     S.booleanCutCorrelation_sq_le_energyIncrement f A
   linarith
 
-/-- A state is regular against a finite family of Boolean cuts if every
-residual correlation is at most `ε` in absolute value. -/
-def IsRegularAgainst (S : FaceRegularityState Ω)
-    (f : Ω → ℝ) (cuts : Finset (BooleanCutTest Ω))
-    (ε : ℝ) : Prop :=
-  ∀ A ∈ cuts, |S.booleanCutCorrelation f A| ≤ ε
-
-/-- Failure of regularity supplies a cut whose correlation is strictly above
-the threshold. -/
-theorem exists_booleanCut_of_not_regular
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) {ε : ℝ}
-    (h : ¬ S.IsRegularAgainst f cuts ε) :
-    ∃ A ∈ cuts, ε < |S.booleanCutCorrelation f A| := by
-  classical
-  by_contra hnone
-  apply h
-  intro A hA
-  by_contra hle
-  apply hnone
-  exact ⟨A, hA, lt_of_not_ge hle⟩
-
-/-- Select a violating Boolean cut when the current state is irregular.
-At a regular state the empty cut is used, so iteration remains total. -/
-noncomputable def chosenIrregularCut
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    BooleanCutTest Ω := by
-  classical
-  exact
-    if h : S.IsRegularAgainst f cuts ε then ∅
-    else
-      Classical.choose
-        (S.exists_booleanCut_of_not_regular f cuts h)
-
-/-- The actual weak-regularity refinement run obtained by repeatedly
-adjoining the selected violating cut. -/
-noncomputable def regularityRun
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    ℕ → FaceRegularityState Ω
-  | 0 => S
-  | n + 1 =>
-      let T := regularityRun S f cuts ε n
-      T.refineBy (T.chosenIrregularCut f cuts ε)
-
-@[simp]
-theorem regularityRun_zero
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    S.regularityRun f cuts ε 0 = S :=
-  rfl
-
-@[simp]
-theorem regularityRun_succ
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ)
-    (n : ℕ) :
-    S.regularityRun f cuts ε (n + 1) =
-      (S.regularityRun f cuts ε n).refineBy
-        ((S.regularityRun f cuts ε n).chosenIrregularCut
-          f cuts ε) :=
-  rfl
-
-/-- The finite family of Boolean cuts adjoined during the first `n` steps
-of the canonical run. -/
-noncomputable def regularityRunCuts
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ)
-    (n : ℕ) :
-    Finset (BooleanCutTest Ω) := by
-  classical
-  exact (Finset.range n).image fun i =>
-    (S.regularityRun f cuts ε i).chosenIrregularCut
-      f cuts ε
-
-@[simp]
-theorem regularityRunCuts_zero
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    S.regularityRunCuts f cuts ε 0 = ∅ := by
-  simp [regularityRunCuts]
-
-@[simp]
-theorem regularityRunCuts_succ
-    (S : FaceRegularityState Ω) (f : Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ)
-    (n : ℕ) :
-    S.regularityRunCuts f cuts ε (n + 1) =
-      insert
-        ((S.regularityRun f cuts ε n).chosenIrregularCut
-          f cuts ε)
-        (S.regularityRunCuts f cuts ε n) := by
-  classical
-  simp [regularityRunCuts, Finset.range_add_one]
-
 end FaceRegularityState
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/CutDiscrepancy.lean` -/
 
-section
 /-!
 # Cut discrepancy on finite additive groups
 
@@ -24709,8 +22903,6 @@ Green--Tao transference argument.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Delete coordinate `i` from an `r`-tuple. The impossible `r = 0`
 case is discharged by eliminating `i : Fin 0`. -/
@@ -24761,35 +22953,11 @@ theorem isBoundedCutTest_const
   ⟨fun _ _ => hc0, fun _ _ => hc1⟩
 
 @[simp]
-theorem isBoundedCutTest_zero
-    {G : Type*} {r : ℕ} :
-    IsBoundedCutTest
-      (fun _ : Fin r => fun _ : Fin (r - 1) → G => (0 : ℝ)) :=
-  isBoundedCutTest_const (by positivity) (by norm_num)
-
-@[simp]
 theorem isBoundedCutTest_one
     {G : Type*} {r : ℕ} :
     IsBoundedCutTest
       (fun _ : Fin r => fun _ : Fin (r - 1) → G => (1 : ℝ)) :=
   isBoundedCutTest_const (by positivity) le_rfl
-
-theorem IsBoundedCutTest.mono
-    {G : Type*} {r : ℕ} {u v : CutTestFamily G r}
-    (hu : IsBoundedCutTest u)
-    (hv0 : ∀ i x, 0 ≤ v i x)
-    (hvu : ∀ i x, v i x ≤ u i x) :
-    IsBoundedCutTest v :=
-  ⟨hv0, fun i x => (hvu i x).trans (hu.le_one i x)⟩
-
-theorem IsBoundedCutTest.mul
-    {G : Type*} {r : ℕ} {u v : CutTestFamily G r}
-    (hu : IsBoundedCutTest u) (hv : IsBoundedCutTest v) :
-    IsBoundedCutTest (fun i x => u i x * v i x) := by
-  constructor
-  · exact fun i x => mul_nonneg (hu.nonneg i x) (hv.nonneg i x)
-  · exact fun i x => mul_le_one₀ (hu.le_one i x)
-      (hv.nonneg i x) (hv.le_one i x)
 
 /-- The cut correlation of `f-g` with a family of deleted-coordinate
 tests. -/
@@ -24817,94 +22985,6 @@ theorem CutDiscrepancyLe.apply_bounded
     (u : CutTestFamily G r) (hu : IsBoundedCutTest u) :
     |cutCorrelation r f g u| ≤ ε :=
   h u hu.nonneg hu.le_one
-
-@[simp]
-theorem cutCorrelation_self
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (f : G → ℝ) (u : CutTestFamily G r) :
-    cutCorrelation r f f u = 0 := by
-  simp [cutCorrelation]
-
-theorem cutCorrelation_swap
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (f g : G → ℝ) (u : CutTestFamily G r) :
-    cutCorrelation r g f u = -cutCorrelation r f g u := by
-  calc
-    cutCorrelation r g f u =
-        mean (fun x : Fin r → G =>
-          (-1 : ℝ) *
-            ((f (∑ i, x i) - g (∑ i, x i)) *
-              ∏ i, u i (eraseCoordinate i x))) := by
-      apply congrArg mean
-      funext x
-      ring
-    _ = (-1 : ℝ) *
-        mean (fun x : Fin r → G =>
-          (f (∑ i, x i) - g (∑ i, x i)) *
-            ∏ i, u i (eraseCoordinate i x)) :=
-      mean_smul _ _
-    _ = -cutCorrelation r f g u := by
-      simp [cutCorrelation]
-
-theorem cutCorrelation_add_middle
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (f g h : G → ℝ) (u : CutTestFamily G r) :
-    cutCorrelation r f h u =
-      cutCorrelation r f g u + cutCorrelation r g h u := by
-  rw [cutCorrelation, cutCorrelation, cutCorrelation, ← mean_add]
-  apply congrArg mean
-  funext x
-  ring
-
-theorem CutDiscrepancyLe.mono
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {r : ℕ} {f g : G → ℝ} {ε ε' : ℝ}
-    (h : CutDiscrepancyLe r f g ε) (hε : ε ≤ ε') :
-    CutDiscrepancyLe r f g ε' := by
-  intro u hu0 hu1
-  exact (h u hu0 hu1).trans hε
-
-theorem CutDiscrepancyLe.refl
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (f : G → ℝ) :
-    CutDiscrepancyLe r f f 0 := by
-  intro u _ _
-  simp
-
-theorem CutDiscrepancyLe.symm
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {r : ℕ} {f g : G → ℝ} {ε : ℝ}
-    (h : CutDiscrepancyLe r f g ε) :
-    CutDiscrepancyLe r g f ε := by
-  intro u hu0 hu1
-  rw [cutCorrelation_swap, abs_neg]
-  exact h u hu0 hu1
-
-theorem CutDiscrepancyLe.triangle
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {r : ℕ} {f g h : G → ℝ} {ε δ : ℝ}
-    (hfg : CutDiscrepancyLe r f g ε)
-    (hgh : CutDiscrepancyLe r g h δ) :
-    CutDiscrepancyLe r f h (ε + δ) := by
-  intro u hu0 hu1
-  calc
-    |cutCorrelation r f h u| =
-        |cutCorrelation r f g u + cutCorrelation r g h u| := by
-      rw [cutCorrelation_add_middle]
-    _ ≤ |cutCorrelation r f g u| + |cutCorrelation r g h u| :=
-      abs_add_le _ _
-    _ ≤ ε + δ :=
-      add_le_add (hfg u hu0 hu1) (hgh u hu0 hu1)
-
-theorem CutDiscrepancyLe.epsilon_nonneg
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {r : ℕ} {f g : G → ℝ} {ε : ℝ}
-    (h : CutDiscrepancyLe r f g ε) :
-    0 ≤ ε := by
-  exact (abs_nonneg (cutCorrelation r f g
-    (fun _ : Fin r => fun _ : Fin (r - 1) → G => (1 : ℝ)))).trans
-      (h (fun _ : Fin r => fun _ : Fin (r - 1) → G => (1 : ℝ))
-        (fun _ _ => by norm_num) (fun _ _ => le_rfl))
 
 /-- Translation does not change normalized averaging on a finite additive
 group. -/
@@ -24995,11 +23075,8 @@ theorem CutDiscrepancyLe.abs_mean_sub_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/GeneralizedConvolution.lean` -/
 
-section
 /-!
 # Generalized convolutions on finite additive groups
 
@@ -25013,25 +23090,11 @@ arity.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- The tuple with prescribed coordinate sum `z` and prescribed tail `y`.
 The zeroth coordinate is the unique value making the total sum equal `z`. -/
 def sumFiberTuple {G : Type*} [AddCommGroup G]
     (n : ℕ) (z : G) (y : Fin n → G) : Fin (n + 1) → G :=
   Fin.cons (z - ∑ i, y i) y
-
-@[simp]
-theorem sumFiberTuple_zero {G : Type*} [AddCommGroup G]
-    (n : ℕ) (z : G) (y : Fin n → G) :
-    sumFiberTuple n z y 0 = z - ∑ i, y i :=
-  rfl
-
-@[simp]
-theorem sumFiberTuple_succ {G : Type*} [AddCommGroup G]
-    (n : ℕ) (z : G) (y : Fin n → G) (i : Fin n) :
-    sumFiberTuple n z y i.succ = y i :=
-  rfl
 
 @[simp]
 theorem sum_sumFiberTuple {G : Type*} [AddCommGroup G]
@@ -25067,21 +23130,6 @@ noncomputable def zeroFiberDelta
     {G : Type*} [Fintype G] [AddCommGroup G] (z : G) : ℝ := by
   classical
   exact if z = 0 then (Fintype.card G : ℝ) else 0
-
-@[simp]
-theorem zeroFiberDelta_zero
-    {G : Type*} [Fintype G] [AddCommGroup G] :
-    zeroFiberDelta (G := G) 0 = Fintype.card G := by
-  classical
-  simp [zeroFiberDelta]
-
-@[simp]
-theorem zeroFiberDelta_of_ne
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {z : G} (hz : z ≠ 0) :
-    zeroFiberDelta z = 0 := by
-  classical
-  simp [zeroFiberDelta, hz]
 
 /-- The normalized fiber convolution of an arbitrary tuple weight.
 
@@ -25138,26 +23186,11 @@ theorem cutTestProduct_le_one
     (fun i _ => hu.nonneg i (eraseCoordinate i x))
     (fun i _ => hu.le_one i (eraseCoordinate i x))
 
-@[simp]
-theorem cutTestProduct_mul
-    {G : Type*} {r : ℕ} (u v : CutTestFamily G r)
-    (x : Fin r → G) :
-    cutTestProduct (fun i y => u i y * v i y) x =
-      cutTestProduct u x * cutTestProduct v x := by
-  simp [cutTestProduct, Finset.prod_mul_distrib]
-
 /-- The generalized convolution attached to a family of cut tests. -/
 noncomputable def generalizedConvolution
     {G : Type*} [Fintype G] [AddCommGroup G]
     (r : ℕ) (u : CutTestFamily G r) (z : G) : ℝ :=
   fiberConvolution r (cutTestProduct u) z
-
-@[simp]
-theorem generalizedConvolution_arity_zero
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (u : CutTestFamily G 0) (z : G) :
-    generalizedConvolution 0 u z = zeroFiberDelta z := by
-  simp [generalizedConvolution, cutTestProduct]
 
 @[simp]
 theorem generalizedConvolution_succ
@@ -25167,35 +23200,6 @@ theorem generalizedConvolution_succ
       mean fun y : Fin n → G =>
         cutTestProduct u (sumFiberTuple n z y) :=
   rfl
-
-theorem fiberConvolution_smul
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (c : ℝ) (w : (Fin r → G) → ℝ) (z : G) :
-    fiberConvolution r (fun x => c * w x) z =
-      c * fiberConvolution r w z := by
-  cases r with
-  | zero =>
-      rw [fiberConvolution_arity_zero, fiberConvolution_arity_zero]
-      ring
-  | succ n =>
-      rw [fiberConvolution_succ, fiberConvolution_succ]
-      exact mean_smul c (fun y : Fin n → G =>
-        w (sumFiberTuple n z y))
-
-@[simp]
-theorem fiberConvolution_zero_weight
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (z : G) :
-    fiberConvolution r (fun _ => (0 : ℝ)) z = 0 := by
-  simpa using fiberConvolution_smul r 0 (fun _ => (1 : ℝ)) z
-
-@[simp]
-theorem fiberConvolution_const_succ
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (n : ℕ) (c : ℝ) (z : G) :
-    fiberConvolution (n + 1) (fun _ => c) z = c := by
-  rw [fiberConvolution_succ]
-  exact mean_const c
 
 theorem fiberConvolution_nonneg_succ
     {G : Type*} [Fintype G] [AddCommGroup G]
@@ -25270,15 +23274,6 @@ theorem generalizedConvolution_one_succ
       exact cutTestProduct_one (sumFiberTuple n z y)
     _ = 1 := mean_const 1
 
-@[simp]
-theorem generalizedConvolution_zero_succ
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (n : ℕ) (z : G) :
-    generalizedConvolution (n + 1)
-      (fun _ : Fin (n + 1) => fun _ : Fin n → G => (0 : ℝ)) z = 0 := by
-  rw [generalizedConvolution_succ]
-  simp [cutTestProduct]
-
 /-- Disintegration over the zero-coordinate sum map. -/
 theorem fiberConvolution_pairing_zero
     {G : Type*} [Fintype G] [AddCommGroup G]
@@ -25350,13 +23345,6 @@ theorem fiberConvolution_pairing
   | zero => exact fiberConvolution_pairing_zero w h
   | succ n => exact fiberConvolution_pairing_succ n w h
 
-theorem mean_fiberConvolution
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (r : ℕ) (w : (Fin r → G) → ℝ) :
-    mean (fiberConvolution r w) = mean w := by
-  have hpair := fiberConvolution_pairing r w (fun _ : G => (1 : ℝ))
-  simpa using hpair.symm
-
 /-- A cut correlation is exactly the pairing of `f-g` with its generalized
 convolution. -/
 theorem cutCorrelation_eq_mean_mul_generalizedConvolution
@@ -25370,11 +23358,8 @@ theorem cutCorrelation_eq_mean_mul_generalizedConvolution
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/DenseModel.lean` -/
 
-section
 /-!
 # Finite dense-model duality primitives
 
@@ -25504,12 +23489,6 @@ noncomputable def finitePairingCLM
     {Ω : Type*} [Fintype Ω] (q : Ω → ℝ) :
     (Ω → ℝ) →L[ℝ] ℝ :=
   (finitePairingLinearMap q).toContinuousLinearMap
-
-@[simp]
-theorem finitePairingCLM_apply
-    {Ω : Type*} [Fintype Ω] (q f : Ω → ℝ) :
-    finitePairingCLM q f = finitePairing f q :=
-  rfl
 
 /-- The vector of pairings against a finite family of tests. -/
 noncomputable def finiteTestProfile
@@ -25890,12 +23869,6 @@ theorem positivePart_of_nonpos
     positivePart q x = 0 :=
   max_eq_right hx
 
-@[simp]
-theorem positivePart_zero {Ω : Type*} :
-    positivePart (0 : Ω → ℝ) = 0 := by
-  ext x
-  simp [positivePart]
-
 /-- Positive part commutes with multiplication by a nonnegative scalar. -/
 theorem positivePart_smul_of_nonneg
     {Ω : Type*} {a : ℝ} (ha : 0 ≤ a) (q : Ω → ℝ) :
@@ -26069,11 +24042,8 @@ theorem hasFiniteDenseModel_of_positivePartCorrelationBound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/PolynomialApproximation.lean` -/
 
-section
 /-!
 # Polynomial approximation in the finite dense-model argument
 
@@ -26100,13 +24070,6 @@ def testMonomial
     {Ω τ : Type*} (q : τ → Ω → ℝ)
     {n : ℕ} (s : Fin n → τ) : Ω → ℝ :=
   fun x => ∏ i, q (s i) x
-
-@[simp]
-theorem testMonomial_apply
-    {Ω τ : Type*} (q : τ → Ω → ℝ)
-    {n : ℕ} (s : Fin n → τ) (x : Ω) :
-    testMonomial q s x = ∏ i, q (s i) x :=
-  rfl
 
 /-- Sum of the absolute values of the coefficients of a polynomial. -/
 noncomputable def polynomialCoefficientL1 (p : ℝ[X]) : ℝ :=
@@ -26517,11 +24480,8 @@ theorem hasPositivePartCorrelationBound_of_polynomial
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/BooleanCutReduction.lean` -/
 
-section
 /-!
 # Reduction of bounded cut tests to Boolean cut tests
 
@@ -26920,11 +24880,8 @@ theorem exists_cutDiscrepancy_model_of_monomialCorrelationBound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/WeakRegularity.lean` -/
 
-section
 /-!
 # Weak regularity against lower-face cut tests
 
@@ -26943,8 +24900,6 @@ mixture, not an approximation.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The full-tuple support of a Boolean lower-face cut-test family. -/
 noncomputable def booleanFaceCutSupport
@@ -26993,13 +24948,6 @@ theorem booleanFaceCutSupport_eval
           booleanValue, hb]
     | true =>
         exact (hi hb).elim
-
-/-- The finite family of all Boolean lower-face cut supports. -/
-noncomputable def booleanFaceCutSupports
-    (G : Type*) [Fintype G] [DecidableEq G] (r : ℕ) :
-    Finset (BooleanCutTest (Fin r → G)) := by
-  classical
-  exact Finset.univ.image booleanFaceCutSupport
 
 namespace FaceRegularityState
 
@@ -27093,11 +25041,8 @@ end FaceRegularityState
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/FamilyRegularity.lean` -/
 
-section
 /-!
 # Simultaneous weak regularity for a finite family
 
@@ -27120,142 +25065,8 @@ The last theorem specializes the abstract result to lower-face product tests,
 which is the form used by the forthcoming shared-skeleton regularity system.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-variable {Ω ι : Type*}
-  [Fintype Ω] [DecidableEq Ω]
-  [Fintype ι] [DecidableEq ι]
-
-namespace FaceRegularityState
-
-/-- One state is regular for a family when it is regular for every member. -/
-def IsFamilyRegularAgainst
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) : Prop :=
-  ∀ i, S.IsRegularAgainst (f i) cuts ε
-
-/-- Failure of family regularity identifies both a target and a violating
-Boolean cut. -/
-theorem exists_index_booleanCut_of_not_familyRegular
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) {ε : ℝ}
-    (h : ¬S.IsFamilyRegularAgainst f cuts ε) :
-    ∃ i : ι, ∃ A ∈ cuts,
-      ε < |S.booleanCutCorrelation (f i) A| := by
-  classical
-  unfold IsFamilyRegularAgainst at h
-  obtain ⟨i, hi⟩ := not_forall.mp h
-  obtain ⟨A, hA, hcorr⟩ :=
-    S.exists_booleanCut_of_not_regular (f i) cuts hi
-  exact ⟨i, A, hA, hcorr⟩
-
-/-- Data attached to a failure of simultaneous regularity. -/
-structure FamilyIrregularWitness
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) where
-  index : ι
-  cut : BooleanCutTest Ω
-  mem_cuts : cut ∈ cuts
-  correlation :
-    ε < |S.booleanCutCorrelation (f index) cut|
-
-/-- Choose one violating target/cut pair from a failed family-regularity
-statement. -/
-noncomputable def chosenFamilyIrregularWitness
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ)
-    (h : ¬S.IsFamilyRegularAgainst f cuts ε) :
-    S.FamilyIrregularWitness f cuts ε := by
-  classical
-  let hex :=
-    S.exists_index_booleanCut_of_not_familyRegular f cuts h
-  let i : ι := Classical.choose hex
-  let hi := Classical.choose_spec hex
-  let A : BooleanCutTest Ω := Classical.choose hi
-  have hA :=
-    (Classical.choose_spec hi).1
-  have hcorr :=
-    (Classical.choose_spec hi).2
-  exact ⟨i, A, hA, hcorr⟩
-
-/-- Select a violating cut for the family.  Once regularity has been reached,
-the empty cut is used so that the iteration remains total. -/
-noncomputable def chosenFamilyIrregularCut
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    BooleanCutTest Ω := by
-  classical
-  exact
-    if h : S.IsFamilyRegularAgainst f cuts ε then ∅
-    else (S.chosenFamilyIrregularWitness f cuts ε h).cut
-
-/-- Canonical common refinement run for a finite family. -/
-noncomputable def familyRegularityRun
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    ℕ → FaceRegularityState Ω
-  | 0 => S
-  | n + 1 =>
-      let T := familyRegularityRun S f cuts ε n
-      T.refineBy (T.chosenFamilyIrregularCut f cuts ε)
-
-@[simp]
-theorem familyRegularityRun_zero
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    S.familyRegularityRun f cuts ε 0 = S :=
-  rfl
-
-@[simp]
-theorem familyRegularityRun_succ
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) (n : ℕ) :
-    S.familyRegularityRun f cuts ε (n + 1) =
-      (S.familyRegularityRun f cuts ε n).refineBy
-        ((S.familyRegularityRun f cuts ε n).chosenFamilyIrregularCut
-          f cuts ε) :=
-  rfl
-
-/-- The finite set of cuts adjoined during the first `n` family steps. -/
-noncomputable def familyRegularityRunCuts
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) (n : ℕ) :
-    Finset (BooleanCutTest Ω) := by
-  classical
-  exact (Finset.range n).image fun i =>
-    (S.familyRegularityRun f cuts ε i).chosenFamilyIrregularCut
-      f cuts ε
-
-@[simp]
-theorem familyRegularityRunCuts_zero
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) :
-    S.familyRegularityRunCuts f cuts ε 0 = ∅ := by
-  simp [familyRegularityRunCuts]
-
-@[simp]
-theorem familyRegularityRunCuts_succ
-    (S : FaceRegularityState Ω) (f : ι → Ω → ℝ)
-    (cuts : Finset (BooleanCutTest Ω)) (ε : ℝ) (n : ℕ) :
-    S.familyRegularityRunCuts f cuts ε (n + 1) =
-      insert
-        ((S.familyRegularityRun f cuts ε n).chosenFamilyIrregularCut
-          f cuts ε)
-        (S.familyRegularityRunCuts f cuts ε n) := by
-  classical
-  simp [familyRegularityRunCuts, Finset.range_add_one]
-
-end FaceRegularityState
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/GeneratorCells.lean` -/
 
-section
 /-!
 # Lower-face cells generated by weak-regularity cuts
 
@@ -27271,82 +25082,8 @@ predicate is false.  There are at most `r ^ |F|` branches, independently of
 the size of the ambient vertex class.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-/-- A chosen Boolean lower-face assignment representing a cut support.
-Outside the canonical family of cut supports it defaults to the constantly
-false assignment. -/
-noncomputable def representingBooleanFaceCutAssignment
-    (G : Type*) [Fintype G] [DecidableEq G] (r : ℕ)
-    (A : BooleanCutTest (Fin r → G)) :
-    BooleanCutAssignment G r := by
-  classical
-  exact
-    if hA : A ∈ booleanFaceCutSupports G r then
-      Classical.choose
-        (show ∃ b : BooleanCutAssignment G r,
-            booleanFaceCutSupport b = A by
-          obtain ⟨b, _hb, hsupport⟩ :=
-            Finset.mem_image.mp hA
-          exact ⟨b, hsupport⟩)
-    else
-      fun _ => false
-
-/-- One branch chooses a failed lower face for every negative generator. -/
-abbrev GeneratorBranch
-    {G : Type*} [Fintype G] [DecidableEq G] {r : ℕ}
-    (F : Finset (BooleanCutTest (Fin r → G))) :=
-  F → Fin r
-
-@[simp]
-theorem card_generatorBranch
-    {G : Type*} [Fintype G] [DecidableEq G] {r : ℕ}
-    (F : Finset (BooleanCutTest (Fin r → G))) :
-    Fintype.card (GeneratorBranch F) = r ^ F.card := by
-  simp [GeneratorBranch]
-
-/-- The lower-face cell at coordinate `i` for a reference tuple and a
-branch.  Positive generators impose their predicate at every coordinate;
-a negative generator imposes failure at the coordinate selected by the
-branch. -/
-noncomputable def lowerGeneratorCell
-    {G : Type*} [Fintype G] [DecidableEq G] {r : ℕ}
-    (F : Finset (BooleanCutTest (Fin r → G)))
-    (y : Fin r → G) (w : GeneratorBranch F) (i : Fin r) :
-    BooleanCutTest (Fin (r - 1) → G) := by
-  classical
-  exact Finset.univ.filter fun z =>
-    ∀ A : F,
-      (y ∈ A.1 →
-        representingBooleanFaceCutAssignment G r A.1
-            ⟨i, z⟩ = true) ∧
-      (y ∉ A.1 → w A = i →
-        representingBooleanFaceCutAssignment G r A.1
-            ⟨i, z⟩ = false)
-
-@[simp]
-theorem mem_lowerGeneratorCell
-    {G : Type*} [Fintype G] [DecidableEq G] {r : ℕ}
-    (F : Finset (BooleanCutTest (Fin r → G)))
-    (y : Fin r → G) (w : GeneratorBranch F) (i : Fin r)
-    (z : Fin (r - 1) → G) :
-    z ∈ lowerGeneratorCell F y w i ↔
-      ∀ A : F,
-        (y ∈ A.1 →
-          representingBooleanFaceCutAssignment G r A.1
-              ⟨i, z⟩ = true) ∧
-        (y ∉ A.1 → w A = i →
-          representingBooleanFaceCutAssignment G r A.1
-              ⟨i, z⟩ = false) := by
-  simp [lowerGeneratorCell]
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedPattern.lean` -/
 
-section
 /-!
 # Complete ordered partite hypergraph patterns
 
@@ -27361,8 +25098,6 @@ used by the rank induction.  Rank zero is proved directly.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The increasing rank-`r` face among `k` vertex classes with a specified
 canonical order. -/
@@ -27426,16 +25161,6 @@ def orderedFaceComplementTuple
   fun v => x v.1
 
 @[simp]
-theorem splitOrderedFaceEquiv_snd
-    {G : Type*} {k r : ℕ} (e : OrderedFace k r)
-    (x : Fin k → G) :
-    (splitOrderedFaceEquiv e x).2 =
-      orderedFaceComplementTuple e x := by
-  funext v
-  simp [splitOrderedFaceEquiv, orderedFaceSumEquiv,
-    orderedFaceComplementTuple]
-
-@[simp]
 theorem orderedFaceTuple_splitOrderedFaceEquiv_symm
     {G : Type*} {k r : ℕ} (e : OrderedFace k r)
     (y : Fin r → G)
@@ -27443,16 +25168,6 @@ theorem orderedFaceTuple_splitOrderedFaceEquiv_symm
     orderedFaceTuple e
         ((splitOrderedFaceEquiv e).symm (y, z)) = y := by
   rw [← splitOrderedFaceEquiv_fst]
-  simp
-
-@[simp]
-theorem orderedFaceComplementTuple_splitOrderedFaceEquiv_symm
-    {G : Type*} {k r : ℕ} (e : OrderedFace k r)
-    (y : Fin r → G)
-    (z : OrderedFaceComplement e → G) :
-    orderedFaceComplementTuple e
-        ((splitOrderedFaceEquiv e).symm (y, z)) = z := by
-  rw [← splitOrderedFaceEquiv_snd]
   simp
 
 /-- Fubini decomposition of a full-tuple mean into an ordered face and its
@@ -27501,12 +25216,6 @@ noncomputable def patternCount
     {G : Type*} [Fintype G] {k r : ℕ}
     (H : WeightedOrderedPattern G k r) : ℝ :=
   mean H.patternWeight
-
-/-- Pointwise unit-interval bounds for every ordered edge weight. -/
-def EdgeWeightsInUnitInterval
-    {G : Type*} {k r : ℕ}
-    (H : WeightedOrderedPattern G k r) : Prop :=
-  ∀ e y, 0 ≤ H.edgeWeight e y ∧ H.edgeWeight e y ≤ 1
 
 end WeightedOrderedPattern
 
@@ -27620,20 +25329,6 @@ noncomputable def faceDeletionDensity
     (e : OrderedFace k r) : ℝ :=
   (D e).card / Fintype.card (Fin r → G)
 
-/-- Empty ordered deletion family. -/
-def emptyDeletion
-    {G : Type*} [DecidableEq G] (k r : ℕ) :
-    DeletionFamily (G := G) k r :=
-  fun _ => ∅
-
-@[simp]
-theorem faceDeletionDensity_empty
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} (e : OrderedFace k r) :
-    faceDeletionDensity
-        (emptyDeletion (G := G) k r) e = 0 := by
-  simp [faceDeletionDensity, emptyDeletion]
-
 end OrderedPattern
 
 /-- Uniform per-ordered-face removal for complete ordered rank-`r`
@@ -27651,11 +25346,8 @@ def HasUniformOrderedPatternRemoval (k r : ℕ) : Prop :=
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Simplex.lean` -/
 
-section
 /-!
 # Partite weighted simplices
 
@@ -27667,8 +25359,6 @@ index used by the CFZ blow-up forms.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A vector with coordinate `j` deleted. -/
 abbrev DeletedVector {k : ℕ} (V : Fin k → Type*) (j : Fin k) :=
@@ -27780,11 +25470,8 @@ theorem apSimplexSystem_simplexWeight
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/APCorrespondence.lean` -/
 
-section
 /-!
 # The arithmetic-progression/simplex correspondence
 
@@ -27796,8 +25483,6 @@ normalized simplex average to the normalized arithmetic-progression count.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Sum of the free coordinates in a fiber of the AP parameter map. -/
 def simplexTailSum (r N : ℕ) (y : Fin r → ZMod N) : ZMod N :=
@@ -27989,11 +25674,8 @@ theorem apSimplexSystem_simplexCount_eq_cyclicAPCount
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/CutTransport.lean` -/
 
-section
 /-!
 # Transport of cut discrepancy by coordinate automorphisms
 
@@ -28004,8 +25686,6 @@ coordinatewise change of variables reduces them to the literal sum used in
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Multiplication by a unit, regarded only as an additive automorphism. -/
 noncomputable def mulAddEquivOfIsUnit
@@ -28039,14 +25719,6 @@ theorem coordinatewiseAddEquiv_apply
     {ι G : Type*} [AddCommGroup G] (e : ι → G ≃+ G)
     (x : ι → G) (i : ι) :
     coordinatewiseAddEquiv e x i = e i (x i) :=
-  rfl
-
-@[simp]
-theorem coordinatewiseAddEquiv_symm_apply
-    {ι G : Type*} [AddCommGroup G] (e : ι → G ≃+ G)
-    (x : ι → G) (i : ι) :
-    (coordinatewiseAddEquiv e).symm x i =
-      (e i).symm (x i) :=
   rfl
 
 /-- Pull a deleted-coordinate test through independent coordinate
@@ -28134,11 +25806,8 @@ theorem CutDiscrepancyLe.abs_linearCutCorrelation_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/APCut.lean` -/
 
-section
 /-!
 # Arithmetic-progression face forms as transported cut forms
 
@@ -28150,8 +25819,6 @@ to apply transported cut discrepancy.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Every nonzero AP coefficient is a unit modulo a modulus coprime to
 `(k-1)!`. -/
@@ -28301,11 +25968,8 @@ theorem apFaceScalingEquiv_apply
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/SimplexTelescoping.lean` -/
 
-section
 /-!
 # Edge-by-edge telescoping for weighted simplex counts
 
@@ -28316,8 +25980,6 @@ each edge colour.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Difference of two finite products, telescoped in the ambient linear
 order.  Earlier factors use `f`, later factors use `g`. -/
@@ -28447,11 +26109,8 @@ theorem simplexCount_abs_sub_le_of_mixedCorrelation
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/APSimplexCut.lean` -/
 
-section
 /-!
 # Cut control of arithmetic-progression simplex counts
 
@@ -28463,28 +26122,6 @@ cut discrepancy edge by edge.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-/-- The factors other than colour `j` in the ordered telescoping term.
-The first factor selects the old weight below `j`; the second selects the
-new weight above `j`.  At `i = j` both factors are one. -/
-def orderedAPEdgeFactor
-    (k N : ℕ) (f g : ZMod N → ℝ)
-    (j i : Fin k) (x : Fin k → ZMod N) : ℝ :=
-  (if i < j then
-      f (apSimplexForm k N i (deleteCoordinate x i))
-    else 1) *
-  (if j < i then
-      g (apSimplexForm k N i (deleteCoordinate x i))
-    else 1)
-
-@[simp]
-theorem orderedAPEdgeFactor_self
-    (k N : ℕ) (f g : ZMod N → ℝ)
-    (j : Fin k) (x : Fin k → ZMod N) :
-    orderedAPEdgeFactor k N f g j j x = 1 := by
-  simp [orderedAPEdgeFactor]
 
 /-- Replacing a coordinate does not change the deleted vector at that
 coordinate. -/
@@ -28546,11 +26183,8 @@ theorem mean_insertNth
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Transference/SimplexCounting.lean` -/
 
-section
 /-!
 # Stable weighted simplex counts
 
@@ -28562,8 +26196,6 @@ estimate for products, followed by averaging.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- Every edge weight of `H` lies in the unit interval. -/
 def EdgeWeightsInUnitInterval {k : ℕ} {V : Fin k → Type*}
     (H : WeightedSimplexSystem V) : Prop :=
@@ -28571,11 +26203,8 @@ def EdgeWeightsInUnitInterval {k : ℕ} {V : Fin k → Type*}
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/WeakCounting.lean` -/
 
-section
 /-!
 # Weak-regularity counting for simplex systems
 
@@ -28591,8 +26220,6 @@ bounded cut-test family on the distinguished edge.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Canonical `Fin n` presentation of a dependent deleted-coordinate
 vector. -/
@@ -28610,25 +26237,6 @@ theorem deletedFaceTuple_finTupleToDeletedVector
   funext t
   simp [deletedFaceTuple]
 
-@[simp]
-theorem finTupleToDeletedVector_deletedFaceTuple
-    {G : Type*} {n : ℕ} (j : Fin (n + 1))
-    (x : DeletedVector (fun _ : Fin (n + 1) => G) j) :
-    finTupleToDeletedVector j (deletedFaceTuple j x) = x := by
-  funext i
-  change
-    x (finSuccAboveEquiv j
-      ((finSuccAboveEquiv j).symm i)) = x i
-  rw [(finSuccAboveEquiv j).apply_symm_apply]
-
-@[simp]
-theorem deletedFaceTuple_deleteCoordinate
-    {G : Type*} {n : ℕ} (j : Fin (n + 1))
-    (x : Fin (n + 1) → G) (t : Fin n) :
-    deletedFaceTuple j (deleteCoordinate x j) t =
-      x (j.succAbove t) :=
-  rfl
-
 /-- Reparameterize one edge weight by the canonical `Fin n` face tuple. -/
 noncomputable def canonicalEdgeFunction
     {G : Type*} {n : ℕ}
@@ -28637,37 +26245,6 @@ noncomputable def canonicalEdgeFunction
     (j : Fin (n + 1)) :
     (Fin n → G) → ℝ :=
   fun y => H.edgeWeight j (finTupleToDeletedVector j y)
-
-/-- A regularity state for every edge colour. -/
-abbrev SimplexRegularitySystem
-    (G : Type*) (n : ℕ)
-    [Fintype G] [DecidableEq G] :=
-  (j : Fin (n + 1)) →
-    FaceRegularityState (Fin n → G)
-
-/-- Replace every edge weight by its conditional mean in the corresponding
-regularity state. -/
-noncomputable def regularizedSimplexSystem
-    {G : Type*} [Fintype G] [DecidableEq G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (S : SimplexRegularitySystem G n) :
-    WeightedSimplexSystem (fun _ : Fin (n + 1) => G) where
-  edgeWeight j x :=
-    (S j).structured (canonicalEdgeFunction H j)
-      (deletedFaceTuple j x)
-
-@[simp]
-theorem regularizedSimplexSystem_edge_finTuple
-    {G : Type*} [Fintype G] [DecidableEq G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (S : SimplexRegularitySystem G n)
-    (j : Fin (n + 1)) (y : Fin n → G) :
-    (regularizedSimplexSystem H S).edgeWeight j
-        (finTupleToDeletedVector j y) =
-      (S j).structured (canonicalEdgeFunction H j) y := by
-  simp [regularizedSimplexSystem]
 
 /-- The non-distinguished factors in an ordered simplex telescoping term. -/
 def orderedSimplexEdgeFactor
@@ -28843,11 +26420,8 @@ theorem prod_simplexMixedCutTest_eraseCoordinate
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedCounting.lean` -/
 
-section
 /-!
 # Weak counting for complete ordered patterns
 
@@ -28862,73 +26436,8 @@ outside `e` are fixed, the `f`-edge factor therefore omits one coordinate of
 the `e`-tuple and is a valid cut-test factor.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-/-- A fixed enumeration order for the finite type of increasing faces.  The
-particular order is irrelevant; it only chooses a telescoping order. -/
-noncomputable local instance orderedFaceLinearOrder
-    (k r : ℕ) : LinearOrder (OrderedFace k r) := by
-  classical
-  exact (Fintype.equivFin (OrderedFace k r)).linearOrder
-
-/-- A weak-regularity state for every ordered rank-`r` face. -/
-abbrev OrderedRegularitySystem
-    (G : Type*) [Fintype G] [DecidableEq G]
-    (k r : ℕ) :=
-  (e : OrderedFace k r) →
-    FaceRegularityState (Fin r → G)
-
-/-- Replace each ordered edge weight by its conditional mean in the
-corresponding regularity state. -/
-noncomputable def regularizedOrderedPattern
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (H : WeightedOrderedPattern G k r)
-    (S : OrderedRegularitySystem G k r) :
-    WeightedOrderedPattern G k r where
-  edgeWeight e :=
-    (S e).structured (H.edgeWeight e)
-
-@[simp]
-theorem regularizedOrderedPattern_edgeWeight
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (H : WeightedOrderedPattern G k r)
-    (S : OrderedRegularitySystem G k r)
-    (e : OrderedFace k r) (y : Fin r → G) :
-    (regularizedOrderedPattern H S).edgeWeight e y =
-      (S e).structured (H.edgeWeight e) y :=
-  rfl
-
-/-- The non-distinguished factor in an ordered product-telescoping term. -/
-noncomputable def orderedPatternEdgeFactor
-    {G : Type*} {k r : ℕ}
-    (H K : WeightedOrderedPattern G k r)
-    (e f : OrderedFace k r) (x : Fin k → G) : ℝ :=
-  (if f < e then
-      H.edgeWeight f (orderedFaceTuple f x)
-    else 1) *
-    (if e < f then
-      K.edgeWeight f (orderedFaceTuple f x)
-    else 1)
-
-@[simp]
-theorem orderedPatternEdgeFactor_self
-    {G : Type*} {k r : ℕ}
-    (H K : WeightedOrderedPattern G k r)
-    (e : OrderedFace k r) (x : Fin k → G) :
-    orderedPatternEdgeFactor H K e e x = 1 := by
-  simp [orderedPatternEdgeFactor]
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRegularizedCells.lean` -/
 
-section
 /-!
 # Generator-retaining regularization for complete ordered patterns
 
@@ -28938,114 +26447,8 @@ retains the Boolean face-cut generators.  Consequently every structured
 top atom is an explicit union of products of rank-`r - 1` cells.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-/-- The indiscrete regularity state on every ordered face. -/
-def indiscreteOrderedRegularitySystem
-    (G : Type*) [Fintype G] [DecidableEq G]
-    (k r : ℕ) :
-    OrderedRegularitySystem G k r :=
-  fun _ => ⟨FacePartition.indiscrete⟩
-
-@[simp]
-theorem indiscreteOrderedRegularitySystem_partition
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} (e : OrderedFace k r) :
-    (indiscreteOrderedRegularitySystem G k r e).partition =
-      FacePartition.indiscrete :=
-  rfl
-
-/-- Simultaneous regularization data for all ordered faces, including the
-actual lower-face generators. -/
-structure GeneratedOrderedPatternRegularization
-    (G : Type*) [Fintype G] [DecidableEq G]
-    (k r : ℕ)
-    (H : WeightedOrderedPattern G k r)
-    (ε : ℝ) where
-  state : OrderedRegularitySystem G k r
-  generators :
-    (e : OrderedFace k r) →
-      Finset (BooleanCutTest (Fin r → G))
-  budgetLength : OrderedFace k r → ℕ
-  stepIndex : OrderedFace k r → ℕ
-  budget_large :
-    ∀ e, 1 < (budgetLength e : ℝ) * ε ^ 2
-  step_lt_budget :
-    ∀ e, stepIndex e < budgetLength e
-  partition_eq_generated :
-    ∀ e, (state e).partition =
-      FacePartition.generatedBy (generators e)
-  generators_supported :
-    ∀ e, generators e ⊆ booleanFaceCutSupports G r
-  generator_card_le :
-    ∀ e, (generators e).card ≤ stepIndex e
-  regular :
-    ∀ e, (state e).IsFaceCutRegular
-      (H.edgeWeight e) ε
-  count_close :
-    |H.patternCount -
-        (regularizedOrderedPattern H state).patternCount| ≤
-      (Fintype.card (OrderedFace k r) : ℝ) * ε
-  complexity_le :
-    ∀ e, FacePartition.complexity (state e).partition ≤
-      2 ^ stepIndex e
-
-namespace GeneratedOrderedPatternRegularization
-
-/-- A simultaneous lower-face branch choice for every ordered top face. -/
-abbrev BranchSystem
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} {H : WeightedOrderedPattern G k r}
-    {ε : ℝ}
-    (R : GeneratedOrderedPatternRegularization
-      G k r H ε) :=
-  (e : OrderedFace k r) →
-    GeneratorBranch (R.generators e)
-
-@[simp]
-theorem card_branchSystem
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} {H : WeightedOrderedPattern G k r}
-    {ε : ℝ}
-    (R : GeneratedOrderedPatternRegularization
-      G k r H ε) :
-    Fintype.card R.BranchSystem =
-      ∏ e : OrderedFace k r,
-        r ^ (R.generators e).card := by
-  simp [BranchSystem]
-
-/-- One structured atom choice for every ordered top face. -/
-abbrev TopAtomChoice
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} {H : WeightedOrderedPattern G k r}
-    {ε : ℝ}
-    (R : GeneratedOrderedPatternRegularization
-      G k r H ε) :=
-  (e : OrderedFace k r) →
-    (R.state e).partition.parts
-
-@[simp]
-theorem card_topAtomChoice
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} {H : WeightedOrderedPattern G k r}
-    {ε : ℝ}
-    (R : GeneratedOrderedPatternRegularization
-      G k r H ε) :
-    Fintype.card R.TopAtomChoice =
-      ∏ e : OrderedFace k r,
-        FacePartition.complexity
-          (R.state e).partition := by
-  simp [TopAtomChoice, FacePartition.complexity]
-
-end GeneratedOrderedPatternRegularization
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Unweighted.lean` -/
 
-section
 /-!
 # Unweighted partite simplex hypergraphs
 
@@ -29057,30 +26460,11 @@ simplices exactly to the weighted counting API.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- An unweighted `(k - 1)`-uniform, `k`-partite hypergraph. -/
 structure SimplexHypergraph {k : ℕ} (V : Fin k → Type*) where
   edge : (j : Fin k) → DeletedVector V j → Prop
 
 namespace SimplexHypergraph
-
-/-- The finite set of edges of one colour. -/
-noncomputable def edgeFinset {k : ℕ} {V : Fin k → Type*}
-    [∀ i, Fintype (V i)]
-    (H : SimplexHypergraph V) (j : Fin k) :
-    Finset (DeletedVector V j) := by
-  classical
-  exact Finset.univ.filter (H.edge j)
-
-@[simp]
-theorem mem_edgeFinset {k : ℕ} {V : Fin k → Type*}
-    [∀ i, Fintype (V i)]
-    (H : SimplexHypergraph V) (j : Fin k)
-    (x : DeletedVector V j) :
-    x ∈ H.edgeFinset j ↔ H.edge j x := by
-  classical
-  simp [edgeFinset]
 
 /-- The finite set of labelled simplices. -/
 noncomputable def simplexFinset {k : ℕ} {V : Fin k → Type*}
@@ -29182,11 +26566,8 @@ end SimplexHypergraph
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/Removal.lean` -/
 
-section
 /-!
 # Finite deletion framework for simplex removal
 
@@ -29202,110 +26583,21 @@ No quantitative hypergraph-removal theorem is asserted here.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 namespace SimplexHypergraph
 
 /-- One finite set of deleted faces for each edge colour. -/
 abbrev DeletionFamily {k : ℕ} (V : Fin k → Type*) :=
   (j : Fin k) → Finset (DeletedVector V j)
 
-/-- Delete a family of faces from an unweighted simplex hypergraph. -/
-noncomputable def deleteEdges {k : ℕ} {V : Fin k → Type*}
-    (H : SimplexHypergraph V) (deleted : DeletionFamily V) :
-    SimplexHypergraph V := by
-  classical
-  exact
-    { edge := fun j x => H.edge j x ∧ x ∉ deleted j }
-
-@[simp]
-theorem deleteEdges_edge {k : ℕ} {V : Fin k → Type*}
-    (H : SimplexHypergraph V) (deleted : DeletionFamily V)
-    (j : Fin k) (x : DeletedVector V j) :
-    (H.deleteEdges deleted).edge j x ↔
-      H.edge j x ∧ x ∉ deleted j := by
-  classical
-  simp [deleteEdges]
-
-/-- Exact description of the labelled simplices surviving a deletion. -/
-@[simp]
-theorem mem_deleteEdges_simplexFinset {k : ℕ}
-    {V : Fin k → Type*} [∀ i, Fintype (V i)]
-    (H : SimplexHypergraph V) (deleted : DeletionFamily V)
-    (x : (i : Fin k) → V i) :
-    x ∈ (H.deleteEdges deleted).simplexFinset ↔
-      x ∈ H.simplexFinset ∧
-        ∀ j, deleteCoordinate x j ∉ deleted j := by
-  classical
-  simp only [mem_simplexFinset, deleteEdges_edge, forall_and]
-
-/-- A finite hypergraph is simplex-free when its labelled simplex finset is
-empty. -/
-def IsSimplexFree {k : ℕ} {V : Fin k → Type*}
-    [∀ i, Fintype (V i)] (H : SimplexHypergraph V) : Prop :=
-  H.simplexFinset = ∅
-
-/-- The empty deletion family. -/
-def emptyDeletion {k : ℕ} (V : Fin k → Type*) :
-    DeletionFamily V :=
-  fun _ => ∅
-
-@[simp]
-theorem mem_emptyDeletion {k : ℕ} {V : Fin k → Type*}
-    (j : Fin k) (x : DeletedVector V j) :
-    x ∉ emptyDeletion V j := by
-  simp [emptyDeletion]
-
-/-- Deleting nothing leaves the labelled simplex finset unchanged. -/
-@[simp]
-theorem deleteEdges_empty_simplexFinset {k : ℕ}
-    {V : Fin k → Type*} [∀ i, Fintype (V i)]
-    (H : SimplexHypergraph V) :
-    (H.deleteEdges (emptyDeletion V)).simplexFinset =
-      H.simplexFinset := by
-  classical
-  ext x
-  simp
-
-/-- A cover remains a cover after enlarging each deleted-face set. -/
-theorem IsSimplexCover.mono {k : ℕ}
-    {V : Fin k → Type*} [∀ i, Fintype (V i)]
-    {H : SimplexHypergraph V}
-    {deleted₁ deleted₂ : DeletionFamily V}
-    (hcover : H.IsSimplexCover deleted₁)
-    (hdel : ∀ j, deleted₁ j ⊆ deleted₂ j) :
-    H.IsSimplexCover deleted₂ := by
-  intro x hx
-  obtain ⟨j, hj⟩ := hcover x hx
-  exact ⟨j, hdel j hj⟩
-
 /-- Total number of deleted coloured faces. -/
 def deletionCount {k : ℕ} {V : Fin k → Type*}
     (deleted : DeletionFamily V) : ℕ :=
   ∑ j, (deleted j).card
 
-@[simp]
-theorem deletionCount_empty {k : ℕ} (V : Fin k → Type*) :
-    deletionCount (emptyDeletion V) = 0 := by
-  simp [deletionCount, emptyDeletion]
-
 /-- Total number of available coloured face slots. -/
 def deletionCapacity {k : ℕ} (V : Fin k → Type*)
     [∀ i, Fintype (V i)] : ℕ :=
   ∑ j, Fintype.card (DeletedVector V j)
-
-@[simp]
-theorem card_deletedVector_fin (k n : ℕ) (j : Fin k) :
-    Fintype.card
-        (DeletedVector (fun _ : Fin k => Fin n) j) =
-      n ^ (k - 1) := by
-  simp [DeletedVector, Fintype.card_pi]
-
-@[simp]
-theorem deletionCapacity_fin (k n : ℕ) :
-    deletionCapacity (fun _ : Fin k => Fin n) =
-      k * n ^ (k - 1) := by
-  simp [deletionCapacity]
 
 /-- Density of the deleted faces in one colour class. -/
 noncomputable def colorDeletionDensity {k : ℕ}
@@ -29314,15 +26606,6 @@ noncomputable def colorDeletionDensity {k : ℕ}
   ((deleted j).card : ℝ) /
     Fintype.card (DeletedVector V j)
 
-@[simp]
-theorem colorDeletionDensity_fin {k n : ℕ}
-    (deleted :
-      DeletionFamily (fun _ : Fin k => Fin n))
-    (j : Fin k) :
-    colorDeletionDensity deleted j =
-      ((deleted j).card : ℝ) / (n ^ (k - 1) : ℕ) := by
-  simp [colorDeletionDensity]
-
 /-- Deleted-face density among all coloured face slots.  If the capacity is
 zero, Lean's field division convention makes the value zero. -/
 noncomputable def normalizedDeletionCost {k : ℕ}
@@ -29330,71 +26613,12 @@ noncomputable def normalizedDeletionCost {k : ℕ}
     (deleted : DeletionFamily V) : ℝ :=
   (deletionCount deleted : ℝ) / (deletionCapacity V : ℝ)
 
-@[simp]
-theorem normalizedDeletionCost_empty {k : ℕ}
-    (V : Fin k → Type*) [∀ i, Fintype (V i)] :
-    normalizedDeletionCost (emptyDeletion V) = 0 := by
-  simp [normalizedDeletionCost]
-
 end SimplexHypergraph
-
-/-- No labelled simplex survives after deleting the specified faces. -/
-def NoSimplexAfterDeleting {k : ℕ}
-    {V : Fin k → Type*} [∀ i, Fintype (V i)]
-    (H : SimplexHypergraph V)
-    (deleted : SimplexHypergraph.DeletionFamily V) : Prop :=
-  (H.deleteEdges deleted).IsSimplexFree
-
-/-- Exact correspondence between combinatorial covers and simplex-free
-surviving hypergraphs. -/
-theorem isSimplexCover_iff_noSimplexAfterDeleting {k : ℕ}
-    {V : Fin k → Type*} [∀ i, Fintype (V i)]
-    (H : SimplexHypergraph V)
-    (deleted : SimplexHypergraph.DeletionFamily V) :
-    H.IsSimplexCover deleted ↔
-      NoSimplexAfterDeleting H deleted := by
-  classical
-  constructor
-  · intro hcover
-    rw [NoSimplexAfterDeleting,
-      SimplexHypergraph.IsSimplexFree,
-      Finset.eq_empty_iff_forall_notMem]
-    intro x hx
-    rw [SimplexHypergraph.mem_deleteEdges_simplexFinset] at hx
-    obtain ⟨j, hj⟩ := hcover x hx.1
-    exact hx.2 j hj
-  · intro hfree x hx
-    by_contra h
-    push Not at h
-    have hsurvives :
-        x ∈ (H.deleteEdges deleted).simplexFinset :=
-      (H.mem_deleteEdges_simplexFinset deleted x).2 ⟨hx, h⟩
-    rw [NoSimplexAfterDeleting,
-      SimplexHypergraph.IsSimplexFree] at hfree
-    rw [hfree] at hsurvives
-    simp at hsurvives
-
-/-- Enlarging a deletion family preserves absence of surviving simplices. -/
-theorem NoSimplexAfterDeleting.mono {k : ℕ}
-    {V : Fin k → Type*} [∀ i, Fintype (V i)]
-    {H : SimplexHypergraph V}
-    {deleted₁ deleted₂ : SimplexHypergraph.DeletionFamily V}
-    (hfree : NoSimplexAfterDeleting H deleted₁)
-    (hdel : ∀ j, deleted₁ j ⊆ deleted₂ j) :
-    NoSimplexAfterDeleting H deleted₂ := by
-  apply (isSimplexCover_iff_noSimplexAfterDeleting H deleted₂).1
-  apply SimplexHypergraph.IsSimplexCover.mono
-    ((isSimplexCover_iff_noSimplexAfterDeleting
-      H deleted₁).2 hfree)
-  exact hdel
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/StructuredCleaning.lean` -/
 
-section
 /-!
 # Cleaning low-density structured cells
 
@@ -29413,127 +26637,8 @@ same principle recursively to lower skeleton cells in order to replace the
 ambient-size-dependent one-tuple bound by a uniform counting bound.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-namespace FaceRegularityState
-
-/-- The set on which the structured conditional density is below `τ`. -/
-noncomputable def structuredSublevel
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (S : FaceRegularityState Ω) (f : Ω → ℝ) (τ : ℝ) :
-    BooleanCutTest Ω := by
-  classical
-  exact Finset.univ.filter fun x => S.structured f x < τ
-
-@[simp]
-theorem mem_structuredSublevel
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (S : FaceRegularityState Ω) (f : Ω → ℝ) (τ : ℝ)
-    (x : Ω) :
-    x ∈ S.structuredSublevel f τ ↔
-      S.structured f x < τ := by
-  simp [structuredSublevel]
-
-/-- The portion of a zero-one function lying in low-density structured
-atoms. -/
-noncomputable def lowStructuredOneFinset
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (S : FaceRegularityState Ω) (f : Ω → ℝ) (τ : ℝ) :
-    Finset Ω := by
-  classical
-  exact Finset.univ.filter fun x =>
-    f x = 1 ∧ S.structured f x < τ
-
-@[simp]
-theorem mem_lowStructuredOneFinset
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (S : FaceRegularityState Ω) (f : Ω → ℝ) (τ : ℝ)
-    (x : Ω) :
-    x ∈ S.lowStructuredOneFinset f τ ↔
-      f x = 1 ∧ S.structured f x < τ := by
-  simp [lowStructuredOneFinset]
-
-end FaceRegularityState
-
-/-- The canonical equivalence between a dependent deleted face and its
-ordered `Fin n` presentation. -/
-noncomputable def deletedFaceEquiv
-    {G : Type*} {n : ℕ} (j : Fin (n + 1)) :
-    DeletedVector (fun _ : Fin (n + 1) => G) j ≃
-      (Fin n → G) where
-  toFun := deletedFaceTuple j
-  invFun := finTupleToDeletedVector j
-  left_inv := finTupleToDeletedVector_deletedFaceTuple j
-  right_inv := deletedFaceTuple_finTupleToDeletedVector j
-
-/-- Delete precisely those actual edges whose structured atom density is
-below `τ`. -/
-noncomputable def lowStructuredDeletion
-    {G : Type*} [Fintype G] [DecidableEq G] {n : ℕ}
-    (H : SimplexHypergraph
-      (fun _ : Fin (n + 1) => G))
-    (S : SimplexRegularitySystem G n) (τ : ℝ) :
-    SimplexHypergraph.DeletionFamily
-      (fun _ : Fin (n + 1) => G) :=
-  fun j =>
-    ((S j).lowStructuredOneFinset
-      (canonicalEdgeFunction H.toWeighted j) τ).map
-        (deletedFaceEquiv j).symm.toEmbedding
-
-@[simp]
-theorem card_lowStructuredDeletion
-    {G : Type*} [Fintype G] [DecidableEq G] {n : ℕ}
-    (H : SimplexHypergraph
-      (fun _ : Fin (n + 1) => G))
-    (S : SimplexRegularitySystem G n) (τ : ℝ)
-    (j : Fin (n + 1)) :
-    (lowStructuredDeletion H S τ j).card =
-      ((S j).lowStructuredOneFinset
-        (canonicalEdgeFunction H.toWeighted j) τ).card := by
-  classical
-  simp [lowStructuredDeletion]
-
-@[simp]
-theorem mem_lowStructuredDeletion_iff
-    {G : Type*} [Fintype G] [DecidableEq G] {n : ℕ}
-    (H : SimplexHypergraph
-      (fun _ : Fin (n + 1) => G))
-    (S : SimplexRegularitySystem G n) (τ : ℝ)
-    (j : Fin (n + 1))
-    (x : DeletedVector (fun _ : Fin (n + 1) => G) j) :
-    x ∈ lowStructuredDeletion H S τ j ↔
-      deletedFaceTuple j x ∈
-        (S j).lowStructuredOneFinset
-          (canonicalEdgeFunction H.toWeighted j) τ := by
-  classical
-  constructor
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := Finset.mem_map.mp hx
-    have heq :
-        y = deletedFaceTuple j x := by
-      change y = (deletedFaceEquiv j) x
-      calc
-        y =
-            (deletedFaceEquiv j)
-              ((deletedFaceEquiv j).symm y) :=
-          ((deletedFaceEquiv j).apply_symm_apply y).symm
-        _ = (deletedFaceEquiv j) x :=
-          congrArg (deletedFaceEquiv j) hyx
-    simpa [heq] using hy
-  · intro hx
-    apply Finset.mem_map.mpr
-    refine ⟨deletedFaceTuple j x, hx, ?_⟩
-    exact (deletedFaceEquiv j).symm_apply_apply x
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedCellLifting.lean` -/
 
-section
 /-!
 # Lower-rank cells and lifted ordered-pattern deletions
 
@@ -29544,168 +26649,8 @@ generated by a structured top atom therefore assemble into a complete
 ordered lower-rank pattern.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-/-- Delete coordinate `i` from an increasing ordered face. -/
-def eraseOrderedFace
-    {k r : ℕ} (e : OrderedFace k r) (i : Fin r) :
-    OrderedFace k (r - 1) := by
-  cases r with
-  | zero => exact Fin.elim0 i
-  | succ n =>
-      exact (Fin.succAboveOrderEmb i).trans e
-
-/-- Restricting a full tuple to a deleted ordered face is the same as
-erasing the corresponding coordinate from the top-face tuple. -/
-@[simp]
-theorem orderedFaceTuple_eraseOrderedFace
-    {G : Type*} {k r : ℕ}
-    (e : OrderedFace k r) (i : Fin r)
-    (x : Fin k → G) :
-    orderedFaceTuple (eraseOrderedFace e i) x =
-      eraseCoordinate i (orderedFaceTuple e x) := by
-  cases r with
-  | zero => exact Fin.elim0 i
-  | succ n =>
-      rfl
-
-namespace OrderedPattern
-
-/-- The cylinder over one deleted lower-rank face set. -/
-noncomputable def deletionCylinder
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (D : DeletionFamily (G := G) k (r - 1))
-    (e : OrderedFace k r) (i : Fin r) :
-    Finset (Fin r → G) := by
-  classical
-  exact Finset.univ.filter fun y =>
-    eraseCoordinate i y ∈ D (eraseOrderedFace e i)
-
-@[simp]
-theorem mem_deletionCylinder
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (D : DeletionFamily (G := G) k (r - 1))
-    (e : OrderedFace k r) (i : Fin r)
-    (y : Fin r → G) :
-    y ∈ deletionCylinder D e i ↔
-      eraseCoordinate i y ∈
-        D (eraseOrderedFace e i) := by
-  simp [deletionCylinder]
-
-/-- Lift a lower-rank deletion family by taking the union of all coordinate
-cylinders inside each ordered top face. -/
-noncomputable def liftLowerDeletion
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (D : DeletionFamily (G := G) k (r - 1)) :
-    DeletionFamily (G := G) k r := by
-  classical
-  exact fun e =>
-    Finset.univ.biUnion fun i =>
-      deletionCylinder D e i
-
-@[simp]
-theorem mem_liftLowerDeletion
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (D : DeletionFamily (G := G) k (r - 1))
-    (e : OrderedFace k r) (y : Fin r → G) :
-    y ∈ liftLowerDeletion D e ↔
-      ∃ i : Fin r,
-        eraseCoordinate i y ∈
-          D (eraseOrderedFace e i) := by
-  classical
-  simp [liftLowerDeletion]
-
-/-- Union a finite family of ordered deletion families face by face. -/
-noncomputable def unionDeletion
-    {ι G : Type*} [Fintype ι]
-    [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (D : ι → DeletionFamily (G := G) k r) :
-    DeletionFamily (G := G) k r := by
-  classical
-  exact fun e =>
-    Finset.univ.biUnion fun t => D t e
-
-@[simp]
-theorem mem_unionDeletion
-    {ι G : Type*} [Fintype ι]
-    [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (D : ι → DeletionFamily (G := G) k r)
-    (e : OrderedFace k r) (y : Fin r → G) :
-    y ∈ unionDeletion D e ↔
-      ∃ t : ι, y ∈ D t e := by
-  classical
-  simp [unionDeletion]
-
-/-- Delete actual ordered edges which lie in structured atoms of density
-below `τ`. -/
-noncomputable def lowStructuredDeletion
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (H : OrderedPattern G k r)
-    (S : OrderedRegularitySystem G k r)
-    (τ : ℝ) :
-    DeletionFamily (G := G) k r :=
-  fun e =>
-    (S e).lowStructuredOneFinset
-      (H.toWeighted.edgeWeight e) τ
-
-@[simp]
-theorem mem_lowStructuredDeletion
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (H : OrderedPattern G k r)
-    (S : OrderedRegularitySystem G k r)
-    (τ : ℝ) (e : OrderedFace k r)
-    (y : Fin r → G) :
-    y ∈ lowStructuredDeletion H S τ e ↔
-      H.toWeighted.edgeWeight e y = 1 ∧
-        (S e).structured
-          (H.toWeighted.edgeWeight e) y < τ := by
-  exact
-    (S e).mem_lowStructuredOneFinset
-      (H.toWeighted.edgeWeight e) τ y
-
-end OrderedPattern
-
-namespace GeneratedOrderedPatternRegularization
-
-/-- The finite index of every simultaneous top-atom and lower-branch
-choice. -/
-abbrev CellIndex
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} {H : WeightedOrderedPattern G k r}
-    {ε : ℝ}
-    (R : GeneratedOrderedPatternRegularization
-      G k r H ε) :=
-  R.TopAtomChoice × R.BranchSystem
-
-@[simp]
-theorem card_cellIndex
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ} {H : WeightedOrderedPattern G k r}
-    {ε : ℝ}
-    (R : GeneratedOrderedPatternRegularization
-      G k r H ε) :
-    Fintype.card R.CellIndex =
-      Fintype.card R.TopAtomChoice *
-        Fintype.card R.BranchSystem := by
-  simp [CellIndex]
-
-end GeneratedOrderedPatternRegularization
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedBoundaryPartition.lean` -/
 
-section
 /-!
 # Shared ordered-face partitions and boundary pullbacks
 
@@ -29723,8 +26668,6 @@ configurations and localized energy estimates.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Coordinate deletion specialized to a successor arity.  This
 definition has codomain `Fin j → G` on the nose, avoiding transports through
@@ -29866,17 +26809,6 @@ noncomputable def orderedBoundaryAtomAt
     (orderedBoundaryPartition P e).part_mem.2
       (Finset.mem_univ x)⟩
 
-@[simp]
-theorem orderedBoundaryAtomAt_val
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (P : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (x : Fin (j + 1) → G) :
-    (orderedBoundaryAtomAt P e x).1 =
-      (orderedBoundaryPartition P e).part x :=
-  rfl
-
 /-- Conditional mean of an upper-face function relative to its shared
 immediate boundary. -/
 noncomputable def orderedBoundaryStructured
@@ -29909,16 +26841,6 @@ def layer
     OrderedFacePartitionSystem G k j :=
   C.partition ⟨j, Nat.lt_succ_iff.mpr hj⟩
 
-/-- The immediate-boundary partition supplied by rank `j` of a complex. -/
-def boundary
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r j : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (hj : j < r)
-    (e : OrderedFace k (j + 1)) :
-    FacePartition (Fin (j + 1) → G) :=
-  orderedBoundaryPartition (C.layer j (Nat.le_of_lt hj)) e
-
 /-- Pointwise refinement at every rank of two partition complexes. -/
 def Refines
     {G : Type*} [Fintype G] [DecidableEq G]
@@ -29945,11 +26867,8 @@ end OrderedPartitionComplex
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedAtomEnergy.lean` -/
 
-section
 /-!
 # Atom-family energy on shared ordered boundaries
 
@@ -29967,8 +26886,6 @@ are good.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Indicators of genuine partition atoms -/
 
@@ -30192,11 +27109,8 @@ theorem orderedAtomEnergy_sub_eq_sum_mean_sq
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/PreliminaryOrderedRegularity.lean` -/
 
-section
 /-!
 # Distributed preliminary ordered regularity
 
@@ -30215,8 +27129,6 @@ of upper faces.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A Boolean product-cut assignment at successor arity, with the deleted
 tuple type normalized to `Fin j → G`. -/
@@ -31128,11 +28040,8 @@ theorem exists_preliminaryOrderedRegular_refinement_with_complexity_before
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/BoundaryBernoulli.lean` -/
 
-section
 /-!
 # Bernoulli reduction for bounded boundary products
 
@@ -31157,8 +28066,6 @@ from `BooleanCutReduction` give:
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Curry an ordinary Boolean cut assignment at successor arity into the
 boundary-assignment presentation. -/
@@ -31399,11 +28306,8 @@ theorem IsPreliminaryOrderedRegular.toBounded
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/FullOrderedRegularity.lean` -/
 
-section
 /-!
 # All-rank ordered preliminary regularity
 
@@ -31425,8 +28329,6 @@ choice, refinement of the lower boundary gives honest monotonicity.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace OrderedPartitionComplex
 
@@ -31476,17 +28378,6 @@ theorem topLayer_appendTop
   simp [topLayer, appendTop]
 
 @[simp]
-theorem dropTop_appendTop
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (top : OrderedFacePartitionSystem G k (r + 1)) :
-    (appendTop C top).dropTop = C := by
-  cases C with
-  | mk partition =>
-      simp [dropTop, appendTop]
-
-@[simp]
 theorem topLayer_withTopLayer
     {G : Type*} [Fintype G] [DecidableEq G]
     {k r : ℕ}
@@ -31494,17 +28385,6 @@ theorem topLayer_withTopLayer
     (top : OrderedFacePartitionSystem G k r) :
     (withTopLayer C top).topLayer = top := by
   simp [topLayer, withTopLayer]
-
-@[simp]
-theorem withTopLayer_partition_castSucc
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k (r + 1))
-    (top : OrderedFacePartitionSystem G k (r + 1))
-    (j : Fin (r + 1)) :
-    (withTopLayer C top).partition j.castSucc =
-      C.partition j.castSucc := by
-  simp [withTopLayer]
 
 @[simp]
 theorem appendTop_partition_castSucc
@@ -31526,17 +28406,6 @@ theorem appendTop_partition_last
     (appendTop C top).partition (Fin.last (r + 1)) =
       top := by
   simp [appendTop]
-
-@[simp]
-theorem withTopLayer_partition_castSucc_general
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (top : OrderedFacePartitionSystem G k r)
-    (i : Fin r) :
-    (withTopLayer C top).partition i.castSucc =
-      C.partition i.castSucc := by
-  simp [withTopLayer]
 
 @[simp]
 theorem appendTop_dropTop_topLayer
@@ -31611,299 +28480,17 @@ structure OrderedCoarseFineComplex
   fine : OrderedPartitionComplex G k r
   refines : fine.Refines coarse
 
-namespace OrderedCoarseFineComplex
-
-/-- At rank `j`, compare coarse and fine lower boundaries against the same
-family of atoms: the atoms of the fine rank-`j+1` layer.  Freezing this upper
-family is what makes the gap monotone. -/
-noncomputable def layerAtomEnergyGap
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (j : Fin r) : ℝ :=
-  orderedLayerAtomEnergy
-      (P.fine.partition j.castSucc)
-      (P.fine.partition j.succ) -
-    orderedLayerAtomEnergy
-      (P.coarse.partition j.castSucc)
-      (P.fine.partition j.succ)
-
-/-- Total frozen-upper-family gap over every adjacent pair of ranks. -/
-noncomputable def totalAtomEnergyGap
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r) : ℝ :=
-  ∑ j : Fin r, P.layerAtomEnergyGap j
-
-end OrderedCoarseFineComplex
-
 /-! ## Rank schedules and simultaneous preliminary regularity -/
 
 /-- One tolerance for every adjacent rank pair `(j, j + 1)`. -/
 abbrev OrderedRegularityTolerance (r : ℕ) := Fin r → ℝ
 
-/-- One finite iteration budget for every adjacent rank pair. -/
-abbrev OrderedRegularityBudget (r : ℕ) := Fin r → ℕ
-
-/-- The actual stopping index selected at every adjacent rank pair. -/
-abbrev OrderedRegularityStepSchedule (r : ℕ) := Fin r → ℕ
-
-/-- Every adjacent rank pair in a complex is preliminarily regular. -/
-def IsFullyPreliminaryOrderedRegular
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (ε : OrderedRegularityTolerance r) : Prop :=
-  ∀ j : Fin r,
-    IsPreliminaryOrderedRegular
-      (C.partition j.castSucc)
-      (C.partition j.succ)
-      (ε j)
-
-/-- The per-rank budgets strictly exceed the corresponding atom-energy
-ceilings after division by the squared tolerances. -/
-def IsOrderedRegularityBudget
-    (k r : ℕ)
-    (ε : OrderedRegularityTolerance r)
-    (m : OrderedRegularityBudget r) : Prop :=
-  ∀ j : Fin r,
-    (Fintype.card (OrderedFace k (j.1 + 1)) : ℝ) <
-      (m j : ℝ) * (ε j) ^ 2
-
-/-- The explicit ambient-independent complexity certificate associated to
-a stopping-time schedule.  The top layer is deliberately excluded: it is
-preserved exactly. -/
-def HasOrderedRegularityComplexityBound
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (fine coarse : OrderedPartitionComplex G k r)
-    (steps : OrderedRegularityStepSchedule r) : Prop :=
-  ∀ (j : Fin r) (e : OrderedFace k j.1),
-    FacePartition.complexity
-        (fine.partition j.castSucc e) ≤
-      (2 ^ (j.1 + 1)) ^ (steps j) *
-        FacePartition.complexity
-          (coarse.partition j.castSucc e)
-
 /-! ## The top-down all-rank construction -/
-
-/-- Complete output data for the all-rank preliminary regularity pass. -/
-structure FullOrderedRegularityCertificate
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (coarse : OrderedPartitionComplex G k r)
-    (ε : OrderedRegularityTolerance r)
-    (m : OrderedRegularityBudget r) where
-  steps : OrderedRegularityStepSchedule r
-  fine : OrderedPartitionComplex G k r
-  refines : fine.Refines coarse
-  topLayer_eq :
-    fine.topLayer = coarse.topLayer
-  steps_lt : ∀ j, steps j < m j
-  regular :
-    IsFullyPreliminaryOrderedRegular fine ε
-  complexity :
-    HasOrderedRegularityComplexityBound
-      fine coarse steps
-
-/-- A top-down pass combines the adjacent-rank energy increments into one
-compatible complex.  Each non-top rank is changed exactly during its own
-stage.  Thus its final complexity is bounded by its own stopping-time
-multiplier, without any factor involving `Fintype.card G`. -/
-theorem exists_fullOrderedRegularityCertificate
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (ε : OrderedRegularityTolerance r)
-    (m : OrderedRegularityBudget r)
-    (hε : ∀ j, 0 ≤ ε j)
-    (hbudget : IsOrderedRegularityBudget k r ε m) :
-    Nonempty (FullOrderedRegularityCertificate C ε m) := by
-  induction r with
-  | zero =>
-      let steps : OrderedRegularityStepSchedule 0 :=
-        fun j => Fin.elim0 j
-      refine ⟨{
-        steps := steps
-        fine := C
-        refines := OrderedPartitionComplex.Refines.refl C
-        topLayer_eq := rfl
-        steps_lt := ?_
-        regular := ?_
-        complexity := ?_ }⟩
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-  | succ r ih =>
-      let lowerComplex : OrderedPartitionComplex G k r :=
-        C.dropTop
-      let upper : OrderedFacePartitionSystem G k (r + 1) :=
-        C.topLayer
-      have hεtop : 0 ≤ ε (Fin.last r) :=
-        hε (Fin.last r)
-      have hbudgetTop :
-          (Fintype.card (OrderedFace k (r + 1)) : ℝ) <
-            (m (Fin.last r) : ℝ) *
-              (ε (Fin.last r)) ^ 2 := by
-        have hb := hbudget (Fin.last r)
-        change
-          (Fintype.card (OrderedFace k (r + 1)) : ℝ) <
-            (m (Fin.last r) : ℝ) *
-              (ε (Fin.last r)) ^ 2 at hb
-        exact hb
-      obtain ⟨n, lower, hn, hlowerRefines,
-          hlowerRegular, hlowerComplexity⟩ :=
-        exists_preliminaryOrderedRegular_refinement_with_complexity_before
-          lowerComplex.topLayer upper hεtop hbudgetTop
-      let prepared : OrderedPartitionComplex G k r :=
-        lowerComplex.withTopLayer lower
-      have hpreparedRefines :
-          prepared.Refines lowerComplex := by
-        exact OrderedPartitionComplex.withTopLayer_refines
-          lowerComplex lower hlowerRefines
-      let εlower : OrderedRegularityTolerance r :=
-        fun j => ε j.castSucc
-      let mlower : OrderedRegularityBudget r :=
-        fun j => m j.castSucc
-      have hεlower : ∀ j, 0 ≤ εlower j := by
-        intro j
-        exact hε j.castSucc
-      have hbudgetLower :
-          IsOrderedRegularityBudget k r εlower mlower := by
-        intro j
-        exact hbudget j.castSucc
-      obtain ⟨lowerCertificate⟩ :=
-        ih prepared εlower mlower hεlower hbudgetLower
-      let fine : OrderedPartitionComplex G k (r + 1) :=
-        lowerCertificate.fine.appendTop upper
-      let steps : OrderedRegularityStepSchedule (r + 1) :=
-        fun j =>
-          Fin.lastCases n lowerCertificate.steps j
-      have hlowerCertificateTop :
-          lowerCertificate.fine.topLayer = lower := by
-        calc
-          lowerCertificate.fine.topLayer =
-              prepared.topLayer :=
-            lowerCertificate.topLayer_eq
-          _ = lower :=
-            OrderedPartitionComplex.topLayer_withTopLayer
-              lowerComplex lower
-      refine ⟨{
-        steps := steps
-        fine := fine
-        refines := ?_
-        topLayer_eq := ?_
-        steps_lt := ?_
-        regular := ?_
-        complexity := ?_ }⟩
-      · have hprefixFinal :
-            lowerCertificate.fine.Refines lowerComplex :=
-          OrderedPartitionComplex.Refines.trans
-            lowerCertificate.refines hpreparedRefines
-        have happended :
-            fine.Refines
-              (lowerComplex.appendTop upper) := by
-          exact OrderedPartitionComplex.appendTop_refines
-            hprefixFinal
-            (OrderedFacePartitionRefines.refl upper)
-        simpa [fine, lowerComplex, upper] using happended
-      · simp [fine, upper]
-      · intro j
-        cases j using Fin.lastCases with
-        | last =>
-            simpa [steps] using hn
-        | cast i =>
-            simpa [steps] using
-              lowerCertificate.steps_lt i
-      · intro j
-        cases j using Fin.lastCases with
-        | last =>
-            have htop :
-                IsPreliminaryOrderedRegular
-                  lowerCertificate.fine.topLayer
-                  upper (ε (Fin.last r)) := by
-              rw [hlowerCertificateTop]
-              exact hlowerRegular
-            simp only [fine,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              Fin.succ_last]
-            change
-              @IsPreliminaryOrderedRegular
-                G _ _ k r
-                (lowerCertificate.fine.partition
-                  (Fin.last r))
-                upper (ε (Fin.last r))
-            exact htop
-        | cast i =>
-            have hi := lowerCertificate.regular i
-            simp only [fine, εlower,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              Fin.succ_castSucc]
-            change
-              @IsPreliminaryOrderedRegular
-                G _ _ k i.1
-                (lowerCertificate.fine.partition i.castSucc)
-                (lowerCertificate.fine.partition i.succ)
-                (ε i.castSucc)
-            exact hi
-      · intro j
-        cases j using Fin.lastCases with
-        | last =>
-            intro e
-            have htop :
-                FacePartition.complexity
-                    (lowerCertificate.fine.topLayer e) ≤
-                  (2 ^ (r + 1)) ^ n *
-                    FacePartition.complexity
-                      (lowerComplex.topLayer e) := by
-              rw [hlowerCertificateTop]
-              exact hlowerComplexity e
-            simp only [fine, steps,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              Fin.lastCases_last]
-            change OrderedFace k r at e
-            change
-              FacePartition.complexity
-                  (lowerCertificate.fine.partition
-                    (Fin.last r) e) ≤
-                (2 ^ (r + 1)) ^ n *
-                  FacePartition.complexity
-                    (C.partition
-                      (Fin.last r).castSucc e)
-            exact htop
-        | cast i =>
-            intro e
-            change OrderedFace k i.1 at e
-            have hi := lowerCertificate.complexity i e
-            simp only [prepared, lowerComplex,
-              OrderedPartitionComplex.withTopLayer,
-              OrderedPartitionComplex.dropTop,
-              Fin.lastCases_castSucc] at hi
-            simp only [fine, steps, εlower, mlower,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              Fin.lastCases_castSucc]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.fine.partition
-                    i.castSucc e) ≤
-                (2 ^ (i.1 + 1)) ^
-                    lowerCertificate.steps i *
-                  FacePartition.complexity
-                    (C.partition
-                      i.castSucc.castSucc e)
-            exact hi
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedGoodAtoms.lean` -/
 
-section
 /-!
 # Good ordered atoms and localized bad-base accounting
 
@@ -31929,8 +28516,6 @@ boundaries and packages realizable closed atom configurations.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Canonical atoms and unions of genuine partition atoms -/
 
 /-- The canonical genuine atom containing `x`. -/
@@ -31939,13 +28524,6 @@ def partitionAtomAt
     (P : FacePartition Ω) (x : Ω) :
     P.parts :=
   ⟨P.part x, P.part_mem.2 (Finset.mem_univ x)⟩
-
-@[simp]
-theorem partitionAtomAt_val
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (P : FacePartition Ω) (x : Ω) :
-    (partitionAtomAt P x).1 = P.part x :=
-  rfl
 
 @[simp]
 theorem partitionAtomAt_eq_iff_mem
@@ -32030,38 +28608,6 @@ theorem mem_partitionAtomUnion_iff_atomAt_mem
       (mem_partitionAtomUnion P s x).2
         ⟨partitionAtomAt P x, hx,
           P.mem_part (Finset.mem_univ x)⟩
-
-/-- The indicator of an atom union is the sum of the indicators of its
-selected atoms. -/
-theorem finsetIndicator_partitionAtomUnion
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (P : FacePartition Ω) (s : Finset P.parts) (x : Ω) :
-    finsetIndicator (partitionAtomUnion P s) x =
-      ∑ a ∈ s, partitionAtomIndicator P a x := by
-  classical
-  by_cases hx : x ∈ partitionAtomUnion P s
-  · obtain ⟨a, ha, hxa⟩ :=
-      (mem_partitionAtomUnion P s x).1 hx
-    rw [finsetIndicator_of_mem hx,
-      Finset.sum_eq_single a]
-    · exact (partitionAtomIndicator_of_mem P a hxa).symm
-    · intro b hb hba
-      apply partitionAtomIndicator_of_not_mem
-      intro hxb
-      have hab : b = a := by
-        apply Subtype.ext
-        exact P.eq_of_mem_parts b.2 a.2 hxb hxa
-      exact hba hab
-    · intro hnot
-      exact (hnot ha).elim
-  · rw [finsetIndicator_of_not_mem hx]
-    symm
-    apply Finset.sum_eq_zero
-    intro a ha
-    apply partitionAtomIndicator_of_not_mem
-    intro hxa
-    exact hx
-      ((mem_partitionAtomUnion P s x).2 ⟨a, ha, hxa⟩)
 
 /-- Every union of atoms is measurable for the underlying partition. -/
 theorem partitionAtomUnion_indicator_measurable
@@ -32298,48 +28844,6 @@ theorem atomBoundaryDefectSq_nonneg
     0 ≤ atomBoundaryDefectSq fine coarse upper a x :=
   sq_nonneg _
 
-/-- Coarse boundary atoms whose local mean-square defect exceeds `β`. -/
-noncomputable def largeDefectBaseAtoms
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fine coarse upper : FacePartition Ω)
-    (a : upper.parts) (β : ℝ) :
-    Finset coarse.parts :=
-  largeAverageBaseAtoms coarse
-    (atomBoundaryDefectSq fine coarse upper a) β
-
-/-- Union of coarse boundary atoms with excessive local defect. -/
-noncomputable def largeDefectBaseSupport
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fine coarse upper : FacePartition Ω)
-    (a : upper.parts) (β : ℝ) :
-    Finset Ω :=
-  partitionAtomUnion coarse
-    (largeDefectBaseAtoms fine coarse upper a β)
-
-@[simp]
-theorem mem_largeDefectBaseSupport
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fine coarse upper : FacePartition Ω)
-    (a : upper.parts) (β : ℝ) (x : Ω) :
-    x ∈ largeDefectBaseSupport fine coarse upper a β ↔
-      β <
-        conditionalMean coarse
-          (atomBoundaryDefectSq fine coarse upper a) x := by
-  exact
-    mem_largeAverageBaseSupport coarse
-      (atomBoundaryDefectSq fine coarse upper a) β x
-
-/-- Union of the low-density and large-defect coarse bad bases for one
-upper atom. -/
-noncomputable def atomBadBaseSupport
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fine coarse upper : FacePartition Ω)
-    (a : upper.parts) (α β : ℝ) :
-    Finset Ω :=
-  smallAverageBaseSupport coarse
-      (partitionAtomIndicator upper a) α ∪
-    largeDefectBaseSupport fine coarse upper a β
-
 /-- Elementary normalized union bound, with the second set allowed to be
 larger than its intersection with `A`. -/
 theorem mean_indicator_inter_union_le_add
@@ -32373,24 +28877,6 @@ theorem mean_indicator_inter_union_le_add
 
 /-! ## Ordered boundary specialization -/
 
-/-- Canonical genuine atom on one ordered face. -/
-def orderedFaceAtomAt
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (P : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k j) (x : Fin j → G) :
-    (P e).parts :=
-  partitionAtomAt (P e) x
-
-@[simp]
-theorem orderedFaceAtomAt_val
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (P : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k j) (x : Fin j → G) :
-    (orderedFaceAtomAt P e x).1 = (P e).part x :=
-  rfl
-
 /-- Ordered version of the coarse--fine conditional-density defect. -/
 noncomputable def orderedAtomBoundaryDefect
     {G : Type*} [Fintype G] [DecidableEq G]
@@ -32404,131 +28890,7 @@ noncomputable def orderedAtomBoundaryDefect
     (orderedBoundaryPartition coarse e)
     upper a x
 
-/-- Normalized mass of one genuine ordered coarse boundary atom. -/
-noncomputable def orderedBoundaryAtomMass
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (b : (orderedBoundaryPartition coarse e).parts) : ℝ :=
-  mean
-    (partitionAtomIndicator
-      (orderedBoundaryPartition coarse e) b)
-
-/-- Global mass of the squared defect localized to one genuine ordered
-coarse boundary atom. -/
-noncomputable def orderedLocalizedAtomDefectSq
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (a : upper.parts)
-    (b : (orderedBoundaryPartition coarse e).parts) : ℝ :=
-  mean fun x =>
-    orderedAtomBoundaryDefect fine coarse e upper a x ^ 2 *
-      partitionAtomIndicator
-        (orderedBoundaryPartition coarse e) b x
-
-/-- A conditional local defect bound gives the localized mass inequality
-used by the good-configuration counting argument. -/
-theorem orderedLocalizedAtomDefectSq_le
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (a : upper.parts)
-    (b : (orderedBoundaryPartition coarse e).parts)
-    {β : ℝ}
-    (hβ :
-      conditionalMean (orderedBoundaryPartition coarse e)
-          (fun x =>
-            orderedAtomBoundaryDefect
-              fine coarse e upper a x ^ 2)
-          ((orderedBoundaryPartition coarse e).representative b) ≤
-        β) :
-    orderedLocalizedAtomDefectSq fine coarse e upper a b ≤
-      β * orderedBoundaryAtomMass coarse e b := by
-  exact
-    mean_mul_partitionAtomIndicator_le
-      (orderedBoundaryPartition coarse e)
-      (fun x =>
-        orderedAtomBoundaryDefect fine coarse e upper a x ^ 2)
-      b hβ
-
-/-- Union of low-density and excessive-defect ordered coarse boundary
-atoms. -/
-noncomputable def orderedAtomBadBaseSupport
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (a : upper.parts) (α β : ℝ) :
-    Finset (Fin (j + 1) → G) :=
-  atomBadBaseSupport
-    (orderedBoundaryPartition fine e)
-    (orderedBoundaryPartition coarse e)
-    upper a α β
-
 /-! ## Good local configurations and closed atom configurations -/
-
-/-- One upper atom is good at a coarse boundary point when its coarse
-conditional density is at least `α` and its coarse-boundary local average
-of the squared fine--coarse defect is at most `β`. -/
-def OrderedAtomIsGoodAtBoundary
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (a : upper.parts) (x : Fin (j + 1) → G)
-    (α β : ℝ) : Prop :=
-  α ≤
-      orderedBoundaryStructured coarse e
-        (partitionAtomIndicator upper a) x ∧
-    conditionalMean (orderedBoundaryPartition coarse e)
-        (fun y => orderedAtomBoundaryDefect
-          fine coarse e upper a y ^ 2) x ≤
-      β
-
-/-- The local-average defect clause in pointwise goodness implies the
-localized global-mass clause on the canonical boundary atom. -/
-theorem OrderedAtomIsGoodAtBoundary.localized_defect
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (a : upper.parts) (x : Fin (j + 1) → G)
-    (α β : ℝ)
-    (hgood :
-      OrderedAtomIsGoodAtBoundary
-        fine coarse e upper a x α β) :
-    orderedLocalizedAtomDefectSq
-        fine coarse e upper a
-        (orderedBoundaryAtomAt coarse e x) ≤
-      β *
-        orderedBoundaryAtomMass coarse e
-          (orderedBoundaryAtomAt coarse e x) := by
-  apply orderedLocalizedAtomDefectSq_le
-  have hrep :
-      (orderedBoundaryPartition coarse e).representative
-          (orderedBoundaryAtomAt coarse e x) ∈
-        (orderedBoundaryPartition coarse e).part x := by
-    exact
-      (orderedBoundaryPartition coarse e).representative_mem
-        (orderedBoundaryAtomAt coarse e x)
-  have heq :=
-    conditionalMean_eq_of_mem_part
-      (orderedBoundaryPartition coarse e)
-      (fun y =>
-        orderedAtomBoundaryDefect
-          fine coarse e upper a y ^ 2)
-      hrep
-  rw [heq]
-  exact hgood.2
 
 /-- A realizable closed atom configuration for all ranks of an ordered
 partition complex.  The witness ensures that all chosen atoms are
@@ -32580,11 +28942,8 @@ end ClosedOrderedAtomConfiguration
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseAtomBridge.lean` -/
 
-section
 /-!
 # Passing from fine upper atoms to coarse upper atoms
 
@@ -32604,292 +28963,9 @@ complexity factor.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Coarse fibers of fine atoms -/
 
-/-- The coarse atom containing the canonical representative of a fine
-atom.  Under `fineUpper ≤ coarseUpper`, the whole fine atom lies in this
-coarse atom. -/
-noncomputable def coarseAtomOfFineAtom
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fineUpper coarseUpper : FacePartition Ω)
-    (b : fineUpper.parts) :
-    coarseUpper.parts :=
-  partitionAtomAt coarseUpper
-    (fineUpper.representative b)
-
-/-- The fiber of fine atoms assigned to one coarse atom. -/
-noncomputable def fineAtomsInCoarseAtom
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fineUpper coarseUpper : FacePartition Ω)
-    (a : coarseUpper.parts) :
-    Finset fineUpper.parts := by
-  classical
-  exact
-    (Finset.univ : Finset fineUpper.parts).filter fun b =>
-      coarseAtomOfFineAtom fineUpper coarseUpper b = a
-
-@[simp]
-theorem mem_fineAtomsInCoarseAtom
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fineUpper coarseUpper : FacePartition Ω)
-    (a : coarseUpper.parts) (b : fineUpper.parts) :
-    b ∈ fineAtomsInCoarseAtom fineUpper coarseUpper a ↔
-      coarseAtomOfFineAtom fineUpper coarseUpper b = a := by
-  classical
-  simp [fineAtomsInCoarseAtom]
-
-/-- Refinement puts every point of a fine atom in the coarse atom selected
-by its representative. -/
-theorem fineAtom_subset_coarseAtomOfFineAtom
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {fineUpper coarseUpper : FacePartition Ω}
-    (hupper : fineUpper ≤ coarseUpper)
-    (b : fineUpper.parts) :
-    b.1 ⊆
-      (coarseAtomOfFineAtom fineUpper coarseUpper b).1 := by
-  have hsubset :=
-    FacePartition.part_subset_of_le hupper
-      (fineUpper.representative b)
-  rw [fineUpper.part_representative b] at hsubset
-  exact hsubset
-
-/-- Taking the fine atom at a point and then passing to its coarse atom is
-the same as taking the coarse atom at that point. -/
-theorem coarseAtomOfFineAtom_partitionAtomAt
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {fineUpper coarseUpper : FacePartition Ω}
-    (hupper : fineUpper ≤ coarseUpper)
-    (x : Ω) :
-    coarseAtomOfFineAtom fineUpper coarseUpper
-        (partitionAtomAt fineUpper x) =
-      partitionAtomAt coarseUpper x := by
-  apply Subtype.ext
-  have hrepresentative :
-      fineUpper.representative
-          (partitionAtomAt fineUpper x) ∈
-        coarseUpper.part x := by
-    apply FacePartition.part_subset_of_le hupper x
-    exact fineUpper.representative_mem
-      (partitionAtomAt fineUpper x)
-  exact coarseUpper.part_eq_of_mem
-    (coarseUpper.part_mem.2 (Finset.mem_univ x))
-    hrepresentative
-
-/-- A coarse atom is exactly the union of its contained fine atoms. -/
-theorem partitionAtomUnion_fineAtomsInCoarseAtom
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {fineUpper coarseUpper : FacePartition Ω}
-    (hupper : fineUpper ≤ coarseUpper)
-    (a : coarseUpper.parts) :
-    partitionAtomUnion fineUpper
-        (fineAtomsInCoarseAtom fineUpper coarseUpper a) =
-      a.1 := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨b, hb, hxb⟩ :=
-      (mem_partitionAtomUnion fineUpper
-        (fineAtomsInCoarseAtom fineUpper coarseUpper a) x).1 hx
-    have hba :
-        coarseAtomOfFineAtom fineUpper coarseUpper b = a :=
-      (mem_fineAtomsInCoarseAtom
-        fineUpper coarseUpper a b).1 hb
-    rw [← hba]
-    exact fineAtom_subset_coarseAtomOfFineAtom
-      hupper b hxb
-  · intro hx
-    apply
-      (mem_partitionAtomUnion fineUpper
-        (fineAtomsInCoarseAtom fineUpper coarseUpper a) x).2
-    refine ⟨partitionAtomAt fineUpper x, ?_, ?_⟩
-    · apply
-        (mem_fineAtomsInCoarseAtom
-          fineUpper coarseUpper a
-          (partitionAtomAt fineUpper x)).2
-      rw [coarseAtomOfFineAtom_partitionAtomAt
-        hupper x]
-      exact
-        (partitionAtomAt_eq_iff_mem
-          coarseUpper x a).2 hx
-    · exact fineUpper.mem_part (Finset.mem_univ x)
-
-/-- The indicator of a coarse atom is the sum of the indicators of its
-contained fine atoms. -/
-theorem partitionAtomIndicator_eq_sum_fineAtomsInCoarseAtom
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {fineUpper coarseUpper : FacePartition Ω}
-    (hupper : fineUpper ≤ coarseUpper)
-    (a : coarseUpper.parts) (x : Ω) :
-    partitionAtomIndicator coarseUpper a x =
-      ∑ b ∈ fineAtomsInCoarseAtom
-          fineUpper coarseUpper a,
-        partitionAtomIndicator fineUpper b x := by
-  rw [← finsetIndicator_partitionAtomUnion
-    fineUpper
-    (fineAtomsInCoarseAtom fineUpper coarseUpper a) x]
-  unfold partitionAtomIndicator
-  rw [partitionAtomUnion_fineAtomsInCoarseAtom
-    hupper a]
-
-/-- Function-valued form of the coarse-atom indicator decomposition. -/
-theorem partitionAtomIndicator_eq_sum_fineAtomsInCoarseAtom_fun
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    {fineUpper coarseUpper : FacePartition Ω}
-    (hupper : fineUpper ≤ coarseUpper)
-    (a : coarseUpper.parts) :
-    partitionAtomIndicator coarseUpper a =
-      fun x =>
-        ∑ b ∈ fineAtomsInCoarseAtom
-            fineUpper coarseUpper a,
-          partitionAtomIndicator fineUpper b x := by
-  funext x
-  exact partitionAtomIndicator_eq_sum_fineAtomsInCoarseAtom
-    hupper a x
-
-/-- A coarse fiber contains no more atoms than the whole fine
-partition. -/
-theorem card_fineAtomsInCoarseAtom_le_complexity
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fineUpper coarseUpper : FacePartition Ω)
-    (a : coarseUpper.parts) :
-    (fineAtomsInCoarseAtom fineUpper coarseUpper a).card ≤
-      FacePartition.complexity fineUpper := by
-  classical
-  calc
-    (fineAtomsInCoarseAtom
-        fineUpper coarseUpper a).card ≤
-        (Finset.univ : Finset fineUpper.parts).card :=
-      Finset.card_le_card (Finset.subset_univ _)
-    _ = FacePartition.complexity fineUpper := by
-      simp [FacePartition.complexity]
-
 /-! ## Linear transfer of cut regularity -/
-
-/-- Conditional averaging commutes with a sum over an arbitrary finite
-index set. -/
-theorem conditionalMean_finset_sum
-    {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω]
-    [Fintype ι] [DecidableEq ι]
-    (P : FacePartition Ω) (s : Finset ι)
-    (f : ι → Ω → ℝ) (x : Ω) :
-    conditionalMean P
-        (fun y => ∑ i ∈ s, f i y) x =
-      ∑ i ∈ s, conditionalMean P (f i) x := by
-  unfold conditionalMean
-  exact Finset.expect_sum_comm (P.part x) s
-    (fun y i => f i y)
-
-/-- Boolean-cut correlation is linear over a finite sum of target
-functions. -/
-theorem FaceRegularityState.booleanCutCorrelation_finset_sum
-    {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω]
-    [Fintype ι] [DecidableEq ι]
-    (S : FaceRegularityState Ω)
-    (s : Finset ι) (f : ι → Ω → ℝ)
-    (A : BooleanCutTest Ω) :
-    S.booleanCutCorrelation
-        (fun x => ∑ i ∈ s, f i x) A =
-      ∑ i ∈ s, S.booleanCutCorrelation (f i) A := by
-  unfold FaceRegularityState.booleanCutCorrelation
-  calc
-    mean (fun x =>
-        S.residual (fun y => ∑ i ∈ s, f i y) x *
-          A.eval x) =
-        mean (fun x =>
-          ∑ i ∈ s,
-            S.residual (f i) x * A.eval x) := by
-      apply congrArg mean
-      funext x
-      unfold FaceRegularityState.residual
-        FaceRegularityState.structured
-      rw [conditionalMean_finset_sum]
-      rw [← Finset.sum_sub_distrib, Finset.sum_mul]
-    _ =
-        ∑ i ∈ s,
-          mean (fun x =>
-            S.residual (f i) x * A.eval x) :=
-      mean_finset_sum s
-        (fun i x => S.residual (f i) x * A.eval x)
-    _ =
-        ∑ i ∈ s,
-          S.booleanCutCorrelation (f i) A := by
-      rfl
-
-/-- Boolean-cut version of the coarse-atom regularity transfer. -/
-theorem FaceRegularityState.abs_coarseAtom_booleanCutCorrelation_le_card_mul
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (S : FaceRegularityState Ω)
-    {fineUpper coarseUpper : FacePartition Ω}
-    (hupper : fineUpper ≤ coarseUpper)
-    (a : coarseUpper.parts)
-    (A : BooleanCutTest Ω)
-    {ε : ℝ}
-    (hregular :
-      ∀ b : fineUpper.parts,
-        |S.booleanCutCorrelation
-          (partitionAtomIndicator fineUpper b) A| ≤ ε)
-    :
-    |S.booleanCutCorrelation
-        (partitionAtomIndicator coarseUpper a) A| ≤
-      ((fineAtomsInCoarseAtom
-        fineUpper coarseUpper a).card : ℝ) * ε := by
-  rw [partitionAtomIndicator_eq_sum_fineAtomsInCoarseAtom_fun
-    hupper a,
-    S.booleanCutCorrelation_finset_sum]
-  calc
-    |∑ b ∈ fineAtomsInCoarseAtom fineUpper coarseUpper a,
-        S.booleanCutCorrelation
-          (partitionAtomIndicator fineUpper b) A| ≤
-        ∑ b ∈ fineAtomsInCoarseAtom fineUpper coarseUpper a,
-          |S.booleanCutCorrelation
-            (partitionAtomIndicator fineUpper b) A| :=
-      Finset.abs_sum_le_sum_abs _ _
-    _ ≤
-        ∑ _b ∈ fineAtomsInCoarseAtom
-            fineUpper coarseUpper a, ε := by
-      apply Finset.sum_le_sum
-      intro b _
-      exact hregular b
-    _ =
-        ((fineAtomsInCoarseAtom
-          fineUpper coarseUpper a).card : ℝ) * ε := by
-      simp
-
-/-- A uniform bound on fine-upper complexity transfers preliminary
-regularity itself from the fine upper system to the coarse upper system. -/
-theorem IsPreliminaryOrderedRegular.coarseUpper
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (lower : OrderedFacePartitionSystem G k j)
-    (fineUpper coarseUpper :
-      OrderedFacePartitionSystem G k (j + 1))
-    (hupper :
-      OrderedFacePartitionRefines fineUpper coarseUpper)
-    {ε : ℝ} (hε : 0 ≤ ε)
-    (hregular :
-      IsPreliminaryOrderedRegular lower fineUpper ε)
-    (M : ℕ)
-    (hcomplexity :
-      ∀ e, FacePartition.complexity (fineUpper e) ≤ M) :
-    IsPreliminaryOrderedRegular
-      lower coarseUpper ((M : ℝ) * ε) := by
-  intro e a b
-  have hcard :=
-    FaceRegularityState.abs_coarseAtom_booleanCutCorrelation_le_card_mul
-      (⟨orderedBoundaryPartition lower e⟩ :
-        FaceRegularityState (Fin (j + 1) → G))
-      (hupper e) a
-      (boundaryBooleanCutSupport b)
-      (fun c => hregular e c b)
-  exact le_trans hcard
-    (mul_le_mul_of_nonneg_right
-      (Nat.cast_le.mpr
-        ((card_fineAtomsInCoarseAtom_le_complexity
-          (fineUpper e) (coarseUpper e) a).trans
-          (hcomplexity e)))
-      hε)
 
 /-! ## Coarse-upper atom-energy gaps -/
 
@@ -32953,11 +29029,8 @@ end OrderedCoarseFineComplex
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedEnergy.lean` -/
 
-section
 /-!
 # Aggregate energy for ordered hypergraph systems
 
@@ -32968,37 +29041,6 @@ the elementary adjacent-gap pigeonhole principle.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-/-- A fixed enumeration used only to unfold ordered telescoping terms. -/
-noncomputable local instance orderedEnergyFaceLinearOrder
-    (k r : ℕ) : LinearOrder (OrderedFace k r) :=
-  (Fintype.equivFin (OrderedFace k r)).linearOrder
-
-/-- Pointwise refinement of ordered regularity systems.  As for
-`FacePartition`, the finer system is written on the left. -/
-def OrderedRefines
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (T S : OrderedRegularitySystem G k r) : Prop :=
-  ∀ e, (T e).partition ≤ (S e).partition
-
-theorem OrderedRefines.refl
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (S : OrderedRegularitySystem G k r) :
-    OrderedRefines S S :=
-  fun _ => le_rfl
-
-theorem OrderedRefines.trans
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {U T S : OrderedRegularitySystem G k r}
-    (hUT : OrderedRefines U T)
-    (hTS : OrderedRefines T S) :
-    OrderedRefines U S :=
-  fun e => (hUT e).trans (hTS e)
 
 /-- Averaging a function pulled back along one ordered face gives its face
 average. -/
@@ -33015,11 +29057,8 @@ theorem mean_comp_orderedFaceTuple
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemoval.lean` -/
 
-section
 /-!
 # Bad-base cleaning for ordered hypergraph complexes
 
@@ -33042,8 +29081,6 @@ hypergraph removal.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Finite union bounds -/
 
@@ -33088,85 +29125,7 @@ theorem mean_finsetIndicator_biUnion_le_sum
 
 /-! ## The bad base attached to the tuple's own upper atom -/
 
-/-- Union, over all genuine upper atoms, of the part of that atom lying
-above its own bad boundary base. -/
-noncomputable def ownAtomBadBaseSupport
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fine coarse upper : FacePartition Ω)
-    (α β : ℝ) : Finset Ω := by
-  classical
-  exact
-    (Finset.univ : Finset upper.parts).biUnion fun a =>
-      a.1 ∩ atomBadBaseSupport fine coarse upper a α β
-
-@[simp]
-theorem mem_ownAtomBadBaseSupport
-    {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (fine coarse upper : FacePartition Ω)
-    (α β : ℝ) (x : Ω) :
-    x ∈ ownAtomBadBaseSupport fine coarse upper α β ↔
-      x ∈ atomBadBaseSupport fine coarse upper
-        (partitionAtomAt upper x) α β := by
-  classical
-  constructor
-  · intro hx
-    rw [ownAtomBadBaseSupport] at hx
-    obtain ⟨a, _ha, hxpart⟩ :=
-      Finset.mem_biUnion.mp hx
-    have hxa : x ∈ a.1 :=
-      (Finset.mem_inter.mp hxpart).1
-    have hbad :
-        x ∈ atomBadBaseSupport
-          fine coarse upper a α β :=
-      (Finset.mem_inter.mp hxpart).2
-    have hcanonical :
-        partitionAtomAt upper x = a :=
-      (partitionAtomAt_eq_iff_mem upper x a).2 hxa
-    simpa [hcanonical] using hbad
-  · intro hbad
-    rw [ownAtomBadBaseSupport]
-    apply Finset.mem_biUnion.mpr
-    refine
-      ⟨partitionAtomAt upper x, Finset.mem_univ _, ?_⟩
-    apply Finset.mem_inter.mpr
-    exact
-      ⟨upper.mem_part (Finset.mem_univ x), hbad⟩
-
 /-! ## Ordered specialization -/
-
-/-- Tuples whose boundary lies in the bad base attached to their own
-genuine upper atom. -/
-noncomputable def orderedOwnAtomBadBaseSupport
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (α β : ℝ) :
-    Finset (Fin (j + 1) → G) :=
-  ownAtomBadBaseSupport
-    (orderedBoundaryPartition fine e)
-    (orderedBoundaryPartition coarse e)
-    upper α β
-
-@[simp]
-theorem mem_orderedOwnAtomBadBaseSupport
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k j : ℕ}
-    (fine coarse : OrderedFacePartitionSystem G k j)
-    (e : OrderedFace k (j + 1))
-    (upper : FacePartition (Fin (j + 1) → G))
-    (α β : ℝ) (x : Fin (j + 1) → G) :
-    x ∈ orderedOwnAtomBadBaseSupport
-        fine coarse e upper α β ↔
-      x ∈ orderedAtomBadBaseSupport
-        fine coarse e upper
-          (partitionAtomAt upper x) α β := by
-  exact
-    mem_ownAtomBadBaseSupport
-      (orderedBoundaryPartition fine e)
-      (orderedBoundaryPartition coarse e)
-      upper α β x
 
 /-! ## Pullback to top faces -/
 
@@ -33275,11 +29234,8 @@ theorem mean_indicator_orderedFacePullbackFinset
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseOrderedRemoval.lean` -/
 
-section
 /-!
 # Bad-base cleaning for coarse ordered atom configurations
 
@@ -33305,94 +29261,9 @@ configuration counting or parameter selection is performed here.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Coarse-own-atom bad bases -/
 
-namespace OrderedCoarseFineComplex
-
-/-- Tuples whose mixed fine/coarse boundary lies in the bad base attached
-to their own atom of the coarse upper face partition. -/
-noncomputable def orderedCoarseOwnAtomBadBaseSupport
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (j : Fin r)
-    (e : OrderedFace k (j.1 + 1))
-    (α β : ℝ) :
-    Finset (Fin (j.1 + 1) → G) :=
-  orderedOwnAtomBadBaseSupport
-    (P.fine.partition j.castSucc)
-    (P.coarse.partition j.castSucc)
-    e
-    (P.coarse.partition j.succ e)
-    α β
-
-@[simp]
-theorem mem_orderedCoarseOwnAtomBadBaseSupport
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (j : Fin r)
-    (e : OrderedFace k (j.1 + 1))
-    (α β : ℝ) (x : Fin (j.1 + 1) → G) :
-    x ∈ P.orderedCoarseOwnAtomBadBaseSupport j e α β ↔
-      x ∈ orderedAtomBadBaseSupport
-        (P.fine.partition j.castSucc)
-        (P.coarse.partition j.castSucc)
-        e
-        (P.coarse.partition j.succ e)
-        (partitionAtomAt
-          (P.coarse.partition j.succ e) x)
-        α β := by
-  exact
-    mem_orderedOwnAtomBadBaseSupport
-      (P.fine.partition j.castSucc)
-      (P.coarse.partition j.castSucc)
-      e (P.coarse.partition j.succ e) α β x
-
-end OrderedCoarseFineComplex
-
 /-! ## Mixed goodness for a coarse closed configuration -/
-
-namespace ClosedOrderedAtomConfiguration
-
-/-- Goodness at one successor-rank face for a configuration whose selected
-upper atom is coarse, while the conditioned boundary comparison remains
-fine versus coarse. -/
-def IsMixedGoodAt
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.coarse)
-    (j : ℕ) (hj : j < r)
-    (e : OrderedFace k (j + 1))
-    (α β : ℝ) : Prop :=
-  OrderedAtomIsGoodAtBoundary
-    (P.fine.partition
-      (⟨j, hj⟩ : Fin r).castSucc)
-    (P.coarse.partition
-      (⟨j, hj⟩ : Fin r).castSucc)
-    e
-    (P.coarse.partition
-      (⟨j, hj⟩ : Fin r).succ e)
-    (A.atom (⟨j, hj⟩ : Fin r).succ e)
-    (orderedFaceTuple e A.witness)
-    α β
-
-/-- Rank-dependent mixed goodness for a realizable coarse closed atom
-configuration. -/
-def IsMixedGood
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.coarse)
-    (α β : ℕ → ℝ) : Prop :=
-  ∀ (j : ℕ) (hj : j < r) (e : OrderedFace k (j + 1)),
-    A.IsMixedGoodAt P j hj e
-      (α (j + 1)) (β (j + 1))
-
-end ClosedOrderedAtomConfiguration
 
 /-! ## Pullback to top faces -/
 
@@ -33400,11 +29271,8 @@ end ClosedOrderedAtomConfiguration
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/BundleCountingRecurrence.lean` -/
 
-section
 /-!
 # Quantitative recurrence for positive bundle counts
 
@@ -33422,17 +29290,12 @@ file solves that recurrence on arbitrary finite edge families.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Edge-dependent recurrence errors -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedConfigurationCounting.lean` -/
 
-section
 /-!
 # Positive counts for good closed ordered configurations
 
@@ -33459,8 +29322,6 @@ make its square at most the good-atom defect threshold.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Positive-rank faces and immediate downward closure -/
 
@@ -33537,23 +29398,6 @@ theorem boundary_rank_lt
 
 end PositiveOrderedFace
 
-/-- A positive face family contains every positive immediate boundary face
-of each of its members. -/
-def IsDownwardClosedPositiveFaces
-    {k r : ℕ}
-    (s : Finset (PositiveOrderedFace k r)) : Prop :=
-  ∀ (e : PositiveOrderedFace k r), e ∈ s →
-    ∀ (hpos : 0 < e.lowerRank.1)
-      (i : Fin (e.lowerRank.1 + 1)),
-      e.boundary hpos i ∈ s
-
-theorem downwardClosed_empty
-    {k r : ℕ} :
-    IsDownwardClosedPositiveFaces
-      (∅ : Finset (PositiveOrderedFace k r)) := by
-  intro e he
-  simp at he
-
 /-! ## Missing coordinates for lower-or-equal rank faces -/
 
 /-! ## Selected atom weights and counts -/
@@ -33621,26 +29465,6 @@ noncomputable def fullConfigurationCount
     (A : ClosedOrderedAtomConfiguration G k r C) : ℝ :=
   partialConfigurationCount A Finset.univ
 
-@[simp]
-theorem partialConfigurationWeight_empty
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {C : OrderedPartitionComplex G k r}
-    (A : ClosedOrderedAtomConfiguration G k r C)
-    (x : Fin k → G) :
-    partialConfigurationWeight A ∅ x = 1 := by
-  simp [partialConfigurationWeight]
-
-@[simp]
-theorem partialConfigurationCount_empty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    {C : OrderedPartitionComplex G k r}
-    (A : ClosedOrderedAtomConfiguration G k r C) :
-    partialConfigurationCount A ∅ = 1 := by
-  change mean (fun _x : Fin k → G => (1 : ℝ)) = 1
-  exact mean_const 1
-
 theorem partialConfigurationWeight_le_one
     {G : Type*} [Fintype G] [DecidableEq G]
     {k r : ℕ}
@@ -33668,21 +29492,6 @@ def positiveFaceLowerLayer
     (e : PositiveOrderedFace k r) :
     OrderedFacePartitionSystem G k e.lowerRank.1 :=
   C.partition e.lowerRank.castSucc
-
-/-- Coarse conditional density of the selected fine atom at one face. -/
-noncomputable def configurationCoarseDensity
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.fine)
-    (e : PositiveOrderedFace k r) : ℝ :=
-  orderedBoundaryStructured
-    (positiveFaceLowerLayer P.coarse e)
-    e.face
-    (partitionAtomIndicator
-      (P.fine.partition e.lowerRank.succ e.face)
-      (A.atom e.lowerRank.succ e.face))
-    (orderedFaceTuple e.face A.witness)
 
 /-- A nonzero selected factor on an immediate positive boundary face puts
 the erased tuple in the corresponding coarse boundary atom. -/
@@ -33758,43 +29567,12 @@ theorem coarse_boundary_mem_of_boundary_weight_ne_zero
 
 /-! ## The one-face recurrence -/
 
-/-- Extend the genuine partial configuration count to all positive-face
-families.  Non-closed families use the exact product of coarse densities;
-this is only an induction device, and agrees with the genuine count on the
-full downward-closed family. -/
-noncomputable def extendedConfigurationCount
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.fine)
-    (s : Finset (PositiveOrderedFace k r)) : ℝ := by
-  classical
-  exact
-    if IsDownwardClosedPositiveFaces s then
-      partialConfigurationCount A s
-    else
-      ∏ e ∈ s, configurationCoarseDensity P A e
-
-@[simp]
-theorem extendedConfigurationCount_empty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.fine) :
-    extendedConfigurationCount P A ∅ = 1 := by
-  rw [extendedConfigurationCount,
-    if_pos downwardClosed_empty,
-    partialConfigurationCount_empty]
-
 /-! ## Quantitative full-count lower bound and positivity -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseConfigurationCounting.lean` -/
 
-section
 /-!
 # Positive counts for mixed-good coarse configurations
 
@@ -33808,8 +29586,6 @@ partition.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## A diagonal pair used only for coarse boundary support -/
 
@@ -34043,44 +29819,14 @@ theorem mixedConfigurationDefect_mul_boundaryIndicator
 
 /-! ## Rank-dependent totalized recurrence -/
 
-/-- Extend a partial coarse-configuration count to arbitrary face families.
-As in the fine-configuration argument, non-downward-closed families use the
-exact product of their mixed coarse densities only as an induction device. -/
-noncomputable def mixedExtendedConfigurationCount
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.coarse)
-    (s : Finset (PositiveOrderedFace k r)) : ℝ := by
-  classical
-  exact
-    if IsDownwardClosedPositiveFaces s then
-      partialConfigurationCount A s
-    else
-      ∏ e ∈ s, mixedConfigurationCoarseDensity P A e
-
-@[simp]
-theorem mixedExtendedConfigurationCount_empty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (P : OrderedCoarseFineComplex G k r)
-    (A : ClosedOrderedAtomConfiguration G k r P.coarse) :
-    mixedExtendedConfigurationCount P A ∅ = 1 := by
-  rw [mixedExtendedConfigurationCount,
-    if_pos downwardClosed_empty,
-    partialConfigurationCount_empty]
-
 /-! ## Rankwise full-count lower bounds -/
 
 /-! ## Fine-regular complexity corollaries -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/ConfigurationWeightedDefect.lean` -/
 
-section
 /-!
 # Configuration-weighted defect estimates
 
@@ -34109,11 +29855,8 @@ namespace Wikipedia.SzemeredisTheorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleConfigurationBridge.lean` -/
 
-section
 /-!
 # The ordered configuration as an initial hypergraph bundle
 
@@ -34131,8 +29874,6 @@ change of indices.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Positive ordered faces as nonempty finite edges -/
 
@@ -34822,11 +30563,8 @@ theorem orderedConfigurationInitialBundle_bundleMainProduct
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleRelativeCounting.lean` -/
 
-section
 /-!
 # Relative generalized counting for closed hypergraph bundles
 
@@ -34845,8 +30583,6 @@ uniform term pays the all-rank floor `μ`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -35805,11 +31541,8 @@ theorem abs_bundleCount_pullback_sub_bundleMainProduct_le_envelope
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleConfigurationStep.lean` -/
 
-section
 /-!
 # The ordered-configuration one-edge bundle step
 
@@ -35844,8 +31577,6 @@ bundle product is a bounded cut test on the selected projected face.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -36230,11 +31961,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleFrozenUniformity.lean` -/
 
-section
 /-!
 # Frozen bundle uniformity
 
@@ -36265,8 +31993,6 @@ of the canonical positive ordered face.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -36403,11 +32129,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleFrozenCut.lean` -/
 
-section
 /-!
 # Frozen bundle remainders are face cuts
 
@@ -36424,8 +32147,6 @@ factor with its correct multiplicity.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -36875,11 +32596,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedFullBoundary.lean` -/
 
-section
 /-!
 # Full lower boundaries of ordered faces
 
@@ -36900,8 +32618,6 @@ weighted square-defect estimate on the selected full-lower atom.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Proper positive subfaces -/
 
@@ -36934,15 +32650,6 @@ abbrev orderedFullLowerComplexRank
       simp only [PositiveOrderedFace.rank]
       exact e.lowerRank.2
     omega⟩
-
-@[simp]
-theorem orderedFullLowerComplexRank_val
-    {k r : ℕ}
-    (e : PositiveOrderedFace k r)
-    (d : ProperPositiveOrderedSubface e.lowerRank.1) :
-    (orderedFullLowerComplexRank e d).1 =
-      d.lowerRank.1 + 1 :=
-  rfl
 
 /-- A local proper subface, transported into the ambient labelled face. -/
 abbrev orderedFullLowerAmbientFace
@@ -37057,17 +32764,6 @@ noncomputable def orderedFullLowerBoundaryAtomAt
     (orderedFullLowerBoundaryPartition C e).parts :=
   partitionAtomAt (orderedFullLowerBoundaryPartition C e) x
 
-@[simp]
-theorem orderedFullLowerBoundaryAtomAt_val
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (e : PositiveOrderedFace k r)
-    (x : Fin (e.lowerRank.1 + 1) → G) :
-    (orderedFullLowerBoundaryAtomAt C e x).1 =
-      (orderedFullLowerBoundaryPartition C e).part x :=
-  rfl
-
 /-- Indicator of the full-lower atom selected by `x`. -/
 noncomputable def orderedFullLowerBoundaryWeight
     {G : Type*} [Fintype G] [DecidableEq G]
@@ -37090,19 +32786,6 @@ theorem orderedFullLowerBoundaryWeight_sq
     orderedFullLowerBoundaryWeight C e x y ^ 2 =
       orderedFullLowerBoundaryWeight C e x y :=
   partitionAtomIndicator_sq _ _ _
-
-@[simp]
-theorem orderedFullLowerBoundaryWeight_self
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (e : PositiveOrderedFace k r)
-    (x : Fin (e.lowerRank.1 + 1) → G) :
-    orderedFullLowerBoundaryWeight C e x x = 1 := by
-  apply partitionAtomIndicator_of_mem
-  exact
-    (orderedFullLowerBoundaryPartition C e).mem_part
-      (Finset.mem_univ x)
 
 /-! ## Source full-lower goodness -/
 
@@ -37247,11 +32930,8 @@ theorem ClosedOrderedAtomConfiguration.IsSourceFullMixedGood.localized_defect
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/HypergraphBundleSourceGoodnessBridge.lean` -/
 
-section
 /-!
 # Source-full goodness supplies the bundle-localized defect bound
 
@@ -37266,8 +32946,6 @@ localized square estimate along the induced equivalence of tuple spaces.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace HypergraphBundle
 
@@ -37361,13 +33039,6 @@ def ambientPositiveFaceOfProperSubface
     ⟨d.lowerRank.1,
       lt_trans d.lowerRank.2 e.lowerRank.2⟩
   face := orderedFullLowerAmbientFace e d
-
-@[simp]
-theorem ambientPositiveFaceOfProperSubface_rank
-    (e : PositiveOrderedFace k r)
-    (d : ProperPositiveOrderedSubface e.lowerRank.1) :
-    (ambientPositiveFaceOfProperSubface e d).rank = d.rank := by
-  rfl
 
 theorem ambientPositiveFaceOfProperSubface_edge_ssubset
     (e : PositiveOrderedFace k r)
@@ -38114,11 +33785,8 @@ end HypergraphBundle
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullBundleCounting.lean` -/
 
-section
 /-!
 # Source-full generalized bundle counting
 
@@ -38131,8 +33799,6 @@ closed bundle pulled back from the ordered configuration.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## The common density floor on base edges -/
 
 /-! ## Relative counting for every closed pullback bundle -/
@@ -38141,11 +33807,8 @@ open scoped BigOperators
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/StrongFullOrderedRegularity.lean` -/
 
-section
 /-!
 # Strong all-rank ordered regularity towers
 
@@ -38170,137 +33833,11 @@ chosen after inspecting an ambient-dependent partition.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Bounded-test all-rank regularity -/
-
-/-- Every adjacent pair is regular against arbitrary `[0,1]`-valued
-boundary factors. -/
-def IsFullyPreliminaryOrderedBoundedRegular
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (ε : OrderedRegularityTolerance r) : Prop :=
-  ∀ j : Fin r,
-    IsPreliminaryOrderedBoundedRegular
-      (C.partition j.castSucc)
-      (C.partition j.succ)
-      (ε j)
-
-/-- Boolean all-rank preliminary regularity controls bounded boundary
-products with no loss. -/
-theorem IsFullyPreliminaryOrderedRegular.toBounded
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {C : OrderedPartitionComplex G k r}
-    {ε : OrderedRegularityTolerance r}
-    (h : IsFullyPreliminaryOrderedRegular C ε) :
-    IsFullyPreliminaryOrderedBoundedRegular C ε := by
-  intro j
-  exact (h j).toBounded
 
 /-! ## Canonical precomputed tower -/
 
-/-- Canonical choice of one all-rank fixed-budget certificate. -/
-noncomputable def chosenFullOrderedRegularityCertificate
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (C : OrderedPartitionComplex G k r)
-    (ε : OrderedRegularityTolerance r)
-    (budget : OrderedRegularityBudget r)
-    (hε : ∀ j, 0 ≤ ε j)
-    (hbudget :
-      IsOrderedRegularityBudget k r ε budget) :
-    FullOrderedRegularityCertificate C ε budget :=
-  Classical.choice
-    (exists_fullOrderedRegularityCertificate
-      C ε budget hε hbudget)
-
-/-- An infinite tower whose `n`th transition uses only the schedules
-`ε n` and `budget n`, both supplied before construction. -/
-noncomputable def strongFullOrderedRegularityTower
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (initial : OrderedPartitionComplex G k r)
-    (ε : ℕ → OrderedRegularityTolerance r)
-    (budget : ℕ → OrderedRegularityBudget r)
-    (hε : ∀ n j, 0 ≤ ε n j)
-    (hbudget :
-      ∀ n, IsOrderedRegularityBudget
-        k r (ε n) (budget n)) :
-    ℕ → OrderedPartitionComplex G k r
-  | 0 => initial
-  | n + 1 =>
-      (chosenFullOrderedRegularityCertificate
-        (strongFullOrderedRegularityTower
-          initial ε budget hε hbudget n)
-        (ε n) (budget n) (hε n) (hbudget n)).fine
-
-@[simp]
-theorem strongFullOrderedRegularityTower_zero
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (initial : OrderedPartitionComplex G k r)
-    (ε : ℕ → OrderedRegularityTolerance r)
-    (budget : ℕ → OrderedRegularityBudget r)
-    (hε : ∀ n j, 0 ≤ ε n j)
-    (hbudget :
-      ∀ n, IsOrderedRegularityBudget
-        k r (ε n) (budget n)) :
-    strongFullOrderedRegularityTower
-      initial ε budget hε hbudget 0 = initial :=
-  rfl
-
-@[simp]
-theorem strongFullOrderedRegularityTower_succ
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (initial : OrderedPartitionComplex G k r)
-    (ε : ℕ → OrderedRegularityTolerance r)
-    (budget : ℕ → OrderedRegularityBudget r)
-    (hε : ∀ n j, 0 ≤ ε n j)
-    (hbudget :
-      ∀ n, IsOrderedRegularityBudget
-        k r (ε n) (budget n))
-    (n : ℕ) :
-    strongFullOrderedRegularityTower
-        initial ε budget hε hbudget (n + 1) =
-      (chosenFullOrderedRegularityCertificate
-        (strongFullOrderedRegularityTower
-          initial ε budget hε hbudget n)
-        (ε n) (budget n) (hε n) (hbudget n)).fine :=
-  rfl
-
 /-! ## Recursive ambient-independent complexity bound -/
-
-/-- Precomputed multiplicative complexity factor through the first `n`
-tower transitions at rank `j`. -/
-def strongFullOrderedComplexityFactor
-    {r : ℕ}
-    (budget : ℕ → OrderedRegularityBudget r)
-    (j : Fin r) : ℕ → ℕ
-  | 0 => 1
-  | n + 1 =>
-      (2 ^ (j.1 + 1)) ^ (budget n j) *
-        strongFullOrderedComplexityFactor budget j n
-
-@[simp]
-theorem strongFullOrderedComplexityFactor_zero
-    {r : ℕ}
-    (budget : ℕ → OrderedRegularityBudget r)
-    (j : Fin r) :
-    strongFullOrderedComplexityFactor budget j 0 = 1 :=
-  rfl
-
-@[simp]
-theorem strongFullOrderedComplexityFactor_succ
-    {r : ℕ}
-    (budget : ℕ → OrderedRegularityBudget r)
-    (j : Fin r) (n : ℕ) :
-    strongFullOrderedComplexityFactor budget j (n + 1) =
-      (2 ^ (j.1 + 1)) ^ (budget n j) *
-        strongFullOrderedComplexityFactor budget j n :=
-  rfl
 
 /-! ## Fixed-upper-family all-rank energy -/
 
@@ -38308,11 +33845,8 @@ theorem strongFullOrderedComplexityFactor_succ
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/StrongOrderedComplexRegularity.lean` -/
 
-section
 /-!
 # Strong coarse/fine regularity for ordered partition complexes
 
@@ -38333,8 +33867,6 @@ final fine upper layer.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## One fixed-upper regularity step -/
 
@@ -38778,498 +34310,14 @@ def selectedOrderedComplexTolerance
     OrderedRegularityTolerance r :=
   fun j => ε j (index j)
 
-/-- Complete top-down strong regularity certificate. -/
-structure StrongOrderedComplexRegularityCertificate
-    (G : Type*) [Fintype G] [DecidableEq G]
-    (k r : ℕ)
-    (initial : OrderedPartitionComplex G k r)
-    (ε : (j : Fin r) → ℕ → ℝ)
-    (budget : (j : Fin r) → ℕ → ℕ)
-    (length : Fin r → ℕ) where
-  index : Fin r → ℕ
-  coarse : OrderedPartitionComplex G k r
-  fine : OrderedPartitionComplex G k r
-  refines : fine.Refines coarse
-  coarse_refines_initial : coarse.Refines initial
-  coarse_topLayer_eq :
-    coarse.topLayer = initial.topLayer
-  fine_topLayer_eq :
-    fine.topLayer = initial.topLayer
-  index_lt : ∀ j, index j < length j
-  regular :
-    IsFullyPreliminaryOrderedRegular fine
-      (selectedOrderedComplexTolerance ε index)
-  gap_nonneg :
-    ∀ j : Fin r,
-      0 ≤
-        orderedLayerAtomEnergy
-            (fine.partition j.castSucc)
-            (fine.partition j.succ) -
-          orderedLayerAtomEnergy
-            (coarse.partition j.castSucc)
-            (fine.partition j.succ)
-  gap_le :
-    ∀ j : Fin r,
-      orderedLayerAtomEnergy
-            (fine.partition j.castSucc)
-            (fine.partition j.succ) -
-          orderedLayerAtomEnergy
-            (coarse.partition j.castSucc)
-            (fine.partition j.succ) ≤
-        (Fintype.card
-          (OrderedFace k (j.1 + 1)) : ℝ) /
-            (length j : ℝ)
-  coarse_complexity :
-    ∀ (j : Fin r) (e : OrderedFace k j.1),
-      FacePartition.complexity
-          (coarse.partition j.castSucc e) ≤
-        fixedUpperLayerComplexityFactor
-            j.1 (budget j) (index j) *
-          FacePartition.complexity
-            (initial.partition j.castSucc e)
-  fine_complexity :
-    ∀ (j : Fin r) (e : OrderedFace k j.1),
-      FacePartition.complexity
-          (fine.partition j.castSucc e) ≤
-        fixedUpperLayerComplexityFactor
-            j.1 (budget j) (index j + 1) *
-          FacePartition.complexity
-            (initial.partition j.castSucc e)
-
-namespace StrongOrderedComplexRegularityCertificate
-
-/-- Package the selected complexes as an ordered coarse/fine pair. -/
-def toCoarseFine
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {ε : (j : Fin r) → ℕ → ℝ}
-    {budget : (j : Fin r) → ℕ → ℕ}
-    {length : Fin r → ℕ}
-    (R : StrongOrderedComplexRegularityCertificate
-      G k r initial ε budget length) :
-    OrderedCoarseFineComplex G k r where
-  coarse := R.coarse
-  fine := R.fine
-  refines := R.refines
-
-end StrongOrderedComplexRegularityCertificate
-
 /-! ## Existence by downward rank induction -/
-
-/-- Top-down frozen-upper construction of strong ordered complex
-regularity. -/
-theorem StrongOrderedComplexRegularityCertificate.nonempty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (initial : OrderedPartitionComplex G k r)
-    (ε : (j : Fin r) → ℕ → ℝ)
-    (budget : (j : Fin r) → ℕ → ℕ)
-    (length : Fin r → ℕ)
-    (hε : ∀ j n, 0 ≤ ε j n)
-    (hlong :
-      ∀ j n,
-        (Fintype.card
-          (OrderedFace k (j.1 + 1)) : ℝ) <
-          (budget j n : ℝ) * (ε j n) ^ 2)
-    (hlength : ∀ j, 0 < length j) :
-    Nonempty
-      (StrongOrderedComplexRegularityCertificate
-        G k r initial ε budget length) := by
-  induction r with
-  | zero =>
-      let index : Fin 0 → ℕ := fun j => Fin.elim0 j
-      refine ⟨{
-        index := index
-        coarse := initial
-        fine := initial
-        refines :=
-          OrderedPartitionComplex.Refines.refl initial
-        coarse_refines_initial :=
-          OrderedPartitionComplex.Refines.refl initial
-        coarse_topLayer_eq := rfl
-        fine_topLayer_eq := rfl
-        index_lt := ?_
-        regular := ?_
-        gap_nonneg := ?_
-        gap_le := ?_
-        coarse_complexity := ?_
-        fine_complexity := ?_ }⟩
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-  | succ r ih =>
-      let lowerInitial :
-          OrderedFacePartitionSystem G k r :=
-        initial.dropTop.topLayer
-      let upper :
-          OrderedFacePartitionSystem G k (r + 1) :=
-        initial.topLayer
-      have hεtop :
-          ∀ n, 0 ≤ ε (Fin.last r) n :=
-        fun n => hε (Fin.last r) n
-      have hlongTop :
-          ∀ n,
-            (Fintype.card
-              (OrderedFace k (r + 1)) : ℝ) <
-              (budget (Fin.last r) n : ℝ) *
-                (ε (Fin.last r) n) ^ 2 := by
-        intro n
-        have h := hlong (Fin.last r) n
-        change
-          (Fintype.card
-            (OrderedFace k (r + 1)) : ℝ) <
-            (budget (Fin.last r) n : ℝ) *
-              (ε (Fin.last r) n) ^ 2 at h
-        exact h
-      let topChoice :=
-        chosenFixedUpperLayerCoarseFine
-          lowerInitial upper
-          (ε (Fin.last r))
-          (budget (Fin.last r))
-          hεtop hlongTop
-          (length (Fin.last r))
-          (hlength (Fin.last r))
-      let prepared :
-          OrderedPartitionComplex G k r :=
-        initial.dropTop.withTopLayer topChoice.fine
-      let εlower : (j : Fin r) → ℕ → ℝ :=
-        fun j => ε j.castSucc
-      let budgetLower : (j : Fin r) → ℕ → ℕ :=
-        fun j => budget j.castSucc
-      let lengthLower : Fin r → ℕ :=
-        fun j => length j.castSucc
-      have hεlower :
-          ∀ j n, 0 ≤ εlower j n :=
-        fun j n => hε j.castSucc n
-      have hlongLower :
-          ∀ j n,
-            (Fintype.card
-              (OrderedFace k (j.1 + 1)) : ℝ) <
-              (budgetLower j n : ℝ) *
-                (εlower j n) ^ 2 :=
-        fun j n => hlong j.castSucc n
-      have hlengthLower :
-          ∀ j, 0 < lengthLower j :=
-        fun j => hlength j.castSucc
-      obtain ⟨lowerCertificate⟩ :=
-        ih prepared εlower budgetLower lengthLower
-          hεlower hlongLower hlengthLower
-      let coarsePrefix :
-          OrderedPartitionComplex G k r :=
-        lowerCertificate.coarse.withTopLayer
-          topChoice.coarse
-      let coarse :
-          OrderedPartitionComplex G k (r + 1) :=
-        coarsePrefix.appendTop upper
-      let fine :
-          OrderedPartitionComplex G k (r + 1) :=
-        lowerCertificate.fine.appendTop upper
-      let index : Fin (r + 1) → ℕ :=
-        fun j =>
-          Fin.lastCases topChoice.index
-            lowerCertificate.index j
-      have hlowerFineTop :
-          lowerCertificate.fine.topLayer =
-            topChoice.fine := by
-        calc
-          lowerCertificate.fine.topLayer =
-              prepared.topLayer :=
-            lowerCertificate.fine_topLayer_eq
-          _ = topChoice.fine :=
-            OrderedPartitionComplex.topLayer_withTopLayer
-              initial.dropTop topChoice.fine
-      have hlowerCoarseTop :
-          lowerCertificate.coarse.topLayer =
-            topChoice.fine := by
-        calc
-          lowerCertificate.coarse.topLayer =
-              prepared.topLayer :=
-            lowerCertificate.coarse_topLayer_eq
-          _ = topChoice.fine :=
-            OrderedPartitionComplex.topLayer_withTopLayer
-              initial.dropTop topChoice.fine
-      refine ⟨{
-        index := index
-        coarse := coarse
-        fine := fine
-        refines := ?_
-        coarse_refines_initial := ?_
-        coarse_topLayer_eq := ?_
-        fine_topLayer_eq := ?_
-        index_lt := ?_
-        regular := ?_
-        gap_nonneg := ?_
-        gap_le := ?_
-        coarse_complexity := ?_
-        fine_complexity := ?_ }⟩
-      · have hprefix :
-            lowerCertificate.fine.Refines
-              coarsePrefix := by
-          intro q e
-          cases q using Fin.lastCases with
-          | last =>
-              simp only [coarsePrefix,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_last]
-              change OrderedFace k r at e
-              have heq :
-                  lowerCertificate.fine.partition
-                      (Fin.last r) e =
-                    topChoice.fine e :=
-                congrFun hlowerFineTop e
-              rw [heq]
-              exact topChoice.refines e
-          | cast i =>
-              simp only [coarsePrefix,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_castSucc]
-              exact lowerCertificate.refines
-                i.castSucc e
-        exact OrderedPartitionComplex.appendTop_refines
-          hprefix
-          (OrderedFacePartitionRefines.refl upper)
-      · have hprefix :
-            coarsePrefix.Refines initial.dropTop := by
-          intro q e
-          cases q using Fin.lastCases with
-          | last =>
-              simp only [coarsePrefix,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_last]
-              change OrderedFace k r at e
-              exact topChoice.coarse_refines_initial e
-          | cast i =>
-              simp only [coarsePrefix,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_castSucc]
-              have h :=
-                lowerCertificate.coarse_refines_initial
-                  i.castSucc e
-              simpa only [prepared,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_castSucc,
-                OrderedPartitionComplex.dropTop] using h
-        have happend :=
-          OrderedPartitionComplex.appendTop_refines
-            hprefix
-            (OrderedFacePartitionRefines.refl upper)
-        simpa [coarse, upper] using happend
-      · simp [coarse, upper]
-      · simp [fine, upper]
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            simpa [index] using topChoice.index_lt
-        | cast i =>
-            simpa [index, lengthLower] using
-              lowerCertificate.index_lt i
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            simp only [fine,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              Fin.succ_last,
-              selectedOrderedComplexTolerance,
-              index, Fin.lastCases_last]
-            change
-              @IsPreliminaryOrderedRegular
-                G _ _ k r
-                (lowerCertificate.fine.partition
-                  (Fin.last r))
-                upper
-                (ε (Fin.last r) topChoice.index)
-            have hregular := topChoice.fine_regular
-            rw [← hlowerFineTop] at hregular
-            exact hregular
-        | cast i =>
-            have hregular :=
-              lowerCertificate.regular i
-            simp only [fine,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              Fin.succ_castSucc,
-              selectedOrderedComplexTolerance,
-              index, Fin.lastCases_castSucc]
-            change
-              @IsPreliminaryOrderedRegular
-                G _ _ k i.1
-                (lowerCertificate.fine.partition
-                  i.castSucc)
-                (lowerCertificate.fine.partition i.succ)
-                (ε i.castSucc
-                  (lowerCertificate.index i))
-            exact hregular
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            have hgap := topChoice.gap_nonneg
-            simp only [fine, coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last, Fin.succ_last]
-            change
-              0 ≤
-                orderedLayerAtomEnergy
-                    lowerCertificate.fine.topLayer upper -
-                  orderedLayerAtomEnergy
-                    topChoice.coarse upper
-            rw [hlowerFineTop]
-            exact hgap
-        | cast i =>
-            have hgap :=
-              lowerCertificate.gap_nonneg i
-            simp only [fine, coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              Fin.succ_castSucc]
-            convert hgap using 1
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            have hgap := topChoice.gap_le
-            simp only [fine, coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last, Fin.succ_last]
-            change
-              orderedLayerAtomEnergy
-                    lowerCertificate.fine.topLayer upper -
-                  orderedLayerAtomEnergy
-                    topChoice.coarse upper ≤
-                (Fintype.card
-                  (OrderedFace k (r + 1)) : ℝ) /
-                    (length (Fin.last r) : ℝ)
-            rw [hlowerFineTop]
-            exact hgap
-        | cast i =>
-            have hgap :=
-              lowerCertificate.gap_le i
-            simp only [fine, coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              Fin.succ_castSucc, lengthLower]
-            convert hgap using 1 <;> rfl
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            intro e
-            have hcomplexity :=
-              topChoice.coarse_complexity e
-            simp only [coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last,
-              index, Fin.lastCases_last]
-            change OrderedFace k r at e
-            change
-              FacePartition.complexity
-                    (topChoice.coarse e) ≤
-                fixedUpperLayerComplexityFactor
-                    r (budget (Fin.last r))
-                    topChoice.index *
-                  FacePartition.complexity
-                    (initial.partition
-                      (Fin.last r).castSucc e)
-            exact hcomplexity
-        | cast i =>
-            intro e
-            change OrderedFace k i.1 at e
-            have hcomplexity :=
-              lowerCertificate.coarse_complexity i e
-            simp only [coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              index, Fin.lastCases_castSucc]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.coarse.partition
-                    i.castSucc e) ≤
-                fixedUpperLayerComplexityFactor
-                    i.1 (budget i.castSucc)
-                    (lowerCertificate.index i) *
-                  FacePartition.complexity
-                    (initial.partition
-                      i.castSucc.castSucc e)
-            simp only [budgetLower, prepared,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              OrderedPartitionComplex.dropTop] at hcomplexity
-            convert hcomplexity using 1
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            intro e
-            change OrderedFace k r at e
-            have hcomplexity :=
-              topChoice.fine_complexity e
-            simp only [fine,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              index, Fin.lastCases_last]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.fine.partition
-                    (Fin.last r) e) ≤
-                fixedUpperLayerComplexityFactor
-                    r (budget (Fin.last r))
-                    (topChoice.index + 1) *
-                  FacePartition.complexity
-                    (initial.partition
-                      (Fin.last r).castSucc e)
-            have heq :
-                lowerCertificate.fine.partition
-                    (Fin.last r) e =
-                  topChoice.fine e :=
-              congrFun hlowerFineTop e
-            rw [heq]
-            exact hcomplexity
-        | cast i =>
-            intro e
-            change OrderedFace k i.1 at e
-            have hcomplexity :=
-              lowerCertificate.fine_complexity i e
-            simp only [fine,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              index, Fin.lastCases_castSucc]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.fine.partition
-                    i.castSucc e) ≤
-                fixedUpperLayerComplexityFactor
-                    i.1 (budget i.castSucc)
-                    (lowerCertificate.index i + 1) *
-                  FacePartition.complexity
-                    (initial.partition
-                      i.castSucc.castSucc e)
-            simp only [budgetLower, prepared,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              OrderedPartitionComplex.dropTop] at hcomplexity
-            convert hcomplexity using 1
 
 /-! ## Quantitative consequences -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/CoarseTargetRegularity.lean` -/
 
-section
 /-!
 # Strong ordered regularity with coarse upper targets
 
@@ -39287,8 +34335,6 @@ energy gap keeps the recursively selected coarse upper layer as its target.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- A top-down strong regularity certificate in which the observing fine
 lower boundary is regular against the final coarse upper layer, and the
@@ -39375,401 +34421,12 @@ end CoarseTargetOrderedComplexRegularityCertificate
 
 /-! ## Existence by downward rank induction -/
 
-/-- Top-down construction of a strong certificate whose upper target at
-every adjacent rank is the final coarse layer. -/
-theorem CoarseTargetOrderedComplexRegularityCertificate.nonempty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (initial : OrderedPartitionComplex G k r)
-    (ε : (j : Fin r) → ℕ → ℝ)
-    (budget : (j : Fin r) → ℕ → ℕ)
-    (length : Fin r → ℕ)
-    (hε : ∀ j n, 0 ≤ ε j n)
-    (hlong :
-      ∀ j n,
-        (Fintype.card
-          (OrderedFace k (j.1 + 1)) : ℝ) <
-          (budget j n : ℝ) * (ε j n) ^ 2)
-    (hlength : ∀ j, 0 < length j) :
-    Nonempty
-      (CoarseTargetOrderedComplexRegularityCertificate
-        G k r initial ε budget length) := by
-  induction r with
-  | zero =>
-      let index : Fin 0 → ℕ := fun j => Fin.elim0 j
-      refine ⟨{
-        index := index
-        coarse := initial
-        fine := initial
-        refines :=
-          OrderedPartitionComplex.Refines.refl initial
-        coarse_refines_initial :=
-          OrderedPartitionComplex.Refines.refl initial
-        coarse_topLayer_eq := rfl
-        fine_topLayer_eq := rfl
-        index_lt := ?_
-        mixedRegular := ?_
-        gap_nonneg := ?_
-        gap_le := ?_
-        coarse_complexity := ?_
-        fine_complexity := ?_ }⟩
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-      · intro j
-        exact Fin.elim0 j
-  | succ r ih =>
-      let lowerInitial :
-          OrderedFacePartitionSystem G k r :=
-        initial.dropTop.topLayer
-      let upper :
-          OrderedFacePartitionSystem G k (r + 1) :=
-        initial.topLayer
-      have hεtop :
-          ∀ n, 0 ≤ ε (Fin.last r) n :=
-        fun n => hε (Fin.last r) n
-      have hlongTop :
-          ∀ n,
-            (Fintype.card
-              (OrderedFace k (r + 1)) : ℝ) <
-              (budget (Fin.last r) n : ℝ) *
-                (ε (Fin.last r) n) ^ 2 := by
-        intro n
-        have h := hlong (Fin.last r) n
-        change
-          (Fintype.card
-            (OrderedFace k (r + 1)) : ℝ) <
-            (budget (Fin.last r) n : ℝ) *
-              (ε (Fin.last r) n) ^ 2 at h
-        exact h
-      let topChoice :=
-        chosenFixedUpperLayerCoarseFine
-          lowerInitial upper
-          (ε (Fin.last r))
-          (budget (Fin.last r))
-          hεtop hlongTop
-          (length (Fin.last r))
-          (hlength (Fin.last r))
-      let prepared :
-          OrderedPartitionComplex G k r :=
-        initial.dropTop.withTopLayer topChoice.coarse
-      let εlower : (j : Fin r) → ℕ → ℝ :=
-        fun j => ε j.castSucc
-      let budgetLower : (j : Fin r) → ℕ → ℕ :=
-        fun j => budget j.castSucc
-      let lengthLower : Fin r → ℕ :=
-        fun j => length j.castSucc
-      have hεlower :
-          ∀ j n, 0 ≤ εlower j n :=
-        fun j n => hε j.castSucc n
-      have hlongLower :
-          ∀ j n,
-            (Fintype.card
-              (OrderedFace k (j.1 + 1)) : ℝ) <
-              (budgetLower j n : ℝ) *
-                (εlower j n) ^ 2 :=
-        fun j n => hlong j.castSucc n
-      have hlengthLower :
-          ∀ j, 0 < lengthLower j :=
-        fun j => hlength j.castSucc
-      obtain ⟨lowerCertificate⟩ :=
-        ih prepared εlower budgetLower lengthLower
-          hεlower hlongLower hlengthLower
-      let coarsePrefix :
-          OrderedPartitionComplex G k r :=
-        lowerCertificate.coarse
-      let finePrefix :
-          OrderedPartitionComplex G k r :=
-        lowerCertificate.fine.withTopLayer topChoice.fine
-      let coarse :
-          OrderedPartitionComplex G k (r + 1) :=
-        coarsePrefix.appendTop upper
-      let fine :
-          OrderedPartitionComplex G k (r + 1) :=
-        finePrefix.appendTop upper
-      let index : Fin (r + 1) → ℕ :=
-        fun j =>
-          Fin.lastCases topChoice.index
-            lowerCertificate.index j
-      have hlowerFineTop :
-          lowerCertificate.fine.topLayer =
-            topChoice.coarse := by
-        calc
-          lowerCertificate.fine.topLayer =
-              prepared.topLayer :=
-            lowerCertificate.fine_topLayer_eq
-          _ = topChoice.coarse :=
-            OrderedPartitionComplex.topLayer_withTopLayer
-              initial.dropTop topChoice.coarse
-      have hlowerCoarseTop :
-          lowerCertificate.coarse.topLayer =
-            topChoice.coarse := by
-        calc
-          lowerCertificate.coarse.topLayer =
-              prepared.topLayer :=
-            lowerCertificate.coarse_topLayer_eq
-          _ = topChoice.coarse :=
-            OrderedPartitionComplex.topLayer_withTopLayer
-              initial.dropTop topChoice.coarse
-      refine ⟨{
-        index := index
-        coarse := coarse
-        fine := fine
-        refines := ?_
-        coarse_refines_initial := ?_
-        coarse_topLayer_eq := ?_
-        fine_topLayer_eq := ?_
-        index_lt := ?_
-        mixedRegular := ?_
-        gap_nonneg := ?_
-        gap_le := ?_
-        coarse_complexity := ?_
-        fine_complexity := ?_ }⟩
-      · have hprefix :
-            finePrefix.Refines coarsePrefix := by
-          intro q e
-          cases q using Fin.lastCases with
-          | last =>
-              simp only [finePrefix, coarsePrefix,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_last]
-              change OrderedFace k r at e
-              have heq :
-                  lowerCertificate.coarse.partition
-                      (Fin.last r) e =
-                    topChoice.coarse e :=
-                congrFun hlowerCoarseTop e
-              rw [heq]
-              exact topChoice.refines e
-          | cast i =>
-              simp only [finePrefix, coarsePrefix,
-                OrderedPartitionComplex.withTopLayer,
-                Fin.lastCases_castSucc]
-              exact lowerCertificate.refines
-                i.castSucc e
-        exact OrderedPartitionComplex.appendTop_refines
-          hprefix
-          (OrderedFacePartitionRefines.refl upper)
-      · have hprepared :
-            prepared.Refines initial.dropTop := by
-          exact OrderedPartitionComplex.withTopLayer_refines
-            initial.dropTop topChoice.coarse
-            (by
-              simpa only [lowerInitial] using
-                topChoice.coarse_refines_initial)
-        have hprefix :
-            coarsePrefix.Refines initial.dropTop :=
-          OrderedPartitionComplex.Refines.trans
-            lowerCertificate.coarse_refines_initial
-            hprepared
-        have happend :=
-          OrderedPartitionComplex.appendTop_refines
-            hprefix
-            (OrderedFacePartitionRefines.refl upper)
-        simpa [coarse, coarsePrefix, upper] using happend
-      · simp [coarse, upper]
-      · simp [fine, upper]
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            simpa [index] using topChoice.index_lt
-        | cast i =>
-            simpa [index, lengthLower] using
-              lowerCertificate.index_lt i
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            simp only [fine, finePrefix, coarse,
-              coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last, Fin.succ_last,
-              index, Fin.lastCases_last]
-            exact topChoice.fine_regular
-        | cast i =>
-            have hregular :=
-              lowerCertificate.mixedRegular i
-            simp only [fine, finePrefix, coarse,
-              coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc, Fin.succ_castSucc,
-              index, Fin.lastCases_castSucc]
-            change
-              @IsPreliminaryOrderedRegular
-                G _ _ k i.1
-                (lowerCertificate.fine.partition
-                  i.castSucc)
-                (lowerCertificate.coarse.partition
-                  i.succ)
-                (ε i.castSucc
-                  (lowerCertificate.index i))
-            exact hregular
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            have hgap := topChoice.gap_nonneg
-            simp only [fine, finePrefix, coarse,
-              coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last, Fin.succ_last]
-            change
-              0 ≤
-                orderedLayerAtomEnergy
-                    topChoice.fine upper -
-                  orderedLayerAtomEnergy
-                    lowerCertificate.coarse.topLayer
-                    upper
-            rw [hlowerCoarseTop]
-            exact hgap
-        | cast i =>
-            have hgap :=
-              lowerCertificate.gap_nonneg i
-            simp only [fine, finePrefix, coarse,
-              coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc, Fin.succ_castSucc]
-            convert hgap using 1
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            have hgap := topChoice.gap_le
-            simp only [fine, finePrefix, coarse,
-              coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.appendTop_partition_last,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last, Fin.succ_last]
-            change
-              orderedLayerAtomEnergy
-                    topChoice.fine upper -
-                  orderedLayerAtomEnergy
-                    lowerCertificate.coarse.topLayer
-                    upper ≤
-                (Fintype.card
-                  (OrderedFace k (r + 1)) : ℝ) /
-                    (length (Fin.last r) : ℝ)
-            rw [hlowerCoarseTop]
-            exact hgap
-        | cast i =>
-            have hgap :=
-              lowerCertificate.gap_le i
-            simp only [fine, finePrefix, coarse,
-              coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc, Fin.succ_castSucc,
-              lengthLower]
-            convert hgap using 1 <;> rfl
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            intro e
-            change OrderedFace k r at e
-            have hcomplexity :=
-              topChoice.coarse_complexity e
-            simp only [coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              index, Fin.lastCases_last]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.coarse.partition
-                    (Fin.last r) e) ≤
-                fixedUpperLayerComplexityFactor
-                    r (budget (Fin.last r))
-                    topChoice.index *
-                  FacePartition.complexity
-                    (initial.partition
-                      (Fin.last r).castSucc e)
-            have heq :
-                lowerCertificate.coarse.partition
-                    (Fin.last r) e =
-                  topChoice.coarse e :=
-              congrFun hlowerCoarseTop e
-            rw [heq]
-            exact hcomplexity
-        | cast i =>
-            intro e
-            change OrderedFace k i.1 at e
-            have hcomplexity :=
-              lowerCertificate.coarse_complexity i e
-            simp only [coarse, coarsePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              index, Fin.lastCases_castSucc]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.coarse.partition
-                    i.castSucc e) ≤
-                fixedUpperLayerComplexityFactor
-                    i.1 (budget i.castSucc)
-                    (lowerCertificate.index i) *
-                  FacePartition.complexity
-                    (initial.partition
-                      i.castSucc.castSucc e)
-            simp only [budgetLower, prepared,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              OrderedPartitionComplex.dropTop] at hcomplexity
-            convert hcomplexity using 1
-      · intro q
-        cases q using Fin.lastCases with
-        | last =>
-            intro e
-            change OrderedFace k r at e
-            have hcomplexity :=
-              topChoice.fine_complexity e
-            simp only [fine, finePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_last,
-              index, Fin.lastCases_last]
-            exact hcomplexity
-        | cast i =>
-            intro e
-            change OrderedFace k i.1 at e
-            have hcomplexity :=
-              lowerCertificate.fine_complexity i e
-            simp only [fine, finePrefix,
-              OrderedPartitionComplex.appendTop_partition_castSucc,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              index, Fin.lastCases_castSucc]
-            change
-              FacePartition.complexity
-                  (lowerCertificate.fine.partition
-                    i.castSucc e) ≤
-                fixedUpperLayerComplexityFactor
-                    i.1 (budget i.castSucc)
-                    (lowerCertificate.index i + 1) *
-                  FacePartition.complexity
-                    (initial.partition
-                      i.castSucc.castSucc e)
-            simp only [budgetLower, prepared,
-              OrderedPartitionComplex.withTopLayer,
-              Fin.lastCases_castSucc,
-              OrderedPartitionComplex.dropTop] at hcomplexity
-            convert hcomplexity using 1
-
 /-! ## Total coarse-target gap -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/AdaptiveCoarseTargetRegularity.lean` -/
 
-section
 /-!
 # Adaptive top-down coarse-target regularity
 
@@ -40032,64 +34689,6 @@ theorem tolerance_nonneg {k r : ℕ}
           simpa using htolerance n
       | cast j =>
           simpa using ih (hnext chosen) j n
-
-/-- Admissibility supplies the local regularity-budget inequality along
-every landing. -/
-theorem budget_spec {k r : ℕ}
-    {S : AdaptiveCoarseTargetSchedule k r}
-    (P : S.Landing) (hS : S.IsAdmissible) :
-    ∀ j n,
-      (Fintype.card (OrderedFace k (j.1 + 1)) : ℝ) <
-        (P.budget j n : ℝ) * (P.tolerance j n) ^ 2 := by
-  induction P with
-  | nil =>
-      intro j
-      exact Fin.elim0 j
-  | @node r tolerance budget length next chosen lower ih =>
-      rcases hS with ⟨_htolerance, hbudget, _hlength, hnext⟩
-      intro j n
-      cases j using Fin.lastCases with
-      | last =>
-          change
-            (Fintype.card (OrderedFace k (r + 1)) : ℝ) <
-              ((Landing.node
-                (tolerance := tolerance) (budget := budget)
-                chosen lower).budget (Fin.last r) n : ℕ) *
-                (Landing.node
-                  (tolerance := tolerance) (budget := budget)
-                  chosen lower).tolerance (Fin.last r) n ^ 2
-          rw [budget_node_last, tolerance_node_last]
-          exact hbudget n
-      | cast j =>
-          change
-            (Fintype.card (OrderedFace k (j.1 + 1)) : ℝ) <
-              ((Landing.node
-                (tolerance := tolerance) (budget := budget)
-                chosen lower).budget j.castSucc n : ℕ) *
-                (Landing.node
-                  (tolerance := tolerance) (budget := budget)
-                  chosen lower).tolerance j.castSucc n ^ 2
-          rw [budget_node_castSucc, tolerance_node_castSucc]
-          exact ih (hnext chosen) j n
-
-/-- Admissibility supplies positive path-dependent horizons along every
-landing. -/
-theorem length_pos {k r : ℕ}
-    {S : AdaptiveCoarseTargetSchedule k r}
-    (P : S.Landing) (hS : S.IsAdmissible) :
-    ∀ j, 0 < P.length j := by
-  induction P with
-  | nil =>
-      intro j
-      exact Fin.elim0 j
-  | @node r tolerance budget length next chosen lower ih =>
-      rcases hS with ⟨_htolerance, _hbudget, hlength, hnext⟩
-      intro j
-      cases j using Fin.lastCases with
-      | last =>
-          simpa using hlength
-      | cast j =>
-          simpa using ih (hnext chosen) j
 
 end Landing
 
@@ -40548,11 +35147,8 @@ end AdaptiveCoarseTargetSchedule
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemovalParameters.lean` -/
 
-section
 /-!
 # Quantitative parameters for ordered hypergraph removal
 
@@ -40593,49 +35189,7 @@ the reciprocal-timescale energy budget must be at most `γ`.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Face counts and explicit thresholds -/
-
-/-- Number of positive faces in the complete ordered configuration. -/
-noncomputable def orderedRemovalConfigurationFaceCount (k r : ℕ) : ℕ :=
-  Fintype.card (PositiveOrderedFace k r)
-
-/-- Number of positive subfaces occurring below one top rank-`r` face. -/
-noncomputable def orderedRemovalTopSubfaceCount (r : ℕ) : ℕ :=
-  Fintype.card (OrderedPositiveSubface r)
-
-/-- The product `S * M` which multiplies the low-density threshold in the
-per-top-face cleaning estimate. -/
-noncomputable def orderedRemovalComplexityCoefficient (r M : ℕ) : ℕ :=
-  orderedRemovalTopSubfaceCount r * M
-
-/-- Constant density floor and low-density cleaning threshold. -/
-noncomputable def orderedRemovalDensityFloor
-    (r M : ℕ) (ξ : ℝ) : ℝ :=
-  min (1 / 2)
-    (ξ /
-      (4 *
-        ((orderedRemovalComplexityCoefficient r M : ℝ) + 1)))
-
-/-- Equal regularity and square-root defect error reserved for one
-configuration-count recurrence step. -/
-noncomputable def orderedRemovalCountingError
-    (k r M : ℕ) (ξ : ℝ) : ℝ :=
-  orderedRemovalDensityFloor r M ξ ^
-      orderedRemovalConfigurationFaceCount k r /
-    (4 *
-      ((orderedRemovalConfigurationFaceCount k r : ℝ) + 1))
-
-/-- Defect threshold used by good atoms. -/
-noncomputable def orderedRemovalDefectThreshold
-    (k r M : ℕ) (ξ : ℝ) : ℝ :=
-  orderedRemovalCountingError k r M ξ ^ 2
-
-/-- Frozen-upper total atom-energy target. -/
-noncomputable def orderedRemovalEnergyGapTarget
-    (k r M : ℕ) (ξ : ℝ) : ℝ :=
-  ξ * orderedRemovalDefectThreshold k r M ξ / 4
 
 /-! ## Arithmetic margins -/
 
@@ -40686,19 +35240,6 @@ theorem orderedRemovalRegularityBudget_spec
 
 /-! ## A uniform complexity bound for the strong certificate -/
 
-/-- A deliberately coarse uniform bound for every rank of the selected
-fine complex.  The sum dominates the factor at each non-top rank, while
-the leading `1` also covers the unchanged top layer. -/
-def orderedRemovalFinePartitionComplexityBound
-    (r initialBound : ℕ)
-    (budget : (j : Fin r) → ℕ → ℕ)
-    (length : Fin r → ℕ) : ℕ :=
-  initialBound *
-    (1 +
-      ∑ j : Fin r,
-        fixedUpperLayerComplexityFactor
-          j.1 (budget j) (length j))
-
 /-! ## Rank-sensitive target interface
 
 The current counting theorem replaces every density floor by one global
@@ -40720,43 +35261,12 @@ together with a diagonal strong selector, closes the remaining schedule
 feedback is deliberately left as a separate mathematical obligation.
 -/
 
-/-- Rank-dependent version of the sharp top-face cleaning error. -/
-noncomputable def orderedRemovalRankCleaningError
-    (r : ℕ)
-    (complexity : Fin r → ℕ)
-    (α : ℕ → ℝ)
-    (gap : Fin r → ℝ)
-    (β : ℕ → ℝ) : ℝ :=
-  ∑ j : Fin r,
-    ((Fintype.card
-        (OrderedFace r (j.1 + 1)) : ℝ) *
-        (complexity j : ℝ) * α (j.1 + 1) +
-      gap j / β (j.1 + 1))
-
-/-- Product of rank-dependent density floors over all positive ordered
-faces in the complete configuration. -/
-noncomputable def orderedRemovalRankDensityProduct
-    (k r : ℕ) (α : ℕ → ℝ) : ℝ :=
-  ∏ e : PositiveOrderedFace k r, α e.rank
-
-/-- Sum of rank-dependent regularity and square-root defect errors over
-all positive ordered faces. -/
-noncomputable def orderedRemovalRankCountingError
-    (k r : ℕ)
-    (η : Fin r → ℝ)
-    (δ : ℕ → ℝ) : ℝ :=
-  ∑ e : PositiveOrderedFace k r,
-    (η e.lowerRank + δ e.rank)
-
 /-! ## Bridge from a compatible strong certificate -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/GrowthFunctionRegularity.lean` -/
 
-section
 /-!
 # One-rank growth-function regularity
 
@@ -40804,10 +35314,6 @@ theorem positive (F : NatGrowthFunction) (n : ℕ) :
   exact lt_of_lt_of_le (Nat.zero_lt_succ n)
     (F.above_diagonal n)
 
-theorem one_le (F : NatGrowthFunction) (n : ℕ) :
-    1 ≤ F n :=
-  F.positive n
-
 end NatGrowthFunction
 
 /-! ## The triangular numerical schedule -/
@@ -40817,142 +35323,12 @@ noncomputable def growthRegularityStepTolerance
     (F : NatGrowthFunction) (M : ℕ) : ℝ :=
   1 / (F M : ℝ)
 
-/-- Ceiling budget for one preliminary regularity pass at the reciprocal
-growth-function tolerance. -/
-noncomputable def growthRegularityStepBudget
-    (k j : ℕ) (F : NatGrowthFunction) (M : ℕ) : ℕ :=
-  orderedRemovalRegularityBudget
-    k j (growthRegularityStepTolerance F M)
-
-/-- The triangular complexity sequence generated by the fixed-upper tower
-factor and the budget computed from the current complexity. -/
-noncomputable def growthRegularityComplexity
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    ℕ → ℕ
-  | 0 => initialBound
-  | n + 1 =>
-      (2 ^ (j + 1)) ^
-          growthRegularityStepBudget
-            k j F
-              (growthRegularityComplexity
-                k j initialBound F n) *
-        growthRegularityComplexity
-          k j initialBound F n
-
-/-- Stagewise reciprocal tolerance obtained from the triangular complexity
-sequence. -/
-noncomputable def growthRegularityTolerance
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    ℕ → ℝ :=
-  fun n =>
-    growthRegularityStepTolerance F
-      (growthRegularityComplexity
-        k j initialBound F n)
-
-/-- Stagewise ceiling budget obtained from the same triangular sequence. -/
-noncomputable def growthRegularityBudget
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    ℕ → ℕ :=
-  fun n =>
-    growthRegularityStepBudget k j F
-      (growthRegularityComplexity
-        k j initialBound F n)
-
-@[simp]
-theorem growthRegularityComplexity_zero
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    growthRegularityComplexity
-      k j initialBound F 0 = initialBound :=
-  rfl
-
-@[simp]
-theorem growthRegularityComplexity_succ
-    (k j initialBound n : ℕ) (F : NatGrowthFunction) :
-    growthRegularityComplexity
-        k j initialBound F (n + 1) =
-      (2 ^ (j + 1)) ^
-          growthRegularityBudget
-            k j initialBound F n *
-        growthRegularityComplexity
-          k j initialBound F n :=
-  rfl
-
-@[simp]
-theorem growthRegularityTolerance_eq
-    (k j initialBound n : ℕ) (F : NatGrowthFunction) :
-    growthRegularityTolerance
-        k j initialBound F n =
-      1 /
-        (F (growthRegularityComplexity
-          k j initialBound F n) : ℝ) :=
-  rfl
-
-@[simp]
-theorem growthRegularityBudget_eq
-    (k j initialBound n : ℕ) (F : NatGrowthFunction) :
-    growthRegularityBudget
-        k j initialBound F n =
-      Nat.ceil
-          ((Fintype.card
-              (OrderedFace k (j + 1)) : ℝ) /
-            (growthRegularityTolerance
-              k j initialBound F n) ^ 2) +
-        1 :=
-  rfl
-
 theorem growthRegularityStepTolerance_pos
     (F : NatGrowthFunction) (M : ℕ) :
     0 < growthRegularityStepTolerance F M := by
   unfold growthRegularityStepTolerance
   exact one_div_pos.mpr
     (by exact_mod_cast F.positive M)
-
-theorem growthRegularityTolerance_pos
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    ∀ n,
-      0 <
-        growthRegularityTolerance
-          k j initialBound F n := by
-  intro n
-  exact growthRegularityStepTolerance_pos F
-    (growthRegularityComplexity
-      k j initialBound F n)
-
-/-- Every triangular ceiling budget is strictly long enough for the
-corresponding preliminary regularity pass. -/
-theorem growthRegularityBudget_spec
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    ∀ n,
-      (Fintype.card
-          (OrderedFace k (j + 1)) : ℝ) <
-        (growthRegularityBudget
-            k j initialBound F n : ℝ) *
-          (growthRegularityTolerance
-            k j initialBound F n) ^ 2 := by
-  intro n
-  exact orderedRemovalRegularityBudget_spec
-    (growthRegularityTolerance_pos
-      k j initialBound F n)
-
-/-- The triangular sequence is exactly the standard fixed-upper recursive
-complexity factor multiplied by the initial bound. -/
-theorem growthRegularityComplexity_eq_factor_mul
-    (k j initialBound : ℕ) (F : NatGrowthFunction) :
-    ∀ n,
-      growthRegularityComplexity
-          k j initialBound F n =
-        fixedUpperLayerComplexityFactor
-            j (growthRegularityBudget
-              k j initialBound F) n *
-          initialBound := by
-  intro n
-  induction n with
-  | zero =>
-      simp [fixedUpperLayerComplexityFactor]
-  | succ n ih =>
-      rw [growthRegularityComplexity_succ, ih]
-      simp [fixedUpperLayerComplexityFactor,
-        Nat.mul_assoc]
 
 /-! ## A one-rank energy timescale -/
 
@@ -41014,133 +35390,10 @@ theorem orderedFace_card_div_growthRegularityLength_lt
 
 /-! ## Growth-function fixed-upper selection -/
 
-/-- Selected adjacent fixed-upper tower stages with their bounds rewritten
-in terms of the triangular growth-function complexity sequence. -/
-structure GrowthFunctionFixedUpperCertificate
-    (G : Type*) [Fintype G] [DecidableEq G]
-    (k j initialBound : ℕ)
-    (initial : OrderedFacePartitionSystem G k j)
-    (upper : OrderedFacePartitionSystem G k (j + 1))
-    (F : NatGrowthFunction) (γ : ℝ) where
-  index : ℕ
-  index_lt :
-    index < growthRegularityLength k j γ
-  coarse : OrderedFacePartitionSystem G k j
-  fine : OrderedFacePartitionSystem G k j
-  refines : OrderedFacePartitionRefines fine coarse
-  coarse_refines_initial :
-    OrderedFacePartitionRefines coarse initial
-  fine_regular :
-    IsPreliminaryOrderedRegular fine upper
-      (1 /
-        (F (growthRegularityComplexity
-          k j initialBound F index) : ℝ))
-  gap_nonneg :
-    0 ≤
-      orderedLayerAtomEnergy fine upper -
-        orderedLayerAtomEnergy coarse upper
-  gap_le :
-    orderedLayerAtomEnergy fine upper -
-        orderedLayerAtomEnergy coarse upper ≤ γ
-  coarse_complexity :
-    ∀ e,
-      FacePartition.complexity (coarse e) ≤
-        growthRegularityComplexity
-          k j initialBound F index
-  fine_complexity :
-    ∀ e,
-      FacePartition.complexity (fine e) ≤
-        growthRegularityComplexity
-          k j initialBound F (index + 1)
-
-/-- One-rank preliminary growth-function selector obtained from the
-fixed-upper coarse/fine tower. -/
-theorem GrowthFunctionFixedUpperCertificate.nonempty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k j initialBound : ℕ}
-    (initial : OrderedFacePartitionSystem G k j)
-    (upper : OrderedFacePartitionSystem G k (j + 1))
-    (F : NatGrowthFunction) {γ : ℝ} (hγ : 0 < γ)
-    (hinitial :
-      ∀ e,
-        FacePartition.complexity (initial e) ≤
-          initialBound) :
-    Nonempty
-      (GrowthFunctionFixedUpperCertificate
-        G k j initialBound initial upper F γ) := by
-  let τ : ℕ → ℝ :=
-    growthRegularityTolerance k j initialBound F
-  let B : ℕ → ℕ :=
-    growthRegularityBudget k j initialBound F
-  let L : ℕ :=
-    growthRegularityLength k j γ
-  obtain ⟨R⟩ :=
-    FixedUpperLayerCoarseFine.nonempty
-      initial upper τ B
-      (fun n =>
-        (growthRegularityTolerance_pos
-          k j initialBound F n).le)
-      (growthRegularityBudget_spec
-        k j initialBound F)
-      (growthRegularityLength_pos k j γ)
-  refine ⟨{
-    index := R.index
-    index_lt := R.index_lt
-    coarse := R.coarse
-    fine := R.fine
-    refines := R.refines
-    coarse_refines_initial :=
-      R.coarse_refines_initial
-    fine_regular := ?_
-    gap_nonneg := R.gap_nonneg
-    gap_le := ?_
-    coarse_complexity := ?_
-    fine_complexity := ?_ }⟩
-  · simpa [τ, growthRegularityTolerance_eq] using
-      R.fine_regular
-  · exact R.gap_le.trans
-      (orderedFace_card_div_growthRegularityLength_lt
-        hγ).le
-  · intro e
-    calc
-      FacePartition.complexity (R.coarse e) ≤
-          fixedUpperLayerComplexityFactor
-              j B R.index *
-            FacePartition.complexity (initial e) :=
-        R.coarse_complexity e
-      _ ≤
-          fixedUpperLayerComplexityFactor
-              j B R.index *
-            initialBound :=
-        Nat.mul_le_mul_left _ (hinitial e)
-      _ =
-          growthRegularityComplexity
-            k j initialBound F R.index := by
-        rw [growthRegularityComplexity_eq_factor_mul]
-  · intro e
-    calc
-      FacePartition.complexity (R.fine e) ≤
-          fixedUpperLayerComplexityFactor
-              j B (R.index + 1) *
-            FacePartition.complexity (initial e) :=
-        R.fine_complexity e
-      _ ≤
-          fixedUpperLayerComplexityFactor
-              j B (R.index + 1) *
-            initialBound :=
-        Nat.mul_le_mul_left _ (hinitial e)
-      _ =
-          growthRegularityComplexity
-            k j initialBound F (R.index + 1) := by
-        rw [growthRegularityComplexity_eq_factor_mul]
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/GrowthFunctionComplexRegularity.lean` -/
 
-section
 /-!
 # All-rank growth-function ordered regularity
 
@@ -41168,405 +35421,16 @@ namespace Wikipedia.SzemeredisTheorem
 
 /-! ## Finite descending growth hierarchies -/
 
-/-- A finite hierarchy indexed from the largest scale `0` down to the
-smallest scale `depth`.  Each upper scale is exactly the growth-function
-image of the next lower scale. -/
-structure DescendingGrowthHierarchy
-    (F : NatGrowthFunction) (depth : ℕ) where
-  level : Fin (depth + 1) → ℕ
-  step_eq :
-    ∀ i : Fin depth,
-      level i.castSucc = F (level i.succ)
-
-namespace DescendingGrowthHierarchy
-
-/-- The lower member of each adjacent pair is at most its growth-function
-image. -/
-theorem lower_le_growth
-    {F : NatGrowthFunction} {depth : ℕ}
-    (H : DescendingGrowthHierarchy F depth)
-    (i : Fin depth) :
-    H.level i.succ ≤ F (H.level i.succ) := by
-  exact (Nat.le_succ _).trans
-    (F.above_diagonal (H.level i.succ))
-
-/-- The growth-function image of a lower scale is the preceding upper
-scale. -/
-theorem growth_eq_upper
-    {F : NatGrowthFunction} {depth : ℕ}
-    (H : DescendingGrowthHierarchy F depth)
-    (i : Fin depth) :
-    F (H.level i.succ) = H.level i.castSucc :=
-  (H.step_eq i).symm
-
-/-- The hierarchy is antitone in its finite index: later/deeper scales are
-no larger than earlier scales. -/
-theorem antitone
-    {F : NatGrowthFunction} {depth : ℕ}
-    (H : DescendingGrowthHierarchy F depth) :
-    Antitone H.level := by
-  rw [Fin.antitone_iff_succ_le]
-  intro i
-  exact (H.lower_le_growth i).trans_eq
-    (H.growth_eq_upper i)
-
-end DescendingGrowthHierarchy
-
-/-- The canonical descending hierarchy with prescribed bottom scale,
-obtained by iterating `F` toward index zero. -/
-def canonicalDescendingGrowthHierarchy
-    (F : NatGrowthFunction) (depth bottom : ℕ) :
-    DescendingGrowthHierarchy F depth where
-  level q :=
-    (F.toFun ^[depth - q.1]) bottom
-  step_eq := by
-    intro i
-    have hexponent :
-        depth - i.castSucc.1 =
-          (depth - i.succ.1) + 1 := by
-      simp only [Fin.val_castSucc, Fin.val_succ]
-      omega
-    rw [hexponent]
-    exact Function.iterate_succ_apply'
-      F.toFun (depth - i.succ.1) bottom
-
-@[simp]
-theorem canonicalDescendingGrowthHierarchy_last
-    (F : NatGrowthFunction) (depth bottom : ℕ) :
-    (canonicalDescendingGrowthHierarchy
-      F depth bottom).level (Fin.last depth) =
-        bottom := by
-  simp [canonicalDescendingGrowthHierarchy]
-
-@[simp]
-theorem canonicalDescendingGrowthHierarchy_zero
-    (F : NatGrowthFunction) (depth bottom : ℕ) :
-    (canonicalDescendingGrowthHierarchy
-      F depth bottom).level 0 =
-        (F.toFun ^[depth]) bottom := by
-  simp [canonicalDescendingGrowthHierarchy]
-
 /-! ## Rankwise triangular schedules -/
-
-/-- Growth-function tolerance schedule at every non-top rank. -/
-noncomputable def growthComplexRegularityTolerance
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction) :
-    (j : Fin r) → ℕ → ℝ :=
-  fun j =>
-    growthRegularityTolerance
-      k j.1 (initialBound j.castSucc) F
-
-/-- Ceiling preliminary-regularity budget at every non-top rank. -/
-noncomputable def growthComplexRegularityBudget
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction) :
-    (j : Fin r) → ℕ → ℕ :=
-  fun j =>
-    growthRegularityBudget
-      k j.1 (initialBound j.castSucc) F
-
-/-- Rankwise energy-pigeonhole length associated to the target `γ j`. -/
-noncomputable def growthComplexRegularityLength
-    (k r : ℕ) (γ : Fin r → ℝ) :
-    Fin r → ℕ :=
-  fun j =>
-    growthRegularityLength k j.1 (γ j)
-
-/-- Selected coarse complexity bound at one non-top rank. -/
-noncomputable def selectedGrowthCoarseComplexityBound
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (index : Fin r → ℕ)
-    (j : Fin r) : ℕ :=
-  growthRegularityComplexity
-    k j.1 (initialBound j.castSucc) F (index j)
-
-/-- Selected fine complexity bound at one non-top rank. -/
-noncomputable def selectedGrowthFineComplexityBound
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (index : Fin r → ℕ)
-    (j : Fin r) : ℕ :=
-  growthRegularityComplexity
-    k j.1 (initialBound j.castSucc) F (index j + 1)
-
-/-- Bound for every selected coarse layer.  The top layer is unchanged;
-every lower layer uses its own selected triangular stage. -/
-noncomputable def selectedGrowthCoarseLayerComplexityBound
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (index : Fin r → ℕ) :
-    Fin (r + 1) → ℕ :=
-  Fin.lastCases
-    (initialBound (Fin.last r))
-    (fun j =>
-      selectedGrowthCoarseComplexityBound
-        k r initialBound F index j)
-
-/-- Bound for every selected fine layer, with the same unchanged top layer
-and the following triangular stage at every lower rank. -/
-noncomputable def selectedGrowthFineLayerComplexityBound
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (index : Fin r → ℕ) :
-    Fin (r + 1) → ℕ :=
-  Fin.lastCases
-    (initialBound (Fin.last r))
-    (fun j =>
-      selectedGrowthFineComplexityBound
-        k r initialBound F index j)
-
-theorem growthComplexRegularityTolerance_pos
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction) :
-    ∀ j n,
-      0 <
-        growthComplexRegularityTolerance
-          k r initialBound F j n := by
-  intro j n
-  exact growthRegularityTolerance_pos
-    k j.1 (initialBound j.castSucc) F n
-
-theorem growthComplexRegularityBudget_spec
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction) :
-    ∀ j n,
-      (Fintype.card
-          (OrderedFace k (j.1 + 1)) : ℝ) <
-        (growthComplexRegularityBudget
-            k r initialBound F j n : ℝ) *
-          (growthComplexRegularityTolerance
-            k r initialBound F j n) ^ 2 := by
-  intro j n
-  exact growthRegularityBudget_spec
-    k j.1 (initialBound j.castSucc) F n
-
-theorem growthComplexRegularityLength_pos
-    (k r : ℕ) (γ : Fin r → ℝ) :
-    ∀ j,
-      0 <
-        growthComplexRegularityLength k r γ j := by
-  intro j
-  exact growthRegularityLength_pos k j.1 (γ j)
 
 /-! ## All-rank growth-function certificate -/
 
-/-- Top-down all-rank fixed-upper regularity with growth-function errors and
-rank-exact complexity bounds. -/
-structure GrowthFunctionOrderedComplexRegularityCertificate
-    (G : Type*) [Fintype G] [DecidableEq G]
-    (k r : ℕ)
-    (initial : OrderedPartitionComplex G k r)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (γ : Fin r → ℝ) where
-  index : Fin r → ℕ
-  coarse : OrderedPartitionComplex G k r
-  fine : OrderedPartitionComplex G k r
-  refines : fine.Refines coarse
-  coarse_refines_initial : coarse.Refines initial
-  coarse_topLayer_eq :
-    coarse.topLayer = initial.topLayer
-  fine_topLayer_eq :
-    fine.topLayer = initial.topLayer
-  index_lt :
-    ∀ j : Fin r,
-      index j <
-        growthRegularityLength k j.1 (γ j)
-  regular :
-    IsFullyPreliminaryOrderedRegular fine
-      (fun j =>
-        1 /
-          (F (selectedGrowthCoarseComplexityBound
-            k r initialBound F index j) : ℝ))
-  gap_nonneg :
-    ∀ j : Fin r,
-      0 ≤
-        orderedLayerAtomEnergy
-            (fine.partition j.castSucc)
-            (fine.partition j.succ) -
-          orderedLayerAtomEnergy
-            (coarse.partition j.castSucc)
-            (fine.partition j.succ)
-  gap_le :
-    ∀ j : Fin r,
-      orderedLayerAtomEnergy
-            (fine.partition j.castSucc)
-            (fine.partition j.succ) -
-          orderedLayerAtomEnergy
-            (coarse.partition j.castSucc)
-            (fine.partition j.succ) ≤
-        γ j
-  coarse_complexity :
-    ∀ (q : Fin (r + 1)) (e : OrderedFace k q.1),
-      FacePartition.complexity
-          (coarse.partition q e) ≤
-        selectedGrowthCoarseLayerComplexityBound
-          k r initialBound F index q
-  fine_complexity :
-    ∀ (q : Fin (r + 1)) (e : OrderedFace k q.1),
-      FacePartition.complexity
-          (fine.partition q e) ≤
-        selectedGrowthFineLayerComplexityBound
-          k r initialBound F index q
-
 /-! ## Existence by the top-down fixed-upper composition -/
-
-/-- The one-rank growth-function selectors compose down all ranks.  This is
-the existing source-faithful frozen-fine-upper recursion, instantiated with
-the triangular schedules and with all bounds rewritten into their selected
-growth-function form. -/
-theorem GrowthFunctionOrderedComplexRegularityCertificate.nonempty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    (initial : OrderedPartitionComplex G k r)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (γ : Fin r → ℝ)
-    (hγ : ∀ j, 0 < γ j)
-    (hinitial :
-      ∀ (q : Fin (r + 1)) (e : OrderedFace k q.1),
-        FacePartition.complexity
-          (initial.partition q e) ≤ initialBound q) :
-    Nonempty
-      (GrowthFunctionOrderedComplexRegularityCertificate
-        G k r initial initialBound F γ) := by
-  let τ : (j : Fin r) → ℕ → ℝ :=
-    growthComplexRegularityTolerance
-      k r initialBound F
-  let B : (j : Fin r) → ℕ → ℕ :=
-    growthComplexRegularityBudget
-      k r initialBound F
-  let L : Fin r → ℕ :=
-    growthComplexRegularityLength k r γ
-  obtain ⟨R⟩ :=
-    StrongOrderedComplexRegularityCertificate.nonempty
-      initial τ B L
-      (fun j n =>
-        (growthComplexRegularityTolerance_pos
-          k r initialBound F j n).le)
-      (growthComplexRegularityBudget_spec
-        k r initialBound F)
-      (growthComplexRegularityLength_pos k r γ)
-  refine ⟨{
-    index := R.index
-    coarse := R.coarse
-    fine := R.fine
-    refines := R.refines
-    coarse_refines_initial :=
-      R.coarse_refines_initial
-    coarse_topLayer_eq := R.coarse_topLayer_eq
-    fine_topLayer_eq := R.fine_topLayer_eq
-    index_lt := ?_
-    regular := ?_
-    gap_nonneg := R.gap_nonneg
-    gap_le := ?_
-    coarse_complexity := ?_
-    fine_complexity := ?_ }⟩
-  · intro j
-    simpa [L, growthComplexRegularityLength] using
-      R.index_lt j
-  · intro j
-    have hregular := R.regular j
-    simpa [τ, growthComplexRegularityTolerance,
-      selectedOrderedComplexTolerance,
-      selectedGrowthCoarseComplexityBound,
-      growthRegularityTolerance_eq] using hregular
-  · intro j
-    exact (R.gap_le j).trans
-      (by
-        simpa [L, growthComplexRegularityLength] using
-          (orderedFace_card_div_growthRegularityLength_lt
-            (hγ j)).le)
-  · intro q
-    cases q using Fin.lastCases with
-    | last =>
-        intro e
-        have htop := congrFun R.coarse_topLayer_eq e
-        simp only [OrderedPartitionComplex.topLayer] at htop
-        rw [htop]
-        simpa [selectedGrowthCoarseLayerComplexityBound] using
-          hinitial (Fin.last r) e
-    | cast i =>
-        intro e
-        have hcomplexity := R.coarse_complexity i e
-        calc
-          FacePartition.complexity
-              (R.coarse.partition i.castSucc e) ≤
-              fixedUpperLayerComplexityFactor
-                  i.1 (B i) (R.index i) *
-                FacePartition.complexity
-                  (initial.partition i.castSucc e) := by
-            simpa [B, growthComplexRegularityBudget] using
-              hcomplexity
-          _ ≤
-              fixedUpperLayerComplexityFactor
-                  i.1 (B i) (R.index i) *
-                initialBound i.castSucc :=
-            Nat.mul_le_mul_left _
-              (hinitial i.castSucc e)
-          _ =
-              selectedGrowthCoarseLayerComplexityBound
-                k r initialBound F R.index i.castSucc := by
-            simp only [
-              selectedGrowthCoarseLayerComplexityBound,
-              selectedGrowthCoarseComplexityBound,
-              Fin.lastCases_castSucc]
-            rw [growthRegularityComplexity_eq_factor_mul]
-            rfl
-  · intro q
-    cases q using Fin.lastCases with
-    | last =>
-        intro e
-        have htop := congrFun R.fine_topLayer_eq e
-        simp only [OrderedPartitionComplex.topLayer] at htop
-        rw [htop]
-        simpa [selectedGrowthFineLayerComplexityBound] using
-          hinitial (Fin.last r) e
-    | cast i =>
-        intro e
-        have hcomplexity := R.fine_complexity i e
-        calc
-          FacePartition.complexity
-              (R.fine.partition i.castSucc e) ≤
-              fixedUpperLayerComplexityFactor
-                  i.1 (B i) (R.index i + 1) *
-                FacePartition.complexity
-                  (initial.partition i.castSucc e) := by
-            simpa [B, growthComplexRegularityBudget] using
-              hcomplexity
-          _ ≤
-              fixedUpperLayerComplexityFactor
-                  i.1 (B i) (R.index i + 1) *
-                initialBound i.castSucc :=
-            Nat.mul_le_mul_left _
-              (hinitial i.castSucc e)
-          _ =
-              selectedGrowthFineLayerComplexityBound
-                k r initialBound F R.index i.castSucc := by
-            simp only [
-              selectedGrowthFineLayerComplexityBound,
-              selectedGrowthFineComplexityBound,
-              Fin.lastCases_castSucc]
-            rw [growthRegularityComplexity_eq_factor_mul]
-            rfl
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/TowerDominatingGrowth.lean` -/
 
-section
 /-!
 # Finite-stage tower-dominating growth functions
 
@@ -41605,129 +35469,9 @@ namespace Wikipedia.SzemeredisTheorem
 
 /-! ## The one-step map and bounded envelopes -/
 
-/-- One triangular complexity step at rank `j`, using the reciprocal
-tolerance determined by `F` at the current complexity `M`. -/
-noncomputable def growthRegularityOneStep
-    (k j : ℕ) (F : NatGrowthFunction) (M : ℕ) : ℕ :=
-  (2 ^ (j + 1)) ^
-      growthRegularityStepBudget k j F M * M
-
-@[simp]
-theorem growthRegularityComplexity_succ_eq_oneStep
-    (k j initialBound n : ℕ) (F : NatGrowthFunction) :
-    growthRegularityComplexity
-        k j initialBound F (n + 1) =
-      growthRegularityOneStep k j F
-        (growthRegularityComplexity
-          k j initialBound F n) :=
-  rfl
-
-/-- Maximum of the rank-`j` one-step map on the interval `0, ..., M`.
-The recursive definition avoids needing any monotonicity theorem for the
-ceiling-containing one-step map itself. -/
-noncomputable def boundedGrowthRegularityOneStepMaximum
-    (k j : ℕ) (F : NatGrowthFunction) : ℕ → ℕ
-  | 0 => growthRegularityOneStep k j F 0
-  | M + 1 =>
-      max
-        (boundedGrowthRegularityOneStepMaximum k j F M)
-        (growthRegularityOneStep k j F (M + 1))
-
-theorem boundedGrowthRegularityOneStepMaximum_monotone
-    (k j : ℕ) (F : NatGrowthFunction) :
-    Monotone
-      (boundedGrowthRegularityOneStepMaximum k j F) := by
-  apply monotone_nat_of_le_succ
-  intro M
-  rw [boundedGrowthRegularityOneStepMaximum]
-  exact le_max_left _ _
-
-/-- Maximum of all bounded one-step envelopes at ranks
-`0, ..., r - 1`. -/
-noncomputable def finiteRankGrowthRegularityOneStepMaximum
-    (k : ℕ) (F : NatGrowthFunction) (M : ℕ) : ℕ → ℕ
-  | 0 => 0
-  | r + 1 =>
-      max
-        (finiteRankGrowthRegularityOneStepMaximum k F M r)
-        (boundedGrowthRegularityOneStepMaximum k r F M)
-
-theorem finiteRankGrowthRegularityOneStepMaximum_monotone
-    (k r : ℕ) (F : NatGrowthFunction) :
-    Monotone
-      (fun M =>
-        finiteRankGrowthRegularityOneStepMaximum
-          k F M r) := by
-  intro a b hab
-  induction r with
-  | zero =>
-      simp [finiteRankGrowthRegularityOneStepMaximum]
-  | succ r ih =>
-      simp only [finiteRankGrowthRegularityOneStepMaximum]
-      exact max_le_max ih
-        (boundedGrowthRegularityOneStepMaximum_monotone
-          k r F hab)
-
 /-! ## One majorant stage -/
 
-/-- The next tower-dominating stage.  At input `M` it simultaneously
-dominates `M + 1`, the old value `F M`, and every rank-`j` one-step value
-at every input at most `M`, for `j < r`. -/
-noncomputable def towerDominatingGrowth
-    (k r : ℕ) (F : NatGrowthFunction) :
-    NatGrowthFunction where
-  toFun M :=
-    max (M + 1)
-      (max (F M)
-        (finiteRankGrowthRegularityOneStepMaximum
-          k F M r))
-  monotone' := by
-    intro a b hab
-    exact max_le_max
-      (Nat.add_le_add_right hab 1)
-      (max_le_max
-        (F.monotone hab)
-        (finiteRankGrowthRegularityOneStepMaximum_monotone
-          k r F hab))
-  above_diagonal := by
-    intro M
-    exact le_max_left _ _
-
-@[simp]
-theorem towerDominatingGrowth_apply
-    (k r : ℕ) (F : NatGrowthFunction) (M : ℕ) :
-    towerDominatingGrowth k r F M =
-      max (M + 1)
-        (max (F M)
-          (finiteRankGrowthRegularityOneStepMaximum
-            k F M r)) :=
-  rfl
-
 /-! ## Iterated finite-stage closure -/
-
-/-- Iteration of the finite tower-majorant operation, starting from the
-requested growth function at stage zero. -/
-noncomputable def towerDominatingGrowthIteration
-    (k r : ℕ) (F : NatGrowthFunction) :
-    ℕ → NatGrowthFunction
-  | 0 => F
-  | stage + 1 =>
-      towerDominatingGrowth k r
-        (towerDominatingGrowthIteration k r F stage)
-
-@[simp]
-theorem towerDominatingGrowthIteration_zero
-    (k r : ℕ) (F : NatGrowthFunction) :
-    towerDominatingGrowthIteration k r F 0 = F :=
-  rfl
-
-@[simp]
-theorem towerDominatingGrowthIteration_succ
-    (k r : ℕ) (F : NatGrowthFunction) (stage : ℕ) :
-    towerDominatingGrowthIteration k r F (stage + 1) =
-      towerDominatingGrowth k r
-        (towerDominatingGrowthIteration k r F stage) :=
-  rfl
 
 /-! ## Finite maxima for simultaneous hierarchy bounds -/
 
@@ -41762,144 +35506,14 @@ theorem le_finiteMaximum :
 
 namespace GrowthFunctionOrderedComplexRegularityCertificate
 
-/-- The exact one-link descending hierarchy associated to a selected rank.
-Its lower level is the selected coarse bound and its upper level is the next
-majorant stage applied to that bound. -/
-noncomputable def selectedRankTowerHierarchy
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {γ : Fin r → ℝ}
-    {stage : ℕ}
-    (R : GrowthFunctionOrderedComplexRegularityCertificate
-      G k r initial initialBound
-        (towerDominatingGrowthIteration k r F stage) γ)
-    (j : Fin r) :
-    DescendingGrowthHierarchy
-      (towerDominatingGrowthIteration k r F (stage + 1)) 1 :=
-  canonicalDescendingGrowthHierarchy
-    (towerDominatingGrowthIteration k r F (stage + 1)) 1
-    (selectedGrowthCoarseComplexityBound
-      k r initialBound
-        (towerDominatingGrowthIteration k r F stage)
-        R.index j)
-
-@[simp]
-theorem selectedRankTowerHierarchy_last
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {γ : Fin r → ℝ}
-    {stage : ℕ}
-    (R : GrowthFunctionOrderedComplexRegularityCertificate
-      G k r initial initialBound
-        (towerDominatingGrowthIteration k r F stage) γ)
-    (j : Fin r) :
-    (selectedRankTowerHierarchy R j).level (Fin.last 1) =
-      selectedGrowthCoarseComplexityBound
-        k r initialBound
-          (towerDominatingGrowthIteration k r F stage)
-          R.index j := by
-  exact canonicalDescendingGrowthHierarchy_last
-    (towerDominatingGrowthIteration k r F (stage + 1)) 1
-    (selectedGrowthCoarseComplexityBound
-      k r initialBound
-        (towerDominatingGrowthIteration k r F stage)
-        R.index j)
-
-@[simp]
-theorem selectedRankTowerHierarchy_zero
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {γ : Fin r → ℝ}
-    {stage : ℕ}
-    (R : GrowthFunctionOrderedComplexRegularityCertificate
-      G k r initial initialBound
-        (towerDominatingGrowthIteration k r F stage) γ)
-    (j : Fin r) :
-    (selectedRankTowerHierarchy R j).level 0 =
-      towerDominatingGrowthIteration k r F (stage + 1)
-        (selectedGrowthCoarseComplexityBound
-          k r initialBound
-            (towerDominatingGrowthIteration k r F stage)
-            R.index j) := by
-  simp [selectedRankTowerHierarchy]
-
 /-! ### One hierarchy containing all independently selected layers -/
-
-/-- A single numerical bound containing all selected fine-layer bounds,
-including the unchanged top layer. -/
-noncomputable def selectedFineLayerMaximum
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {γ : Fin r → ℝ}
-    {stage : ℕ}
-    (R : GrowthFunctionOrderedComplexRegularityCertificate
-      G k r initial initialBound
-        (towerDominatingGrowthIteration k r F stage) γ) : ℕ :=
-  finiteMaximum (r + 1)
-    (selectedGrowthFineLayerComplexityBound
-      k r initialBound
-        (towerDominatingGrowthIteration k r F stage)
-        R.index)
-
-/-- A canonical depth-`r` descending hierarchy whose bottom already
-dominates every independently selected fine-layer bound.  This is coarse,
-but it is simultaneous and its adjacent growth equalities are exact. -/
-noncomputable def selectedAllRankTowerHierarchy
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {γ : Fin r → ℝ}
-    {stage : ℕ}
-    (R : GrowthFunctionOrderedComplexRegularityCertificate
-      G k r initial initialBound
-        (towerDominatingGrowthIteration k r F stage) γ) :
-    DescendingGrowthHierarchy
-      (towerDominatingGrowthIteration k r F (stage + 1)) r :=
-  canonicalDescendingGrowthHierarchy
-    (towerDominatingGrowthIteration k r F (stage + 1)) r
-    (selectedFineLayerMaximum R)
-
-@[simp]
-theorem selectedAllRankTowerHierarchy_last
-    {G : Type*} [Fintype G] [DecidableEq G]
-    {k r : ℕ}
-    {initial : OrderedPartitionComplex G k r}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {γ : Fin r → ℝ}
-    {stage : ℕ}
-    (R : GrowthFunctionOrderedComplexRegularityCertificate
-      G k r initial initialBound
-        (towerDominatingGrowthIteration k r F stage) γ) :
-    (selectedAllRankTowerHierarchy R).level (Fin.last r) =
-      selectedFineLayerMaximum R := by
-  exact canonicalDescendingGrowthHierarchy_last
-    (towerDominatingGrowthIteration k r F (stage + 1)) r
-    (selectedFineLayerMaximum R)
 
 end GrowthFunctionOrderedComplexRegularityCertificate
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullCoarseTargetRegularity.lean` -/
 
-section
 /-!
 # Source-style full coarse-target regularity
 
@@ -42093,102 +35707,6 @@ structure Certificate
           (regularity.coarse.partition q e) ≤
         scale q
 
-/-- Every source-full adaptive plan realizes an ordinary coarse-target
-certificate with the advertised source scale hierarchy. -/
-theorem certificate_nonempty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r : ℕ}
-    {initialBound : Fin (r + 1) → ℕ}
-    {F : NatGrowthFunction}
-    {scaleFloor : ℕ}
-    (S : SourceFullCoarseTargetSchedule
-      k r initialBound F scaleFloor)
-    (initial : OrderedPartitionComplex G k r)
-    (hinitial :
-      ∀ (q : Fin (r + 1)) (e : OrderedFace k q.1),
-        FacePartition.complexity
-            (initial.partition q e) ≤
-          initialBound q) :
-    Nonempty
-      (Certificate k r initial initialBound F scaleFloor) := by
-  obtain ⟨P, R, hindex⟩ :=
-    S.schedule.exists_landing_certificate
-      initial S.schedule_admissible
-  refine ⟨{
-    tolerance := P.tolerance
-    budget := P.budget
-    length := P.length
-    regularity := R
-    scale := S.scale P
-    scaleFloor_le := S.scaleFloor_le P
-    scale_hierarchy := S.scale_hierarchy P
-    selected_tolerance_nonneg := ?_
-    selected_tolerance_le_common := ?_
-    rank_gap_le := ?_
-    coarse_complexity := ?_ }⟩
-  · intro j
-    simp only [selectedOrderedComplexTolerance]
-    rw [congrFun hindex j]
-    exact
-      P.tolerance_nonneg S.schedule_admissible
-        j (P.index j)
-  · intro j
-    simpa [selectedOrderedComplexTolerance, hindex] using
-      S.selected_tolerance_le_common P j
-  · intro j
-    have hgap := R.gap_le j
-    have hreciprocal := S.reciprocal_gap_le P j
-    change
-      orderedLayerAtomEnergy
-            (R.fine.partition j.castSucc)
-            (R.coarse.partition j.succ) -
-          orderedLayerAtomEnergy
-            (R.coarse.partition j.castSucc)
-            (R.coarse.partition j.succ) ≤
-        sourceFullRankGap F (S.scale P) j
-    exact hgap.trans hreciprocal
-  · intro q
-    cases q using Fin.lastCases with
-    | last =>
-        intro e
-        have htop := congrFun R.coarse_topLayer_eq e
-        simp only [OrderedPartitionComplex.topLayer] at htop
-        rw [htop]
-        calc
-          FacePartition.complexity
-                (initial.partition (Fin.last r) e) ≤
-              initialBound (Fin.last r) :=
-            hinitial (Fin.last r) e
-          _ =
-              adaptiveSelectedCoarseLayerBound
-                initialBound P (Fin.last r) := by
-            simp [adaptiveSelectedCoarseLayerBound]
-          _ ≤ S.scale P (Fin.last r) :=
-            S.selected_coarse_bound P (Fin.last r)
-    | cast j =>
-        intro e
-        calc
-          FacePartition.complexity
-                (R.coarse.partition j.castSucc e) ≤
-              fixedUpperLayerComplexityFactor
-                    j.1 (P.budget j) (P.index j) *
-                FacePartition.complexity
-                    (initial.partition j.castSucc e) := by
-            rw [← congrFun hindex j]
-            exact R.coarse_complexity j e
-          _ ≤
-              fixedUpperLayerComplexityFactor
-                    j.1 (P.budget j) (P.index j) *
-                initialBound j.castSucc :=
-            Nat.mul_le_mul_left _
-              (hinitial j.castSucc e)
-          _ =
-              adaptiveSelectedCoarseLayerBound
-                initialBound P j.castSucc := by
-            simp [adaptiveSelectedCoarseLayerBound]
-          _ ≤ S.scale P j.castSucc :=
-            S.selected_coarse_bound P j.castSucc
-
 /-! ## Rank-zero plan -/
 
 /-- Rank zero has no regularity choices.  The only selected scale is the
@@ -42246,27 +35764,6 @@ def nodeScale
   | .node chosen lower =>
       Fin.lastCases topScale
         (lowerScale chosen lower)
-
-@[simp]
-theorem nodeScale_node
-    {k r length : ℕ}
-    {tolerance : ℕ → ℝ}
-    {budget : ℕ → ℕ}
-    {next : Fin length → AdaptiveCoarseTargetSchedule k r}
-    (topScale : ℕ)
-    (lowerScale :
-      ∀ i : Fin length,
-        (next i).Landing → Fin (r + 1) → ℕ)
-    (chosen : Fin length)
-    (lower : (next chosen).Landing) :
-    nodeScale (tolerance := tolerance) (budget := budget)
-        topScale lowerScale
-        (AdaptiveCoarseTargetSchedule.Landing.node
-          (tolerance := tolerance) (budget := budget)
-          chosen lower) =
-      Fin.lastCases topScale
-        (lowerScale chosen lower) :=
-  rfl
 
 @[simp]
 theorem nodeScale_node_last
@@ -42654,38 +36151,6 @@ noncomputable def sourceFullStageBudget
     (sourceFullStageTolerance
       initialBound F topScale lowerBuilder n)
 
-@[simp]
-theorem sourceFullStageFactor_zero
-    {k r : ℕ}
-    (initialBound : Fin (r + 2) → ℕ)
-    (F : NatGrowthFunction)
-    (topScale : ℕ)
-    (lowerBuilder :
-      (bound : Fin (r + 1) → ℕ) →
-        Bounded k r bound F (F topScale)) :
-    sourceFullStageFactor
-      initialBound F topScale lowerBuilder 0 = 1 :=
-  rfl
-
-@[simp]
-theorem sourceFullStageFactor_succ
-    {k r : ℕ}
-    (initialBound : Fin (r + 2) → ℕ)
-    (F : NatGrowthFunction)
-    (topScale : ℕ)
-    (lowerBuilder :
-      (bound : Fin (r + 1) → ℕ) →
-        Bounded k r bound F (F topScale))
-    (n : ℕ) :
-    sourceFullStageFactor
-        initialBound F topScale lowerBuilder (n + 1) =
-      (2 ^ (r + 1)) ^
-          sourceFullStageBudget
-            initialBound F topScale lowerBuilder n *
-        sourceFullStageFactor
-          initialBound F topScale lowerBuilder n :=
-  rfl
-
 /-- The explicitly accumulated stage factor is exactly the standard
 fixed-upper tower factor for the recursively chosen budget stream. -/
 theorem fixedUpperLayerComplexityFactor_sourceFullStageBudget
@@ -42937,31 +36402,12 @@ theorem bounded_nonempty
               (le_finiteMaximum
                 (fun i => (next i).ceiling) chosen)
 
-/-- Tao's finite faster-growth induction supplies a source-full plan for
-every natural growth function, every initial layerwise bound, and every
-requested deepest-scale floor. -/
-theorem nonempty
-    (k r : ℕ)
-    (initialBound : Fin (r + 1) → ℕ)
-    (F : NatGrowthFunction)
-    (scaleFloor : ℕ) :
-    Nonempty
-      (SourceFullCoarseTargetSchedule
-        k r initialBound F scaleFloor) := by
-  obtain ⟨S⟩ :=
-    bounded_nonempty
-      k r initialBound F scaleFloor
-  exact ⟨S.plan⟩
-
 end SourceFullCoarseTargetSchedule
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullRankwiseBundleCounting.lean` -/
 
-section
 /-!
 # Rankwise source-full bundle counting
 
@@ -42978,8 +36424,6 @@ density floors.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## The finite horizon of the initial configuration bundle -/
 
@@ -43271,11 +36715,8 @@ theorem half_rankwiseDensityProduct_le_fullConfigurationCount_of_rankBound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullGoodAtoms.lean` -/
 
-section
 /-!
 # Source-full good atoms and sharp bad-cell cleaning
 
@@ -43304,8 +36745,6 @@ with no factor involving the complexity of the full-lower partition.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace OrderedCoarseFineComplex
 
@@ -43857,11 +37296,8 @@ end ClosedOrderedAtomConfiguration
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedPatternPartition.lean` -/
 
-section
 /-!
 # Ordered pattern edge partitions
 
@@ -44047,11 +37483,8 @@ theorem ClosedOrderedAtomConfiguration.isOccurrence_of_mem_topAtoms
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemovalTheorem.lean` -/
 
-section
 /-!
 # The ordered removal cover contradiction
 
@@ -44079,20 +37512,6 @@ def topPositiveOrderedFace
     PositiveOrderedFace k (n + 1) where
   lowerRank := Fin.last n
   face := e
-
-@[simp]
-theorem topPositiveOrderedFace_rank
-    {k n : ℕ} (e : OrderedFace k (n + 1)) :
-    (topPositiveOrderedFace e).rank = n + 1 := by
-  rfl
-
-@[simp]
-theorem topPositiveOrderedFace_lowerRank_succ
-    {k n : ℕ} (e : OrderedFace k (n + 1)) :
-    (topPositiveOrderedFace e).lowerRank.succ =
-      Fin.last (n + 1) := by
-  apply Fin.ext
-  rfl
 
 /-- If a full tuple is not an occurrence, then the full selected
 configuration weight of an occurring closed configuration vanishes on that
@@ -44178,11 +37597,8 @@ theorem fullConfigurationCount_le_patternCount
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullOrderedRemoval.lean` -/
 
-section
 /-!
 # Source-full bad-base cleaning and the ordered removal contradiction
 
@@ -44203,8 +37619,6 @@ source-full mixed-good.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 namespace OrderedCoarseFineComplex
 
@@ -44425,11 +37839,8 @@ theorem sourceFullBadBaseDeletionFamily_isCover_of_sourceFullMixedGood_count
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullBundleRemovalParameters.lean` -/
 
-section
 /-!
 # Ambient-independent source-full bundle-removal parameters
 
@@ -44460,8 +37871,6 @@ count threshold.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Scale-dependent density and defect parameters -/
 
@@ -45066,11 +38475,8 @@ end SourceFullCoarseTargetSchedule.Bounded
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedRemovalAssembly.lean` -/
 
-section
 /-!
 # Schedule-level assembly of ordered hypergraph removal
 
@@ -45087,8 +38493,6 @@ assumed to have been constructed here.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## The canonical pattern complex has complexity at most two -/
 
@@ -45118,67 +38522,12 @@ theorem complexity_orderedPatternInitialComplex_le_two
 
 /-! ## Ambient-independent compatible schedules -/
 
-/-- A complete schedule whose inequalities are strong enough for the
-fine-configuration ordered-removal pipeline.
-
-The bound in `tolerance_le` and `reciprocal_gap_le` uses only the displayed
-natural schedules and `initialBound`, so the data are independent of the
-ambient finite type and the input pattern. -/
-structure OrderedRemovalSchedule
-    (k r initialBound : ℕ) (ξ : ℝ) where
-  tolerance : (j : Fin r) → ℕ → ℝ
-  budget : (j : Fin r) → ℕ → ℕ
-  length : Fin r → ℕ
-  tolerance_pos : ∀ j n, 0 < tolerance j n
-  budget_spec :
-    ∀ j n,
-      (Fintype.card
-          (OrderedFace k (j.1 + 1)) : ℝ) <
-        (budget j n : ℝ) * (tolerance j n) ^ 2
-  length_pos : ∀ j, 0 < length j
-  tolerance_le :
-    ∀ j n,
-      tolerance j n ≤
-        orderedRemovalCountingError k r
-          (orderedRemovalFinePartitionComplexityBound
-            r initialBound budget length) ξ
-  reciprocal_gap_le :
-    (∑ j : Fin r,
-      (Fintype.card
-          (OrderedFace k (j.1 + 1)) : ℝ) /
-        (length j : ℝ)) ≤
-      orderedRemovalEnergyGapTarget k r
-        (orderedRemovalFinePartitionComplexityBound
-          r initialBound budget length) ξ
-
-namespace OrderedRemovalSchedule
-
-/-- A compatible schedule supplies a strong regularity certificate over
-every ambient finite type and every initial complex. -/
-theorem certificate_nonempty
-    {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
-    {k r initialBound : ℕ} {ξ : ℝ}
-    (S : OrderedRemovalSchedule k r initialBound ξ)
-    (initial : OrderedPartitionComplex G k r) :
-    Nonempty
-      (StrongOrderedComplexRegularityCertificate
-        G k r initial S.tolerance S.budget S.length) := by
-  exact StrongOrderedComplexRegularityCertificate.nonempty
-    initial S.tolerance S.budget S.length
-    (fun j n => (S.tolerance_pos j n).le)
-    S.budget_spec S.length_pos
-
-end OrderedRemovalSchedule
-
 /-! ## Conditional uniform ordered removal -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/SourceFullBundleRemovalAssembly.lean` -/
 
-section
 /-!
 # Source-full bundle-counting removal assembly
 
@@ -45191,8 +38540,6 @@ bundle prefix floor is exactly its rank-zero value.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Ambient-independent scalar budgets -/
 
@@ -45593,11 +38940,8 @@ theorem hasUniformOrderedPatternRemoval_sourceFull
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Szemeredi/Weighted.lean` -/
 
-section
 /-!
 # From dense sets to bounded dense weights
 
@@ -45701,11 +39045,8 @@ theorem weightedAPCount_of_denseAPCount
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/APRemoval.lean` -/
 
-section
 /-!
 # From partite simplex removal to dense arithmetic progressions
 
@@ -45720,8 +39061,6 @@ Szemerédi from the partite simplex-removal lemma.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The unweighted partite hypergraph cut out by membership of each AP form
 in `A`. -/
@@ -45852,14 +39191,6 @@ noncomputable def deletedVectorToFinTuple
     (x : DeletedVector (fun _ : Fin (n + 1) => G) j) :
     Fin n → G :=
   fun t => x (finSuccAboveEquiv j t)
-
-@[simp]
-theorem deletedVectorToFinTuple_deleteCoordinate
-    {G : Type*} {n : ℕ} (j : Fin (n + 1))
-    (x : Fin (n + 1) → G) (t : Fin n) :
-    deletedVectorToFinTuple j (deleteCoordinate x j) t =
-      x (j.succAbove t) :=
-  rfl
 
 /-- A full tuple is determined by one deleted-coordinate tuple together
 with its total sum. -/
@@ -46051,15 +39382,6 @@ theorem diagonalCoveredSlot_injective
           (diagonalAPSimplex r N A q)
     simp
 
-/-- The parameter set for the degenerate simplex family has the expected
-cardinality `|A| N^r`. -/
-@[simp]
-theorem card_diagonalAPParameter
-    (r N : ℕ) [NeZero N] (A : Finset (ZMod N)) :
-    Fintype.card (DiagonalAPParameter r N A) =
-      A.card * N ^ r := by
-  simp [DiagonalAPParameter, ZMod.card]
-
 /-- Every cover of the AP-set hypergraph deletes at least one distinct face
 for each member of the degenerate simplex family. -/
 theorem card_diagonalAPParameter_le_deletionCount
@@ -46076,7 +39398,7 @@ theorem card_diagonalAPParameter_le_deletionCount
   calc
     Fintype.card (DiagonalAPParameter r N A) =
         (Finset.univ.image f).card := by
-      rw [Finset.card_image_of_injective _ 
+      rw [Finset.card_image_of_injective _
         (diagonalCoveredSlot_injective r N A deleted hcover)]
       simp
     _ ≤
@@ -46222,11 +39544,8 @@ theorem exists_uniformWeightedAPCount_of_simplexRemoval
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Hypergraph/OrderedSimplexBridge.lean` -/
 
-section
 /-!
 # Equal-vertex bridge from ordered removal to simplex removal
 
@@ -46238,8 +39557,6 @@ deletion covers, and normalized deletion cost.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- The colour `j` regarded as the increasing codimension-one face which
 omits `j`. -/
@@ -46604,11 +39921,8 @@ theorem hasUniformCyclicPartiteSimplexRemoval_add_two_of_ordered
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Szemeredi/OrderedRemoval.lean` -/
 
-section
 /-!
 # Dense Szemerédi consequences of ordered hypergraph removal
 
@@ -46656,12 +39970,7 @@ theorem exists_uniformWeightedAPCount_of_orderedRemoval_of_two_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/Main.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
 
 /-!
 # Szemerédi's theorem
@@ -46673,11 +39982,8 @@ of every nontrivial finite cyclic group having density at least `δ` contains
 at least normalized mass `c` of `k`-term arithmetic progressions.
 -/
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem/UpperDensity.lean` -/
 
-section
 /-!
 # From the finite cyclic theorem to the upper-density theorem
 
@@ -46688,31 +39994,10 @@ the diagonal progressions; a nonconstant cyclic progression can then be
 unwrapped without modular wraparound.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/SzemeredisTheorem.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
-open scoped Topology
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/ConvolutionMoments.lean` -/
 
-section
 /-!
 # Moments of generalized convolutions
 
@@ -46862,11 +40147,8 @@ theorem exists_cutDiscrepancy_model_of_convolutionMomentBound
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/BoxNorm.lean` -/
 
-section
 /-!
 # Finite box moments and generalized von Neumann
 
@@ -46881,8 +40163,6 @@ the usual average of the product over all vertices of an `n`-cube.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Pair a function on `(n + 1)` coordinates at two values of its first
 coordinate. -/
@@ -47312,11 +40592,8 @@ theorem abs_cutCorrelation_pow_le_boxMoment
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/LinearForms/Condition.lean` -/
 
-section
 /-!
 # Elementary properties of the linear-forms condition
 
@@ -47354,11 +40631,8 @@ theorem HasLinearFormsCondition.error_nonneg {k N : ℕ} [NeZero N]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/StrongLinearForms.lean` -/
 
-section
 /-!
 # Algebraic strong-linear-forms primitives
 
@@ -47380,20 +40654,9 @@ must supply the explicit subproduct or moment hypotheses used below.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- The Boolean cube with coordinate set `ι`. -/
 abbrev BooleanCube (ι : Type*) :=
   ι → Bool
-
-/-- The centered version of a real-valued function. -/
-def centeredFactor {Ω : Type*} (ν : Ω → ℝ) (x : Ω) : ℝ :=
-  ν x - 1
-
-@[simp]
-theorem centeredFactor_one {Ω : Type*} (x : Ω) :
-    centeredFactor (fun _ : Ω => (1 : ℝ)) x = 0 := by
-  simp [centeredFactor]
 
 /-- Product of the centered entries of a finite vector. -/
 def centeredProduct {ι : Type*} [Fintype ι] (a : ι → ℝ) : ℝ :=
@@ -47413,18 +40676,6 @@ def cubeSign {ι : Type*} [Fintype ι] (e : BooleanCube ι) : ℝ :=
 def cubeExpansionTerm {ι : Type*} [Fintype ι]
     (a : ι → ℝ) (e : BooleanCube ι) : ℝ :=
   ∏ i, if e i then a i else -1
-
-@[simp]
-theorem cubeSelectedProduct_false {ι : Type*} [Fintype ι]
-    (a : ι → ℝ) :
-    cubeSelectedProduct a (fun _ => false) = 1 := by
-  simp [cubeSelectedProduct]
-
-@[simp]
-theorem cubeSelectedProduct_true {ι : Type*} [Fintype ι]
-    (a : ι → ℝ) :
-    cubeSelectedProduct a (fun _ => true) = ∏ i, a i := by
-  simp [cubeSelectedProduct]
 
 @[simp]
 theorem abs_cubeSign {ι : Type*} [Fintype ι]
@@ -47598,48 +40849,10 @@ theorem abs_mean_centeredProduct_le_two_pow
 
 /-! ## Fiber convolution and second moments -/
 
-/-- Jensen/Cauchy--Schwarz for a normalized average on a finite nonempty
-type. -/
-theorem sq_mean_le_mean_sq
-    {α : Type*} [Fintype α] [Nonempty α] (f : α → ℝ) :
-    (mean f) ^ 2 ≤ mean (fun x => f x ^ 2) := by
-  have h := Finset.expect_mul_sq_le_sq_mul_sq
-    Finset.univ f (fun _ : α => (1 : ℝ))
-  simpa [mean] using h
-
-/-- A coordinate-sum fiber average contracts the pointwise square. -/
-theorem fiberConvolution_sq_le
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (n : ℕ) (w : (Fin (n + 1) → G) → ℝ) (z : G) :
-    (fiberConvolution (n + 1) w z) ^ 2 ≤
-      fiberConvolution (n + 1) (fun x => w x ^ 2) z := by
-  rw [fiberConvolution_succ, fiberConvolution_succ]
-  exact sq_mean_le_mean_sq (fun y : Fin n → G =>
-    w (sumFiberTuple n z y))
-
-/-- `L²` contraction for coordinate-sum fiber convolution. -/
-theorem fiberConvolution_secondMoment_le
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (n : ℕ) (w : (Fin (n + 1) → G) → ℝ) :
-    mean (fun z =>
-      (fiberConvolution (n + 1) w z) ^ 2) ≤
-        mean (fun x => w x ^ 2) := by
-  calc
-    mean (fun z =>
-        (fiberConvolution (n + 1) w z) ^ 2) ≤
-        mean (fiberConvolution (n + 1)
-          (fun x => w x ^ 2)) :=
-      mean_mono fun z => fiberConvolution_sq_le n w z
-    _ = mean (fun x => w x ^ 2) :=
-      mean_fiberConvolution (n + 1) (fun x => w x ^ 2)
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/FaceMoments.lean` -/
 
-section
 /-!
 # Centered moments on one progression face
 
@@ -47651,8 +40864,6 @@ von Neumann Cauchy--Schwarz argument.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Reindex a deleted Boolean cube by the canonical `Fin n` enumeration of
 the coordinates other than `j`. -/
@@ -47675,14 +40886,6 @@ def faceLinearFormsExponent {k : ℕ} (j : Fin k)
     LinearFormsExponent k :=
   fun j' ω =>
     if h : j' = j then e (h ▸ ω) else false
-
-@[simp]
-theorem faceLinearFormsExponent_same
-    {k : ℕ} (j : Fin k)
-    (e : BooleanCube (DeletedCube k j))
-    (ω : DeletedCube k j) :
-    faceLinearFormsExponent j e j ω = e ω := by
-  simp [faceLinearFormsExponent]
 
 /-- The family of majorant factors on one fixed CFZ face. -/
 def faceFactorFamily (k N : ℕ) (ν : ZMod N → ℝ)
@@ -47857,14 +41060,6 @@ def endpointScalingEquiv
     funext i b
     exact (e i).apply_symm_apply (x i b)
 
-@[simp]
-theorem endpointScalingEquiv_apply
-    {G : Type*} [AddCommGroup G] {n : ℕ}
-    (e : Fin n → G ≃+ G)
-    (x : Fin n → Bool → G) (i : Fin n) (b : Bool) :
-    endpointScalingEquiv e x i b = e i (x i b) :=
-  rfl
-
 /-- Coordinatewise additive automorphisms transport a weighted cube mean to
 the ordinary coordinate-sum cube mean. -/
 theorem mean_weightedCube_eq_cubeFunctionMean
@@ -48005,11 +41200,8 @@ theorem HasLinearFormsCondition.cutDiscrepancyLe_one
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/ConvolutionClosure.lean` -/
 
-section
 /-!
 # Multiplicative closure of generalized convolutions
 
@@ -48064,13 +41256,6 @@ def zeroSumShift
     {G : Type*} [AddCommGroup G] (n : ℕ)
     (d : Fin n → G) : Fin (n + 1) → G :=
   sumFiberTuple n 0 d
-
-@[simp]
-theorem sum_zeroSumShift
-    {G : Type*} [AddCommGroup G] (n : ℕ)
-    (d : Fin n → G) :
-    ∑ i, zeroSumShift n d i = 0 :=
-  sum_sumFiberTuple n 0 d
 
 /-- Add a fixed zero-sum displacement to a full fiber tuple. -/
 theorem sumFiberTuple_add_zeroSumShift
@@ -48478,21 +41663,6 @@ theorem CutDiscrepancyLe.centeredAbsoluteMean_le_two_add
       centeredAbsoluteMean_le_mean_add_one hν
     _ ≤ 2 + ε := by linarith
 
-/-- The ordinary CFZ linear-forms condition supplies every convolution
-moment needed by the polynomial dense-model theorem. -/
-theorem HasLinearFormsCondition.hasConvolutionMomentBound
-    {r N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η ε : ℝ}
-    (h : HasLinearFormsCondition (r + 2) N ν η)
-    (hN : Nat.Coprime N (Nat.factorial (r + 1)))
-    (hε : 0 ≤ ε)
-    (hηε :
-      (2 : ℝ) ^ (2 ^ (r + 1)) * η ≤
-        ε ^ (2 ^ (r + 1)))
-    (d : ℕ) :
-    HasConvolutionMomentBound r d ν ε :=
-  (h.cutDiscrepancyLe_one hN hε hηε).hasConvolutionMomentBound d
-
 /-- Direct quantitative dense-model theorem from the ordinary CFZ
 linear-forms condition.  The output error displays separately the
 polynomial-monomial loss and the positive-part approximation loss. -/
@@ -48533,11 +41703,8 @@ theorem exists_cutDiscrepancy_model_of_linearFormsCondition
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeSzemeredi.lean` -/
 
-section
 /-!
 # Quantitative relative Szemerédi assembly
 
@@ -48666,11 +41833,8 @@ theorem relativeAPCount_lower_bound_of_linearFormsCondition
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/CofinalPrimeTransference.lean` -/
 
-section
 /-!
 # Quantitative transference on cofinal prime moduli
 
@@ -48690,8 +41854,6 @@ coprimality required by the AP cut model.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter
-open scoped Polynomial
-
 /-! ## Uniform eventual majorization over a fixed primorial -/
 
 /-- For fixed `W`, the pointwise majorization theorem has one eventual
@@ -48739,11 +41901,8 @@ theorem eventually_all_residues_wTrickedPrimeWeight_le_cyclicMajorant
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/ReducedResidueCofinalTransference.lean` -/
 
-section
 /-!
 # Cofinal transference on reduced residue classes
 
@@ -48964,11 +42123,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CyclicLinearFormsLimitAssembly.lean` -/
 
-section
 /-!
 # From selected subproduct limits to the cyclic linear-forms condition
 
@@ -48983,54 +42139,8 @@ eventual common linear-forms error, first for one majorant family and then
 uniformly over every `b<W`.  No analytic estimate is hidden here.
 -/
 
-namespace Wikipedia.SzemeredisTheorem
-
-open Filter Topology
-
-/-- Pointwise convergence for every Boolean CFZ exponent yields one
-eventual linear-forms error bound valid for all exponents simultaneously.
-The modulus is written as `M+1` so its `NeZero` instance is automatic. -/
-theorem eventually_hasLinearFormsCondition_of_tendsto_subproduct_means
-    {k : ℕ}
-    (ν : (M : ℕ) → ZMod (M + 1) → ℝ)
-    (hlimit :
-      ∀ e : LinearFormsExponent k,
-        Tendsto
-          (fun M =>
-            mean
-              (linearFormsProduct k (M + 1) (ν M) e))
-          atTop (𝓝 1))
-    {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ M : ℕ in atTop,
-      HasLinearFormsCondition k (M + 1) (ν M) η := by
-  have heventual :
-      ∀ e : LinearFormsExponent k,
-        ∀ᶠ M : ℕ in atTop,
-          |mean
-              (linearFormsProduct k (M + 1) (ν M) e) -
-            1| ≤ η := by
-    intro e
-    have hclose :=
-      (Metric.tendsto_nhds.mp (hlimit e)) η hη
-    filter_upwards [hclose] with M hM
-    exact (by
-      simpa only [Real.dist_eq] using hM.le)
-  have hall :
-      ∀ᶠ M : ℕ in atTop,
-        ∀ e : LinearFormsExponent k,
-          |mean
-              (linearFormsProduct k (M + 1) (ν M) e) -
-            1| ≤ η :=
-    Filter.eventually_all.mpr heventual
-  exact hall
-
-end Wikipedia.SzemeredisTheorem
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/Densification.lean` -/
 
-section
 /-!
 # Finite analytic lemmas for densification
 
@@ -49054,8 +42164,6 @@ bounded factors in a densification step.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Projected-majorant moments -/
 
@@ -49162,18 +42270,6 @@ def truncateAtOne {Ω : Type*} (g : Ω → ℝ) : Ω → ℝ :=
 def excessAboveOne {Ω : Type*} (f : Ω → ℝ) : Ω → ℝ :=
   fun x => max (f x - 1) 0
 
-@[simp]
-theorem truncateAtOne_apply
-    {Ω : Type*} (g : Ω → ℝ) (x : Ω) :
-    truncateAtOne g x = min (g x) 1 :=
-  rfl
-
-@[simp]
-theorem excessAboveOne_apply
-    {Ω : Type*} (f : Ω → ℝ) (x : Ω) :
-    excessAboveOne f x = max (f x - 1) 0 :=
-  rfl
-
 theorem truncateAtOne_nonneg
     {Ω : Type*} {g : Ω → ℝ}
     (hg : ∀ x, 0 ≤ g x) (x : Ω) :
@@ -49238,103 +42334,12 @@ theorem abs_sub_truncateAtOne_le_excessAboveOne
   rw [abs_sub_truncateAtOne_eq_excessAboveOne]
   exact excessAboveOne_mono hgν x
 
-/-- `L¹` truncation loss is at most the mean excess of the majorant. -/
-theorem mean_abs_sub_truncateAtOne_le_mean_excessAboveOne
-    {Ω : Type*} [Fintype Ω]
-    {g ν : Ω → ℝ}
-    (hgν : ∀ x, g x ≤ ν x) :
-    mean (fun x => |g x - truncateAtOne g x|) ≤
-      mean (excessAboveOne ν) :=
-  mean_mono fun x =>
-    abs_sub_truncateAtOne_le_excessAboveOne hgν x
-
-/-- The majorant's mean excess is bounded by its centered `L¹` norm. -/
-theorem mean_excessAboveOne_le_mean_abs_sub_one
-    {Ω : Type*} [Fintype Ω]
-    (ν : Ω → ℝ) :
-    mean (excessAboveOne ν) ≤
-      mean (fun x => |ν x - 1|) :=
-  mean_mono fun x => excessAboveOne_le_abs_sub_one ν x
-
-namespace HasProjectedMajorantMoments
-
-/-- Moment control gives an explicit bound for mean excess above one. -/
-theorem mean_excessAboveOne_le_sqrt
-    {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    {ν : Ω → ℝ} {η : ℝ}
-    (h : HasProjectedMajorantMoments ν η) :
-    mean (excessAboveOne ν) ≤ Real.sqrt (3 * η) :=
-  (mean_excessAboveOne_le_mean_abs_sub_one ν).trans
-    h.centeredAbsMean_le_sqrt
-
-end HasProjectedMajorantMoments
-
 /-! ## Pairing and product perturbations -/
-
-/-- Replacing one factor in a normalized pairing costs at most its `L¹`
-distance when the other factor is bounded in absolute value by one. -/
-theorem abs_mean_mul_sub_mul_le_mean_abs
-    {Ω : Type*} [Fintype Ω]
-    (f g u : Ω → ℝ)
-    (hu : ∀ x, |u x| ≤ 1) :
-    |mean (fun x => f x * u x) -
-        mean (fun x => g x * u x)| ≤
-      mean (fun x => |f x - g x|) := by
-  rw [← mean_sub]
-  calc
-    |mean (fun x => f x * u x - g x * u x)| ≤
-        mean (fun x => |f x * u x - g x * u x|) := by
-      exact Finset.abs_expect_le Finset.univ _
-    _ ≤ mean (fun x => |f x - g x|) := by
-      apply mean_mono
-      intro x
-      rw [← sub_mul, abs_mul]
-      exact mul_le_of_le_one_right (abs_nonneg (f x - g x)) (hu x)
-
-/-- Pairing loss from truncation is bounded by the mean excess of the
-majorant. -/
-theorem abs_mean_mul_sub_truncateAtOne_mul_le_mean_excessAboveOne
-    {Ω : Type*} [Fintype Ω]
-    {g ν u : Ω → ℝ}
-    (hgν : ∀ x, g x ≤ ν x)
-    (hu : ∀ x, |u x| ≤ 1) :
-    |mean (fun x => g x * u x) -
-        mean (fun x => truncateAtOne g x * u x)| ≤
-      mean (excessAboveOne ν) := by
-  calc
-    |mean (fun x => g x * u x) -
-        mean (fun x => truncateAtOne g x * u x)| ≤
-        mean (fun x => |g x - truncateAtOne g x|) :=
-      abs_mean_mul_sub_mul_le_mean_abs
-        g (truncateAtOne g) u hu
-    _ ≤ mean (excessAboveOne ν) :=
-      mean_abs_sub_truncateAtOne_le_mean_excessAboveOne hgν
-
-namespace HasProjectedMajorantMoments
-
-/-- Projected-majorant moments bound the loss of one densified pairing by
-`√(3 * η)`. -/
-theorem abs_mean_mul_sub_truncateAtOne_mul_le_sqrt
-    {Ω : Type*} [Fintype Ω] [Nonempty Ω]
-    {ν g u : Ω → ℝ} {η : ℝ}
-    (h : HasProjectedMajorantMoments ν η)
-    (hgν : ∀ x, g x ≤ ν x)
-    (hu : ∀ x, |u x| ≤ 1) :
-    |mean (fun x => g x * u x) -
-        mean (fun x => truncateAtOne g x * u x)| ≤
-      Real.sqrt (3 * η) :=
-  (abs_mean_mul_sub_truncateAtOne_mul_le_mean_excessAboveOne
-    hgν hu).trans h.mean_excessAboveOne_le_sqrt
-
-end HasProjectedMajorantMoments
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/ProjectedMajorantMoments.lean` -/
 
-section
 /-!
 # Moment packages for projected majorants
 
@@ -49362,199 +42367,16 @@ identities.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## The exact conditional interface -/
-
-/-- The one-sided input moments sufficient for positive-arity fiber
-convolution to produce a projected-majorant moment package.
-
-Only an upper bound is required for the input second moment: its projected
-lower bound follows from the first moment and Jensen's inequality. -/
-structure HasFiberConvolutionInputMoments
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (n : ℕ) (w : (Fin (n + 1) → G) → ℝ)
-    (η₁ η₂ : ℝ) : Prop where
-  firstError_nonneg : 0 ≤ η₁
-  secondError_nonneg : 0 ≤ η₂
-  nonneg : ∀ x, 0 ≤ w x
-  firstMoment_close : |mean w - 1| ≤ η₁
-  secondMoment_upper :
-    mean (fun x => w x ^ 2) ≤ 1 + η₂
-
-namespace HasFiberConvolutionInputMoments
-
-/-- Exact first-moment preservation gives the projected first-moment
-estimate with no loss. -/
-theorem projected_firstMoment_close
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {w : (Fin (n + 1) → G) → ℝ}
-    {η₁ η₂ : ℝ}
-    (h : HasFiberConvolutionInputMoments n w η₁ η₂) :
-    |mean (fiberConvolution (n + 1) w) - 1| ≤ η₁ := by
-  rw [mean_fiberConvolution]
-  exact h.firstMoment_close
-
-/-- Jensen supplies the lower projected second-moment estimate. -/
-theorem projected_secondMoment_lower
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {w : (Fin (n + 1) → G) → ℝ}
-    {η₁ η₂ : ℝ}
-    (h : HasFiberConvolutionInputMoments n w η₁ η₂) :
-    1 - 2 * η₁ ≤
-      mean (fun z => fiberConvolution (n + 1) w z ^ 2) := by
-  have hmean_lower : 1 - η₁ ≤ mean w := by
-    have hneg := (abs_le.mp h.firstMoment_close).1
-    linarith
-  have hjensen :=
-    sq_mean_le_mean_sq (fiberConvolution (n + 1) w)
-  rw [mean_fiberConvolution] at hjensen
-  nlinarith [sq_nonneg (mean w - 1)]
-
-/-- Second-moment contraction supplies the upper projected estimate. -/
-theorem projected_secondMoment_upper
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {w : (Fin (n + 1) → G) → ℝ}
-    {η₁ η₂ : ℝ}
-    (h : HasFiberConvolutionInputMoments n w η₁ η₂) :
-    mean (fun z => fiberConvolution (n + 1) w z ^ 2) ≤
-      1 + η₂ :=
-  (fiberConvolution_secondMoment_le n w).trans h.secondMoment_upper
-
-/-- The two one-sided estimates combine into the sharp common absolute
-second-moment error available from this interface. -/
-theorem projected_secondMoment_close
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {w : (Fin (n + 1) → G) → ℝ}
-    {η₁ η₂ : ℝ}
-    (h : HasFiberConvolutionInputMoments n w η₁ η₂) :
-    |mean (fun z => fiberConvolution (n + 1) w z ^ 2) - 1| ≤
-      max η₂ (2 * η₁) := by
-  apply abs_le.mpr
-  constructor
-  · have hlower := h.projected_secondMoment_lower
-    have hmax : 2 * η₁ ≤ max η₂ (2 * η₁) :=
-      le_max_right _ _
-    linarith
-  · have hupper := h.projected_secondMoment_upper
-    have hmax : η₂ ≤ max η₂ (2 * η₁) :=
-      le_max_left _ _
-    linarith
-
-/-- Package a positive-arity fiber convolution as a projected majorant.
-The common error is `max η₂ (2 * η₁)`: the first moment costs `η₁`,
-the upper second moment costs `η₂`, and Jensen costs `2 * η₁` on the lower
-side. -/
-theorem hasProjectedMajorantMoments
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {w : (Fin (n + 1) → G) → ℝ}
-    {η₁ η₂ : ℝ}
-    (h : HasFiberConvolutionInputMoments n w η₁ η₂) :
-    HasProjectedMajorantMoments
-      (fiberConvolution (n + 1) w)
-      (max η₂ (2 * η₁)) := by
-  refine
-    { error_nonneg := ?_
-      nonneg := fun z => fiberConvolution_nonneg_succ h.nonneg z
-      firstMoment_close := ?_
-      secondMoment_close := h.projected_secondMoment_close }
-  · exact h.secondError_nonneg.trans (le_max_left _ _)
-  · exact h.projected_firstMoment_close.trans <|
-      (show η₁ ≤ max η₂ (2 * η₁) by
-        have hdouble : η₁ ≤ 2 * η₁ := by
-          linarith [h.firstError_nonneg]
-        exact hdouble.trans (le_max_right _ _))
-
-end HasFiberConvolutionInputMoments
 
 /-! ## Generalized-convolution specialization -/
 
-/-- The conditional input-moment interface specialized to the product of a
-family of deleted-coordinate tests. -/
-abbrev HasGeneralizedConvolutionInputMoments
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    (n : ℕ) (u : CutTestFamily G (n + 1))
-    (η₁ η₂ : ℝ) : Prop :=
-  HasFiberConvolutionInputMoments n (cutTestProduct u) η₁ η₂
-
-namespace HasGeneralizedConvolutionInputMoments
-
-/-- A generalized convolution satisfying the explicit input-moment
-interface is a projected majorant with common error
-`max η₂ (2 * η₁)`. -/
-theorem hasProjectedMajorantMoments
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {u : CutTestFamily G (n + 1)}
-    {η₁ η₂ : ℝ}
-    (h : HasGeneralizedConvolutionInputMoments n u η₁ η₂) :
-    HasProjectedMajorantMoments
-      (generalizedConvolution (n + 1) u)
-      (max η₂ (2 * η₁)) := by
-  change HasProjectedMajorantMoments
-    (fiberConvolution (n + 1) (cutTestProduct u))
-    (max η₂ (2 * η₁))
-  exact HasFiberConvolutionInputMoments.hasProjectedMajorantMoments h
-
-end HasGeneralizedConvolutionInputMoments
-
 /-! ## Reusing a full two-sided moment package -/
-
-namespace HasProjectedMajorantMoments
-
-/-- A full moment package on the input weight descends through positive
-fiber convolution.  Equal first/second input errors give the explicit
-common projected error `2 * η`. -/
-theorem fiberConvolution
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {w : (Fin (n + 1) → G) → ℝ}
-    {η : ℝ}
-    (h : HasProjectedMajorantMoments w η) :
-    HasProjectedMajorantMoments
-      (Wikipedia.SzemeredisTheorem.fiberConvolution (n + 1) w)
-      (2 * η) := by
-  have hinput :
-      HasFiberConvolutionInputMoments n w η η := by
-    refine
-      { firstError_nonneg := h.error_nonneg
-        secondError_nonneg := h.error_nonneg
-        nonneg := h.nonneg
-        firstMoment_close := h.firstMoment_close
-        secondMoment_upper := ?_ }
-    have hupper := (abs_le.mp h.secondMoment_close).2
-    rw [sub_le_iff_le_add] at hupper
-    simpa [add_comm] using hupper
-  have hprojected :=
-    hinput.hasProjectedMajorantMoments
-  have hmax : max η (2 * η) = 2 * η :=
-    max_eq_right (by linarith [h.error_nonneg])
-  rw [hmax] at hprojected
-  exact hprojected
-
-/-- Generalized-convolution specialization of
-`HasProjectedMajorantMoments.fiberConvolution`. -/
-theorem generalizedConvolution
-    {G : Type*} [Fintype G] [AddCommGroup G]
-    {n : ℕ} {u : CutTestFamily G (n + 1)}
-    {η : ℝ}
-    (h : HasProjectedMajorantMoments (cutTestProduct u) η) :
-    HasProjectedMajorantMoments
-      (Wikipedia.SzemeredisTheorem.generalizedConvolution (n + 1) u)
-      (2 * η) := by
-  change HasProjectedMajorantMoments
-    (Wikipedia.SzemeredisTheorem.fiberConvolution
-      (n + 1) (cutTestProduct u))
-    (2 * η)
-  exact h.fiberConvolution
-
-end HasProjectedMajorantMoments
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/ProjectedMajorantExpansion.lean` -/
 
-section
 /-!
 # The AP-simplex projected majorant
 
@@ -49579,8 +42401,6 @@ are removed by an explicit finite coordinate equivalence below.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Projection geometry -/
 
@@ -49647,245 +42467,7 @@ theorem apProjectionVertex_false_ne_true
   have hq := congrFun h q
   simp [apProjectionVertex, q] at hq
 
-/-- Product of all AP-simplex majorant edges incident to the eliminated
-coordinate, except the distinguished colour itself. -/
-def apIncidentMajorantProduct
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (a : ZMod N) (y : Fin n → ZMod N) : ℝ :=
-  ∏ t : Fin n,
-    ν (apSimplexForm (n + 1) N (j.succAbove t)
-      (deleteCoordinate (Fin.insertNth j a y)
-        (j.succAbove t)))
-
-/-- The standard one-step AP-simplex projected majorant. -/
-noncomputable def apProjectedMajorant
-    (n N : ℕ) [NeZero N] (ν : ZMod N → ℝ)
-    (j : Fin (n + 1)) :
-    (Fin n → ZMod N) → ℝ :=
-  fun y => mean (fun a =>
-    apIncidentMajorantProduct n N ν j a y)
-
-/-- The corresponding product written directly with the existing
-`faceFactorFamily` API. -/
-def apProjectionFaceProduct
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1)) (b : Bool)
-    (x : CubePoint (n + 1) N) : ℝ :=
-  ∏ t : Fin n,
-    faceFactorFamily (n + 1) N ν (j.succAbove t)
-      (apProjectionVertex j (j.succAbove t) b) x
-
-/-- The explicit face product is the incident-edge product after selecting
-one copy of the eliminated coordinate. -/
-theorem apProjectionFaceProduct_eq_incidentMajorantProduct
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1)) (b : Bool)
-    (x : CubePoint (n + 1) N) :
-    apProjectionFaceProduct n N ν j b x =
-      apIncidentMajorantProduct n N ν j (x j b)
-        (fun t => x (j.succAbove t) false) := by
-  unfold apProjectionFaceProduct apIncidentMajorantProduct
-  apply Fintype.prod_congr
-  intro t
-  rw [faceFactorFamily,
-    apLinearForm_projectionVertex
-      j (j.succAbove t),
-    apProjectionTuple_eq_insertNth]
-
-/-- Nonnegativity of the base majorant gives nonnegativity of every
-incident-edge product. -/
-theorem apIncidentMajorantProduct_nonneg
-    {n N : ℕ} {ν : ZMod N → ℝ}
-    (hν : ∀ z, 0 ≤ ν z)
-    (j : Fin (n + 1))
-    (a : ZMod N) (y : Fin n → ZMod N) :
-    0 ≤ apIncidentMajorantProduct n N ν j a y := by
-  exact Finset.prod_nonneg fun t _ => hν _
-
-/-- Nonnegativity descends through the conditional average defining the
-projection. -/
-theorem apProjectedMajorant_nonneg
-    {n N : ℕ} [NeZero N] {ν : ZMod N → ℝ}
-    (hν : ∀ z, 0 ≤ ν z)
-    (j : Fin (n + 1)) (y : Fin n → ZMod N) :
-    0 ≤ apProjectedMajorant n N ν j y :=
-  mean_nonneg fun a =>
-    apIncidentMajorantProduct_nonneg hν j a y
-
 /-! ## One-copy and two-copy selectors -/
-
-/-- Select one projected copy: for each colour other than `j`, choose the
-CFZ form using the `false` copy at coordinate `j`. -/
-noncomputable def apProjectedOneCopyExponent
-    (n : ℕ) (j : Fin (n + 1)) :
-    LinearFormsExponent (n + 1) :=
-  fun i ω =>
-    if i = j then false
-    else if ω = apProjectionVertex j i false then true else false
-
-/-- Select two projected copies: for each colour other than `j`, choose both
-CFZ forms obtained by using `false` and `true` at coordinate `j`. -/
-noncomputable def apProjectedTwoCopyExponent
-    (n : ℕ) (j : Fin (n + 1)) :
-    LinearFormsExponent (n + 1) :=
-  fun i ω =>
-    if i = j then false
-    else if
-      ω = apProjectionVertex j i false ∨
-        ω = apProjectionVertex j i true
-    then true
-    else false
-
-/-- The one-copy selector evaluates to the explicit product of the selected
-face factors. -/
-theorem linearFormsProduct_oneCopy_eq_faceProduct
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (x : CubePoint (n + 1) N) :
-    linearFormsProduct (n + 1) N ν
-        (apProjectedOneCopyExponent n j) x =
-      apProjectionFaceProduct n N ν j false x := by
-  classical
-  unfold apProjectionFaceProduct
-  rw [linearFormsProduct, Fin.prod_univ_succAbove _ j]
-  have hself :
-      (∏ ω : DeletedCube (n + 1) j,
-        if apProjectedOneCopyExponent n j j ω then
-          ν (apLinearForm (n + 1) N j ω x)
-        else 1) = 1 := by
-    apply Fintype.prod_eq_one
-    intro ω
-    simp [apProjectedOneCopyExponent]
-  rw [hself, one_mul]
-  apply Fintype.prod_congr
-  intro t
-  let v :=
-    apProjectionVertex j (j.succAbove t) false
-  rw [Fintype.prod_eq_single v]
-  · simp [apProjectedOneCopyExponent, v,
-      faceFactorFamily, Fin.succAbove_ne]
-  · intro ω hω
-    simp [apProjectedOneCopyExponent, v,
-      Fin.succAbove_ne, hω]
-
-/-- The two-copy selector evaluates to the product of the two explicit face
-products sharing all non-eliminated `false` coordinates. -/
-theorem linearFormsProduct_twoCopy_eq_faceProducts
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (x : CubePoint (n + 1) N) :
-    linearFormsProduct (n + 1) N ν
-        (apProjectedTwoCopyExponent n j) x =
-      apProjectionFaceProduct n N ν j false x *
-        apProjectionFaceProduct n N ν j true x := by
-  classical
-  unfold apProjectionFaceProduct
-  rw [linearFormsProduct, Fin.prod_univ_succAbove _ j]
-  have hself :
-      (∏ ω : DeletedCube (n + 1) j,
-        if apProjectedTwoCopyExponent n j j ω then
-          ν (apLinearForm (n + 1) N j ω x)
-        else 1) = 1 := by
-    apply Fintype.prod_eq_one
-    intro ω
-    simp [apProjectedTwoCopyExponent]
-  rw [hself, one_mul]
-  calc
-    (∏ t : Fin n,
-        ∏ ω : DeletedCube (n + 1) (j.succAbove t),
-          if apProjectedTwoCopyExponent n j
-              (j.succAbove t) ω then
-            ν (apLinearForm (n + 1) N
-              (j.succAbove t) ω x)
-          else 1) =
-        ∏ t : Fin n,
-          (ν (apLinearForm (n + 1) N
-              (j.succAbove t)
-              (apProjectionVertex j
-                (j.succAbove t) false) x) *
-            ν (apLinearForm (n + 1) N
-              (j.succAbove t)
-              (apProjectionVertex j
-                (j.succAbove t) true) x)) := by
-      apply Fintype.prod_congr
-      intro t
-      let v₀ :=
-        apProjectionVertex j (j.succAbove t) false
-      let v₁ :=
-        apProjectionVertex j (j.succAbove t) true
-      have hprod :
-          (∏ ω : DeletedCube (n + 1) (j.succAbove t),
-            if apProjectedTwoCopyExponent n j
-                (j.succAbove t) ω then
-              ν (apLinearForm (n + 1) N
-                (j.succAbove t) ω x)
-            else 1) =
-          (if apProjectedTwoCopyExponent n j
-              (j.succAbove t) v₀ then
-            ν (apLinearForm (n + 1) N
-              (j.succAbove t) v₀ x)
-          else 1) *
-          (if apProjectedTwoCopyExponent n j
-              (j.succAbove t) v₁ then
-            ν (apLinearForm (n + 1) N
-              (j.succAbove t) v₁ x)
-          else 1) := by
-        apply Finset.prod_eq_mul
-          (s := Finset.univ) v₀ v₁
-        · exact apProjectionVertex_false_ne_true
-            j (j.succAbove t) (Fin.succAbove_ne j t)
-        · intro ω _ hω
-          simp [apProjectedTwoCopyExponent, v₀, v₁,
-            Fin.succAbove_ne, hω.1, hω.2]
-        · simp
-        · simp
-      simpa [apProjectedTwoCopyExponent, v₀, v₁,
-        Fin.succAbove_ne] using hprod
-    _ =
-        (∏ t : Fin n,
-          ν (apLinearForm (n + 1) N
-            (j.succAbove t)
-            (apProjectionVertex j
-              (j.succAbove t) false) x)) *
-        ∏ t : Fin n,
-          ν (apLinearForm (n + 1) N
-            (j.succAbove t)
-            (apProjectionVertex j
-              (j.succAbove t) true) x) :=
-      Finset.prod_mul_distrib
-
-/-- One-copy pointwise expansion in the canonical inserted-coordinate
-presentation of the AP simplex. -/
-theorem linearFormsProduct_oneCopy_eq_incidentMajorantProduct
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (x : CubePoint (n + 1) N) :
-    linearFormsProduct (n + 1) N ν
-        (apProjectedOneCopyExponent n j) x =
-      apIncidentMajorantProduct n N ν j
-        (x j false)
-        (fun t => x (j.succAbove t) false) := by
-  rw [linearFormsProduct_oneCopy_eq_faceProduct,
-    apProjectionFaceProduct_eq_incidentMajorantProduct]
-
-/-- Two-copy pointwise expansion.  Only coordinate `j` is doubled in the
-incident products; the remaining coordinates use the same `false` copy. -/
-theorem linearFormsProduct_twoCopy_eq_incidentMajorantProducts
-    (n N : ℕ) (ν : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (x : CubePoint (n + 1) N) :
-    linearFormsProduct (n + 1) N ν
-        (apProjectedTwoCopyExponent n j) x =
-      apIncidentMajorantProduct n N ν j
-          (x j false)
-          (fun t => x (j.succAbove t) false) *
-        apIncidentMajorantProduct n N ν j
-          (x j true)
-          (fun t => x (j.succAbove t) false) := by
-  rw [linearFormsProduct_twoCopy_eq_faceProducts,
-    apProjectionFaceProduct_eq_incidentMajorantProduct,
-    apProjectionFaceProduct_eq_incidentMajorantProduct]
 
 /-! ## The finite coordinate equivalence -/
 
@@ -49955,143 +42537,12 @@ def apProjectionCubeEquiv
 
 /-! ## Exact projected moment identities -/
 
-/-- The one-copy projected moment is exactly the CFZ subproduct selected by
-`apProjectedOneCopyExponent`.  All discarded coordinates are uniform finite
-fibers, so no cardinality factor appears. -/
-theorem mean_apProjectedMajorant_eq_oneCopyLinearFormsProduct
-    (n N : ℕ) [NeZero N]
-    (ν : ZMod N → ℝ) (j : Fin (n + 1)) :
-    mean (apProjectedMajorant n N ν j) =
-      mean (linearFormsProduct (n + 1) N ν
-        (apProjectedOneCopyExponent n j)) := by
-  change
-    mean (fun y : Fin n → ZMod N =>
-      mean (fun a : ZMod N =>
-        apIncidentMajorantProduct n N ν j a y)) = _
-  calc
-    mean (fun y : Fin n → ZMod N =>
-        mean (fun a : ZMod N =>
-          apIncidentMajorantProduct n N ν j a y)) =
-        mean₂ (fun y : Fin n → ZMod N =>
-          fun a : ZMod N =>
-            apIncidentMajorantProduct n N ν j a y) :=
-      rfl
-    _ = mean₂ (fun y : Fin n → ZMod N =>
-          fun a : ZMod N × ZMod N =>
-            apIncidentMajorantProduct n N ν j a.1 y) := by
-      unfold mean₂
-      apply congrArg mean
-      funext y
-      exact
-        (mean_prod_fst
-          (fun a : ZMod N =>
-            apIncidentMajorantProduct n N ν j a y)).symm
-    _ = mean (fun q :
-          (Fin n → ZMod N) × (ZMod N × ZMod N) =>
-        apIncidentMajorantProduct n N ν j q.2.1 q.1) :=
-      (mean_prod_type _).symm
-    _ = mean (fun p :
-          (((Fin n → ZMod N) × (ZMod N × ZMod N)) ×
-            (Fin n → ZMod N)) =>
-        apIncidentMajorantProduct n N ν j
-          p.1.2.1 p.1.1) :=
-      (mean_prod_fst
-        (fun q :
-          (Fin n → ZMod N) × (ZMod N × ZMod N) =>
-          apIncidentMajorantProduct n N ν j
-            q.2.1 q.1)).symm
-    _ = mean (linearFormsProduct (n + 1) N ν
-          (apProjectedOneCopyExponent n j)) := by
-      symm
-      apply mean_equiv (apProjectionCubeEquiv n N j)
-      intro x
-      simpa [apProjectionCubeEquiv] using
-        linearFormsProduct_oneCopy_eq_incidentMajorantProduct
-          n N ν j x
-
-/-- The second projected moment is exactly the two-copy CFZ subproduct.
-The two eliminated coordinates are independent, while the edge coordinates
-are shared; the final `true` edge tuple in `apProjectionCubeEquiv` is unused.
--/
-theorem mean_apProjectedMajorant_sq_eq_twoCopyLinearFormsProduct
-    (n N : ℕ) [NeZero N]
-    (ν : ZMod N → ℝ) (j : Fin (n + 1)) :
-    mean (fun y => apProjectedMajorant n N ν j y ^ 2) =
-      mean (linearFormsProduct (n + 1) N ν
-        (apProjectedTwoCopyExponent n j)) := by
-  change
-    mean (fun y : Fin n → ZMod N =>
-      mean (fun a : ZMod N =>
-        apIncidentMajorantProduct n N ν j a y) ^ 2) = _
-  calc
-    mean (fun y : Fin n → ZMod N =>
-        mean (fun a : ZMod N =>
-          apIncidentMajorantProduct n N ν j a y) ^ 2) =
-        mean₂ (fun y : Fin n → ZMod N =>
-          fun a : ZMod N × ZMod N =>
-            apIncidentMajorantProduct n N ν j a.1 y *
-              apIncidentMajorantProduct n N ν j a.2 y) :=
-      mean_inner_sq_eq_mean₂_pair _
-    _ = mean (fun q :
-          (Fin n → ZMod N) × (ZMod N × ZMod N) =>
-        apIncidentMajorantProduct n N ν j q.2.1 q.1 *
-          apIncidentMajorantProduct n N ν j q.2.2 q.1) :=
-      (mean_prod_type _).symm
-    _ = mean (fun p :
-          (((Fin n → ZMod N) × (ZMod N × ZMod N)) ×
-            (Fin n → ZMod N)) =>
-        apIncidentMajorantProduct n N ν j
-            p.1.2.1 p.1.1 *
-          apIncidentMajorantProduct n N ν j
-            p.1.2.2 p.1.1) :=
-      (mean_prod_fst
-        (fun q :
-          (Fin n → ZMod N) × (ZMod N × ZMod N) =>
-          apIncidentMajorantProduct n N ν j q.2.1 q.1 *
-            apIncidentMajorantProduct n N ν j
-              q.2.2 q.1)).symm
-    _ = mean (linearFormsProduct (n + 1) N ν
-          (apProjectedTwoCopyExponent n j)) := by
-      symm
-      apply mean_equiv (apProjectionCubeEquiv n N j)
-      intro x
-      simpa [apProjectionCubeEquiv] using
-        linearFormsProduct_twoCopy_eq_incidentMajorantProducts
-          n N ν j x
-
 /-! ## Linear forms imply projected-majorant moments -/
-
-/-- The canonical AP linear-forms condition supplies the projected
-majorant moment package with no error loss.
-
-Pointwise nonnegativity is stated separately because a collection of
-averaged linear-forms estimates does not imply it; sieve majorants provide
-this hypothesis independently. -/
-theorem HasLinearFormsCondition.hasProjectedMajorantMoments_apProjection
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η : ℝ}
-    (h : HasLinearFormsCondition (n + 1) N ν η)
-    (hν : ∀ z, 0 ≤ ν z)
-    (j : Fin (n + 1)) :
-    HasProjectedMajorantMoments
-      (apProjectedMajorant n N ν j) η := by
-  refine
-    { error_nonneg := h.error_nonneg
-      nonneg := apProjectedMajorant_nonneg hν j
-      firstMoment_close := ?_
-      secondMoment_close := ?_ }
-  · rw [mean_apProjectedMajorant_eq_oneCopyLinearFormsProduct]
-    exact h (apProjectedOneCopyExponent n j)
-  · rw [mean_apProjectedMajorant_sq_eq_twoCopyLinearFormsProduct]
-    exact h (apProjectedTwoCopyExponent n j)
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeDensification.lean` -/
 
-section
 /-!
 # One relative AP-simplex densification step
 
@@ -50114,78 +42565,9 @@ pairings with the next lower-complexity counting problem.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Projecting a relatively bounded edge weight -/
 
-/-- The projected product of all non-distinguished `g`-edges.  This is the
-same finite conditional average as `apProjectedMajorant`, but the name
-records its role as the function to be truncated. -/
-noncomputable def apProjectedEdgeWeight
-    (n N : ℕ) [NeZero N] (g : ZMod N → ℝ)
-    (j : Fin (n + 1)) :
-    (Fin n → ZMod N) → ℝ :=
-  apProjectedMajorant n N g j
-
-/-- The bounded surrogate used in one densification step. -/
-noncomputable def apProjectedBoundedSurrogate
-    (n N : ℕ) [NeZero N] (g : ZMod N → ℝ)
-    (j : Fin (n + 1)) :
-    (Fin n → ZMod N) → ℝ :=
-  truncateAtOne (apProjectedEdgeWeight n N g j)
-
-@[simp]
-theorem apProjectedBoundedSurrogate_apply
-    (n N : ℕ) [NeZero N] (g : ZMod N → ℝ)
-    (j : Fin (n + 1)) (y : Fin n → ZMod N) :
-    apProjectedBoundedSurrogate n N g j y =
-      min (apProjectedEdgeWeight n N g j y) 1 :=
-  rfl
-
 /-! ## Exact AP-simplex pairing -/
-
-/-- The distinguished AP edge written in canonical deleted-face
-coordinates. -/
-noncomputable def apDistinguishedFaceWeight
-    (n N : ℕ) (f : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (y : Fin n → ZMod N) : ℝ :=
-  f (apSimplexForm (n + 1) N j
-    (finTupleToDeletedVector j y))
-
-/-- The AP-simplex system with `f` on colour `j` and `g` on every other
-colour.  This is the multilinear configuration for one densification step.
--/
-def apOneColorMixedSimplexSystem
-    (n N : ℕ) (f g : ZMod N → ℝ)
-    (j : Fin (n + 1)) :
-    WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => ZMod N) where
-  edgeWeight i x :=
-    if i = j then
-      f (apSimplexForm (n + 1) N i x)
-    else
-      g (apSimplexForm (n + 1) N i x)
-
-@[simp]
-theorem apOneColorMixedSimplexSystem_edge_self
-    (n N : ℕ) (f g : ZMod N → ℝ)
-    (j : Fin (n + 1))
-    (x : DeletedVector
-      (fun _ : Fin (n + 1) => ZMod N) j) :
-    (apOneColorMixedSimplexSystem n N f g j).edgeWeight j x =
-      f (apSimplexForm (n + 1) N j x) := by
-  simp [apOneColorMixedSimplexSystem]
-
-/-- The count-like pairing after replacing the projected edge product by
-its bounded surrogate. -/
-noncomputable def apOneColorDensifiedPairing
-    (n N : ℕ) [NeZero N]
-    (f g : ZMod N → ℝ)
-    (j : Fin (n + 1)) : ℝ :=
-  mean (fun y =>
-    apProjectedBoundedSurrogate n N g j y *
-      apDistinguishedFaceWeight n N f j y)
 
 /-!
 ## Remaining interface for iteration
@@ -50201,11 +42583,8 @@ asserted here.
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeDensificationIteration.lean` -/
 
-section
 /-!
 # Finite iteration of relative densification losses
 
@@ -50230,89 +42609,14 @@ densification.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Abstract finite count-loss iterations -/
-
-/-- A state in a relative densification argument.  The payload may contain
-the current multilinear system, its distinguished face, and any boundedness
-certificates needed by the next step.  The `count` field records the scalar
-quantity which telescopes.
-
-When successive stages have different concrete types, `Payload` can be a
-dependent sum containing all stage-indexed payload types. -/
-structure RelativeDensificationState (Payload : Type*) where
-  payload : Payload
-  count : ℝ
-
-/-- The assertion that one transition changes its recorded count by at most
-`ε`.  This predicate deliberately contains no structural conclusion: such a
-conclusion belongs in the state invariant supplied by the application. -/
-def RelativeDensificationCountLoss
-    {Payload : Type*}
-    (fromState toState : RelativeDensificationState Payload)
-    (ε : ℝ) : Prop :=
-  |fromState.count - toState.count| ≤ ε
-
-/-- A finite relative densification iteration of `length` transitions.
-
-Only the prefix indexed by `0, ..., length` is constrained.  Thus the
-function representation of `state` and `error` is merely an indexing
-convenience: `valid` and `countLoss` quantify over a genuinely finite
-prefix, and all totals below use `Finset.range length`. -/
-structure RelativeDensificationIteration
-    (Payload : Type*)
-    (Invariant : RelativeDensificationState Payload → Prop) where
-  length : ℕ
-  state : ℕ → RelativeDensificationState Payload
-  error : ℕ → ℝ
-  valid :
-    ∀ i, i ≤ length → Invariant (state i)
-  countLoss :
-    ∀ i, i < length →
-      RelativeDensificationCountLoss (state i) (state (i + 1)) (error i)
-
-namespace RelativeDensificationIteration
-
-variable {Payload : Type*}
-  {Invariant : RelativeDensificationState Payload → Prop}
-
-/-- The count before any transition. -/
-def initialCount
-    (iteration : RelativeDensificationIteration Payload Invariant) : ℝ :=
-  (iteration.state 0).count
-
-/-- The count after the last transition. -/
-def finalCount
-    (iteration : RelativeDensificationIteration Payload Invariant) : ℝ :=
-  (iteration.state iteration.length).count
-
-/-- The sum of all certified transition losses. -/
-def totalError
-    (iteration : RelativeDensificationIteration Payload Invariant) : ℝ :=
-  ∑ i ∈ Finset.range iteration.length, iteration.error i
-
-/-- Every error used by an iteration is automatically nonnegative. -/
-theorem error_nonneg
-    (iteration : RelativeDensificationIteration Payload Invariant)
-    {i : ℕ} (hi : i < iteration.length) :
-    0 ≤ iteration.error i :=
-  (abs_nonneg
-    ((iteration.state i).count -
-      (iteration.state (i + 1)).count)).trans
-    (iteration.countLoss i hi)
-
-end RelativeDensificationIteration
 
 /-! ## AP-simplex specialization -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeSimplexIteration.lean` -/
 
-section
 /-!
 # Heterogeneous AP-simplex densification states
 
@@ -50332,8 +42636,6 @@ along `j.succAbove`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Heterogeneous AP face systems -/
 
@@ -50384,33 +42686,6 @@ noncomputable def apHeterogeneousProjectedWeight
     mean (fun a =>
       apHeterogeneousIncidentProduct n N g j a y)
 
-/-- The projected heterogeneous product truncated on its genuine
-`Fin n → ZMod N` face space. -/
-noncomputable def apHeterogeneousProjectedSurrogate
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (Fin n → ZMod N) → ℝ :=
-  truncateAtOne (apHeterogeneousProjectedWeight n N g j)
-
-@[simp]
-theorem apHeterogeneousProjectedSurrogate_apply
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1))
-    (y : Fin n → ZMod N) :
-    apHeterogeneousProjectedSurrogate n N g j y =
-      min (apHeterogeneousProjectedWeight n N g j y) 1 :=
-  rfl
-
-/-- The chosen AP face written in canonical deleted-face coordinates. -/
-noncomputable def apHeterogeneousDistinguishedFaceWeight
-    (n N : ℕ) (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1))
-    (y : Fin n → ZMod N) : ℝ :=
-  g j (apSimplexForm (n + 1) N j
-    (finTupleToDeletedVector j y))
-
 /-- A concise predicate for the bounds on precisely the colours untouched
 by projection at `j`. -/
 def APUntouchedFaceBounds
@@ -50421,568 +42696,16 @@ def APUntouchedFaceBounds
     0 ≤ g (j.succAbove t) z ∧
       g (j.succAbove t) z ≤ ν (j.succAbove t) z
 
-/-- Reindex the untouched weights by the canonical `Fin n` enumeration of
-colours other than `j`. -/
-def apUntouchedFaceWeights
-    {n N : ℕ}
-    (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (t : Fin n) → ZMod N → ℝ :=
-  fun t => g (j.succAbove t)
-
-/-- Reindex the untouched majorants in the same way. -/
-def apUntouchedFaceMajorants
-    {n N : ℕ}
-    (ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (t : Fin n) → ZMod N → ℝ :=
-  fun t => ν (j.succAbove t)
-
-/-- Reindexing along `j.succAbove` preserves every untouched pointwise
-relative-majorant bound. -/
-theorem apUntouchedFaceWeights_bounds
-    {n N : ℕ}
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (h : APUntouchedFaceBounds g ν j) :
-    ∀ t z,
-      0 ≤ apUntouchedFaceWeights g j t z ∧
-        apUntouchedFaceWeights g j t z ≤
-          apUntouchedFaceMajorants ν j t z :=
-  h
-
 /-! ## Projection bounds -/
-
-/-- The incident product is nonnegative when every untouched factor is
-nonnegative. -/
-theorem apHeterogeneousIncidentProduct_nonneg
-    {n N : ℕ}
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (h : APUntouchedFaceBounds g ν j)
-    (a : ZMod N) (y : Fin n → ZMod N) :
-    0 ≤ apHeterogeneousIncidentProduct n N g j a y := by
-  exact Finset.prod_nonneg fun t _ => (h t _).1
-
-/-- Componentwise domination of the untouched factors dominates their
-incident product. -/
-theorem apHeterogeneousIncidentProduct_mono
-    {n N : ℕ}
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (h : APUntouchedFaceBounds g ν j)
-    (a : ZMod N) (y : Fin n → ZMod N) :
-    apHeterogeneousIncidentProduct n N g j a y ≤
-      apHeterogeneousIncidentProduct n N ν j a y := by
-  unfold apHeterogeneousIncidentProduct
-  exact Finset.prod_le_prod
-    (fun t _ => (h t _).1)
-    (fun t _ => (h t _).2)
-
-/-- Conditional averaging preserves domination of heterogeneous projected
-weights. -/
-theorem apHeterogeneousProjectedWeight_mono
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (h : APUntouchedFaceBounds g ν j)
-    (y : Fin n → ZMod N) :
-    apHeterogeneousProjectedWeight n N g j y ≤
-      apHeterogeneousProjectedWeight n N ν j y := by
-  unfold apHeterogeneousProjectedWeight
-  exact mean_mono fun a =>
-    apHeterogeneousIncidentProduct_mono h a y
-
-/-- The projected heterogeneous weight is nonnegative. -/
-theorem apHeterogeneousProjectedWeight_nonneg
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (h : APUntouchedFaceBounds g ν j)
-    (y : Fin n → ZMod N) :
-    0 ≤ apHeterogeneousProjectedWeight n N g j y :=
-  mean_nonneg fun a =>
-    apHeterogeneousIncidentProduct_nonneg h a y
-
-/-- The new projected surrogate is genuinely `[0,1]`-valued on its
-lower-arity face space. -/
-theorem apHeterogeneousProjectedSurrogate_mem_unitInterval
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (h : APUntouchedFaceBounds g ν j)
-    (y : Fin n → ZMod N) :
-    0 ≤ apHeterogeneousProjectedSurrogate n N g j y ∧
-      apHeterogeneousProjectedSurrogate n N g j y ≤ 1 :=
-  truncateAtOne_mem_unitInterval
-    (apHeterogeneousProjectedWeight_nonneg h) y
-
-/-- Unit-interval bounds on the chosen base weight transport to its
-canonical deleted-face presentation. -/
-theorem apHeterogeneousDistinguishedFaceWeight_mem_unitInterval
-    {n N : ℕ}
-    {g : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (y : Fin n → ZMod N) :
-    0 ≤ apHeterogeneousDistinguishedFaceWeight n N g j y ∧
-      apHeterogeneousDistinguishedFaceWeight n N g j y ≤ 1 :=
-  hj _
 
 /-! ## Exact heterogeneous count and pairing -/
 
-/-- After inserting coordinate `j`, the heterogeneous simplex weight
-factors into the projected incident product and the chosen face weight. -/
-theorem apHeterogeneousSimplexWeight_insertNth
-    (n N : ℕ) (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1))
-    (a : ZMod N) (y : Fin n → ZMod N) :
-    (apHeterogeneousSimplexSystem n N g).simplexWeight
-        (Fin.insertNth j a y) =
-      apHeterogeneousIncidentProduct n N g j a y *
-        apHeterogeneousDistinguishedFaceWeight n N g j y := by
-  rw [WeightedSimplexSystem.simplexWeight,
-    Fin.prod_univ_succAbove _ j,
-    apHeterogeneousSimplexSystem_edge]
-  have hdelete :
-      deleteCoordinate (Fin.insertNth j a y) j =
-        finTupleToDeletedVector j y := by
-    simpa using
-      deleteCoordinate_eq_finTupleToDeletedVector
-        j (Fin.insertNth j a y)
-  rw [hdelete]
-  have htail :
-      (∏ t : Fin n,
-        (apHeterogeneousSimplexSystem n N g).edgeWeight
-          (j.succAbove t)
-          (deleteCoordinate (Fin.insertNth j a y)
-            (j.succAbove t))) =
-        apHeterogeneousIncidentProduct n N g j a y := by
-    unfold apHeterogeneousIncidentProduct
-    apply Fintype.prod_congr
-    intro t
-    rfl
-  rw [htail, apHeterogeneousDistinguishedFaceWeight, mul_comm]
-
-/-- The heterogeneous AP-simplex count is exactly the chosen face paired
-with the conditional projection of all other colours. -/
-theorem apHeterogeneousSimplexCount_eq_projectedPairing
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (apHeterogeneousSimplexSystem n N g).simplexCount =
-      mean (fun y =>
-        apHeterogeneousProjectedWeight n N g j y *
-          apHeterogeneousDistinguishedFaceWeight n N g j y) := by
-  rw [WeightedSimplexSystem.simplexCount,
-    mean_insertNth n j, mean₂_comm]
-  unfold mean₂
-  apply congrArg mean
-  funext y
-  calc
-    mean (fun a : ZMod N =>
-        (apHeterogeneousSimplexSystem n N g).simplexWeight
-          (Fin.insertNth j a y)) =
-        mean (fun a : ZMod N =>
-          apHeterogeneousIncidentProduct n N g j a y *
-            apHeterogeneousDistinguishedFaceWeight n N g j y) := by
-      apply congrArg mean
-      funext a
-      exact apHeterogeneousSimplexWeight_insertNth
-        n N g j a y
-    _ = mean (fun a : ZMod N =>
-          apHeterogeneousDistinguishedFaceWeight n N g j y *
-            apHeterogeneousIncidentProduct n N g j a y) := by
-      apply congrArg mean
-      funext a
-      ring
-    _ = apHeterogeneousDistinguishedFaceWeight n N g j y *
-        mean (fun a : ZMod N =>
-          apHeterogeneousIncidentProduct n N g j a y) :=
-      mean_smul _ _
-    _ = apHeterogeneousProjectedWeight n N g j y *
-        apHeterogeneousDistinguishedFaceWeight n N g j y := by
-      rw [mul_comm]
-      rfl
-
-/-- The lower-arity pairing obtained by truncating the heterogeneous
-projection. -/
-noncomputable def apHeterogeneousDensifiedPairing
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) : ℝ :=
-  mean (fun y =>
-    apHeterogeneousProjectedSurrogate n N g j y *
-      apHeterogeneousDistinguishedFaceWeight n N g j y)
-
-/-- A projected-moment certificate for a heterogeneous majorant family
-gives the complete one-step loss estimate. -/
-theorem HasProjectedMajorantMoments.abs_apHeterogeneousSimplexCount_sub_densifiedPairing_le
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    |(apHeterogeneousSimplexSystem n N g).simplexCount -
-        apHeterogeneousDensifiedPairing n N g j| ≤
-      Real.sqrt (3 * η) := by
-  rw [apHeterogeneousSimplexCount_eq_projectedPairing]
-  have hface :
-      ∀ y, |apHeterogeneousDistinguishedFaceWeight n N g j y| ≤ 1 := by
-    intro y
-    rw [abs_of_nonneg]
-    · exact (hj _).2
-    · exact (hj _).1
-  simpa [apHeterogeneousDensifiedPairing,
-    apHeterogeneousProjectedSurrogate] using
-    hMoments.abs_mean_mul_sub_truncateAtOne_mul_le_sqrt
-      (apHeterogeneousProjectedWeight_mono hrest) hface
-
-/-- A constant heterogeneous family recovers the earlier common-weight
-projection definition exactly. -/
-theorem apHeterogeneousProjectedWeight_const
-    (n N : ℕ) [NeZero N]
-    (ν : ZMod N → ℝ)
-    (j : Fin (n + 1)) :
-    apHeterogeneousProjectedWeight n N (fun _ => ν) j =
-      apProjectedMajorant n N ν j :=
-  rfl
-
-/-- The existing AP linear-forms condition supplies the heterogeneous
-one-step estimate whenever all untouched weights share a common majorant.
-No relationship between the distinct `g i` is required. -/
-theorem HasLinearFormsCondition.abs_apHeterogeneousSimplexCount_sub_densifiedPairing_le
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ}
-    {g : APFaceWeightFamily n N}
-    {η : ℝ}
-    (hLF : HasLinearFormsCondition (n + 1) N ν η)
-    (hν0 : ∀ z, 0 ≤ ν z)
-    (j : Fin (n + 1))
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest :
-      ∀ t z,
-        0 ≤ g (j.succAbove t) z ∧
-          g (j.succAbove t) z ≤ ν z) :
-    |(apHeterogeneousSimplexSystem n N g).simplexCount -
-        apHeterogeneousDensifiedPairing n N g j| ≤
-      Real.sqrt (3 * η) := by
-  have hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N (fun _ => ν) j) η := by
-    rw [apHeterogeneousProjectedWeight_const]
-    exact hLF.hasProjectedMajorantMoments_apProjection hν0 j
-  exact
-    hMoments.abs_apHeterogeneousSimplexCount_sub_densifiedPairing_le
-      hj hrest
-
 /-! ## A concrete full-to-projected state transition -/
-
-/-- Data carried by the full AP-simplex stage. -/
-structure APRelativeSimplexFullPayload (n N : ℕ) where
-  weight : APFaceWeightFamily n N
-  majorant : APFaceWeightFamily n N
-  chosen : Fin (n + 1)
-
-/-- Data carried after one chosen colour has been projected.
-
-Both live factors are functions on the actual deleted-face space.  The
-untouched original factors and majorants are retained, reindexed by
-`Fin n`, so their relative bounds remain available without pretending that
-the projected pairing is a full AP simplex. -/
-structure APRelativeSimplexProjectedPayload (n N : ℕ) where
-  chosen : Fin (n + 1)
-  distinguished : (Fin n → ZMod N) → ℝ
-  surrogate : (Fin n → ZMod N) → ℝ
-  untouchedWeight : (t : Fin n) → ZMod N → ℝ
-  untouchedMajorant : (t : Fin n) → ZMod N → ℝ
-
-/-- The two honestly different domains which occur in one heterogeneous
-densification step. -/
-inductive APRelativeSimplexPayload (n N : ℕ)
-  | full : APRelativeSimplexFullPayload n N →
-      APRelativeSimplexPayload n N
-  | projected : APRelativeSimplexProjectedPayload n N →
-      APRelativeSimplexPayload n N
-
-/-- Canonical scalar count represented by either payload constructor. -/
-noncomputable def apRelativeSimplexPayloadCount
-    (n N : ℕ) [NeZero N] :
-    APRelativeSimplexPayload n N → ℝ
-  | .full data =>
-      (apHeterogeneousSimplexSystem n N data.weight).simplexCount
-  | .projected data =>
-      mean (fun y => data.surrogate y * data.distinguished y)
-
-/-- Structural conditions retained at the two stages. -/
-def APRelativeSimplexPayload.IsAdmissible
-    {n N : ℕ} :
-    APRelativeSimplexPayload n N → Prop
-  | .full data =>
-      (∀ z,
-        0 ≤ data.weight data.chosen z ∧
-          data.weight data.chosen z ≤ 1) ∧
-        APUntouchedFaceBounds
-          data.weight data.majorant data.chosen
-  | .projected data =>
-      (∀ y,
-        0 ≤ data.distinguished y ∧ data.distinguished y ≤ 1) ∧
-        (∀ y, 0 ≤ data.surrogate y ∧ data.surrogate y ≤ 1) ∧
-        ∀ t z,
-          0 ≤ data.untouchedWeight t z ∧
-            data.untouchedWeight t z ≤
-              data.untouchedMajorant t z
-
-/-- Application invariant for the generic finite iteration API: the scalar
-field is the canonical count of the payload, and the stage-specific
-boundedness data is valid. -/
-def APRelativeSimplexStateInvariant
-    (n N : ℕ) [NeZero N]
-    (state :
-      RelativeDensificationState
-        (APRelativeSimplexPayload n N)) : Prop :=
-  state.count =
-      apRelativeSimplexPayloadCount n N state.payload ∧
-    state.payload.IsAdmissible
-
-/-- Full-stage payload built from a heterogeneous family and its
-majorants. -/
-def apRelativeSimplexFullPayload
-    {n N : ℕ}
-    (g ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    APRelativeSimplexPayload n N :=
-  .full
-    { weight := g
-      majorant := ν
-      chosen := j }
-
-/-- Projected-stage payload on the deleted `j` face. -/
-noncomputable def apRelativeSimplexProjectedPayload
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    APRelativeSimplexPayload n N :=
-  .projected
-    { chosen := j
-      distinguished :=
-        apHeterogeneousDistinguishedFaceWeight n N g j
-      surrogate :=
-        apHeterogeneousProjectedSurrogate n N g j
-      untouchedWeight := apUntouchedFaceWeights g j
-      untouchedMajorant := apUntouchedFaceMajorants ν j }
-
-/-- The canonical counted state before projection. -/
-noncomputable def apRelativeSimplexFullState
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    RelativeDensificationState
-      (APRelativeSimplexPayload n N) where
-  payload := apRelativeSimplexFullPayload g ν j
-  count :=
-    apRelativeSimplexPayloadCount n N
-      (apRelativeSimplexFullPayload g ν j)
-
-/-- The canonical counted state after projection and truncation. -/
-noncomputable def apRelativeSimplexProjectedState
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    RelativeDensificationState
-      (APRelativeSimplexPayload n N) where
-  payload := apRelativeSimplexProjectedPayload g ν j
-  count :=
-    apRelativeSimplexPayloadCount n N
-      (apRelativeSimplexProjectedPayload g ν j)
-
-@[simp]
-theorem apRelativeSimplexFullState_count
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (apRelativeSimplexFullState g ν j).count =
-      (apHeterogeneousSimplexSystem n N g).simplexCount :=
-  rfl
-
-@[simp]
-theorem apRelativeSimplexProjectedState_count
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (apRelativeSimplexProjectedState g ν j).count =
-      apHeterogeneousDensifiedPairing n N g j :=
-  rfl
-
-/-- The full canonical state satisfies the concrete invariant. -/
-theorem apRelativeSimplexFullState_valid
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    APRelativeSimplexStateInvariant n N
-      (apRelativeSimplexFullState g ν j) := by
-  exact ⟨rfl, hj, hrest⟩
-
-/-- The projected canonical state satisfies the concrete invariant.  This
-is where the new `[0,1]` surrogate and every transported untouched bound are
-recorded together. -/
-theorem apRelativeSimplexProjectedState_valid
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {j : Fin (n + 1)}
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    APRelativeSimplexStateInvariant n N
-      (apRelativeSimplexProjectedState g ν j) := by
-  refine
-    ⟨rfl,
-      apHeterogeneousDistinguishedFaceWeight_mem_unitInterval hj,
-      apHeterogeneousProjectedSurrogate_mem_unitInterval hrest,
-      apUntouchedFaceWeights_bounds hrest⟩
-
-/-- The quantitative heterogeneous densification theorem is exactly a
-count-loss certificate between the two concrete states. -/
-theorem HasProjectedMajorantMoments.apRelativeSimplexStateTransition
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    RelativeDensificationCountLoss
-      (apRelativeSimplexFullState g ν j)
-      (apRelativeSimplexProjectedState g ν j)
-      (Real.sqrt (3 * η)) := by
-  exact
-    hMoments.abs_apHeterogeneousSimplexCount_sub_densifiedPairing_le
-      hj hrest
-
-namespace RelativeDensificationIteration
-
-/-- A single certified transition as a finite iteration of length one. -/
-def single
-    {Payload : Type*}
-    {Invariant : RelativeDensificationState Payload → Prop}
-    (source target : RelativeDensificationState Payload)
-    (ε : ℝ)
-    (hsource : Invariant source)
-    (htarget : Invariant target)
-    (hloss : RelativeDensificationCountLoss source target ε) :
-    RelativeDensificationIteration Payload Invariant where
-  length := 1
-  state
-    | 0 => source
-    | _ + 1 => target
-  error := fun _ => ε
-  valid := by
-    intro i hi
-    cases i with
-    | zero => exact hsource
-    | succ i =>
-        have hi0 : i = 0 := by omega
-        subst i
-        exact htarget
-  countLoss := by
-    intro i hi
-    have hi0 : i = 0 := by omega
-    subst i
-    exact hloss
-
-end RelativeDensificationIteration
-
-/-- The concrete heterogeneous full-to-projected transition as an actual
-`RelativeDensificationIteration`. -/
-noncomputable def HasProjectedMajorantMoments.apRelativeSimplexOneStepIteration
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    RelativeDensificationIteration
-      (APRelativeSimplexPayload n N)
-      (APRelativeSimplexStateInvariant n N) :=
-  RelativeDensificationIteration.single
-    (apRelativeSimplexFullState g ν j)
-    (apRelativeSimplexProjectedState g ν j)
-    (Real.sqrt (3 * η))
-    (apRelativeSimplexFullState_valid hj hrest)
-    (apRelativeSimplexProjectedState_valid hj hrest)
-    (hMoments.apRelativeSimplexStateTransition hj hrest)
-
-@[simp]
-theorem HasProjectedMajorantMoments.apRelativeSimplexOneStepIteration_length
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    (hMoments.apRelativeSimplexOneStepIteration hj hrest).length = 1 :=
-  rfl
-
-@[simp]
-theorem HasProjectedMajorantMoments.apRelativeSimplexOneStepIteration_initialCount
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    (hMoments.apRelativeSimplexOneStepIteration hj hrest).initialCount =
-      (apHeterogeneousSimplexSystem n N g).simplexCount :=
-  rfl
-
-@[simp]
-theorem HasProjectedMajorantMoments.apRelativeSimplexOneStepIteration_finalCount
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    (hMoments.apRelativeSimplexOneStepIteration hj hrest).finalCount =
-      apHeterogeneousDensifiedPairing n N g j :=
-  rfl
-
-@[simp]
-theorem HasProjectedMajorantMoments.apRelativeSimplexOneStepIteration_totalError
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N ν j) η)
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν j) :
-    (hMoments.apRelativeSimplexOneStepIteration hj hrest).totalError =
-      Real.sqrt (3 * η) := by
-  simp [RelativeDensificationIteration.totalError,
-    HasProjectedMajorantMoments.apRelativeSimplexOneStepIteration,
-    RelativeDensificationIteration.single]
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RecursiveRelativeSimplex.lean` -/
 
-section
 /-!
 # Mixed projected moments for recursive relative densification
 
@@ -51001,8 +42724,6 @@ heterogeneous full-to-projected state transition.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Majorants with previously densified colours set to one -/
 
@@ -51422,43 +43143,10 @@ theorem HasLinearFormsCondition.hasProjectedMajorantMoments_apMaskedProjection
   · rw [mean_apMaskedProjectedMajorant_sq_eq_twoCopyLinearFormsProduct]
     exact hLF (apMaskedProjectedTwoCopyExponent n active j)
 
-/-- Recursive heterogeneous densification step after any set of earlier
-colours has had its majorant replaced by one.  This is a concrete transition
-between the canonical full and projected states from
-`RelativeSimplexIteration`; no additional moment hypothesis is exposed. -/
-theorem HasLinearFormsCondition.apMaskedRelativeSimplexStateTransition
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η : ℝ}
-    (hLF : HasLinearFormsCondition (n + 1) N ν η)
-    (hν : ∀ z, 0 ≤ ν z)
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (j : Fin (n + 1))
-    (hj : ∀ z, 0 ≤ g j z ∧ g j z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) j) :
-    RelativeDensificationCountLoss
-      (apRelativeSimplexFullState g
-        (apMaskedFaceMajorant ν active) j)
-      (apRelativeSimplexProjectedState g
-        (apMaskedFaceMajorant ν active) j)
-      (Real.sqrt (3 * η)) := by
-  have hMoments :
-      HasProjectedMajorantMoments
-        (apHeterogeneousProjectedWeight n N
-          (apMaskedFaceMajorant ν active) j) η := by
-    exact hLF.hasProjectedMajorantMoments_apMaskedProjection
-      hν active j
-  exact hMoments.apRelativeSimplexStateTransition hj hrest
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RecursiveRelativeCount.lean` -/
 
-section
 /-!
 # Re-embedding a projected relative count
 
@@ -51480,471 +43168,18 @@ reindexing as a genuine length-two `RelativeDensificationIteration`.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## A canonical one-edge simplex -/
-
-/-- Canonical `Fin n` coordinates on a deleted face. -/
-noncomputable def recursiveDeletedFaceTuple
-    {G : Type*} {n : ℕ}
-    (j : Fin (n + 1))
-    (x : DeletedVector (fun _ : Fin (n + 1) => G) j) :
-    Fin n → G :=
-  fun t => x (finSuccAboveEquiv j t)
-
-@[simp]
-theorem recursiveDeletedFaceTuple_finTupleToDeletedVector
-    {G : Type*} {n : ℕ}
-    (j : Fin (n + 1)) (y : Fin n → G) :
-    recursiveDeletedFaceTuple j
-        (finTupleToDeletedVector j y) = y := by
-  funext t
-  simp [recursiveDeletedFaceTuple]
-
-@[simp]
-theorem recursiveDeletedFaceTuple_deleteCoordinate
-    {G : Type*} {n : ℕ}
-    (j : Fin (n + 1))
-    (x : Fin (n + 1) → G) :
-    recursiveDeletedFaceTuple j (deleteCoordinate x j) =
-      fun t => x (j.succAbove t) := by
-  rfl
-
-/-- A weighted simplex with one arbitrary edge function, placed at the
-selected colour `j`, and constant-one weights on all other colours. -/
-noncomputable def oneEdgeSimplexSystem
-    {G : Type*} {n : ℕ}
-    (F : (Fin n → G) → ℝ)
-    (j : Fin (n + 1)) :
-    WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G) where
-  edgeWeight i x :=
-    if h : i = j then
-      F (recursiveDeletedFaceTuple j (h ▸ x))
-    else 1
-
-@[simp]
-theorem oneEdgeSimplexSystem_edge_self
-    {G : Type*} {n : ℕ}
-    (F : (Fin n → G) → ℝ)
-    (j : Fin (n + 1))
-    (x : DeletedVector
-      (fun _ : Fin (n + 1) => G) j) :
-    (oneEdgeSimplexSystem F j).edgeWeight j x =
-      F (recursiveDeletedFaceTuple j x) := by
-  simp [oneEdgeSimplexSystem]
-
-theorem oneEdgeSimplexSystem_edge_other
-    {G : Type*} {n : ℕ}
-    (F : (Fin n → G) → ℝ)
-    (j i : Fin (n + 1)) (hij : i ≠ j)
-    (x : DeletedVector
-      (fun _ : Fin (n + 1) => G) i) :
-    (oneEdgeSimplexSystem F j).edgeWeight i x = 1 := by
-  simp [oneEdgeSimplexSystem, hij]
-
-/-- Pointwise, the one-edge simplex weight is the selected deleted-face
-function evaluated on the coordinates outside the selected colour. -/
-@[simp]
-theorem oneEdgeSimplexSystem_simplexWeight
-    {G : Type*} {n : ℕ}
-    (F : (Fin n → G) → ℝ)
-    (j : Fin (n + 1))
-    (x : Fin (n + 1) → G) :
-    (oneEdgeSimplexSystem F j).simplexWeight x =
-      F (fun t => x (j.succAbove t)) := by
-  rw [WeightedSimplexSystem.simplexWeight,
-    Fin.prod_univ_succAbove _ j,
-    oneEdgeSimplexSystem_edge_self]
-  have htail :
-      (∏ t : Fin n,
-        (oneEdgeSimplexSystem F j).edgeWeight
-          (j.succAbove t)
-          (deleteCoordinate x (j.succAbove t))) = 1 := by
-    apply Fintype.prod_eq_one
-    intro t
-    exact oneEdgeSimplexSystem_edge_other
-      F j (j.succAbove t) (Fin.succAbove_ne j t) _
-  rw [htail, mul_one]
-  rfl
-
-/-- The normalized count of the one-edge simplex is exactly the normalized
-mean of its edge function.  The omitted coordinate is a uniform fiber. -/
-@[simp]
-theorem oneEdgeSimplexSystem_simplexCount
-    {G : Type*} [Fintype G] [Nonempty G]
-    {n : ℕ}
-    (F : (Fin n → G) → ℝ)
-    (j : Fin (n + 1)) :
-    (oneEdgeSimplexSystem F j).simplexCount = mean F := by
-  rw [WeightedSimplexSystem.simplexCount, mean_insertNth n j]
-  unfold mean₂
-  calc
-    mean (fun a : G =>
-        mean (fun y : Fin n → G =>
-          (oneEdgeSimplexSystem F j).simplexWeight
-            (Fin.insertNth j a y))) =
-        mean (fun _ : G => mean F) := by
-      apply congrArg mean
-      funext a
-      apply congrArg mean
-      funext y
-      simp
-    _ = mean F := mean_const _
-
-/-- Unit-interval bounds on the selected edge are exactly enough to make
-the full one-edge simplex unit-interval valued. -/
-theorem oneEdgeSimplexSystem_unitInterval
-    {G : Type*} {n : ℕ}
-    {F : (Fin n → G) → ℝ}
-    (hF : ∀ y, 0 ≤ F y ∧ F y ≤ 1)
-    (j : Fin (n + 1)) :
-    EdgeWeightsInUnitInterval
-      (oneEdgeSimplexSystem F j) := by
-  intro i x
-  by_cases hij : i = j
-  · subst i
-    simpa using hF (recursiveDeletedFaceTuple j x)
-  · simp [oneEdgeSimplexSystem, hij]
 
 /-! ## The projected AP pairing as a selectable simplex -/
 
-/-- The bounded deleted-face function which is counted after one
-heterogeneous AP densification step. -/
-noncomputable def apProjectedPairingEdge
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (j : Fin (n + 1)) :
-    (Fin n → ZMod N) → ℝ :=
-  fun y =>
-    apHeterogeneousProjectedSurrogate n N g j y *
-      apHeterogeneousDistinguishedFaceWeight n N g j y
-
-/-- Re-embed a projected AP pairing as a full simplex whose only
-nonconstant edge is placed at the newly selected colour `next`. -/
-noncomputable def apProjectedPairingSimplexSystem
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (previous next : Fin (n + 1)) :
-    WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => ZMod N) :=
-  oneEdgeSimplexSystem
-    (apProjectedPairingEdge n N g previous) next
-
-/-- Exact recursive count representation: the projected lower-face pairing
-is the full simplex count of the re-embedded one-edge system, at any newly
-chosen colour. -/
-theorem apProjectedPairingSimplexCount_eq
-    (n N : ℕ) [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (previous next : Fin (n + 1)) :
-    (apProjectedPairingSimplexSystem
-        n N g previous next).simplexCount =
-      apHeterogeneousDensifiedPairing n N g previous := by
-  rw [apProjectedPairingSimplexSystem,
-    oneEdgeSimplexSystem_simplexCount]
-  rfl
-
-/-- The projected-pairing edge is in `[0,1]` whenever the old chosen edge
-and all old untouched weights satisfy the hypotheses of one densification
-step. -/
-theorem apProjectedPairingEdge_mem_unitInterval
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {previous : Fin (n + 1)}
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν previous)
-    (y : Fin n → ZMod N) :
-    0 ≤ apProjectedPairingEdge n N g previous y ∧
-      apProjectedPairingEdge n N g previous y ≤ 1 := by
-  have hsurrogate :=
-    apHeterogeneousProjectedSurrogate_mem_unitInterval hrest y
-  have hdistinguished :=
-    apHeterogeneousDistinguishedFaceWeight_mem_unitInterval
-      hprevious y
-  constructor
-  · exact mul_nonneg hsurrogate.1 hdistinguished.1
-  · calc
-      apProjectedPairingEdge n N g previous y ≤
-          1 *
-            apHeterogeneousDistinguishedFaceWeight
-              n N g previous y := by
-        exact mul_le_mul_of_nonneg_right
-          hsurrogate.2 hdistinguished.1
-      _ ≤ 1 := by simpa using hdistinguished.2
-
 /-! ## A recursive payload and exact refactor state -/
-
-/-- A projected pairing re-embedded as a selectable full weighted simplex. -/
-structure APRecursiveSelectablePayload (n N : ℕ) where
-  previous : Fin (n + 1)
-  chosen : Fin (n + 1)
-  edge : (Fin n → ZMod N) → ℝ
-
-/-- The weighted simplex represented by a selectable payload. -/
-noncomputable def APRecursiveSelectablePayload.system
-    {n N : ℕ}
-    (data : APRecursiveSelectablePayload n N) :
-    WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => ZMod N) :=
-  oneEdgeSimplexSystem data.edge data.chosen
-
-/-- Its canonical scalar count. -/
-noncomputable def APRecursiveSelectablePayload.count
-    {n N : ℕ} [NeZero N]
-    (data : APRecursiveSelectablePayload n N) : ℝ :=
-  data.system.simplexCount
-
-/-- The exact admissibility retained by the recursive representation. -/
-def APRecursiveSelectablePayload.IsAdmissible
-    {n N : ℕ}
-    (data : APRecursiveSelectablePayload n N) : Prop :=
-  ∀ y, 0 ≤ data.edge y ∧ data.edge y ≤ 1
-
-/-- The selectable payload canonically associated to an AP projected
-pairing. -/
-noncomputable def apRecursiveSelectablePayload
-    {n N : ℕ} [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (previous next : Fin (n + 1)) :
-    APRecursiveSelectablePayload n N where
-  previous := previous
-  chosen := next
-  edge := apProjectedPairingEdge n N g previous
-
-@[simp]
-theorem apRecursiveSelectablePayload_count
-    {n N : ℕ} [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (previous next : Fin (n + 1)) :
-    (apRecursiveSelectablePayload g previous next).count =
-      apHeterogeneousDensifiedPairing n N g previous := by
-  exact apProjectedPairingSimplexCount_eq
-    n N g previous next
-
-theorem apRecursiveSelectablePayload_admissible
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {previous : Fin (n + 1)}
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν previous)
-    (next : Fin (n + 1)) :
-    (apRecursiveSelectablePayload
-      g previous next).IsAdmissible :=
-  apProjectedPairingEdge_mem_unitInterval hprevious hrest
 
 /-! ## Two certified transitions: densify, then reindex -/
 
-/-- Payload type for the analytic AP state followed by its exact selectable
-re-embedding. -/
-inductive APRecursiveCountPayload (n N : ℕ)
-  | ap : APRelativeSimplexPayload n N →
-      APRecursiveCountPayload n N
-  | selectable : APRecursiveSelectablePayload n N →
-      APRecursiveCountPayload n N
-
-/-- Canonical count of either recursive payload constructor. -/
-noncomputable def apRecursiveCountPayloadCount
-    (n N : ℕ) [NeZero N] :
-    APRecursiveCountPayload n N → ℝ
-  | .ap data => apRelativeSimplexPayloadCount n N data
-  | .selectable data => data.count
-
-/-- Stage-specific admissibility for the recursive chain. -/
-def APRecursiveCountPayload.IsAdmissible
-    {n N : ℕ} :
-    APRecursiveCountPayload n N → Prop
-  | .ap data => data.IsAdmissible
-  | .selectable data => data.IsAdmissible
-
-/-- Application invariant for the analytic step and the exact reindexing
-step. -/
-def APRecursiveCountStateInvariant
-    (n N : ℕ) [NeZero N]
-    (state :
-      RelativeDensificationState
-        (APRecursiveCountPayload n N)) : Prop :=
-  state.count =
-      apRecursiveCountPayloadCount n N state.payload ∧
-    state.payload.IsAdmissible
-
-noncomputable def apRecursiveFullState
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (previous : Fin (n + 1)) :
-    RelativeDensificationState
-      (APRecursiveCountPayload n N) where
-  payload := .ap (apRelativeSimplexFullPayload g ν previous)
-  count := (apHeterogeneousSimplexSystem n N g).simplexCount
-
-noncomputable def apRecursiveProjectedState
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (previous : Fin (n + 1)) :
-    RelativeDensificationState
-      (APRecursiveCountPayload n N) where
-  payload := .ap (apRelativeSimplexProjectedPayload g ν previous)
-  count := apHeterogeneousDensifiedPairing n N g previous
-
-noncomputable def apRecursiveSelectableState
-    {n N : ℕ} [NeZero N]
-    (g : APFaceWeightFamily n N)
-    (previous next : Fin (n + 1)) :
-    RelativeDensificationState
-      (APRecursiveCountPayload n N) where
-  payload := .selectable
-    (apRecursiveSelectablePayload g previous next)
-  count := apHeterogeneousDensifiedPairing n N g previous
-
-theorem apRecursiveFullState_valid
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {previous : Fin (n + 1)}
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν previous) :
-    APRecursiveCountStateInvariant n N
-      (apRecursiveFullState g ν previous) := by
-  exact ⟨rfl, hprevious, hrest⟩
-
-theorem apRecursiveProjectedState_valid
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {previous : Fin (n + 1)}
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν previous) :
-    APRecursiveCountStateInvariant n N
-      (apRecursiveProjectedState g ν previous) := by
-  exact
-    ⟨rfl,
-      apHeterogeneousDistinguishedFaceWeight_mem_unitInterval
-        hprevious,
-      apHeterogeneousProjectedSurrogate_mem_unitInterval hrest,
-      apUntouchedFaceWeights_bounds hrest⟩
-
-theorem apRecursiveSelectableState_valid
-    {n N : ℕ} [NeZero N]
-    {g ν : APFaceWeightFamily n N}
-    {previous : Fin (n + 1)}
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest : APUntouchedFaceBounds g ν previous)
-    (next : Fin (n + 1)) :
-    APRecursiveCountStateInvariant n N
-      (apRecursiveSelectableState g previous next) := by
-  exact
-    ⟨(apRecursiveSelectablePayload_count
-        g previous next).symm,
-      apRecursiveSelectablePayload_admissible
-        hprevious hrest next⟩
-
-/-- The reindexing transition has exactly zero count loss. -/
-theorem apRecursiveProjectedToSelectableCountLoss
-    {n N : ℕ} [NeZero N]
-    (g ν : APFaceWeightFamily n N)
-    (previous next : Fin (n + 1)) :
-    RelativeDensificationCountLoss
-      (apRecursiveProjectedState g ν previous)
-      (apRecursiveSelectableState g previous next)
-      0 := by
-  simp [RelativeDensificationCountLoss,
-    apRecursiveProjectedState, apRecursiveSelectableState]
-
-/-- One masked AP densification step followed by the exact re-embedding at
-a newly selected colour is a genuine certified iteration of length two. -/
-noncomputable def HasLinearFormsCondition.apMaskedRecursiveTwoStepIteration
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η : ℝ}
-    (hLF : HasLinearFormsCondition (n + 1) N ν η)
-    (hν : ∀ z, 0 ≤ ν z)
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (previous next : Fin (n + 1))
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) previous) :
-    RelativeDensificationIteration
-      (APRecursiveCountPayload n N)
-      (APRecursiveCountStateInvariant n N) where
-  length := 2
-  state
-    | 0 =>
-        apRecursiveFullState g
-          (apMaskedFaceMajorant ν active) previous
-    | 1 =>
-        apRecursiveProjectedState g
-          (apMaskedFaceMajorant ν active) previous
-    | _ =>
-        apRecursiveSelectableState g previous next
-  error
-    | 0 => Real.sqrt (3 * η)
-    | _ => 0
-  valid := by
-    intro i hi
-    interval_cases i
-    · exact apRecursiveFullState_valid hprevious hrest
-    · exact apRecursiveProjectedState_valid hprevious hrest
-    · exact apRecursiveSelectableState_valid
-        hprevious hrest next
-  countLoss := by
-    intro i hi
-    interval_cases i
-    · exact hLF.apMaskedRelativeSimplexStateTransition
-        hν active previous hprevious hrest
-    · exact apRecursiveProjectedToSelectableCountLoss
-        g (apMaskedFaceMajorant ν active) previous next
-
-@[simp]
-theorem HasLinearFormsCondition.apMaskedRecursiveTwoStepIteration_length
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η : ℝ}
-    (hLF : HasLinearFormsCondition (n + 1) N ν η)
-    (hν : ∀ z, 0 ≤ ν z)
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (previous next : Fin (n + 1))
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) previous) :
-    (hLF.apMaskedRecursiveTwoStepIteration
-      hν active previous next hprevious hrest).length = 2 :=
-  rfl
-
-@[simp]
-theorem HasLinearFormsCondition.apMaskedRecursiveTwoStepIteration_totalError
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} {η : ℝ}
-    (hLF : HasLinearFormsCondition (n + 1) N ν η)
-    (hν : ∀ z, 0 ≤ ν z)
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (previous next : Fin (n + 1))
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) previous) :
-    (hLF.apMaskedRecursiveTwoStepIteration
-      hν active previous next hprevious hrest).totalError =
-        Real.sqrt (3 * η) := by
-  norm_num [RelativeDensificationIteration.totalError,
-    HasLinearFormsCondition.apMaskedRecursiveTwoStepIteration,
-    Finset.sum_range_succ]
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/GeneralRelativeSimplexStep.lean` -/
 
-section
 /-!
 # A relative densification step for arbitrary simplex edge functions
 
@@ -51962,8 +43197,6 @@ constructed in `RecursiveRelativeCount`.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Projection of an arbitrary weighted simplex -/
 
@@ -51990,15 +43223,6 @@ noncomputable def generalSimplexProjectedWeight
   fun y => mean fun a =>
     generalSimplexIncidentProduct H j a y
 
-/-- Truncation of the arbitrary projected weight at one. -/
-noncomputable def generalSimplexProjectedSurrogate
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) :
-    (Fin n → G) → ℝ :=
-  truncateAtOne (generalSimplexProjectedWeight H j)
-
 /-- Distinguished edge in canonical `Fin n` deleted-face coordinates. -/
 noncomputable def generalSimplexDistinguishedWeight
     {G : Type*} {n : ℕ}
@@ -52007,16 +43231,6 @@ noncomputable def generalSimplexDistinguishedWeight
     (j : Fin (n + 1)) :
     (Fin n → G) → ℝ :=
   fun y => H.edgeWeight j (finTupleToDeletedVector j y)
-
-/-- The pairing after truncating the arbitrary projection. -/
-noncomputable def generalSimplexDensifiedPairing
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) : ℝ :=
-  mean fun y =>
-    generalSimplexProjectedSurrogate H j y *
-      generalSimplexDistinguishedWeight H j y
 
 /-- Inserting the missing coordinate factors the simplex weight into the
 incident product and the distinguished edge. -/
@@ -52139,61 +43353,7 @@ theorem generalSimplexProjectedWeight_mono
   mean_mono fun a =>
     generalSimplexIncidentProduct_mono h a y
 
-theorem generalSimplexProjectedSurrogate_mem_unitInterval
-    {G : Type*} [Fintype G] {n : ℕ}
-    {H K : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    {j : Fin (n + 1)}
-    (h : GeneralSimplexUntouchedBounds H K j)
-    (y : Fin n → G) :
-    0 ≤ generalSimplexProjectedSurrogate H j y ∧
-      generalSimplexProjectedSurrogate H j y ≤ 1 :=
-  truncateAtOne_mem_unitInterval
-    (generalSimplexProjectedWeight_nonneg h) y
-
-theorem generalSimplexDistinguishedWeight_mem_unitInterval
-    {G : Type*} {n : ℕ}
-    {H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    {j : Fin (n + 1)}
-    (hj : ∀ x,
-      0 ≤ H.edgeWeight j x ∧ H.edgeWeight j x ≤ 1)
-    (y : Fin n → G) :
-    0 ≤ generalSimplexDistinguishedWeight H j y ∧
-      generalSimplexDistinguishedWeight H j y ≤ 1 :=
-  hj _
-
 /-! ## The generic analytic transition -/
-
-/-- Projected-majorant moments give the truncation loss for an arbitrary
-weighted simplex; no AP-form representation is used. -/
-theorem HasProjectedMajorantMoments.abs_generalSimplexCount_sub_densifiedPairing_le
-    {G : Type*} [Fintype G] [Nonempty G] {n : ℕ}
-    {H K : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    {η : ℝ} {j : Fin (n + 1)}
-    (hMoments :
-      HasProjectedMajorantMoments
-        (generalSimplexProjectedWeight K j) η)
-    (hj : ∀ x,
-      0 ≤ H.edgeWeight j x ∧ H.edgeWeight j x ≤ 1)
-    (hrest : GeneralSimplexUntouchedBounds H K j) :
-    |H.simplexCount -
-        generalSimplexDensifiedPairing H j| ≤
-      Real.sqrt (3 * η) := by
-  rw [generalSimplexCount_eq_projectedPairing]
-  have hface :
-      ∀ y, |generalSimplexDistinguishedWeight H j y| ≤ 1 := by
-    intro y
-    rw [abs_of_nonneg]
-    · exact (generalSimplexDistinguishedWeight_mem_unitInterval
-        hj y).2
-    · exact (generalSimplexDistinguishedWeight_mem_unitInterval
-        hj y).1
-  simpa [generalSimplexDensifiedPairing,
-    generalSimplexProjectedSurrogate] using
-    hMoments.abs_mean_mul_sub_truncateAtOne_mul_le_sqrt
-      (generalSimplexProjectedWeight_mono hrest) hface
 
 /-! ## The constant-one majorant -/
 
@@ -52203,15 +43363,6 @@ def oneWeightedSimplexSystem
     WeightedSimplexSystem
       (fun _ : Fin (n + 1) => G) where
   edgeWeight _ _ := 1
-
-@[simp]
-theorem oneWeightedSimplexSystem_edge
-    {G : Type*} {n : ℕ}
-    (j : Fin (n + 1))
-    (x : DeletedVector
-      (fun _ : Fin (n + 1) => G) j) :
-    (oneWeightedSimplexSystem G n).edgeWeight j x = 1 :=
-  rfl
 
 @[simp]
 theorem generalSimplexIncidentProduct_one
@@ -52233,23 +43384,6 @@ theorem generalSimplexProjectedWeight_one
   funext y
   simp [generalSimplexProjectedWeight]
 
-/-- The projected constant-one majorant has exact first and second moments,
-hence moment error zero. -/
-theorem hasProjectedMajorantMoments_generalSimplexOne
-    {G : Type*} [Fintype G] [Nonempty G] {n : ℕ}
-    (j : Fin (n + 1)) :
-    HasProjectedMajorantMoments
-      (generalSimplexProjectedWeight
-        (oneWeightedSimplexSystem G n) j) 0 := by
-  rw [generalSimplexProjectedWeight_one]
-  refine
-    { error_nonneg := le_rfl
-      nonneg := fun _ => zero_le_one
-      firstMoment_close := ?_
-      secondMoment_close := ?_ }
-  · simp
-  · simp
-
 /-- Every fully bounded simplex is dominated, on its untouched edges, by
 the constant-one simplex. -/
 theorem EdgeWeightsInUnitInterval.generalSimplexUntouchedBounds_one
@@ -52263,268 +43397,14 @@ theorem EdgeWeightsInUnitInterval.generalSimplexUntouchedBounds_one
   intro t x
   exact hH (j.succAbove t) x
 
-/-- With the constant-one majorant, a fully bounded simplex undergoes the
-generic projection/truncation transition with zero count loss. -/
-theorem EdgeWeightsInUnitInterval.generalSimplexCount_eq_densifiedPairing
-    {G : Type*} [Fintype G] [Nonempty G] {n : ℕ}
-    {H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    (hH : EdgeWeightsInUnitInterval H)
-    (j : Fin (n + 1)) :
-    H.simplexCount =
-      generalSimplexDensifiedPairing H j := by
-  have hloss :=
-    (hasProjectedMajorantMoments_generalSimplexOne j).abs_generalSimplexCount_sub_densifiedPairing_le
-      (fun x => hH j x)
-      (hH.generalSimplexUntouchedBounds_one j)
-  have hzero :
-      |H.simplexCount -
-          generalSimplexDensifiedPairing H j| ≤ 0 := by
-    simpa using hloss
-  exact sub_eq_zero.mp <|
-    abs_eq_zero.mp <|
-      le_antisymm hzero (abs_nonneg _)
-
 /-! ## Generic full and projected states -/
-
-structure GeneralRelativeSimplexFullPayload
-    (G : Type*) (n : ℕ) where
-  system : WeightedSimplexSystem
-    (fun _ : Fin (n + 1) => G)
-  chosen : Fin (n + 1)
-
-structure GeneralRelativeSimplexProjectedPayload
-    (G : Type*) (n : ℕ) where
-  chosen : Fin (n + 1)
-  distinguished : (Fin n → G) → ℝ
-  surrogate : (Fin n → G) → ℝ
-
-inductive GeneralRelativeSimplexPayload
-    (G : Type*) (n : ℕ)
-  | full : GeneralRelativeSimplexFullPayload G n →
-      GeneralRelativeSimplexPayload G n
-  | projected : GeneralRelativeSimplexProjectedPayload G n →
-      GeneralRelativeSimplexPayload G n
-
-noncomputable def generalRelativeSimplexPayloadCount
-    (G : Type*) [Fintype G] (n : ℕ) :
-    GeneralRelativeSimplexPayload G n → ℝ
-  | .full data => data.system.simplexCount
-  | .projected data =>
-      mean fun y => data.surrogate y * data.distinguished y
-
-def GeneralRelativeSimplexPayload.IsAdmissible
-    {G : Type*} {n : ℕ} :
-    GeneralRelativeSimplexPayload G n → Prop
-  | .full data => EdgeWeightsInUnitInterval data.system
-  | .projected data =>
-      (∀ y,
-        0 ≤ data.distinguished y ∧ data.distinguished y ≤ 1) ∧
-      ∀ y, 0 ≤ data.surrogate y ∧ data.surrogate y ≤ 1
-
-def GeneralRelativeSimplexStateInvariant
-    (G : Type*) [Fintype G] (n : ℕ)
-    (state :
-      RelativeDensificationState
-        (GeneralRelativeSimplexPayload G n)) : Prop :=
-  state.count =
-      generalRelativeSimplexPayloadCount G n state.payload ∧
-    state.payload.IsAdmissible
-
-noncomputable def generalRelativeSimplexFullState
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) :
-    RelativeDensificationState
-      (GeneralRelativeSimplexPayload G n) where
-  payload := .full { system := H, chosen := j }
-  count := H.simplexCount
-
-noncomputable def generalRelativeSimplexProjectedState
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) :
-    RelativeDensificationState
-      (GeneralRelativeSimplexPayload G n) where
-  payload := .projected
-    { chosen := j
-      distinguished := generalSimplexDistinguishedWeight H j
-      surrogate := generalSimplexProjectedSurrogate H j }
-  count := generalSimplexDensifiedPairing H j
-
-theorem generalRelativeSimplexFullState_valid
-    {G : Type*} [Fintype G] {n : ℕ}
-    {H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    (hH : EdgeWeightsInUnitInterval H)
-    (j : Fin (n + 1)) :
-    GeneralRelativeSimplexStateInvariant G n
-      (generalRelativeSimplexFullState H j) :=
-  ⟨rfl, hH⟩
-
-theorem generalRelativeSimplexProjectedState_valid
-    {G : Type*} [Fintype G] {n : ℕ}
-    {H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    (hH : EdgeWeightsInUnitInterval H)
-    (j : Fin (n + 1)) :
-    GeneralRelativeSimplexStateInvariant G n
-      (generalRelativeSimplexProjectedState H j) := by
-  refine
-    ⟨rfl,
-      generalSimplexDistinguishedWeight_mem_unitInterval
-        (fun x => hH j x),
-      generalSimplexProjectedSurrogate_mem_unitInterval
-        (hH.generalSimplexUntouchedBounds_one j)⟩
-
-/-- The generic constant-one transition as a certified one-step
-iteration. -/
-noncomputable def EdgeWeightsInUnitInterval.generalRelativeSimplexOneStepIteration
-    {G : Type*} [Fintype G] [Nonempty G] {n : ℕ}
-    {H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    (hH : EdgeWeightsInUnitInterval H)
-    (j : Fin (n + 1)) :
-    RelativeDensificationIteration
-      (GeneralRelativeSimplexPayload G n)
-      (GeneralRelativeSimplexStateInvariant G n) :=
-  RelativeDensificationIteration.single
-    (generalRelativeSimplexFullState H j)
-    (generalRelativeSimplexProjectedState H j)
-    0
-    (generalRelativeSimplexFullState_valid hH j)
-    (generalRelativeSimplexProjectedState_valid hH j)
-    (by
-      unfold RelativeDensificationCountLoss
-      change
-        |H.simplexCount -
-          generalSimplexDensifiedPairing H j| ≤ 0
-      rw [hH.generalSimplexCount_eq_densifiedPairing j,
-        sub_self, abs_zero])
-
-@[simp]
-theorem EdgeWeightsInUnitInterval.generalRelativeSimplexOneStepIteration_totalError
-    {G : Type*} [Fintype G] [Nonempty G] {n : ℕ}
-    {H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    (hH : EdgeWeightsInUnitInterval H)
-    (j : Fin (n + 1)) :
-    (hH.generalRelativeSimplexOneStepIteration j).totalError = 0 := by
-  simp [RelativeDensificationIteration.totalError,
-    EdgeWeightsInUnitInterval.generalRelativeSimplexOneStepIteration,
-    RelativeDensificationIteration.single]
 
 /-! ## Consuming the recursive selectable endpoint -/
 
-theorem APRecursiveSelectablePayload.system_unitInterval
-    {n N : ℕ}
-    {data : APRecursiveSelectablePayload n N}
-    (hdata : data.IsAdmissible) :
-    EdgeWeightsInUnitInterval data.system :=
-  oneEdgeSimplexSystem_unitInterval hdata data.chosen
-
-/-- The arbitrary whole-face endpoint from `RecursiveRelativeCount` is a
-valid input to the generic analytic transition at any next colour. -/
-noncomputable def APRecursiveSelectablePayload.generalRelativeSimplexOneStepIteration
-    {n N : ℕ} [NeZero N]
-    {data : APRecursiveSelectablePayload n N}
-    (hdata : data.IsAdmissible)
-    (next : Fin (n + 1)) :
-    RelativeDensificationIteration
-      (GeneralRelativeSimplexPayload (ZMod N) n)
-      (GeneralRelativeSimplexStateInvariant (ZMod N) n) :=
-  (data.system_unitInterval hdata).generalRelativeSimplexOneStepIteration
-    next
-
-@[simp]
-theorem APRecursiveSelectablePayload.generalRelativeSimplexOneStepIteration_initialCount
-    {n N : ℕ} [NeZero N]
-    {data : APRecursiveSelectablePayload n N}
-    (hdata : data.IsAdmissible)
-    (next : Fin (n + 1)) :
-    (data.generalRelativeSimplexOneStepIteration
-      hdata next).initialCount = data.count :=
-  rfl
-
-@[simp]
-theorem APRecursiveSelectablePayload.generalRelativeSimplexOneStepIteration_totalError
-    {n N : ℕ} [NeZero N]
-    {data : APRecursiveSelectablePayload n N}
-    (hdata : data.IsAdmissible)
-    (next : Fin (n + 1)) :
-    (data.generalRelativeSimplexOneStepIteration
-      hdata next).totalError = 0 :=
-  (data.system_unitInterval hdata).generalRelativeSimplexOneStepIteration_totalError
-    next
-
-/-- Specialization to the selectable payload constructed from an AP
-projected pairing.  This theorem is the direct handoff from the length-two
-chain to a further generic analytic transition. -/
-noncomputable def apMaskedRecursiveEndpointNextIteration
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ}
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (previous embeddedAt next : Fin (n + 1))
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) previous) :
-    RelativeDensificationIteration
-      (GeneralRelativeSimplexPayload (ZMod N) n)
-      (GeneralRelativeSimplexStateInvariant (ZMod N) n) := by
-  let data :=
-    apRecursiveSelectablePayload g previous embeddedAt
-  have hdata : data.IsAdmissible :=
-    apRecursiveSelectablePayload_admissible
-      hprevious hrest embeddedAt
-  exact data.generalRelativeSimplexOneStepIteration hdata next
-
-@[simp]
-theorem apMaskedRecursiveEndpointNextIteration_initialCount
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ}
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (previous embeddedAt next : Fin (n + 1))
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) previous) :
-    (apMaskedRecursiveEndpointNextIteration
-      active previous embeddedAt next
-      hprevious hrest).initialCount =
-        apHeterogeneousDensifiedPairing n N g previous := by
-  simp [apMaskedRecursiveEndpointNextIteration]
-
-@[simp]
-theorem apMaskedRecursiveEndpointNextIteration_totalError
-    {n N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ}
-    (active : Fin (n + 1) → Bool)
-    {g : APFaceWeightFamily n N}
-    (previous embeddedAt next : Fin (n + 1))
-    (hprevious :
-      ∀ z, 0 ≤ g previous z ∧ g previous z ≤ 1)
-    (hrest :
-      APUntouchedFaceBounds g
-        (apMaskedFaceMajorant ν active) previous) :
-    (apMaskedRecursiveEndpointNextIteration
-      active previous embeddedAt next
-      hprevious hrest).totalError = 0 := by
-  simp [apMaskedRecursiveEndpointNextIteration]
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeSimplexComparison.lean` -/
 
-section
 /-!
 # Cut-discrepancy comparison of bounded relative simplex states
 
@@ -52545,8 +43425,6 @@ functions produced by recursive projection and re-embedding.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Direct face-cut discrepancy -/
 
@@ -52569,15 +43447,6 @@ def FaceCutDiscrepancyLe
     IsBoundedCutTest u →
       |faceCutDifferenceCorrelation f g u| ≤ ε
 
-theorem FaceCutDiscrepancyLe.apply
-    {G : Type*} [Fintype G] {r : ℕ}
-    {f g : (Fin r → G) → ℝ} {ε : ℝ}
-    (h : FaceCutDiscrepancyLe f g ε)
-    (u : CutTestFamily G r)
-    (hu : IsBoundedCutTest u) :
-    |faceCutDifferenceCorrelation f g u| ≤ ε :=
-  h u hu
-
 theorem FaceCutDiscrepancyLe.refl
     {G : Type*} [Fintype G] {r : ℕ}
     (f : (Fin r → G) → ℝ) :
@@ -52592,34 +43461,6 @@ theorem FaceCutDiscrepancyLe.mono
     (hε : ε ≤ ε') :
     FaceCutDiscrepancyLe f g ε' :=
   fun u hu => (h u hu).trans hε
-
-theorem FaceCutDiscrepancyLe.symm
-    {G : Type*} [Fintype G] {r : ℕ}
-    {f g : (Fin r → G) → ℝ} {ε : ℝ}
-    (h : FaceCutDiscrepancyLe f g ε) :
-    FaceCutDiscrepancyLe g f ε := by
-  intro u hu
-  have hneg :
-      faceCutDifferenceCorrelation g f u =
-        -faceCutDifferenceCorrelation f g u := by
-    unfold faceCutDifferenceCorrelation
-    calc
-      mean (fun x =>
-          (g x - f x) * cutTestProduct u x) =
-          mean (fun x =>
-            (-1 : ℝ) *
-              ((f x - g x) * cutTestProduct u x)) := by
-        apply congrArg mean
-        funext x
-        ring
-      _ = (-1 : ℝ) *
-          mean (fun x =>
-            (f x - g x) * cutTestProduct u x) :=
-        mean_smul _ _
-      _ = -faceCutDifferenceCorrelation f g u := by
-        simp [faceCutDifferenceCorrelation]
-  rw [hneg, abs_neg]
-  exact h u hu
 
 /-- The constant-one lower-face tests show that face-cut discrepancy
 controls the difference of normalized means. -/
@@ -52855,34 +43696,10 @@ theorem CutDiscrepancyLe.edgeFaceCutDiscrepancyLe_apSimplexSystem
 
 /-! ## Projected endpoint comparisons -/
 
-/-- The whole-face weight carried by a generic projected state. -/
-noncomputable def generalProjectedPairingEdge
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) :
-    (Fin n → G) → ℝ :=
-  fun y =>
-    generalSimplexProjectedSurrogate H j y *
-      generalSimplexDistinguishedWeight H j y
-
-@[simp]
-theorem mean_generalProjectedPairingEdge
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) :
-    mean (generalProjectedPairingEdge H j) =
-      generalSimplexDensifiedPairing H j :=
-  rfl
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/ProjectedFaceCutClosure.lean` -/
 
-section
 /-!
 # Closure of projected face-cut discrepancy
 
@@ -52913,343 +43730,13 @@ analytic hypothesis is introduced here.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-! ## Multiplicative closure of generalized-convolution tests -/
 
 /-! ## Nonlinear truncation closure -/
 
-/-- Multiplying by an absolutely unit-bounded factor and a bounded cut
-product remains absolutely bounded by one. -/
-theorem abs_mul_cutTestProduct_le_one
-    {G : Type*} {r : ℕ}
-    {a : (Fin r → G) → ℝ}
-    (ha : ∀ x, |a x| ≤ 1)
-    {u : CutTestFamily G r}
-    (hu : IsBoundedCutTest u)
-    (x : Fin r → G) :
-    |a x * cutTestProduct u x| ≤ 1 := by
-  rw [abs_mul, abs_of_nonneg (cutTestProduct_nonneg hu x)]
-  calc
-    |a x| * cutTestProduct u x ≤
-        1 * cutTestProduct u x :=
-      mul_le_mul_of_nonneg_right
-        (ha x) (cutTestProduct_nonneg hu x)
-    _ = cutTestProduct u x := one_mul _
-    _ ≤ 1 := cutTestProduct_le_one hu x
-
-/-- Truncating two nonnegative projected weights preserves their face-cut
-comparison.  Each side pays only its own projected-majorant moment loss.
-
-The hypothesis before truncation is deliberately stated on the explicit
-products `F * a` and `K * b`: this is the exact residual produced after the
-analytic truncation estimates have been discharged. -/
-theorem HasProjectedMajorantMoments.faceCutDiscrepancyLe_truncate_mul
-    {G : Type*} [Fintype G] [Nonempty G] {r : ℕ}
-    {F K ν μ a b : (Fin r → G) → ℝ}
-    {η θ ε : ℝ}
-    (hFmom : HasProjectedMajorantMoments ν η)
-    (hKmom : HasProjectedMajorantMoments μ θ)
-    (hFν : ∀ x, F x ≤ ν x)
-    (hKμ : ∀ x, K x ≤ μ x)
-    (ha : ∀ x, |a x| ≤ 1)
-    (hb : ∀ x, |b x| ≤ 1)
-    (hraw :
-      FaceCutDiscrepancyLe
-        (fun x => F x * a x)
-        (fun x => K x * b x) ε) :
-    FaceCutDiscrepancyLe
-      (fun x => truncateAtOne F x * a x)
-      (fun x => truncateAtOne K x * b x)
-      (Real.sqrt (3 * η) + ε + Real.sqrt (3 * θ)) := by
-  intro u hu
-  let U : (Fin r → G) → ℝ :=
-    fun x => cutTestProduct u x
-  let qF : (Fin r → G) → ℝ :=
-    fun x => a x * U x
-  let qK : (Fin r → G) → ℝ :=
-    fun x => b x * U x
-  have hqF : ∀ x, |qF x| ≤ 1 := by
-    intro x
-    exact abs_mul_cutTestProduct_le_one ha hu x
-  have hqK : ∀ x, |qK x| ≤ 1 := by
-    intro x
-    exact abs_mul_cutTestProduct_le_one hb hu x
-  have hleftRaw :=
-    hFmom.abs_mean_mul_sub_truncateAtOne_mul_le_sqrt
-      hFν hqF
-  have hleft :
-      |mean (fun x =>
-          truncateAtOne F x * a x * U x) -
-        mean (fun x => F x * a x * U x)| ≤
-          Real.sqrt (3 * η) := by
-    rw [abs_sub_comm]
-    simpa [qF, U, mul_assoc] using hleftRaw
-  have hright :
-      |mean (fun x => K x * b x * U x) -
-        mean (fun x =>
-          truncateAtOne K x * b x * U x)| ≤
-          Real.sqrt (3 * θ) := by
-    have hrightRaw :=
-      hKmom.abs_mean_mul_sub_truncateAtOne_mul_le_sqrt
-        hKμ hqK
-    simpa [qK, U, mul_assoc] using hrightRaw
-  have hmiddle :
-      |mean (fun x => F x * a x * U x) -
-        mean (fun x => K x * b x * U x)| ≤ ε := by
-    have h := hraw u hu
-    rw [show
-        faceCutDifferenceCorrelation
-            (fun x => F x * a x)
-            (fun x => K x * b x) u =
-          mean (fun x => F x * a x * U x) -
-            mean (fun x => K x * b x * U x) by
-      unfold faceCutDifferenceCorrelation
-      rw [← mean_sub]
-      apply congrArg mean
-      funext x
-      simp only [U]
-      ring] at h
-    exact h
-  rw [show
-      faceCutDifferenceCorrelation
-          (fun x => truncateAtOne F x * a x)
-          (fun x => truncateAtOne K x * b x) u =
-        mean (fun x => truncateAtOne F x * a x * U x) -
-          mean (fun x =>
-            truncateAtOne K x * b x * U x) by
-    unfold faceCutDifferenceCorrelation
-    rw [← mean_sub]
-    apply congrArg mean
-    funext x
-    simp only [U]
-    ring]
-  calc
-    |mean (fun x => truncateAtOne F x * a x * U x) -
-        mean (fun x => truncateAtOne K x * b x * U x)| =
-        |(mean (fun x => truncateAtOne F x * a x * U x) -
-            mean (fun x => F x * a x * U x)) +
-          (mean (fun x => F x * a x * U x) -
-            mean (fun x => K x * b x * U x)) +
-          (mean (fun x => K x * b x * U x) -
-            mean (fun x =>
-              truncateAtOne K x * b x * U x))| := by
-      congr 1
-      ring
-    _ ≤
-        |mean (fun x => truncateAtOne F x * a x * U x) -
-            mean (fun x => F x * a x * U x)| +
-          |mean (fun x => F x * a x * U x) -
-            mean (fun x => K x * b x * U x)| +
-          |mean (fun x => K x * b x * U x) -
-            mean (fun x =>
-              truncateAtOne K x * b x * U x)| := by
-      calc
-        |(mean (fun x => truncateAtOne F x * a x * U x) -
-              mean (fun x => F x * a x * U x)) +
-            (mean (fun x => F x * a x * U x) -
-              mean (fun x => K x * b x * U x)) +
-            (mean (fun x => K x * b x * U x) -
-              mean (fun x =>
-                truncateAtOne K x * b x * U x))| ≤
-            |(mean (fun x => truncateAtOne F x * a x * U x) -
-              mean (fun x => F x * a x * U x)) +
-              (mean (fun x => F x * a x * U x) -
-                mean (fun x => K x * b x * U x))| +
-            |mean (fun x => K x * b x * U x) -
-              mean (fun x =>
-                truncateAtOne K x * b x * U x)| :=
-          abs_add_le _ _
-        _ ≤
-            (|mean (fun x => truncateAtOne F x * a x * U x) -
-                mean (fun x => F x * a x * U x)| +
-              |mean (fun x => F x * a x * U x) -
-                mean (fun x => K x * b x * U x)|) +
-            |mean (fun x => K x * b x * U x) -
-              mean (fun x =>
-                truncateAtOne K x * b x * U x)| :=
-          by
-            simpa [add_comm, add_left_comm, add_assoc] using
-              add_le_add_right (abs_add_le
-                (mean (fun x =>
-                    truncateAtOne F x * a x * U x) -
-                  mean (fun x => F x * a x * U x))
-                (mean (fun x => F x * a x * U x) -
-                  mean (fun x => K x * b x * U x)))
-                |mean (fun x => K x * b x * U x) -
-                  mean (fun x =>
-                    truncateAtOne K x * b x * U x)|
-    _ ≤ Real.sqrt (3 * η) + ε + Real.sqrt (3 * θ) :=
-      add_le_add (add_le_add hleft hmiddle) hright
-
 /-! ## The exact raw projected residual -/
 
-/-- The pairing edge before truncating the incident projection. -/
-noncomputable def generalSimplexUntruncatedPairingEdge
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1)) :
-    (Fin n → G) → ℝ :=
-  fun y =>
-    generalSimplexProjectedWeight H j y *
-      generalSimplexDistinguishedWeight H j y
-
-/-- Projected-majorant moments reduce projected face-cut closure to the
-untruncated projected pairing, with the two explicit truncation losses. -/
-theorem HasProjectedMajorantMoments.faceCutDiscrepancyLe_projectedPairing_of_raw
-    {G : Type*} [Fintype G] [Nonempty G] {n : ℕ}
-    {H K Hmajorant Kmajorant : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G)}
-    {j l : Fin (n + 1)}
-    {η θ ε : ℝ}
-    (hHmom :
-      HasProjectedMajorantMoments
-        (generalSimplexProjectedWeight Hmajorant j) η)
-    (hKmom :
-      HasProjectedMajorantMoments
-        (generalSimplexProjectedWeight Kmajorant l) θ)
-    (hHj : ∀ x,
-      0 ≤ H.edgeWeight j x ∧ H.edgeWeight j x ≤ 1)
-    (hKl : ∀ x,
-      0 ≤ K.edgeWeight l x ∧ K.edgeWeight l x ≤ 1)
-    (hHrest :
-      GeneralSimplexUntouchedBounds H Hmajorant j)
-    (hKrest :
-      GeneralSimplexUntouchedBounds K Kmajorant l)
-    (hraw :
-      FaceCutDiscrepancyLe
-        (generalSimplexUntruncatedPairingEdge H j)
-        (generalSimplexUntruncatedPairingEdge K l) ε) :
-    FaceCutDiscrepancyLe
-      (generalProjectedPairingEdge H j)
-      (generalProjectedPairingEdge K l)
-      (Real.sqrt (3 * η) + ε + Real.sqrt (3 * θ)) := by
-  have hHa :
-      ∀ y, |generalSimplexDistinguishedWeight H j y| ≤ 1 := by
-    intro y
-    rw [abs_of_nonneg
-      (generalSimplexDistinguishedWeight_mem_unitInterval hHj y).1]
-    exact
-      (generalSimplexDistinguishedWeight_mem_unitInterval hHj y).2
-  have hKa :
-      ∀ y, |generalSimplexDistinguishedWeight K l y| ≤ 1 := by
-    intro y
-    rw [abs_of_nonneg
-      (generalSimplexDistinguishedWeight_mem_unitInterval hKl y).1]
-    exact
-      (generalSimplexDistinguishedWeight_mem_unitInterval hKl y).2
-  change
-    FaceCutDiscrepancyLe
-      (fun y =>
-        truncateAtOne (generalSimplexProjectedWeight H j) y *
-          generalSimplexDistinguishedWeight H j y)
-      (fun y =>
-        truncateAtOne (generalSimplexProjectedWeight K l) y *
-          generalSimplexDistinguishedWeight K l y)
-      (Real.sqrt (3 * η) + ε + Real.sqrt (3 * θ))
-  exact
-    hHmom.faceCutDiscrepancyLe_truncate_mul
-      hKmom
-      (generalSimplexProjectedWeight_mono hHrest)
-      (generalSimplexProjectedWeight_mono hKrest)
-      hHa hKa hraw
-
 /-! ## Bounded algebraic closure under projection -/
-
-/-- Insert one lower-face cut product into the distinguished edge of a
-weighted simplex. -/
-noncomputable def faceCutWeightedSimplexSystem
-    {G : Type*} {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1))
-    (u : CutTestFamily G n) :
-    WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G) where
-  edgeWeight i x :=
-    H.edgeWeight i x *
-      if i = j then
-        cutTestProduct u (deletedFaceTuple i x)
-      else 1
-
-@[simp]
-theorem faceCutWeightedSimplexSystem_edge_selected
-    {G : Type*} {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1))
-    (u : CutTestFamily G n)
-    (x : DeletedVector
-      (fun _ : Fin (n + 1) => G) j) :
-    (faceCutWeightedSimplexSystem H j u).edgeWeight j x =
-      H.edgeWeight j x *
-        cutTestProduct u (deletedFaceTuple j x) := by
-  simp [faceCutWeightedSimplexSystem]
-
-@[simp]
-theorem faceCutWeightedSimplexSystem_edge_other
-    {G : Type*} {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j i : Fin (n + 1))
-    (u : CutTestFamily G n)
-    (hij : i ≠ j)
-    (x : DeletedVector
-      (fun _ : Fin (n + 1) => G) i) :
-    (faceCutWeightedSimplexSystem H j u).edgeWeight i x =
-      H.edgeWeight i x := by
-  simp [faceCutWeightedSimplexSystem, hij]
-
-@[simp]
-theorem generalSimplexIncidentProduct_faceCutWeighted
-    {G : Type*} {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1))
-    (u : CutTestFamily G n)
-    (a : G) (y : Fin n → G) :
-    generalSimplexIncidentProduct
-        (faceCutWeightedSimplexSystem H j u) j a y =
-      generalSimplexIncidentProduct H j a y := by
-  unfold generalSimplexIncidentProduct
-  apply Fintype.prod_congr
-  intro t
-  simp [faceCutWeightedSimplexSystem,
-    Fin.succAbove_ne]
-
-@[simp]
-theorem generalSimplexProjectedWeight_faceCutWeighted
-    {G : Type*} [Fintype G] {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1))
-    (u : CutTestFamily G n) :
-    generalSimplexProjectedWeight
-        (faceCutWeightedSimplexSystem H j u) j =
-      generalSimplexProjectedWeight H j := by
-  funext y
-  unfold generalSimplexProjectedWeight
-  apply congrArg mean
-  funext a
-  exact generalSimplexIncidentProduct_faceCutWeighted
-    H j u a y
-
-@[simp]
-theorem generalSimplexDistinguishedWeight_faceCutWeighted
-    {G : Type*} {n : ℕ}
-    (H : WeightedSimplexSystem
-      (fun _ : Fin (n + 1) => G))
-    (j : Fin (n + 1))
-    (u : CutTestFamily G n)
-    (y : Fin n → G) :
-    generalSimplexDistinguishedWeight
-        (faceCutWeightedSimplexSystem H j u) j y =
-      generalSimplexDistinguishedWeight H j y *
-        cutTestProduct u y := by
-  unfold generalSimplexDistinguishedWeight
-  rw [faceCutWeightedSimplexSystem_edge_selected]
-  rw [deletedFaceTuple_finTupleToDeletedVector]
 
 /-! ## AP specialization and active-mask transition -/
 
@@ -53265,42 +43752,10 @@ theorem deactivateFace_selected
     deactivateFace active j j = false := by
   simp [deactivateFace]
 
-@[simp]
-theorem deactivateFace_other
-    {k : ℕ} (active : Fin k → Bool)
-    (j i : Fin k) (hij : i ≠ j) :
-    deactivateFace active j i = active i := by
-  simp [deactivateFace, hij]
-
-/-- Deactivating the face being projected does not alter the incident
-projected majorant, because that face is omitted from the incident product. -/
-@[simp]
-theorem apMaskedProjectedMajorant_deactivateFace
-    (n N : ℕ) [NeZero N]
-    (ν : ZMod N → ℝ)
-    (active : Fin (n + 1) → Bool)
-    (j : Fin (n + 1)) :
-    apMaskedProjectedMajorant n N ν
-        (deactivateFace active j) j =
-      apMaskedProjectedMajorant n N ν active j := by
-  funext y
-  unfold apMaskedProjectedMajorant
-  unfold apHeterogeneousProjectedWeight
-  apply congrArg mean
-  funext a
-  unfold apHeterogeneousIncidentProduct
-  apply Fintype.prod_congr
-  intro t
-  simp [apMaskedFaceMajorant, deactivateFace,
-    Fin.succAbove_ne]
-
 end Wikipedia.SzemeredisTheorem
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/WeightedStrongLinearForms.lean` -/
 
-section
 /-!
 # Weighted endpoint of the strong linear-forms argument
 
@@ -53319,8 +43774,6 @@ the same module after this algebraic target.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 /-- Replace the selector on one CFZ face while retaining every selector on
 the other faces. -/
 def overwriteFaceExponent
@@ -53330,15 +43783,6 @@ def overwriteFaceExponent
     LinearFormsExponent k :=
   fun i ω =>
     if h : i = j then face (h ▸ ω) else other i ω
-
-@[simp]
-theorem overwriteFaceExponent_same
-    {k : ℕ} (j : Fin k)
-    (face : BooleanCube (DeletedCube k j))
-    (other : LinearFormsExponent k)
-    (ω : DeletedCube k j) :
-    overwriteFaceExponent j face other j ω = face ω := by
-  simp [overwriteFaceExponent]
 
 /-- If the retained selector is false on the distinguished face, its
 product times a selected product on that face is the product selected by
@@ -53490,11 +43934,8 @@ theorem HasLinearFormsCondition.abs_mean_faceCenteredProduct_mul_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/WeightedStrongLinearFormsCS.lean` -/
 
-section
 /-!
 # Repeated weighted Cauchy--Schwarz for strong linear forms
 
@@ -53518,8 +43959,6 @@ each selected face majorant.  No pointwise bound on the majorants is used.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 universe u
 
@@ -53994,57 +44433,6 @@ theorem HasLinearFormsCondition.mean_linearFormsProduct_le_one_add
 
 namespace MajorizedCutSystem
 
-/-- Build a majorized cut system from arbitrary nonnegative factors bounded
-by `1`.  The designated majorants are all the constant function `1`. -/
-def ofBoundedFactors
-    {P G : Type*} {n : ℕ}
-    (core : P → (Fin n → G) → ℝ)
-    (factor : P → CutTestFamily G n)
-    (hfactor_nonneg : ∀ p i x, 0 ≤ factor p i x)
-    (hfactor_le_one : ∀ p i x, factor p i x ≤ 1) :
-    MajorizedCutSystem P G n where
-  core := core
-  factor := factor
-  majorant := fun _ _ _ => 1
-  factor_nonneg := hfactor_nonneg
-  factor_le_majorant := hfactor_le_one
-
-/-- Every designated majorant in a system is identically one. -/
-def HasUnitMajorants
-    {P G : Type*} {n : ℕ}
-    (S : MajorizedCutSystem P G n) : Prop :=
-  ∀ p i x, S.majorant p i x = 1
-
-@[simp]
-theorem ofBoundedFactors_hasUnitMajorants
-    {P G : Type*} {n : ℕ}
-    (core : P → (Fin n → G) → ℝ)
-    (factor : P → CutTestFamily G n)
-    (hfactor_nonneg : ∀ p i x, 0 ≤ factor p i x)
-    (hfactor_le_one : ∀ p i x, factor p i x ≤ 1) :
-    HasUnitMajorants
-      (ofBoundedFactors core factor
-        hfactor_nonneg hfactor_le_one) :=
-  fun _ _ _ => rfl
-
-/-- Pairing preserves the fact that all designated majorants are one. -/
-theorem HasUnitMajorants.next
-    {P G : Type*} {n : ℕ}
-    {S : MajorizedCutSystem P G (n + 1)}
-    (hS : HasUnitMajorants S) :
-    HasUnitMajorants S.next := by
-  cases n with
-  | zero =>
-      intro _ i
-      exact Fin.elim0 i
-  | succ n =>
-      intro q i z
-      change
-        S.majorant q.1 i.succ (Fin.cons q.2.1 z) *
-            S.majorant q.1 i.succ (Fin.cons q.2.2 z) =
-          1
-      rw [hS, hS, one_mul]
-
 /-- A structural certificate that identifies every majorant moment created
 by the recursion with an ordinary CFZ linear-forms subproduct and
 identifies the final zero-dimensional form with the weighted centered-face
@@ -54178,11 +44566,8 @@ end MajorizedCutSystem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingCertificate.lean` -/
 
-section
 /-!
 # CFZ certificates for projected two-copy correlations
 
@@ -54205,37 +44590,9 @@ weighted Cauchy--Schwarz API.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
-universe u
-
 namespace MajorizedCutSystem
 
 /-! ## Terminal values for unit-majorant systems -/
-
-/-- The scalar reached after all recursive `next` transformations.
-
-This predicate deliberately forgets the intermediate factors.  At dimension
-zero they have all disappeared, so only the final form remains. -/
-def HasTerminalValue
-    {G : Type u} [Fintype G] (value : ℝ) :
-    ∀ {P : Type u} [Fintype P] {n : ℕ},
-      MajorizedCutSystem P G n → Prop
-  | _, _, 0, S => S.form = value
-  | _, _, _n + 1, S => HasTerminalValue value S.next
-
-/-- Changing the name of an equal terminal scalar preserves a terminal-value
-certificate. -/
-theorem HasTerminalValue.congr
-    {G : Type u} [Fintype G]
-    {P : Type u} [Fintype P] {n : ℕ}
-    {S : MajorizedCutSystem P G n}
-    {a b : ℝ}
-    (h : HasTerminalValue a S)
-    (hab : a = b) :
-    HasTerminalValue b S := by
-  subst b
-  exact h
 
 /-- The core field of `next`, exposed uniformly across its two
 dimension-pattern branches. -/
@@ -54347,26 +44704,6 @@ theorem apTwoCopyCutTest_mono
 
 /-! ## A single paid active face -/
 
-/-- Retain the activity status of one face and deactivate every other
-face. -/
-def isolateActiveFace
-    {k : ℕ} (active : Fin k → Bool) (i : Fin k) :
-    Fin k → Bool :=
-  fun q => if q = i then active i else false
-
-@[simp]
-theorem isolateActiveFace_selected
-    {k : ℕ} (active : Fin k → Bool) (i : Fin k) :
-    isolateActiveFace active i i = active i := by
-  simp [isolateActiveFace]
-
-@[simp]
-theorem isolateActiveFace_other
-    {k : ℕ} (active : Fin k → Bool)
-    (i q : Fin k) (hqi : q ≠ i) :
-    isolateActiveFace active i q = false := by
-  simp [isolateActiveFace, hqi]
-
 /-- Boolean-indexed endpoints and an ordinary pair carry the same two
 values. -/
 def boolEndpointEquiv (G : Type*) :
@@ -54423,11 +44760,8 @@ noncomputable def apTwoCopyMaskedMajorizedCutSystem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingDecoder.lean` -/
 
-section
 /-!
 # Stage decoders for relative-counting Cauchy--Schwarz recursion
 
@@ -54444,8 +44778,6 @@ Thus stage `r` is canonically a Boolean cube on `r + 1` axes.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 universe u
 
@@ -54529,80 +44861,7 @@ def CSStageParam.pair
     (p : CSStageParam P G r) (i : Fin r) : G × G :=
   (csStageParamEquiv P G r p).2 i
 
-/-- Reconstruct a nested stage parameter from its base and ordered endpoint
-pairs. -/
-def CSStageParam.ofDecoded
-    {P G : Type u} {r : ℕ}
-    (p : P) (a : Fin r → G × G) :
-    CSStageParam P G r :=
-  (csStageParamEquiv P G r).symm (p, a)
-
-@[simp]
-theorem CSStageParam.base_ofDecoded
-    {P G : Type u} {r : ℕ}
-    (p : P) (a : Fin r → G × G) :
-    (CSStageParam.ofDecoded p a :
-      CSStageParam P G r).base = p := by
-  exact congrArg Prod.fst
-    ((csStageParamEquiv P G r).apply_symm_apply (p, a))
-
-@[simp]
-theorem CSStageParam.pair_ofDecoded
-    {P G : Type u} {r : ℕ}
-    (p : P) (a : Fin r → G × G) (i : Fin r) :
-    (CSStageParam.ofDecoded p a :
-      CSStageParam P G r).pair i = a i := by
-  exact congrFun
-    (congrArg Prod.snd
-      ((csStageParamEquiv P G r).apply_symm_apply (p, a))) i
-
-@[simp]
-theorem CSStageParam.ofDecoded_base_pair
-    {P G : Type u} {r : ℕ}
-    (p : CSStageParam P G r) :
-    CSStageParam.ofDecoded p.base p.pair = p :=
-  (csStageParamEquiv P G r).symm_apply_apply p
-
 /-! ## Boolean-axis form of the AP parameter -/
-
-/-- A base Boolean pair followed by `r` endpoint pairs is a Boolean cube
-on `r + 1` ordered axes.  Axis zero is the original omitted AP coordinate;
-axis `i.succ` is the `i`-th coordinate eliminated by Cauchy--Schwarz. -/
-def csStageBooleanAxesEquiv
-    (G : Type u) (r : ℕ) :
-    ((Bool → G) × (Fin r → G × G)) ≃
-      (Fin (r + 1) → Bool → G) where
-  toFun q :=
-    Fin.cons q.1
-      (fun i => selectPair (q.2 i))
-  invFun x :=
-    (x 0,
-      fun i => boolEndpointEquiv G (x i.succ))
-  left_inv q := by
-    rcases q with ⟨a, pairs⟩
-    apply Prod.ext
-    · rfl
-    · funext i
-      exact (boolEndpointEquiv G).right_inv (pairs i)
-  right_inv x := by
-    funext i
-    refine Fin.cases rfl (fun t => ?_) i
-    exact selectPair_boolEndpointEquiv (x t.succ)
-
-/-- Decode the concrete AP parameter tower into its ordered Boolean axes. -/
-def apCSStageParamEquiv
-    (G : Type u) (r : ℕ) :
-    CSStageParam (Bool → G) G r ≃
-      (Fin (r + 1) → Bool → G) :=
-  (csStageParamEquiv (Bool → G) G r).trans
-    (csStageBooleanAxesEquiv G r)
-
-@[simp]
-theorem apCSStageParamEquiv_zero_apply
-    (G : Type u) (a : Bool → G) :
-    apCSStageParamEquiv G 0 a = fun _ => a := by
-  funext i
-  exact Fin.eq_zero i ▸ rfl
 
 /-! ## Full AP cube decoder -/
 
@@ -54782,62 +45041,7 @@ theorem apCSStageCubeEquiv_futureFalse
       x (j.succAbove (Fin.natAdd r t.succ)) false := by
   rfl
 
-@[simp]
-theorem apCSStageCubeEquiv_currentPair
-    (r s N : ℕ)
-    (j : Fin ((r + (s + 1)) + 1))
-    (x : CubePoint ((r + (s + 1)) + 1) N) :
-    (apCSStageCubeEquiv r s N j x).2.1 =
-      (x (j.succAbove
-          (Fin.natAdd r (0 : Fin (s + 1)))) false,
-        x (j.succAbove
-          (Fin.natAdd r (0 : Fin (s + 1)))) true) := by
-  rfl
-
-@[simp]
-theorem apCSStageCubeEquiv_futureTrue
-    (r s N : ℕ)
-    (j : Fin ((r + (s + 1)) + 1))
-    (x : CubePoint ((r + (s + 1)) + 1) N)
-    (t : Fin s) :
-    (apCSStageCubeEquiv r s N j x).2.2 t =
-      x (j.succAbove (Fin.natAdd r t.succ)) true := by
-  rfl
-
 /-! ## Expected CFZ selectors at a decoded stage -/
-
-/-- The original simplex face whose deleted-coordinate factor is paid
-after `r` coordinates have already been eliminated. -/
-def apCSStageCurrentFace
-    (r s : ℕ)
-    (j : Fin ((r + (s + 1)) + 1)) :
-    Fin ((r + (s + 1)) + 1) :=
-  j.succAbove
-    (Fin.natAdd r (0 : Fin (s + 1)))
-
-/-- A selected vertex of the current face.
-
-The Boolean assignment is free on the distinguished coordinate `j` and on
-the `r` processed coordinates.  Every future coordinate is fixed to
-`false`; the current face coordinate is absent from its own deleted cube. -/
-noncomputable def apCSStageVertex
-    (r s : ℕ)
-    (j : Fin ((r + (s + 1)) + 1))
-    (bits : Fin (r + 1) → Bool) :
-    DeletedCube
-      ((r + (s + 1)) + 1)
-      (apCSStageCurrentFace r s j) :=
-  fun i =>
-    if hij : i.1 = j then
-      bits 0
-    else
-      let t :=
-        (finSuccAboveEquiv j).symm
-          ⟨i.1, hij⟩
-      if ht : t.val < r then
-        bits (Fin.succ ⟨t.val, ht⟩)
-      else
-        false
 
 /-- At the terminal stage, every vertex on every active non-distinguished
 face has been generated; the distinguished face remains reserved for the
@@ -54916,34 +45120,6 @@ def reindex
   majorant := fun q => S.majorant (e q)
   factor_nonneg := fun q => S.factor_nonneg (e q)
   factor_le_majorant := fun q => S.factor_le_majorant (e q)
-
-@[simp]
-theorem reindex_core
-    {P Q G : Type u} {n : ℕ}
-    (S : MajorizedCutSystem P G n)
-    (e : Q ≃ P) (q : Q) (x : Fin n → G) :
-    (S.reindex e).core q x = S.core (e q) x :=
-  rfl
-
-@[simp]
-theorem reindex_factor
-    {P Q G : Type u} {n : ℕ}
-    (S : MajorizedCutSystem P G n)
-    (e : Q ≃ P) (q : Q)
-    (i : Fin n) (x : Fin (n - 1) → G) :
-    (S.reindex e).factor q i x =
-      S.factor (e q) i x :=
-  rfl
-
-@[simp]
-theorem reindex_majorant
-    {P Q G : Type u} {n : ℕ}
-    (S : MajorizedCutSystem P G n)
-    (e : Q ≃ P) (q : Q)
-    (i : Fin n) (x : Fin (n - 1) → G) :
-    (S.reindex e).majorant q i x =
-      S.majorant (e q) i x :=
-  rfl
 
 /-- Reindexing the finite external parameter does not change the represented
 normalized cut form. -/
@@ -55065,34 +45241,14 @@ theorem iterNextDecoded_headMajorantMean
     (iterNext r S)
     (csStageParamEquiv P G r).symm
 
-/-- Any certificate for a nested stage transports to the decoded Boolean
-pair representation. -/
-theorem HasCFZCertificate.iterNextDecoded
-    {k N : ℕ} [NeZero N]
-    {ν : ZMod N → ℝ} (j : Fin k)
-    {P G : Type u}
-    [Fintype P] [Fintype G]
-    {n r : ℕ}
-    (S : MajorizedCutSystem P G (n + r))
-    (hS : HasCFZCertificate ν j
-      (iterNext r S)) :
-    HasCFZCertificate ν j
-      (iterNextDecoded S) :=
-  hS.reindex j
-    (iterNext r S)
-    (csStageParamEquiv P G r).symm
-
 end MajorizedCutSystem
 
 /-! ## Quantitative endpoint after the decoded first stage -/
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingDecoderStep.lean` -/
 
-section
 /-!
 # Pointwise stage identities for relative counting
 
@@ -55103,47 +45259,9 @@ by repeated `MajorizedCutSystem.next`.
 
 namespace Wikipedia.SzemeredisTheorem
 
-open scoped BigOperators
-
 universe u
 
 /-! ## Prefixing the processed endpoint choices -/
-
-/-- Put `r` processed coordinate values in front of an `s`-coordinate
-future tuple.  The apparently reversed length `s + r` is chosen because it
-is definitionally compatible with recursion on `r`. -/
-def csPrependTuple
-    {G : Type u} {s : ℕ} :
-    ∀ r : ℕ,
-      (Fin r → G) → (Fin s → G) →
-        (Fin (s + r) → G)
-  | 0, _a, z => z
-  | r + 1, a, z =>
-      Fin.cons (a 0)
-        (csPrependTuple r (Fin.tail a) z)
-
-@[simp]
-theorem csPrependTuple_zero
-    {G : Type u} {s : ℕ}
-    (a : Fin 0 → G) (z : Fin s → G) :
-    csPrependTuple 0 a z = z :=
-  rfl
-
-@[simp]
-theorem csPrependTuple_succ_zero
-    {G : Type u} {r s : ℕ}
-    (a : Fin (r + 1) → G) (z : Fin s → G) :
-    csPrependTuple (r + 1) a z 0 = a 0 :=
-  rfl
-
-@[simp]
-theorem csPrependTuple_succ_succ
-    {G : Type u} {r s : ℕ}
-    (a : Fin (r + 1) → G) (z : Fin s → G)
-    (i : Fin (s + r)) :
-    csPrependTuple (r + 1) a z i.succ =
-      csPrependTuple r (Fin.tail a) z i :=
-  rfl
 
 /-- Add a head value to a possibly zero-dimensional tuple. -/
 def csConsInput
@@ -55151,13 +45269,6 @@ def csConsInput
     ∀ n : ℕ, G → (Fin (n - 1) → G) → Fin n → G
   | 0, _a, _z => fun i => Fin.elim0 i
   | _n + 1, a, z => Fin.cons a z
-
-@[simp]
-theorem csConsInput_succ
-    {G : Type u} (n : ℕ)
-    (a : G) (z : Fin n → G) :
-    csConsInput (n + 1) a z = Fin.cons a z :=
-  rfl
 
 @[simp]
 theorem csConsInput_apply_zero
@@ -55468,64 +45579,6 @@ end MajorizedCutSystem
 
 /-! ## The selected stage vertices -/
 
-/-- The distinguished coordinate, regarded as a vertex coordinate of the
-current non-distinguished face. -/
-def apCSStageDistinguishedVertexIndex
-    (r s : ℕ)
-    (j : Fin ((r + (s + 1)) + 1)) :
-    {i : Fin ((r + (s + 1)) + 1) //
-      i ≠ apCSStageCurrentFace r s j} :=
-  ⟨j, (Fin.succAbove_ne j
-    (Fin.natAdd r (0 : Fin (s + 1)))).symm⟩
-
-/-- A processed deleted coordinate, regarded as a vertex coordinate of the
-current face. -/
-def apCSStageProcessedVertexIndex
-    (r s : ℕ)
-    (j : Fin ((r + (s + 1)) + 1))
-    (i : Fin r) :
-    {q : Fin ((r + (s + 1)) + 1) //
-      q ≠ apCSStageCurrentFace r s j} :=
-  ⟨j.succAbove (Fin.castAdd (s + 1) i), by
-    intro h
-    have ht :=
-      Fin.succAbove_right_injective (p := j) h
-    have hv := congrArg Fin.val ht
-    simp at hv
-    omega⟩
-
-@[simp]
-theorem apCSStageVertex_distinguished
-    (r s : ℕ)
-    (j : Fin ((r + (s + 1)) + 1))
-    (bits : Fin (r + 1) → Bool) :
-    apCSStageVertex r s j bits
-        (apCSStageDistinguishedVertexIndex r s j) =
-      bits 0 := by
-  simp [apCSStageVertex,
-    apCSStageDistinguishedVertexIndex]
-
-@[simp]
-theorem apCSStageVertex_processed
-    (r s : ℕ)
-    (j : Fin ((r + (s + 1)) + 1))
-    (bits : Fin (r + 1) → Bool)
-    (i : Fin r) :
-    apCSStageVertex r s j bits
-        (apCSStageProcessedVertexIndex r s j i) =
-      bits i.succ := by
-  have ht :
-      (finSuccAboveEquiv j).symm
-          ⟨j.succAbove (Fin.castAdd (s + 1) i),
-            Fin.succAbove_ne j
-              (Fin.castAdd (s + 1) i)⟩ =
-        Fin.castAdd (s + 1) i :=
-    (finSuccAboveEquiv j).symm_apply_apply
-      (Fin.castAdd (s + 1) i)
-  simp [apCSStageVertex,
-    apCSStageProcessedVertexIndex,
-    Fin.succAbove_ne, ht]
-
 /-! ## Transport from recursive to geometric coordinate order -/
 
 /-- Equality of the two deleted-coordinate arity expressions. -/
@@ -55560,14 +45613,6 @@ def apCSStageTransportJ
     (j : Fin (((s + 1) + r) + 1)) :
     Fin ((r + (s + 1)) + 1) :=
   Fin.cast (apCSStageArityEq r s) j
-
-/-- Transport an active-face mask to geometric prefix order. -/
-def apCSStageTransportActive
-    (r s : ℕ)
-    (active : Fin (((s + 1) + r) + 1) → Bool) :
-    Fin ((r + (s + 1)) + 1) → Bool :=
-  fun i =>
-    active (Fin.cast (apCSStageArityEq r s).symm i)
 
 /-- Transport a full cube point across the arithmetic arity equality. -/
 def apCSStageCubeTransportEquiv
@@ -55698,17 +45743,6 @@ theorem apCSOrderedStageCubeEquiv_futureFalse
   rw [hindex] at hsucc
   have hv := congrArg Fin.val hsucc
   simpa [apCSStageTransportJ] using hv.symm
-
-@[simp]
-theorem apCSStageTransportActive_transportJ
-    (r s : ℕ)
-    (active : Fin (((s + 1) + r) + 1) → Bool)
-    (j : Fin (((s + 1) + r) + 1)) :
-    apCSStageTransportActive r s active
-        (apCSStageTransportJ r s j) =
-      active j := by
-  simp [apCSStageTransportActive,
-    apCSStageTransportJ]
 
 /-! ## The same selector in recursive arity order -/
 
@@ -56452,11 +46486,8 @@ theorem iterNext_apTwoCopyMasked_headMajorantMean
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingDecoderTerminal.lean` -/
 
-section
 /-!
 # Terminal identities for the relative-counting decoder
 
@@ -56468,8 +46499,6 @@ non-distinguished face.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 universe u
 
@@ -56607,12 +46636,6 @@ def csStageAppendPairEquiv
   | r + 1 =>
       csStageAppendPairEquiv
         (P × (G × G)) G r
-
-@[simp]
-theorem csStageAppendPairEquiv_zero_apply
-    (P G : Type u) (q : P × (G × G)) :
-    csStageAppendPairEquiv P G 0 q = q := by
-  rfl
 
 /-- The actual successor of an `r`-fold tower is the canonical
 `(r + 1)`-fold tower after the explicit append-pair parameter
@@ -57629,11 +47652,8 @@ end MajorizedCutSystem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingHeterogeneousMask.lean` -/
 
-section
 /-!
 # Copy-dependent masks in relative counting
 
@@ -57654,8 +47674,6 @@ copy, which is the cross-copy case required by relative counting.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 universe u
 
@@ -59148,11 +49166,8 @@ theorem HasLinearFormsCondition.abs_heterogeneousMaskSimplexCrossCorrelations_le
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingInduction.lean` -/
 
-section
 /-!
 # Active-majorant recurrence for relative simplex counting
 
@@ -59173,8 +49188,6 @@ the pair of genuinely mixed-copy centered correlations.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 universe u
 
@@ -61211,11 +51224,8 @@ theorem HasLinearFormsCondition.maskedSimplexComparisonLe_of_linearForms
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingErrorSchedule.lean` -/
 
-section
 /-!
 # An explicit error schedule for relative simplex counting
 
@@ -61235,8 +51245,6 @@ zero with the three input errors.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open Filter Topology
 
 /-- The explicit scalar budget used by relative active-face counting.
 
@@ -61506,11 +51514,8 @@ theorem continuous_relativeCountingErrorSchedule
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Transference/RelativeCountingParameterSelection.lean` -/
 
-section
 /-!
 # Small parameters for relative counting
 
@@ -62068,11 +52073,8 @@ theorem RelativeCountingTransferenceParameters.relativeAPComparisonLe
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/FinalTransferenceAssembly.lean` -/
 
-section
 /-!
 # Final dense/relative/sieve transference assembly
 
@@ -62266,11 +52268,8 @@ theorem containsArbitraryAPs_primes_of_orderedRemoval_of_linearForms
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/WTrickedEulerCorrection.lean` -/
 
-section
 /-!
 # The finite Euler correction at W-tricked primes
 
@@ -62288,8 +52287,6 @@ unshifted values in the chosen joint `w, R` regime.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Natural primes at most `w`, represented in the prime subtype used by
 unordered Euler products. -/
@@ -62392,61 +52389,6 @@ theorem primorialReducedResidueDensity_pow_eq_prod
 
 /-! ## The unshifted phase model -/
 
-/-- At unit phases, one paired zeta factor is exactly `1 - p⁻¹`. -/
-theorem phasePairZetaEulerLocalModel_one_one
-    {p : ℕ} (hp : p.Prime) :
-    phasePairZetaEulerLocalModel p 1 1 =
-      1 - (p : ℂ)⁻¹ := by
-  have hne :
-      1 - (p : ℂ)⁻¹ ≠ 0 := by
-    simpa using
-      phaseZetaNumerator_ne_zero hp
-        (z := (1 : ℂ)) (by simp)
-  rw [phasePairZetaEulerLocalModel]
-  simp only [mul_one]
-  field_simp [hne]
-
-/-- The unit-phase system factor is the unshifted model used in the
-totient product. -/
-theorem phaseZetaSystemEulerLocalFactor_one_one
-    {κ : Type*} [Fintype κ]
-    {p : ℕ} (hp : p.Prime) :
-    phaseZetaSystemEulerLocalFactor p
-        (fun _ : κ => 1) (fun _ : κ => 1) =
-      unshiftedZetaSystemLocalFactor
-        (Fintype.card κ) p := by
-  rw [phaseZetaSystemEulerLocalFactor,
-    unshiftedZetaSystemLocalFactor]
-  simp_rw [phasePairZetaEulerLocalModel_one_one hp]
-  simp
-
-/-- The unshifted system local factor is nonzero at every prime. -/
-theorem unshiftedZetaSystemLocalFactor_ne_zero
-    {m p : ℕ} (hp : p.Prime) :
-    unshiftedZetaSystemLocalFactor m p ≠ 0 := by
-  rw [unshiftedZetaSystemLocalFactor]
-  apply pow_ne_zero
-  simpa using
-    phaseZetaNumerator_ne_zero hp
-      (z := (1 : ℂ)) (by simp)
-
-/-- The model residual would be exactly one if all shifted phases were
-replaced by their limiting value one. -/
-theorem prod_unshifted_mul_inv_phaseUnit_eq_one
-    {κ : Type*} [Fintype κ]
-    (w : ℕ) :
-    ∏ p ∈ smallPrimeFinset w,
-        (unshiftedZetaSystemLocalFactor
-            (Fintype.card κ) p *
-          (phaseZetaSystemEulerLocalFactor (p : ℕ)
-            (fun _ : κ => 1) (fun _ : κ => 1))⁻¹) =
-      1 := by
-  apply Finset.prod_eq_one
-  intro p _hp
-  rw [phaseZetaSystemEulerLocalFactor_one_one p.prop]
-  exact mul_inv_cancel₀
-    (unshiftedZetaSystemLocalFactor_ne_zero p.prop)
-
 /-- At the actual cutoff shifts, the universal zeta factor is the phase
 system evaluated at the divisor multiplicative phases. -/
 theorem cutoffZetaEulerLocalFactor_eq_phaseSystem
@@ -62514,11 +52456,8 @@ theorem normalizedSmallPrimeZetaCorrection_eq_phaseResidual
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryEulerFactorization.lean` -/
 
-section
 /-!
 # Exact small/large-prime factorization on CFZ carry blocks
 
@@ -62538,8 +52477,6 @@ the complete arithmetic correction.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-! ## Unit complex factors at primes dividing the primorial -/
 
@@ -62612,11 +52549,8 @@ theorem boundedMaskedComplexPrimeLocalFactor_eq_smallPrime_compl_mulIndicator
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalEulerCompletion.lean` -/
 
-section
 /-!
 # Complete Euler series for the canonical carry model
 
@@ -62640,8 +52574,6 @@ There are two logically separate convergence statements.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Topology
-open scoped BigOperators
-
 /-! ## Integer coefficient geometry of canonical carry vectors -/
 
 /-- A selected canonical carry family has no zero coefficient vector after
@@ -64028,11 +53960,8 @@ theorem selectedCFZCanonicalCompleteSupportMass_eq_tprod
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalEulerCompletionTail.lean` -/
 
-section
 /-!
 # Polylogarithmic control of the canonical Euler-completion tail
 
@@ -64051,8 +53980,6 @@ the genuinely missing completion tail.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Topology
-open scoped BigOperators
-
 /-! ## A two-factor Euler comparison -/
 
 /-- A local two-variable Bernoulli estimate, in the form used to compare
@@ -64952,11 +54879,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCarryBoundaryBound.lean` -/
 
-section
 /-!
 # Power bounds for the canonical carry-cell boundary
 
@@ -64973,8 +54897,6 @@ the existing codimension-one carry-transition count gives an explicit
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open scoped BigOperators
 
 /-- Combinatorial constant in the family carry-transition count. -/
 def cfzCanonicalCarryBoundaryConstant
@@ -65246,11 +55168,8 @@ theorem cfzCanonicalCarryCellBoundaryError_le_div
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCyclicBoundaryLimit.lean` -/
 
-section
 /-!
 # Summed canonical cyclic-to-Euler boundary
 
@@ -65265,8 +55184,6 @@ joint power-scale limit.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Topology
-open scoped ArithmeticFunction.Moebius BigOperators
-
 /-- The canonical Euler divisor sum for one Boolean-selected CFZ family. -/
 noncomputable def selectedCFZCanonicalEulerDivisorSum
     {k N : ℕ} [NeZero N]
@@ -66138,11 +56055,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/WTrickedEulerCorrectionLimit.lean` -/
 
-section
 /-!
 # Quantitative convergence of the W-tricked Euler correction
 
@@ -67103,11 +57017,8 @@ theorem tendsto_normalizedSmallPrimeZetaCorrection_of_joint_scale
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CutoffNormalizerIntegral.lean` -/
 
-section
 /-!
 # The archimedean cutoff normalizer integral
 
@@ -67810,11 +57721,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CutoffNormalizerProduct.lean` -/
 
-section
 /-!
 # Finite products of the cutoff-normalizer integral
 
@@ -67840,8 +57748,6 @@ expansion.
 namespace Wikipedia.SzemeredisTheorem
 
 open MeasureTheory
-open scoped BigOperators
-
 namespace SmoothSieveCutoff
 
 /-- The unabbreviated archimedean factor for one pair of Fourier
@@ -68015,11 +57921,8 @@ end SmoothSieveCutoff
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CutoffZetaSingularKernel.lean` -/
 
-section
 /-!
 # The cutoff zeta pole as the normalizer kernel
 
@@ -68039,9 +57942,6 @@ algebraic normalization formulas.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open MeasureTheory
-open scoped BigOperators
 
 namespace SmoothSieveCutoff
 
@@ -68200,11 +58100,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/WTrickedFourierNormalization.lean` -/
 
-section
 /-!
 # Exact W-tricked Fourier normalization
 
@@ -68230,8 +58127,6 @@ factors by one leaves an integrand whose full integral is exactly one.
 namespace Wikipedia.SzemeredisTheorem
 
 open MeasureTheory
-open scoped BigOperators
-
 /-- The real Selberg scale for a primorial, after coercion to `ℂ`, is the
 reduced-residue density divided by `cχ log R`. -/
 theorem normalizedSelbergScale_primorial_cast
@@ -68385,11 +58280,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCarryFourierEulerNormalization.lean` -/
 
-section
 /-!
 # Normalized completed Euler model on CFZ carry blocks
 
@@ -68409,8 +58301,6 @@ separate analytic theorem.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Topology
-open scoped BigOperators
-
 /-- The product of the three residual factors left after exact Selberg and
 singular-zeta normalization. -/
 noncomputable def normalizedCompletedFourierEulerCorrection
@@ -68450,11 +58340,8 @@ theorem tendsto_cutoffZetaSystemFactor_on_growing_box
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCompleteMainTermBridge.lean` -/
 
-section
 /-!
 # Canonical complete-Euler main-term bridge
 
@@ -68478,8 +58365,6 @@ baseline.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Topology
-open scoped BigOperators
-
 /-! ## Integrability of the complete canonical Euler model -/
 
 /-- The complete Euler integrand is strongly measurable.  It is a finite
@@ -69285,11 +59170,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/FixedPrimorialSieveSchedule.lean` -/
 
-section
 /-!
 # Fixed-primorial Fourier schedules
 
@@ -69491,11 +59373,8 @@ theorem tendsto_fixedPrimorialFiniteFourierCorrection_sieveLevel
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCarryFourierNormalization.lean` -/
 
-section
 /-!
 # Fourier normalization for canonical CFZ carry vectors
 
@@ -69513,8 +59392,6 @@ statements.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter Topology
-open scoped BigOperators
-
 /-! ## Packaged canonical carry-vector data -/
 
 /-- The data determining one selected canonical carry-vector Fourier
@@ -70035,11 +59912,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZCanonicalCarryAverageInterior.lean` -/
 
-section
 /-!
 # Interior comparison for the canonical carry average
 
@@ -70059,9 +59933,6 @@ vectors.
 -/
 
 namespace Wikipedia.SzemeredisTheorem
-
-open MeasureTheory
-open scoped BigOperators
 
 /-! ## The common correction and the carry-weighted large-prime average -/
 
@@ -70494,11 +60365,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CFZUniformFiniteFourierCorrection.lean` -/
 
-section
 /-!
 # Uniform finite Fourier correction on the Green--Tao box
 
@@ -70680,11 +60548,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/CyclicMajorantSchedule.lean` -/
 
-section
 /-!
 # The Green--Tao cyclic-majorant scale
 
@@ -70835,11 +60700,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/ReducedResidueCyclicLinearFormsAssembly.lean` -/
 
-section
 /-!
 # Reduced-residue cyclic linear-forms assembly
 
@@ -70967,11 +60829,8 @@ theorem
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/Sieve/StandardCyclicLinearForms.lean` -/
 
-section
 /-!
 # The standard cyclic Selberg majorant satisfies the linear-forms condition
 
@@ -70995,8 +60854,6 @@ selected exponents.
 namespace Wikipedia.SzemeredisTheorem
 
 open Filter MeasureTheory Topology
-open scoped BigOperators
-
 /-- The standard smooth cyclic Selberg majorant satisfies the exact
 linear-forms interface consumed by final Green--Tao transference. -/
 theorem hasStandardCyclicMajorantLinearForms :
@@ -71341,11 +61198,8 @@ theorem hasStandardCyclicMajorantLinearForms :
 
 end Wikipedia.SzemeredisTheorem
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao/All.lean` -/
 
-section
 /-!
 # Green--Tao implementation
 
@@ -71354,11 +61208,8 @@ and sieve development. The Szemerédi input is imported from
 `Wikipedia.SzemeredisTheorem` rather than duplicated here.
 -/
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/Wikipedia/GreenTao.lean` -/
 
-section
 /-!
 # The Green--Tao theorem
 
@@ -71386,37 +61237,7 @@ theorem green_tao :
 
 end GreenTao
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos219.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 219.
-https://www.erdosproblems.com/forum/thread/219
-
-Informal authors:
-- Ben Green
-- Terence Tao
-
-Statement authors:
-- Formal Conjectures authors
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos219.md
-- https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/219.lean
--/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-- The set of nonempty arithmetic progressions consisting entirely of primes. -/
 def primeArithmeticProgressions : Set (Set ℕ) :=
@@ -71439,8 +61260,6 @@ theorem erdos_219 :
     · exact_mod_cast (show 0 < L by dsimp [L]; omega)
   · rw [hAP.card]
     exact_mod_cast (show N ≤ L from le_max_right 1 N)
-
-end
 
 #print axioms erdos_219
 -- 'Erdos219.erdos_219' depends on axioms: [propext, Classical.choice, Quot.sound]

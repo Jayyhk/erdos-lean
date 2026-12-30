@@ -23,6 +23,8 @@ order, with their project-internal imports removed so that `Mathlib` is the only
 module's contents kept in a `section` carrying its own `open` lines, four unclosed upstream
 scopes closed explicitly, and the whole wrapped once in `namespace Erdos1096` with the
 upstream trust-base print line removed. No mathematical content is changed.
+
+Declarations that `erdos_1096` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos1096/Erdos1096Core.lean` -/
@@ -83,213 +85,6 @@ def SmallSpectrumDifferences (r : ℝ) : Prop :=
     |(∑ i ∈ B, r ^ i) - ∑ i ∈ A, r ^ i| < ε
 
 /-! ### The finite collision dichotomy -/
-
-private def supportPolynomial (S : Finset ℕ) : Polynomial ℤ :=
-  ∑ i ∈ S, Polynomial.X ^ i
-
-private lemma eval₂_supportPolynomial (q : ℝ) (S : Finset ℕ) :
-    (supportPolynomial S).eval₂ (algebraMap ℤ ℝ) q = ∑ i ∈ S, q ^ i := by
-  rw [supportPolynomial, Polynomial.eval₂_finsetSum]
-  simp
-
-private lemma supportPolynomial_natDegree_le {S : Finset ℕ} {d : ℕ}
-    (hS : ∀ i ∈ S, i ≤ d) : (supportPolynomial S).natDegree ≤ d := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro N hN
-  rw [supportPolynomial, ← Polynomial.lcoeff_apply, map_sum]
-  apply Finset.sum_eq_zero
-  intro i hi
-  have hiD := hS i hi
-  have hNi : N ≠ i := by omega
-  simp [Polynomial.coeff_X_pow, hNi]
-
-/-- Orienting the largest exponent of two disjoint supports makes their signed
-support polynomial monic. -/
-private lemma supportPolynomial_sub_monic {P N : Finset ℕ} {d : ℕ}
-    (hPN : Disjoint P N) (hdP : d ∈ P)
-    (hmax : ∀ i ∈ P ∪ N, i ≤ d) :
-    (supportPolynomial P - supportPolynomial N).Monic := by
-  have hdN : d ∉ N := Finset.disjoint_left.mp hPN hdP
-  have hP : ∀ i ∈ P, i ≤ d :=
-    fun i hi ↦ hmax i (Finset.mem_union_left N hi)
-  have hN : ∀ i ∈ N, i ≤ d :=
-    fun i hi ↦ hmax i (Finset.mem_union_right P hi)
-  apply Polynomial.monic_of_natDegree_le_of_coeff_eq_one d
-  · exact (Polynomial.natDegree_sub_le _ _).trans
-      (max_le (supportPolynomial_natDegree_le hP) (supportPolynomial_natDegree_le hN))
-  · simp [supportPolynomial, hdP, hdN]
-
-/-- An exact collision between two distinct binary power sums gives an
-explicit monic integer polynomial having the base as a root. -/
-lemma isIntegral_of_powerSum_eq {q : ℝ} {A B : Finset ℕ} (hAB : A ≠ B)
-    (hsum : (∑ i ∈ A, q ^ i) = ∑ i ∈ B, q ^ i) : IsIntegral ℤ q := by
-  let P := A \ B
-  let N := B \ A
-  let U := P ∪ N
-  have hPN : Disjoint P N := by
-    dsimp [P, N]
-    exact disjoint_sdiff_sdiff
-  have hU : U.Nonempty := by
-    by_contra hne
-    have hUempty : U = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
-    apply hAB
-    apply Finset.Subset.antisymm
-    · intro i hiA
-      by_contra hiB
-      have hiP : i ∈ P := by simpa [P] using And.intro hiA hiB
-      have hiU : i ∈ U := Finset.mem_union_left N hiP
-      rw [hUempty] at hiU
-      simp at hiU
-    · intro i hiB
-      by_contra hiA
-      have hiN : i ∈ N := by simpa [N] using And.intro hiB hiA
-      have hiU : i ∈ U := Finset.mem_union_right P hiN
-      rw [hUempty] at hiU
-      simp at hiU
-  let d := U.max' hU
-  have hdU : d ∈ U := Finset.max'_mem U hU
-  have hmax : ∀ i ∈ P ∪ N, i ≤ d := by
-    intro i hi
-    exact Finset.le_max' U i hi
-  have hdiff : (∑ i ∈ P, q ^ i) - ∑ i ∈ N, q ^ i = 0 := by
-    dsimp [P, N]
-    rw [Finset.sum_sdiff_sub_sum_sdiff]
-    linarith
-  rcases Finset.mem_union.mp hdU with hdP | hdN
-  · refine ⟨supportPolynomial P - supportPolynomial N,
-      supportPolynomial_sub_monic hPN hdP hmax, ?_⟩
-    rw [Polynomial.eval₂_sub, eval₂_supportPolynomial, eval₂_supportPolynomial]
-    exact hdiff
-  · refine ⟨supportPolynomial N - supportPolynomial P,
-      supportPolynomial_sub_monic hPN.symm hdN (by simpa [Finset.union_comm] using hmax), ?_⟩
-    have : (∑ i ∈ N, q ^ i) - ∑ i ∈ P, q ^ i = 0 := by linarith
-    rw [Polynomial.eval₂_sub, eval₂_supportPolynomial, eval₂_supportPolynomial]
-    exact this
-
-private lemma exists_geometric_packing_scale {q ε : ℝ} (hq1 : 1 < q) (hq2 : q < 2)
-    (hε : 0 < ε) :
-    ∃ n : ℕ, q ^ n / (q - 1) < ε * ((2 : ℝ) ^ n - 1) := by
-  have hc0 : 0 ≤ q / 2 := by positivity
-  have hc1 : q / 2 < 1 := by linarith
-  have ht := tendsto_pow_atTop_nhds_zero_of_lt_one hc0 hc1
-  have htarget : 0 < ε * (q - 1) / 2 := by positivity
-  rw [Metric.tendsto_atTop] at ht
-  obtain ⟨N, hN⟩ := ht (ε * (q - 1) / 2) htarget
-  let n := N + 1
-  have hnN : N ≤ n := by dsimp [n]; omega
-  have hsmall : (q / 2) ^ n < ε * (q - 1) / 2 := by
-    have := hN n hnN
-    simpa [Real.dist_eq, abs_of_pos (by linarith : 0 < q)] using this
-  have htwo_pos : 0 < (2 : ℝ) ^ n := by positivity
-  have htwo : 2 ≤ (2 : ℝ) ^ n := by
-    dsimp [n]
-    rw [pow_succ]
-    have hone : (1 : ℝ) ≤ 2 ^ N := one_le_pow₀ (by norm_num)
-    nlinarith
-  have hratio : q ^ n / (2 : ℝ) ^ n < ε * (q - 1) / 2 := by
-    simpa [div_pow] using hsmall
-  have hqpow : q ^ n < (ε * (q - 1) / 2) * (2 : ℝ) ^ n :=
-    (div_lt_iff₀ htwo_pos).mp hratio
-  have hqden : 0 < q - 1 := by linarith
-  apply Exists.intro n
-  apply (div_lt_iff₀ hqden).mpr
-  nlinarith
-
-/-- For a nonintegral base below two, the elementary powerset pigeonhole
-argument already gives arbitrarily small nonzero signed binary sums. -/
-lemma smallSpectrumDifferences_of_not_isIntegral {q : ℝ} (hq1 : 1 < q) (hq2 : q < 2)
-    (hq_nonintegral : ¬ IsIntegral ℤ q) : SmallSpectrumDifferences q := by
-  intro ε hε
-  obtain ⟨n, hn⟩ := exists_geometric_packing_scale hq1 hq2 hε
-  have hnpos : 0 < n := by
-    by_contra h
-    have hnzero : n = 0 := Nat.eq_zero_of_not_pos h
-    subst n
-    norm_num at hn
-    have hden : 0 < q - 1 := by linarith
-    have hone : 0 < 1 / (q - 1) := one_div_pos.mpr hden
-    linarith
-  let K : ℕ := 2 ^ n - 1
-  let F : Finset (Finset ℕ) := (Finset.range n).powerset
-  let bin : Finset ℕ → ℕ := fun S ↦ ⌊(∑ i ∈ S, q ^ i) / ε⌋₊
-  have hpow_one : 1 ≤ 2 ^ n := Nat.one_le_pow n 2 (by omega)
-  have hcastK : (K : ℝ) = (2 : ℝ) ^ n - 1 := by
-    dsimp [K]
-    rw [Nat.cast_sub hpow_one]
-    norm_num
-  have hq0 : 0 ≤ q := by linarith
-  have hqden : 0 < q - 1 := by linarith
-  have hmaps : Set.MapsTo bin (F : Set (Finset ℕ)) (Finset.range K : Set ℕ) := by
-    intro S hSF
-    have hS : S ⊆ Finset.range n := Finset.mem_powerset.mp hSF
-    have hsum0 : 0 ≤ ∑ i ∈ S, q ^ i := by positivity
-    have hsum_le : (∑ i ∈ S, q ^ i) ≤ ∑ i ∈ Finset.range n, q ^ i :=
-      Finset.sum_le_sum_of_subset_of_nonneg hS (by
-        intro i hi hiS
-        positivity)
-    have hfull_lt : (∑ i ∈ Finset.range n, q ^ i) < q ^ n / (q - 1) := by
-      rw [geom_sum_eq (by linarith)]
-      calc
-        (q ^ n - 1) / (q - 1) = q ^ n / (q - 1) - 1 / (q - 1) := by ring
-        _ < q ^ n / (q - 1) := by
-          have hinv : 0 < 1 / (q - 1) := one_div_pos.mpr hqden
-          linarith
-    have hsum_lt : (∑ i ∈ S, q ^ i) < ε * ((2 : ℝ) ^ n - 1) :=
-      lt_of_le_of_lt hsum_le (hfull_lt.trans hn)
-    change bin S ∈ Finset.range K
-    rw [Finset.mem_range]
-    apply (Nat.floor_lt (div_nonneg hsum0 hε.le)).mpr
-    rw [hcastK]
-    exact (div_lt_iff₀ hε).mpr (by nlinarith)
-  have hcard : (Finset.range K).card < F.card := by
-    have hpowpos : 0 < 2 ^ n := pow_pos (by omega) n
-    simp only [Finset.card_range, F, Finset.card_powerset, Finset.card_range]
-    dsimp [K]
-    omega
-  obtain ⟨A, hAF, B, hBF, hAB, hbin⟩ :=
-    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps
-  let a : ℝ := ∑ i ∈ A, q ^ i
-  let b : ℝ := ∑ i ∈ B, q ^ i
-  have ha0 : 0 ≤ a := by dsimp [a]; positivity
-  have hb0 : 0 ≤ b := by dsimp [b]; positivity
-  have hfloor : ⌊a / ε⌋₊ = ⌊b / ε⌋₊ := by simpa [bin, a, b] using hbin
-  let k : ℕ := ⌊a / ε⌋₊
-  have halo : (k : ℝ) ≤ a / ε := by
-    dsimp [k]
-    exact Nat.floor_le (div_nonneg ha0 hε.le)
-  have hahi : a / ε < (k : ℝ) + 1 := by
-    dsimp [k]
-    exact Nat.lt_floor_add_one (a / ε)
-  have hblo : (k : ℝ) ≤ b / ε := by
-    rw [show k = ⌊b / ε⌋₊ by exact hfloor]
-    exact Nat.floor_le (div_nonneg hb0 hε.le)
-  have hbhi : b / ε < (k : ℝ) + 1 := by
-    rw [show k = ⌊b / ε⌋₊ by exact hfloor]
-    exact Nat.lt_floor_add_one (b / ε)
-  have hab_ne : b - a ≠ 0 := by
-    intro hz
-    have hab : a = b := by linarith
-    apply hq_nonintegral
-    apply isIntegral_of_powerSum_eq hAB
-    simpa [a, b] using hab
-  have hba_div : (b - a) / ε < 1 := by
-    rw [sub_div]
-    linarith
-  have hab_div : (a - b) / ε < 1 := by
-    rw [sub_div]
-    linarith
-  have hba_lt : b - a < ε := by
-    have := (div_lt_iff₀ hε).mp hba_div
-    nlinarith
-  have hab_lt : a - b < ε := by
-    have := (div_lt_iff₀ hε).mp hab_div
-    nlinarith
-  refine ⟨A, B, ?_, ?_⟩
-  · dsimp [a, b] at hab_ne ⊢
-    exact abs_pos.mpr hab_ne
-  · dsimp [a, b] at hba_lt hab_lt ⊢
-    rw [abs_lt]
-    constructor <;> linarith
 
 /-! ### The lazy binary-expansion engine -/
 
@@ -615,16 +410,9 @@ lemma spectrum_hasFineChains_of_smallDifferences {r : ℝ} (hr1 : 1 < r) (hr2 : 
   · dsimp [u]
     linarith
 
-@[simp] lemma mem_spectrum_iff {q a : ℝ} :
-    a ∈ Spectrum q ↔ ∃ S : Finset ℕ, a = ∑ i ∈ S, q ^ i := Iff.rfl
-
 lemma pow_mem_spectrum (q : ℝ) (n : ℕ) : q ^ n ∈ Spectrum q := by
   refine ⟨{n}, ?_⟩
   simp
-
-lemma spectrum_nonneg {q : ℝ} (hq : 0 ≤ q) {a : ℝ} (ha : a ∈ Spectrum q) : 0 ≤ a := by
-  rcases ha with ⟨S, rfl⟩
-  positivity
 
 /-- Binary sums using only exponents below `n` approximate every point of
 `[0,q^n)` from below with error less than one when `q ≤ 2`. -/
@@ -678,11 +466,6 @@ lemma spectrum_one_left_dense {q : ℝ} (hq : 1 < q) (hq2 : q ≤ 2) :
   obtain ⟨S, hS, hlo, hhi⟩ :=
     exists_powerSum_below_of_lt_pow (q := q) (by linarith) hq2 n t ht htlt
   exact ⟨∑ i ∈ S, q ^ i, ⟨S, rfl⟩, hlo, hhi⟩
-
-lemma spectrum_eventuallyLeftDense_one {q : ℝ} (hq : 1 < q) (hq2 : q ≤ 2) :
-    EventuallyLeftDense (Spectrum q) 1 := by
-  refine ⟨0, fun t ht ↦ ?_⟩
-  exact spectrum_one_left_dense hq hq2 t ht
 
 lemma scaleSet_spectrum_eventuallyLeftDense {c r : ℝ} (hc : 0 < c)
     (hr : 1 < r) (hr2 : r ≤ 2) :
@@ -841,42 +624,6 @@ lemma spectrum_eventuallyRightDense_of_square_smallDifferences {q : ℝ}
     scaleSet_spectrum_eventuallyLeftDense hq0 hsq1 hq_sq.le
   exact eventuallyRightDense_of_fineChains_add_leftDense hq0 hfine hleft
     (add_scaleSet_square_subset_spectrum q)
-
-/-- Once the small-base signed-spectrum input is available, this is the exact
-statement of Problem 1096.  Keeping the front end as an explicit argument
-makes the analytic/combinatorial transfer independently checkable. -/
-lemma erdos_1096_of_small_base_spectral
-    (hspectral : ∀ r : ℝ, 1 < r → r < 121 / 100 → SmallSpectrumDifferences r) :
-    ∃ ε > 0, ∀ q, 1 < q → q < 1 + ε →
-      ∀ x : ℕ → ℝ, StrictMono x →
-        Set.range x = { ∑ i ∈ S, q ^ i | S : Finset ℕ } →
-        Tendsto (fun k ↦ x (k + 1) - x k) atTop (𝓝 0) := by
-  refine Iff.mp ?_ trivial
-  constructor
-  · intro htrue
-    refine ⟨1 / 10, by norm_num, fun q hq hqε x hx hrange ↦ ?_⟩
-    have hqbound : q < 11 / 10 := by norm_num at hqε ⊢; exact hqε
-    have hsq1 : 1 < q ^ 2 := by nlinarith
-    have hsqbound : q ^ 2 < 121 / 100 := by nlinarith
-    have hsq2 : q ^ 2 < 2 := by nlinarith
-    have hsmall : SmallDisjointDifferences (q ^ 2) :=
-      smallDisjointDifferences_of_smallSpectrumDifferences
-        (hspectral (q ^ 2) hsq1 hsqbound)
-    have hdense : EventuallyRightDense (Spectrum q) :=
-      spectrum_eventuallyRightDense_of_square_smallDifferences hq hsq2 hsmall
-    have hrange' : Set.range x = Spectrum q := by
-      rw [hrange]
-      ext a
-      simp only [Spectrum, Set.mem_ofPred_eq]
-      constructor
-      · rintro ⟨S, rfl⟩
-        exact ⟨S, rfl⟩
-      · rintro ⟨S, rfl⟩
-        exact ⟨S, rfl⟩
-    exact gaps_tendsto_zero_of_eventuallyRightDense hx hrange'
-      (strictMono_spectrum_tendsto_atTop hq hx hrange') hdense
-  · intro h
-    trivial
 
 end
 
@@ -1814,15 +1561,6 @@ lemma hasSum_expansionSignedDigits {q : ℝ} (hq : 1 < q)
       (d i : ℝ) * q⁻¹ ^ (i + 1)) atTop (𝓝 1)) :
     SignedExpansion q (expansionSignedDigits d) := by
   simpa [SignedExpansion] using hasSum_expansionSignedDigits_value hq hd hdsum
-
-lemma exists_signed_expansion_of_one {q : ℝ} (hq1 : 1 < q) (hq2 : q ≤ 2) :
-    ∃ s : ℕ → ℤ, (∀ i, |s i| ≤ 1) ∧ s 0 = -1 ∧ SignedExpansion q s := by
-  have hone : (1 : ℝ) ≤ 1 / (q - 1) := by
-    rw [le_div_iff₀ (sub_pos.mpr hq1)]
-    linarith
-  obtain ⟨d, hd, hdsum⟩ := exists_binary_expansion hq1 hq2 zero_le_one hone
-  refine ⟨expansionSignedDigits d, expansionSignedDigits_height_one hd, rfl, ?_⟩
-  exact hasSum_expansionSignedDigits hq1 hd hdsum
 
 lemma tsum_inv_pow_succ {q : ℝ} (hq : 1 < q) :
     (∑' n : ℕ, q⁻¹ ^ (n + 1)) = 1 / (q - 1) := by
@@ -3840,8 +3578,6 @@ end
 
 section
 open Filter Set Polynomial
-open scoped BigOperators Pointwise Topology ComplexConjugate
-
 noncomputable section
 
 

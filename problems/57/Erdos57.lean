@@ -21,26 +21,11 @@ extends the set-indexed sum over the `aᵢ` to a sum over all of `ℕ` without c
 
 Divergence is stated as `¬ Summable (oddCycleReciprocal G)`. Since every term is
 nonnegative, failure of summability is exactly divergence to `∞` rather than oscillation.
+
+Declarations that `erdos_57` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos58/Basic.lean` -/
-
-section
-/-
-Copyright 2026 The Lean-Proofs Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
 
 /-!
 # Erdős Problem 58: cycle-length infrastructure
@@ -51,124 +36,7 @@ finite-cardinality facts and the exact calculation for complete graphs that
 are used in the resolution of Erdős Problem 58.
 -/
 
-open Set
-open scoped SimpleGraph
-
-namespace Erdos58
-
-noncomputable section
-
-variable {V W : Type*} {G G' : SimpleGraph V} {H : SimpleGraph W}
-
-/-- The set of odd lengths of (simple) cycles in `G`.
-
-A cycle is represented in Mathlib by a nonempty closed walk whose edges and
-all vertices apart from the repeated endpoint are distinct. -/
-def oddCycleLengths (G : SimpleGraph V) : Set ℕ :=
-  {n | Odd n ∧ ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = n}
-
-@[simp] lemma mem_oddCycleLengths {n : ℕ} :
-    n ∈ oddCycleLengths G ↔
-      Odd n ∧ ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = n :=
-  Iff.rfl
-
-/-- A number is an odd cycle length precisely when it is odd, is at least
-three, and its cycle graph occurs as a (not necessarily induced) copy. -/
-lemma mem_oddCycleLengths_iff_odd_and_two_lt_and_cycleGraph_isContained {n : ℕ} :
-    n ∈ oddCycleLengths G ↔
-      Odd n ∧ 2 < n ∧ SimpleGraph.cycleGraph n ⊑ G := by
-  constructor
-  · rintro ⟨hn, v, p, hp, rfl⟩
-    exact ⟨hn, hp.three_le_length,
-      (SimpleGraph.cycleGraph_isContained_iff hp.three_le_length).2 ⟨v, p, hp, rfl⟩⟩
-  · rintro ⟨hn, hn3, hcopy⟩
-    obtain ⟨v, p, hp, hlen⟩ :=
-      (SimpleGraph.cycleGraph_isContained_iff hn3).1 hcopy
-    exact ⟨hn, v, p, hp, hlen⟩
-
-lemma mem_oddCycleLengths_iff_cycleGraph_isContained {n : ℕ}
-    (hn : 3 ≤ n) :
-    n ∈ oddCycleLengths G ↔ Odd n ∧ SimpleGraph.cycleGraph n ⊑ G := by
-  rw [mem_oddCycleLengths_iff_odd_and_two_lt_and_cycleGraph_isContained]
-  constructor
-  · rintro ⟨hodd, -, hcopy⟩
-    exact ⟨hodd, hcopy⟩
-  · rintro ⟨hodd, hcopy⟩
-    exact ⟨hodd, by omega, hcopy⟩
-
-alias mem_oddCycleLengths_iff_cycleGraph_isContained_of_three_le :=
-  mem_oddCycleLengths_iff_cycleGraph_isContained
-
-/-- The complete graph on `n` vertices has precisely the odd cycle lengths
-between `3` and `n`. -/
-theorem oddCycleLengths_completeGraph (n : ℕ) :
-    oddCycleLengths (SimpleGraph.completeGraph (Fin n)) =
-      {m : ℕ | Odd m ∧ 3 ≤ m ∧ m ≤ n} := by
-  ext m
-  rw [mem_oddCycleLengths_iff_odd_and_two_lt_and_cycleGraph_isContained]
-  simp only [Set.mem_ofPred_eq, SimpleGraph.isContained_top_iff,
-    Fin.nonempty_embedding_iff]
-  constructor
-  · rintro ⟨hodd, hm3, hmn⟩
-    exact ⟨hodd, by omega, hmn⟩
-  · rintro ⟨hodd, hm3, hmn⟩
-    exact ⟨hodd, by omega, hmn⟩
-
-/-- Thus `K_(2k+2)` has exactly the `k` odd cycle lengths
-`3, 5, ..., 2k+1`. -/
-theorem oddCycleLengths_completeGraph_two_mul_add_two (k : ℕ) :
-    oddCycleLengths (SimpleGraph.completeGraph (Fin (2 * k + 2))) =
-      Set.range (fun i : Fin k ↦ 2 * (i : ℕ) + 3) := by
-  rw [oddCycleLengths_completeGraph]
-  ext m
-  simp only [Set.mem_ofPred_eq, Set.mem_range]
-  constructor
-  · rintro ⟨hmodd, hm3, hmle⟩
-    obtain ⟨j, rfl⟩ := hmodd
-    have hj : j - 1 < k := by omega
-    refine ⟨⟨j - 1, hj⟩, ?_⟩
-    change 2 * (j - 1) + 3 = 2 * j + 1
-    omega
-  · rintro ⟨i, rfl⟩
-    have hi := i.isLt
-    refine ⟨⟨(i : ℕ) + 1, by omega⟩, by omega, by omega⟩
-
-/-- Exact complete-graph lower bound used in the equality case of Erdős
-Problem 58. -/
-@[simp] theorem ncard_oddCycleLengths_completeGraph_two_mul_add_two (k : ℕ) :
-    (oddCycleLengths (SimpleGraph.completeGraph (Fin (2 * k + 2)))).ncard = k := by
-  rw [oddCycleLengths_completeGraph_two_mul_add_two]
-  rw [Set.ncard_range_of_injective]
-  · simp
-  · intro i j hij
-    apply Fin.ext
-    change 2 * (i : ℕ) + 3 = 2 * (j : ℕ) + 3 at hij
-    omega
-
-end
-
-end Erdos58
-
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos58/Bipartite.lean` -/
-
-section
-/-
-Copyright 2026 The Lean-Proofs Authors.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
 
 /-!
 # Erdős Problem 58: the bipartite base case
@@ -184,9 +52,6 @@ that subwalk leaves another closed walk; both are strictly shorter, so both
 have even length.  The remaining case is either a cycle or a closed walk of
 length less than three.
 -/
-
-open Set
-open scoped SimpleGraph
 
 namespace Erdos58
 
@@ -266,34 +131,7 @@ theorem colorable_two_of_no_odd_isCycle
 
 end Erdos58
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos760.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/- Original license: Apache 2.0. Note: This file has been modified. -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 760.
-https://www.erdosproblems.com/forum/thread/760
-
-Informal authors:
-- Noga Alon
-- Michael Krivelevich
-- Benny Sudakov
-
-Formal authors:
-- Aristotle
-- Matteo Del Vecchio
-
-URLs:
-- https://www.erdosproblems.com/forum/thread/760#post-5727
-- https://gist.githubusercontent.com/madeve-unipi/a7ae50d445f95e73c360f442c3c84143/raw/e85a4b6a72e797488822bb5cbdfe68d9834e835c/Erdos760.lean
--/
-/-
-Authors: Matteo Del Vecchio, Aristotle (Harmonic)
-Released under Apache 2.0 license.
--/
 
 namespace Erdos760
 
@@ -314,19 +152,10 @@ Number" by Alon, Krivelevich, and Sudakov (1997). Note: the reference paper expl
 statements.
 -/
 
-open scoped ENat
-
 section
 open SimpleGraph
 
-open _root_.SimpleGraph
-
 /-! ## Cochromatic colorability -/
-
-/-- `CochromPartable G n` holds when `G`'s vertices can be coloured with `n` colours so that
-each colour class induces either a complete or an empty graph. -/
-private def _root_.SimpleGraph.CochromPartable {V : Type*} (G : SimpleGraph V) (n : ℕ) : Prop :=
-  ∃ f : V → Fin n, ∀ i : Fin n, G.IsClique (f ⁻¹' {i}) ∨ G.IsIndepSet (f ⁻¹' {i})
 
 /-! ## Basic lemmas about CochromPartable -/
 
@@ -377,22 +206,6 @@ private theorem _root_.SimpleGraph.colorable_of_degenerate {V : Type*} [Finite V
 
 /-! ## Spanning subgraph from an edge subset -/
 
-/-- A spanning subgraph of `G` defined by a subset `T` of `G`'s
-edges. -/
-private def _root_.SimpleGraph.spanSub {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (T : Finset (Sym2 V)) : SimpleGraph V where
-  Adj u v := s(u, v) ∈ T ∧ G.Adj u v
-  symm := { symm := fun _ _ h => ⟨Sym2.eq_swap ▸ h.1, h.2.symm⟩ }
-  loopless := ⟨fun _ h => G.ne_of_adj h.2 rfl⟩
-
-private instance _root_.SimpleGraph.spanSub_decidableRel {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (T : Finset (Sym2 V)) :
-    DecidableRel (spanSub G T).Adj :=
-  fun x y => by
-    classical
-    change Decidable (s(x, y) ∈ T ∧ G.Adj x y)
-    infer_instance
-
 /-! ## Key counting identities -/
 
 /-! ## Telescoping sum identity for geometric series -/
@@ -408,8 +221,6 @@ private instance _root_.SimpleGraph.spanSub_decidableRel {V : Type*} [DecidableE
 end
 
 end Erdos760
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Defs.lean` -/
 
@@ -434,8 +245,6 @@ correctly when the root itself belongs to the deleted set.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -451,68 +260,12 @@ variable {G G' : SimpleGraph V} {H : SimpleGraph W}
 def HasPathBetweenLength (G : SimpleGraph V) (x y : V) (n : ℕ) : Prop :=
   ∃ p : G.Walk x y, p.IsPath ∧ p.length = n
 
-/-- The graph contains a simple path having exactly `n` edges. -/
-def HasPathLength (G : SimpleGraph V) (n : ℕ) : Prop :=
-  ∃ x y : V, HasPathBetweenLength G x y n
-
-/-- The graph contains a simple cycle having exactly `n` edges. -/
-def HasCycleLength (G : SimpleGraph V) (n : ℕ) : Prop :=
-  ∃ x : V, ∃ p : G.Walk x x, p.IsCycle ∧ p.length = n
-
-@[simp] theorem hasPathBetweenLength_zero_iff (G : SimpleGraph V) (x y : V) :
-    HasPathBetweenLength G x y 0 ↔ x = y := by
-  constructor
-  · rintro ⟨p, -, hp⟩
-    exact p.eq_of_length_eq_zero hp
-  · rintro rfl
-    exact ⟨Walk.nil, Walk.IsPath.nil, rfl⟩
-
-theorem HasPathBetweenLength.mono (hGG' : G ≤ G') {x y : V} {n : ℕ}
-    (h : HasPathBetweenLength G x y n) : HasPathBetweenLength G' x y n := by
-  obtain ⟨p, hp, hlen⟩ := h
-  exact ⟨p.mapLe hGG', hp.mapLe hGG', by simpa using hlen⟩
-
-theorem HasPathLength.mono (hGG' : G ≤ G') {n : ℕ} (h : HasPathLength G n) :
-    HasPathLength G' n := by
-  obtain ⟨x, y, hxy⟩ := h
-  exact ⟨x, y, hxy.mono hGG'⟩
-
-theorem HasCycleLength.mono (hGG' : G ≤ G') {n : ℕ} (h : HasCycleLength G n) :
-    HasCycleLength G' n := by
-  obtain ⟨x, p, hp, hlen⟩ := h
-  exact ⟨x, p.mapLe hGG', hp.mapLe hGG', by simpa using hlen⟩
-
-theorem HasPathBetweenLength.map (f : G →g H) (hf : Function.Injective f)
-    {x y : V} {n : ℕ} (h : HasPathBetweenLength G x y n) :
-    HasPathBetweenLength H (f x) (f y) n := by
-  obtain ⟨p, hp, hlen⟩ := h
-  exact ⟨p.map f, hp.map hf, by simpa using hlen⟩
-
-theorem HasPathLength.map (f : G →g H) (hf : Function.Injective f) {n : ℕ}
-    (h : HasPathLength G n) : HasPathLength H n := by
-  obtain ⟨x, y, hxy⟩ := h
-  exact ⟨f x, f y, hxy.map f hf⟩
-
-theorem HasCycleLength.map (f : G →g H) (hf : Function.Injective f) {n : ℕ}
-    (h : HasCycleLength G n) : HasCycleLength H n := by
-  obtain ⟨x, p, hp, hlen⟩ := h
-  exact ⟨f x, p.map f, hp.map hf, by simpa using hlen⟩
-
 /-! ## Division-free average degree -/
 
 /-- `G` has average degree at least `d`, stated without division. -/
 def AvgDegreeAtLeast [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : ℕ) : Prop :=
   d * Fintype.card V ≤ ∑ x : V, G.degree x
-
-@[simp] theorem avgDegreeAtLeast_zero [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] : AvgDegreeAtLeast G 0 := by
-  simp [AvgDegreeAtLeast]
-
-theorem AvgDegreeAtLeast.mono [Fintype V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {d e : ℕ} (h : AvgDegreeAtLeast G d) (hed : e ≤ d) :
-    AvgDegreeAtLeast G e := by
-  exact (Nat.mul_le_mul_right (Fintype.card V) hed).trans h
 
 /-! ## External neighborhoods -/
 
@@ -529,12 +282,6 @@ noncomputable def externalNeighborhood [Fintype V] (G : SimpleGraph V)
   simp only [externalNeighborhood, Finset.mem_sdiff, Finset.mem_biUnion,
     SimpleGraph.mem_neighborFinset]
   tauto
-
-@[simp] theorem externalNeighborhood_empty [Fintype V] (G : SimpleGraph V) :
-    externalNeighborhood G ∅ = ∅ := by
-  classical
-  ext x
-  simp
 
 @[simp] theorem externalNeighborhood_singleton [Fintype V] (G : SimpleGraph V) (x : V) :
     externalNeighborhood G {x} = G.neighborFinset x := by
@@ -554,14 +301,6 @@ theorem externalNeighborhood_disjoint [Fintype V] (G : SimpleGraph V)
     (S : Finset V) : Disjoint (externalNeighborhood G S) S := by
   classical
   exact Finset.disjoint_left.2 fun _ hx ↦ (mem_externalNeighborhood G S _).1 hx |>.1
-
-theorem externalNeighborhood_mono_graph [Fintype V] {G G' : SimpleGraph V}
-    (hGG' : G ≤ G') (S : Finset V) :
-    externalNeighborhood G S ⊆ externalNeighborhood G' S := by
-  classical
-  intro x hx
-  rw [mem_externalNeighborhood] at hx ⊢
-  exact ⟨hx.1, hx.2.imp fun y hy ↦ ⟨hy.1, hGG' hy.2⟩⟩
 
 /-- Enlarging the explored set can only absorb an old external neighbor or
 leave it as an external neighbor of the enlarged set. -/
@@ -599,9 +338,6 @@ private def _root_.SimpleGraph.Walk.Avoids (p : G.Walk x y) (X P : Set V) : Prop
 @[simp] private theorem _root_.SimpleGraph.Walk.avoids_empty (p : G.Walk x y) (P : Set V) : p.Avoids ∅ P := by
   simp [Avoids]
 
-@[simp] private theorem _root_.SimpleGraph.Walk.avoids_univ_right (p : G.Walk x y) (X : Set V) : p.Avoids X Set.univ := by
-  simp [Avoids]
-
 private theorem _root_.SimpleGraph.Walk.Avoids.mono_forbidden {p : G.Walk x y} {X X' P : Set V}
     (h : p.Avoids X P) (hX : X' ⊆ X) : p.Avoids X' P := by
   intro z hz hzX
@@ -622,12 +358,6 @@ private theorem _root_.SimpleGraph.Walk.Avoids.of_support_subset {x' y' : V} {p 
     (Walk.nil : G.Walk x x).Avoids X P ↔ (x ∈ X → x ∈ P) := by
   simp [Avoids]
 
-private theorem _root_.SimpleGraph.Walk.Avoids.mapLe {G G' : SimpleGraph V} (hGG' : G ≤ G')
-    {x y : V} {p : G.Walk x y} {X P : Set V} (h : p.Avoids X P) :
-    (p.mapLe hGG').Avoids X P := by
-  rw [Avoids, p.support_mapLe_eq_support]
-  exact h
-
 private theorem _root_.SimpleGraph.Walk.Avoids.reverse {x y : V} {p : G.Walk x y} {X P : Set V}
     (h : p.Avoids X P) : p.reverse.Avoids X P := by
   intro z hz hzX
@@ -641,19 +371,6 @@ private def _root_.SimpleGraph.Walk.IsAvoidingPath (p : G.Walk x y) (X P : Set V
 private theorem _root_.SimpleGraph.Walk.IsAvoidingPath.mono_forbidden {p : G.Walk x y} {X X' P : Set V}
     (h : p.IsAvoidingPath X P) (hX : X' ⊆ X) : p.IsAvoidingPath X' P :=
   ⟨h.1, h.2.mono_forbidden hX⟩
-
-private theorem _root_.SimpleGraph.Walk.IsAvoidingPath.mono_permitted {p : G.Walk x y} {X P P' : Set V}
-    (h : p.IsAvoidingPath X P) (hP : P ⊆ P') : p.IsAvoidingPath X P' :=
-  ⟨h.1, h.2.mono_permitted hP⟩
-
-private theorem _root_.SimpleGraph.Walk.IsAvoidingPath.mapLe {G G' : SimpleGraph V} (hGG' : G ≤ G')
-    {x y : V} {p : G.Walk x y} {X P : Set V} (h : p.IsAvoidingPath X P) :
-    (p.mapLe hGG').IsAvoidingPath X P :=
-  ⟨h.1.mapLe hGG', h.2.mapLe hGG'⟩
-
-private theorem _root_.SimpleGraph.Walk.IsAvoidingPath.reverse {x y : V} {p : G.Walk x y} {X P : Set V}
-    (h : p.IsAvoidingPath X P) : p.reverse.IsAvoidingPath X P :=
-  ⟨h.1.reverse, h.2.reverse⟩
 
 end
 
@@ -682,12 +399,6 @@ theorem ReachWithin.forbidden_anti {X Y : Set V} {root y : V} {r : ℕ}
     ReachWithin G Y root r y := by
   obtain ⟨p, hp, hlen⟩ := h
   exact ⟨p, hp.mono_forbidden hYX, hlen⟩
-
-theorem ReachWithin.mono_graph {G G' : SimpleGraph V} (hGG' : G ≤ G')
-    {X : Set V} {root y : V} {r : ℕ} (h : ReachWithin G X root r y) :
-    ReachWithin G' X root r y := by
-  obtain ⟨p, hp, hlen⟩ := h
-  exact ⟨p.mapLe hGG', hp.mapLe hGG', by simpa using hlen⟩
 
 theorem ReachWithin.eq_root_or_not_mem {X : Set V} {root y : V} {r : ℕ}
     (h : ReachWithin G X root r y) : y = root ∨ y ∉ X := by
@@ -777,8 +488,6 @@ degree is sufficiently large contains a cycle of length `2 ^ n` for an exponent
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 noncomputable section
@@ -786,18 +495,6 @@ noncomputable section
 attribute [local instance] Classical.propDecidable
 
 universe u
-
-/-- A universe-polymorphic finite high-average-degree input sufficient for Problem 63.
-
-The inequality says that the average degree of `H` is at least `d`, without using
-division.  The threshold `d` may depend on the desired lower bound for the
-power-of-two exponent, but not on the finite graph. -/
-def FinitePowerTailTheorem : Prop :=
-  ∀ lower : ℕ, ∃ d : ℕ, 0 < d ∧
-    ∀ {W : Type u} [Fintype W] [Nonempty W]
-      (H : SimpleGraph W) [DecidableRel H.Adj],
-      AvgDegreeAtLeast H d →
-        ∃ n : ℕ, lower ≤ n ∧ HasCycleLength H (2 ^ n)
 
 /-- A finite non-`d`-colorable graph has a nonempty induced subgraph of minimum
 degree at least `d`. -/
@@ -876,8 +573,6 @@ makes this equivalent to the subgraph formulation in the paper.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -900,20 +595,11 @@ noncomputable def expansionEpsilon (epsilon₁ k : ℝ) (x : ℕ) : ℝ :=
   if (x : ℝ) < k / 5 then 0
   else epsilon₁ / (Real.log (15 * (x : ℝ) / k)) ^ 2
 
-@[simp] theorem expansionEpsilon_of_lt {epsilon₁ k : ℝ} {x : ℕ}
-    (hx : (x : ℝ) < k / 5) : expansionEpsilon epsilon₁ k x = 0 := by
-  simp [expansionEpsilon, hx]
-
 theorem expansionEpsilon_of_le {epsilon₁ k : ℝ} {x : ℕ}
     (hx : k / 5 ≤ (x : ℝ)) :
     expansionEpsilon epsilon₁ k x =
       epsilon₁ / (Real.log (15 * (x : ℝ) / k)) ^ 2 := by
   simp [expansionEpsilon, not_lt.mpr hx]
-
-@[simp] theorem expansionEpsilon_zero_left (k : ℝ) (x : ℕ) :
-    expansionEpsilon 0 k x = 0 := by
-  by_cases hx : (x : ℝ) < k / 5 <;>
-    simp [expansionEpsilon, hx]
 
 theorem expansionEpsilon_nonneg {epsilon₁ k : ℝ} (hepsilon : 0 ≤ epsilon₁)
     (x : ℕ) : 0 ≤ expansionEpsilon epsilon₁ k x := by
@@ -926,11 +612,6 @@ theorem expansionEpsilon_nonneg {epsilon₁ k : ℝ} (hepsilon : 0 ≤ epsilon�
 at least that rate times its cardinality. -/
 def ExpandsAt [Fintype V] (G : SimpleGraph V) (rate : ℝ) (S : Finset V) : Prop :=
   rate * (S.card : ℝ) ≤ (externalNeighborhood G S).card
-
-theorem ExpandsAt.mono_graph [Fintype V] {rate : ℝ} {S : Finset V}
-    (h : ExpandsAt G rate S) (hGG' : G ≤ G') : ExpandsAt G' rate S := by
-  refine h.trans ?_
-  exact_mod_cast Finset.card_le_card (externalNeighborhood_mono_graph hGG' S)
 
 /-- The exact expansion condition used in the Liu--Montgomery paper.  Only
 sets of real cardinality between `k/2` and half the order of the graph are
@@ -948,12 +629,6 @@ theorem IsLMExpander.expands [Fintype V] {epsilon₁ k : ℝ}
     ExpandsAt G (expansionEpsilon epsilon₁ k S.card) S :=
   h S hlower hupper
 
-theorem IsLMExpander.mono_graph [Fintype V] {epsilon₁ k : ℝ}
-    (h : IsLMExpander G epsilon₁ k) (hGG' : G ≤ G') :
-    IsLMExpander G' epsilon₁ k := by
-  intro S hlower hupper
-  exact (h S hlower hupper).mono_graph hGG'
-
 /-! ## Bipartition sides and path parity -/
 
 /-- Two vertices lie on the same one of the recorded sides. -/
@@ -963,18 +638,6 @@ def SameSide (left right : Finset V) (x y : V) : Prop :=
 /-- Two vertices lie on opposite recorded sides. -/
 def OppositeSides (left right : Finset V) (x y : V) : Prop :=
   (x ∈ left ∧ y ∈ right) ∨ (x ∈ right ∧ y ∈ left)
-
-theorem SameSide.symm {left right : Finset V} {x y : V}
-    (h : SameSide left right x y) : SameSide left right y x := by
-  rcases h with h | h
-  · exact Or.inl ⟨h.2, h.1⟩
-  · exact Or.inr ⟨h.2, h.1⟩
-
-theorem OppositeSides.symm {left right : Finset V} {x y : V}
-    (h : OppositeSides left right x y) : OppositeSides left right y x := by
-  rcases h with h | h
-  · exact Or.inr ⟨h.2, h.1⟩
-  · exact Or.inl ⟨h.2, h.1⟩
 
 /-- A finite bipartition whose sides cover the whole current vertex type. -/
 structure Bipartition [Fintype V] (G : SimpleGraph V) where
@@ -1022,14 +685,6 @@ covers that type. -/
 noncomputable def ofIsBipartite (h : G.IsBipartite) : Bipartition G :=
   ofColoring (G.recolorOfEquiv finTwoEquiv h.some)
 
-@[simp] theorem ofColoring_mem_left (c : G.Coloring Bool) (x : V) :
-    x ∈ (ofColoring c).left ↔ c x = true := by
-  simp [ofColoring]
-
-@[simp] theorem ofColoring_mem_right (c : G.Coloring Bool) (x : V) :
-    x ∈ (ofColoring c).right ↔ c x = false := by
-  simp [ofColoring]
-
 theorem mem_left_or_right (B : Bipartition G) (x : V) :
     x ∈ B.left ∨ x ∈ B.right :=
   B.cover x
@@ -1067,22 +722,6 @@ theorem sameSide_iff_left_membership (B : Bipartition G) (x y : V) :
 theorem oppositeSides_of_adj (B : Bipartition G) {x y : V}
     (hxy : G.Adj x y) : OppositeSides B.left B.right x y := by
   exact B.isBipartiteWith.mem_of_adj hxy
-
-/-- Restrict a bipartition to a subgraph on the same vertex type. -/
-def of_le (B : Bipartition G') (hGG' : G ≤ G') : Bipartition G where
-  left := B.left
-  right := B.right
-  disjoint := B.disjoint
-  cover := B.cover
-  isBipartiteWith := {
-    disjoint := B.isBipartiteWith.disjoint
-    mem_of_adj := fun {_ _} h ↦ B.isBipartiteWith.mem_of_adj (hGG' h) }
-
-@[simp] theorem of_le_left (B : Bipartition G') (hGG' : G ≤ G') :
-    (B.of_le hGG').left = B.left := rfl
-
-@[simp] theorem of_le_right (B : Bipartition G') (hGG' : G ≤ G') :
-    (B.of_le hGG').right = B.right := rfl
 
 /-- The Boolean coloring associated to a bipartition. -/
 noncomputable def coloring (B : Bipartition G) : G.Coloring Bool := by
@@ -1126,8 +765,6 @@ end Erdos63
 section
 open SimpleGraph.Walk
 
-open Erdos63
-
 universe u
 
 variable {V : Type u}
@@ -1136,37 +773,6 @@ variable {G G' : SimpleGraph V}
 /-- Every vertex visited by a walk belongs to `S`. -/
 private def _root_.SimpleGraph.Walk.SupportsIn (p : G.Walk x y) (S : Finset V) : Prop :=
   ∀ z : V, z ∈ p.support → z ∈ S
-
-private theorem _root_.SimpleGraph.Walk.SupportsIn.start_mem {p : G.Walk x y} {S : Finset V}
-    (h : p.SupportsIn S) : x ∈ S :=
-  h x p.start_mem_support
-
-private theorem _root_.SimpleGraph.Walk.SupportsIn.mono {p : G.Walk x y} {S T : Finset V}
-    (h : p.SupportsIn S) (hST : S ⊆ T) : p.SupportsIn T :=
-  fun z hz ↦ hST (h z hz)
-
-private theorem _root_.SimpleGraph.Walk.SupportsIn.of_support_subset {p : G.Walk x y} {q : G.Walk x' y'}
-    {S : Finset V} (h : p.SupportsIn S) (hqp : q.support ⊆ p.support) :
-    q.SupportsIn S :=
-  fun z hz ↦ h z (hqp hz)
-
-@[simp] private theorem _root_.SimpleGraph.Walk.supportsIn_nil_iff (x : V) (S : Finset V) :
-    (Walk.nil : G.Walk x x).SupportsIn S ↔ x ∈ S := by
-  simp [SupportsIn]
-
-private theorem _root_.SimpleGraph.Walk.SupportsIn.reverse {p : G.Walk x y} {S : Finset V}
-    (h : p.SupportsIn S) : p.reverse.SupportsIn S := by
-  intro z hz
-  apply h z
-  simpa [p.support_reverse] using hz
-
-private theorem _root_.SimpleGraph.Walk.SupportsIn.append {p : G.Walk x y} {q : G.Walk y z}
-    {S : Finset V} (hp : p.SupportsIn S) (hq : q.SupportsIn S) :
-    (p.append q).SupportsIn S := by
-  intro w hw
-  rcases (p.mem_support_append_iff q).1 hw with hw | hw
-  · exact hp w hw
-  · exact hq w hw
 
 private theorem _root_.SimpleGraph.Walk.SupportsIn.mapLe {G G' : SimpleGraph V} (hGG' : G ≤ G')
     {p : G.Walk x y} {S : Finset V} (h : p.SupportsIn S) :
@@ -1210,11 +816,6 @@ theorem one_le_size (E : BoundedVertexExpansion G root D m) : 1 ≤ D := by
 
 theorem size_pos (E : BoundedVertexExpansion G root D m) : 0 < D :=
   E.one_le_size
-
-theorem reachable (E : BoundedVertexExpansion G root D m)
-    {y : V} (hy : y ∈ E.vertices) : G.Reachable root y := by
-  obtain ⟨p, -, -, -⟩ := E.path_to y hy
-  exact p.reachable
 
 /-- Increasing the allowed radius preserves a bounded expansion. -/
 def radiusMono (E : BoundedVertexExpansion G root D m) (hmm' : m ≤ m') :
@@ -1275,8 +876,6 @@ The two main outputs are the one-step growth inequality
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -1539,15 +1138,6 @@ theorem card_ballAvoidingFrom_add_le_succ_of_external
     omega
   exact (Nat.add_le_add_left hq _).trans
     (card_ballAvoidingFrom_add_card_available_le G X A r)
-
-/-- Limited contact is the exact discrete hypothesis used in an avoidance
-growth argument: at radius `r`, at most `k * (r+1)` external neighbors are
-blocked. -/
-def HasLimitedContact [Fintype V] (G : SimpleGraph V)
-    (A : Finset V) (X : Set V) (k : ℕ) : Prop :=
-  ∀ r : ℕ,
-    (blockedExternalNeighborhood G X (ballAvoidingFrom G X A r)).card ≤
-      k * (r + 1)
 
 theorem ballAvoidingFrom_avoids_forbidden [Fintype V]
     (G : SimpleGraph V) (X : Set V) (A : Finset V) (r : ℕ)
@@ -1836,18 +1426,10 @@ noncomputable def ofBallAvoiding [Fintype V] (G : SimpleGraph V)
     exact ⟨p, hp.1, hlen,
       support_subset_ballAvoiding hp hlen⟩
 
-@[simp] theorem verts_ofBallAvoiding [Fintype V] (G : SimpleGraph V)
-    (forbidden : Set V) (root : V) (radius : ℕ) :
-    (ofBallAvoiding G forbidden root radius).verts =
-      ballAvoiding G forbidden root radius := rfl
-
 /-- Weakening the radius leaves the vertex set unchanged. -/
 abbrev radiusMono (E : VertexExpansion G root D radius) {radius' : ℕ}
     (h : radius ≤ radius') : VertexExpansion G root D radius' :=
   BoundedVertexExpansion.radiusMono E h
-
-@[simp] theorem verts_radiusMono (E : VertexExpansion G root D radius) {radius' : ℕ}
-    (h : radius ≤ radius') : (E.radiusMono h).verts = E.verts := rfl
 
 /-- Adding graph edges preserves a vertex expansion. -/
 abbrev monoGraph (E : VertexExpansion G root D radius) (hGG' : G ≤ G') :
@@ -2062,25 +1644,6 @@ structure DisjointConnectorPair (G : SimpleGraph V)
   lower_length : lower ≤ left.length + right.length
   upper_length : left.length + right.length ≤ upper
 
-namespace DisjointConnectorPair
-
-variable {forbidden : Finset V} {v₁ v₂ v₃ v₄ : V} {lower upper : ℕ}
-
-/-- Swap the two connectors. -/
-def swap (P : DisjointConnectorPair G forbidden v₁ v₂ v₃ v₄ lower upper) :
-    DisjointConnectorPair G forbidden v₂ v₁ v₄ v₃ lower upper where
-  left := P.right
-  right := P.left
-  left_isPath := P.right_isPath
-  right_isPath := P.left_isPath
-  disjoint := P.disjoint.symm
-  left_avoids := P.right_avoids
-  right_avoids := P.left_avoids
-  lower_length := by simpa [Nat.add_comm] using P.lower_length
-  upper_length := by simpa [Nat.add_comm] using P.upper_length
-
-end DisjointConnectorPair
-
 /-- Pairing-insensitive conclusion of Liu--Montgomery Corollary 3.15. -/
 def LM315Conclusion (G : SimpleGraph V) (forbidden : Finset V) (v₁ v₂ v₃ v₄ : V)
     (ell m : ℕ) : Prop :=
@@ -2119,8 +1682,6 @@ concrete expander constructions are carried out in `AdjusterBase` and
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -2337,18 +1898,6 @@ noncomputable def radiusMono (A : Adjuster G D m k) {m' : ℕ} (hmm' : m ≤ m')
       (Nat.mul_le_mul_right k (Nat.mul_le_mul_left 10 hmm'))
   exists_baseLength := A.exists_baseLength
 
-@[simp] theorem radiusMono_leftRoot (A : Adjuster G D m k) {m' : ℕ}
-    (hmm' : m ≤ m') : (A.radiusMono hmm').leftRoot = A.leftRoot := rfl
-
-@[simp] theorem radiusMono_rightRoot (A : Adjuster G D m k) {m' : ℕ}
-    (hmm' : m ≤ m') : (A.radiusMono hmm').rightRoot = A.rightRoot := rfl
-
-@[simp] theorem radiusMono_core (A : Adjuster G D m k) {m' : ℕ}
-    (hmm' : m ≤ m') : (A.radiusMono hmm').core = A.core := rfl
-
-@[simp] theorem radiusMono_length (A : Adjuster G D m k) {m' : ℕ}
-    (hmm' : m ≤ m') : (A.radiusMono hmm').length = A.length := rfl
-
 @[simp] theorem radiusMono_verts (A : Adjuster G D m k) {m' : ℕ}
     (hmm' : m ≤ m') : (A.radiusMono hmm').verts = A.verts := by
   classical
@@ -2443,18 +1992,6 @@ noncomputable def monoGraph {H : SimpleGraph V} (A : Adjuster H D m k)
     obtain ⟨ell, hell⟩ := A.exists_baseLength
     exact ⟨ell, fun i hi ↦ (hell i hi).mono_graph hHG⟩
 
-@[simp] theorem monoGraph_leftRoot {H : SimpleGraph V}
-    (A : Adjuster H D m k) (hHG : H ≤ G) :
-    (A.monoGraph hHG).leftRoot = A.leftRoot := rfl
-
-@[simp] theorem monoGraph_rightRoot {H : SimpleGraph V}
-    (A : Adjuster H D m k) (hHG : H ≤ G) :
-    (A.monoGraph hHG).rightRoot = A.rightRoot := rfl
-
-@[simp] theorem monoGraph_core {H : SimpleGraph V}
-    (A : Adjuster H D m k) (hHG : H ≤ G) :
-    (A.monoGraph hHG).core = A.core := rfl
-
 @[simp] theorem monoGraph_verts {H : SimpleGraph V}
     (A : Adjuster H D m k) (hHG : H ≤ G) :
     (A.monoGraph hHG).verts = A.verts := by
@@ -2494,18 +2031,6 @@ noncomputable def mapEmbedding {W : Type v} [DecidableEq W]
     · subst w
       exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr (Finset.mem_map.2 ⟨w, hwcore, rfl⟩))
-
-@[simp] theorem mapEmbedding_leftRoot {W : Type v} [DecidableEq W]
-    {H : SimpleGraph W} (A : Adjuster G D m k) (f : G ↪g H) :
-    (A.mapEmbedding f).leftRoot = f A.leftRoot := rfl
-
-@[simp] theorem mapEmbedding_rightRoot {W : Type v} [DecidableEq W]
-    {H : SimpleGraph W} (A : Adjuster G D m k) (f : G ↪g H) :
-    (A.mapEmbedding f).rightRoot = f A.rightRoot := rfl
-
-@[simp] theorem mapEmbedding_core {W : Type v} [DecidableEq W]
-    {H : SimpleGraph W} (A : Adjuster G D m k) (f : G ↪g H) :
-    (A.mapEmbedding f).core = A.core.map ⟨f, f.injective⟩ := rfl
 
 @[simp] theorem mapEmbedding_verts {W : Type v} [DecidableEq W]
     {H : SimpleGraph W} (A : Adjuster G D m k) (f : G ↪g H) :
@@ -2597,23 +2122,6 @@ def ofJoinRoutes (A : Adjuster G D m k₁) (B : Adjuster G D m k₂)
         exact Nat.add_sub_of_le hk₁s
       simpa [hsum] using J.routes k₁ j (le_refl k₁) hj
 
-@[simp] theorem ofJoinRoutes_leftRoot (A : Adjuster G D m k₁)
-    (B : Adjuster G D m k₂) (J : AdjusterJoinRoutes A B) :
-    (A.ofJoinRoutes B J).leftRoot = A.rightRoot := rfl
-
-@[simp] theorem ofJoinRoutes_rightRoot (A : Adjuster G D m k₁)
-    (B : Adjuster G D m k₂) (J : AdjusterJoinRoutes A B) :
-    (A.ofJoinRoutes B J).rightRoot = B.rightRoot := rfl
-
-@[simp] theorem ofJoinRoutes_core (A : Adjuster G D m k₁)
-    (B : Adjuster G D m k₂) (J : AdjusterJoinRoutes A B) :
-    (A.ofJoinRoutes B J).core = J.core := rfl
-
-@[simp] theorem ofJoinRoutes_verts (A : Adjuster G D m k₁)
-    (B : Adjuster G D m k₂) (J : AdjusterJoinRoutes A B) :
-    (A.ofJoinRoutes B J).verts =
-      A.rightEnd.verts ∪ B.rightEnd.verts ∪ J.core := rfl
-
 end Adjuster
 
 end Erdos63
@@ -2653,8 +2161,6 @@ to the parameter layer.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -2822,110 +2328,6 @@ def HasLimitedContactAfterDeletion [Fintype V] (G : SimpleGraph V)
       (ballAvoidingFrom G ((deleted : Set V) ∪ (C : Set V)) A r)).card ≤
         contact * (r + 1)
 
-/-- A path which is no longer than any deleted-set-avoiding path from `A` to
-`T` has limited contact with an avoiding ball grown from `A`.  The path itself
-need not start in `A`; this is the form used when the path starts in the other
-end of an adjuster.  The factor `2` is stronger than the factor `4` recorded
-in Liu--Montgomery Lemma 3.7.
-
-The disjointness of `A` from `deleted` is essential: every initial vertex is
-present in `ballAvoidingFrom` even if it belongs to the forbidden set. -/
-theorem hasLimitedContactAfterDeletion_of_path_shortest_from_set
-    [Fintype V] (G : SimpleGraph V) (A T deleted : Finset V)
-    {s t : V} (ht : t ∈ T) (p : G.Walk s t)
-    (hp : p.IsPath) (hpdeleted : p.Avoids (deleted : Set V) ∅)
-    (hAdeleted : Disjoint A deleted)
-    (hshortest : ∀ a' ∈ A, ∀ t' ∈ T, ∀ q : G.Walk a' t',
-      q.IsPath → q.Avoids (deleted : Set V) ∅ → p.length ≤ q.length) :
-    HasLimitedContactAfterDeletion G A deleted p.support.toFinset 2 := by
-  classical
-  intro r
-  let C : Finset V := p.support.toFinset
-  let current := ballAvoidingFrom G ((deleted : Set V) ∪ (C : Set V)) A r
-  have hcontactSubset :
-      blockedExternalNeighborhood G (C : Set V) current ⊆
-        (p.support.take (r + 2)).toFinset := by
-    intro y hy
-    obtain ⟨hyN, hyC⟩ :=
-      (mem_blockedExternalNeighborhood G (C : Set V) current y).1 hy
-    have hyp : y ∈ p.support := by
-      simpa [C] using hyC
-    obtain ⟨_, x, hxcurrent, hxy⟩ :=
-      (mem_externalNeighborhood G current y).1 hyN
-    obtain ⟨a', ha'A, q, hq, hqlen⟩ :=
-      (mem_ballAvoidingFrom G
-        ((deleted : Set V) ∪ (C : Set V)) A r x).1 hxcurrent
-    have hqdeleted : q.Avoids (deleted : Set V) ∅ := by
-      intro z hzq hzdeleted
-      have hza' := hq.2 z hzq (Or.inl hzdeleted)
-      have hzeq : z = a' := by simpa using hza'
-      subst z
-      exact (Finset.disjoint_left.1 hAdeleted ha'A hzdeleted).elim
-    let edge : G.Walk x y := Walk.cons hxy Walk.nil
-    have hedgedeleted : edge.Avoids (deleted : Set V) ∅ := by
-      intro z hzedge hzdeleted
-      have hzedge' : z = x ∨ z = y := by
-        simpa [edge] using hzedge
-      rcases hzedge' with hzx | hzy
-      · subst z
-        exact (hqdeleted _ q.end_mem_support hzdeleted).elim
-      · subst z
-        exact (hpdeleted _ hyp hzdeleted).elim
-    have hdropdeleted :
-        (p.dropUntil y hyp).Avoids (deleted : Set V) ∅ :=
-      hpdeleted.of_support_subset (p.support_dropUntil_subset_support hyp)
-    let w : G.Walk a' t :=
-      (q.append edge).append (p.dropUntil y hyp)
-    have hwdeleted : w.Avoids (deleted : Set V) ∅ := by
-      intro z hzw hzdeleted
-      change z ∈ ((q.append edge).append (p.dropUntil y hyp)).support at hzw
-      rw [Walk.mem_support_append_iff, Walk.mem_support_append_iff] at hzw
-      rcases hzw with (hzq | hzedge) | hzdrop
-      · exact hqdeleted z hzq hzdeleted
-      · exact hedgedeleted z hzedge hzdeleted
-      · exact hdropdeleted z hzdrop hzdeleted
-    have htake : (p.takeUntil y hyp).length ≤ r + 1 := by
-      by_contra hnot
-      have htakeLong : r + 1 < (p.takeUntil y hyp).length :=
-        Nat.lt_of_not_ge hnot
-      have hsplit : (p.takeUntil y hyp).length +
-          (p.dropUntil y hyp).length = p.length := by
-        calc
-          (p.takeUntil y hyp).length + (p.dropUntil y hyp).length =
-              ((p.takeUntil y hyp).append (p.dropUntil y hyp)).length := by
-                rw [Walk.length_append]
-          _ = p.length := congrArg Walk.length (p.take_spec hyp)
-      have hwlength : w.length < p.length := by
-        dsimp [w, edge]
-        simp only [Walk.length_append, Walk.length_cons, Walk.length_nil]
-        omega
-      have hshort := hshortest a' ha'A t ht w.bypass w.bypass_isPath
-        (hwdeleted.of_support_subset w.support_bypass_subset_support)
-      exact (Nat.not_lt_of_ge (hshort.trans w.length_bypass_le_length)) hwlength
-    rw [List.mem_toFinset]
-    apply (List.mem_take_iff_idxOf_lt hyp).2
-    rw [← p.length_takeUntil hyp]
-    omega
-  have hcard := Finset.card_le_card hcontactSubset
-  have htoFinset := List.toFinset_card_le (p.support.take (r + 2))
-  have htakeLength : (p.support.take (r + 2)).length ≤ r + 2 := by
-    simp
-  dsimp [current, C] at hcard
-  omega
-
-/-- The common special case in which the globally shortest path starts in
-the set whose avoiding ball is grown. -/
-theorem hasLimitedContactAfterDeletion_of_shortest_path
-    [Fintype V] (G : SimpleGraph V) (A T deleted : Finset V)
-    {a t : V} (ha : a ∈ A) (ht : t ∈ T) (p : G.Walk a t)
-    (hp : p.IsPath) (hpdeleted : p.Avoids (deleted : Set V) ∅)
-    (hAdeleted : Disjoint A deleted)
-    (hshortest : ∀ a' ∈ A, ∀ t' ∈ T, ∀ q : G.Walk a' t',
-      q.IsPath → q.Avoids (deleted : Set V) ∅ → p.length ≤ q.length) :
-    HasLimitedContactAfterDeletion G A deleted p.support.toFinset 2 := by
-  exact hasLimitedContactAfterDeletion_of_path_shortest_from_set
-    G A T deleted ht p hp hpdeleted hAdeleted hshortest
-
 /-- Restoring `B` and `C` after deleting `U ∪ B ∪ C` costs only all of `B`
 and those vertices of `C` which are actual external neighbors. -/
 theorem availableExternalNeighborhood_subset_restore_blocked
@@ -3064,117 +2466,6 @@ theorem card_available_first_slow_ball_le
   omega
 
 /-! ## Direct expander growth and connection -/
-
-/-- Additive growth of a ball after deleting `W`, derived directly from the
-Liu--Montgomery expansion inequality.  Growth stops only after the ball has
-strictly more than half of all vertices. -/
-theorem min_card_ballAvoidingFrom_of_lmExpander_growth
-    [Fintype V] (G : SimpleGraph V) (epsilon k : ℝ)
-    (hexp : IsLMExpander G epsilon k) (W A : Finset V) (q radius : ℕ)
-    (hlower : k / 2 ≤ (A.card : ℝ))
-    (hrate : ∀ s : ℕ, A.card ≤ s → s ≤ Fintype.card V / 2 →
-      (((W.card + q : ℕ) : ℝ) ≤
-        expansionEpsilon epsilon k s * (s : ℝ))) :
-    min (A.card + radius * q) (Fintype.card V / 2 + 1) ≤
-      (ballAvoidingFrom G (W : Set V) A radius).card := by
-  classical
-  induction radius with
-  | zero =>
-      simp
-  | succ radius ih =>
-      let current := ballAvoidingFrom G (W : Set V) A radius
-      let cap := Fintype.card V / 2 + 1
-      by_cases hcap : cap ≤ current.card
-      · have hmono := Finset.card_le_card <|
-          ballAvoidingFrom_radius_mono G (W : Set V) A
-            (Nat.le_succ radius)
-        exact (min_le_right _ cap).trans (hcap.trans hmono)
-      · have hcurrentUpper : current.card ≤ Fintype.card V / 2 := by
-          dsimp [cap] at hcap
-          omega
-        have hAcurrent : A.card ≤ current.card :=
-          Finset.card_le_card (subset_ballAvoidingFrom G (W : Set V) A radius)
-        have hcurrentLower : k / 2 ≤ (current.card : ℝ) :=
-          hlower.trans (by exact_mod_cast hAcurrent)
-        have hcurrentUpperReal : (current.card : ℝ) ≤
-            (Fintype.card V : ℝ) / 2 := by
-          calc
-            (current.card : ℝ) ≤ ((Fintype.card V / 2 : ℕ) : ℝ) := by
-              exact_mod_cast hcurrentUpper
-            _ ≤ (Fintype.card V : ℝ) / 2 := by
-              simpa using (Nat.cast_div_le (α := ℝ)
-                (m := Fintype.card V) (n := 2))
-        have he := hexp.expands hcurrentLower hcurrentUpperReal
-        change expansionEpsilon epsilon k current.card * (current.card : ℝ) ≤
-          ((externalNeighborhood G current).card : ℝ) at he
-        have hNat : W.card + q ≤ (externalNeighborhood G current).card := by
-          exact_mod_cast (hrate current.card hAcurrent hcurrentUpper).trans he
-        have hblocked :
-            (blockedExternalNeighborhood G (W : Set V) current).card ≤ W.card :=
-          Finset.card_le_card (blockedExternalNeighborhood_subset_deleted G W current)
-        have hstep : current.card + q ≤
-            (ballAvoidingFrom G (W : Set V) A (radius + 1)).card := by
-          apply card_ballAvoidingFrom_add_le_succ_of_external G (W : Set V) A radius q
-          calc
-            q + (blockedExternalNeighborhood G (W : Set V) current).card
-                ≤ q + W.card := Nat.add_le_add_left hblocked q
-            _ = W.card + q := Nat.add_comm _ _
-            _ ≤ (externalNeighborhood G current).card := hNat
-        have hsmall : A.card + radius * q < cap := by
-          by_contra h
-          have hreach : cap ≤ A.card + radius * q := Nat.le_of_not_gt h
-          have hreachCurrent : cap ≤ current.card := by
-            simpa [current, cap, min_eq_right hreach] using ih
-          exact hcap hreachCurrent
-        have hbase : A.card + radius * q ≤ current.card := by
-          simpa [current, cap, min_eq_left (Nat.le_of_lt hsmall)] using ih
-        have hnext : A.card + Nat.succ radius * q ≤ current.card + q := by
-          calc
-            A.card + Nat.succ radius * q = (A.card + radius * q) + q := by
-              simp [Nat.succ_mul, Nat.add_assoc]
-            _ ≤ current.card + q := Nat.add_le_add_right hbase q
-        have hmin : min (A.card + Nat.succ radius * q) cap ≤ current.card + q :=
-          (min_le_left _ _).trans hnext
-        dsimp [current, cap] at hstep hmin
-        simpa [Nat.succ_eq_add_one] using hmin.trans hstep
-
-/-- Concrete Liu--Montgomery Lemma 3.4 in the range where the two initial
-sets already satisfy the expander's lower cutoff.  The rate assumptions are
-literal inequalities for the exact expansion profile, so the conclusion has
-no abstract ball-growth premise. -/
-theorem exists_avoiding_path_between_of_lmExpander_growth
-    [Fintype V] (G : SimpleGraph V) (epsilon k : ℝ)
-    (hexp : IsLMExpander G epsilon k) (W A B : Finset V) (q radius : ℕ)
-    (hAlower : k / 2 ≤ (A.card : ℝ))
-    (hBlower : k / 2 ≤ (B.card : ℝ))
-    (hArate : ∀ s : ℕ, A.card ≤ s → s ≤ Fintype.card V / 2 →
-      (((W.card + q : ℕ) : ℝ) ≤
-        expansionEpsilon epsilon k s * (s : ℝ)))
-    (hBrate : ∀ s : ℕ, B.card ≤ s → s ≤ Fintype.card V / 2 →
-      (((W.card + q : ℕ) : ℝ) ≤
-        expansionEpsilon epsilon k s * (s : ℝ)))
-    (hAsteps : Fintype.card V / 2 + 1 ≤ A.card + radius * q)
-    (hBsteps : Fintype.card V / 2 + 1 ≤ B.card + radius * q) :
-    ∃ a ∈ A, ∃ b ∈ B, ∃ p : G.Walk a b,
-      p.IsAvoidingPath (W : Set V) ({a, b} : Set V) ∧
-        p.length ≤ 2 * radius := by
-  have hAball := min_card_ballAvoidingFrom_of_lmExpander_growth
-    G epsilon k hexp W A q radius hAlower hArate
-  have hBball := min_card_ballAvoidingFrom_of_lmExpander_growth
-    G epsilon k hexp W B q radius hBlower hBrate
-  have hAhalf : Fintype.card V / 2 + 1 ≤
-      (ballAvoidingFrom G (W : Set V) A radius).card := by
-    simpa [min_eq_right hAsteps] using hAball
-  have hBhalf : Fintype.card V / 2 + 1 ≤
-      (ballAvoidingFrom G (W : Set V) B radius).card := by
-    simpa [min_eq_right hBsteps] using hBball
-  have hcard : Fintype.card V <
-      (ballAvoidingFrom G (W : Set V) A radius).card +
-        (ballAvoidingFrom G (W : Set V) B radius).card := by
-    omega
-  simpa [two_mul] using
-    (exists_avoiding_path_between_of_large_balls
-      G (W : Set V) A B radius radius hcard)
 
 /-! ## The radius-one bootstrap for prescribed expansions -/
 
@@ -3707,8 +2998,6 @@ theorem liuMontgomery_lemma3_7_correlated
         Finset.sum_le_sum fun i _ ↦ Finset.one_le_card.2 (hslowNonempty i)
   omega
 
-/-- Canonical source-numbered name for the correlated Lemma 3.7. -/
-alias liuMontgomery_lemma3_7_finite := liuMontgomery_lemma3_7_correlated
 end Erdos63
 
 end
@@ -3739,8 +3028,6 @@ joining path and the `AdjusterJoinRoutes` certificate.
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 universe u
@@ -3758,22 +3045,12 @@ noncomputable def widenRadius (A : Adjuster G D m k) (hmm' : m ≤ m') :
     Adjuster G D m' k :=
   A.radiusMono hmm'
 
-@[simp] theorem widenRadius_leftRoot (A : Adjuster G D m k) (hmm' : m ≤ m') :
-    (A.widenRadius hmm').leftRoot = A.leftRoot := rfl
-
 @[simp] theorem widenRadius_rightRoot (A : Adjuster G D m k) (hmm' : m ≤ m') :
     (A.widenRadius hmm').rightRoot = A.rightRoot := rfl
-
-@[simp] theorem widenRadius_core (A : Adjuster G D m k) (hmm' : m ≤ m') :
-    (A.widenRadius hmm').core = A.core := rfl
 
 @[simp] theorem widenRadius_verts (A : Adjuster G D m k) (hmm' : m ≤ m') :
     (A.widenRadius hmm').verts = A.verts := by
   simpa [widenRadius] using A.radiusMono_verts hmm'
-
-@[simp] theorem widenRadius_leftEnd_verts
-    (A : Adjuster G D m k) (hmm' : m ≤ m') :
-    (A.widenRadius hmm').leftEnd.verts = A.leftEnd.verts := rfl
 
 @[simp] theorem widenRadius_rightEnd_verts
     (A : Adjuster G D m k) (hmm' : m ≤ m') :
@@ -3879,27 +3156,6 @@ theorem exists_root_connector_of_avoiding_path
     _ ≤ m₁ + t + m₂ := by omega
 
 /-! ## Variable-rate multiplicative growth schedules -/
-
-/-- A finite numerical certificate that the LM expansion profile grows a
-`D`-vertex set past half of an `N`-vertex graph despite deletion of at most
-`workspace` vertices.  The increments may vary with the round.  This is the
-Lean form of the multiplicative calculation in Lemma 3.4; in particular it
-does not demand a fixed additive increment large enough to cross half the
-graph in logarithmically many rounds. -/
-structure LMConnectorSchedule (epsilon kappa : ℝ) (N D workspace : ℕ) where
-  rounds : ℕ
-  lower : ℕ → ℕ
-  increment : ℕ → ℕ
-  lower_zero : lower 0 ≤ D
-  lower_mono : Monotone lower
-  seed : kappa / 2 ≤ (lower 0 : ℝ)
-  step_target : ∀ i : ℕ, i < rounds →
-    lower (i + 1) ≤ lower i + increment i
-  rate : ∀ i : ℕ, i < rounds → ∀ s : ℕ,
-    lower i ≤ s → s ≤ N / 2 →
-      (((workspace + increment i : ℕ) : ℝ) ≤
-        expansionEpsilon epsilon kappa s * (s : ℝ))
-  reaches_half : N / 2 + 1 ≤ lower rounds
 
 /-- Among all avoiding paths joining two finite sets, choose one of minimum
 length.  Minimality makes the chosen endpoints the only vertices of the path
@@ -4031,11 +3287,6 @@ namespace AdjusterJoin
 variable {D m mB k : ℕ}
 variable (A : Adjuster G D m k) (B₀ : Adjuster G D mB 1)
 variable (hmB : mB ≤ m)
-
-private noncomputable def B : Adjuster G D m 1 := B₀.widenRadius hmB
-
-private noncomputable def core (q : G.Walk A.leftRoot B₀.leftRoot) : Finset V :=
-  A.core ∪ B₀.core ∪ q.support.toFinset
 
 private theorem routeA_supports (i : ℕ) (hi : i ≤ k) :
     ∃ p : G.Walk A.rightRoot A.leftRoot,
@@ -4469,7 +3720,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Subdivision.lean` -/
 
-section
 /-!
 # One-subdivisions of finite complete graphs
 
@@ -4479,9 +3729,6 @@ pairs of elements of `Fin t`.  Thus it is canonically in bijection with the
 unordered two-element subsets of `Fin t`: there is exactly one subdivision
 vertex for each edge of `K_t`.
 -/
-
-open Function
-open scoped SimpleGraph
 
 namespace Erdos63
 
@@ -4524,37 +3771,7 @@ def oneSubdivisionClique (t : ℕ) : SimpleGraph (SubdivisionVertex t) where
       i = e.1.1 ∨ i = e.1.2 :=
   Iff.rfl
 
-@[simp] lemma oneSubdivisionClique_not_adj_core_core {t : ℕ} (i j : Fin t) :
-    ¬(oneSubdivisionClique t).Adj (.inl i) (.inl j) :=
-  id
-
-@[simp] lemma oneSubdivisionClique_not_adj_edge_edge {t : ℕ}
-    (e f : SubdivisionEdge t) :
-    ¬(oneSubdivisionClique t).Adj (.inr e) (.inr f) :=
-  id
-
-section CycleCopy
-
-variable {r t : ℕ}
-
-/-- The order-preserving inclusion of the first `r` core vertices into the
-first `t` core vertices. -/
-private def coreInclusion (hrt : r ≤ t) : Fin r ↪ Fin t where
-  toFun i := ⟨i, lt_of_lt_of_le i.isLt hrt⟩
-  inj' x y h := by
-    have hv := congrArg (fun z : Fin t => z.val) h
-    apply Fin.ext
-    exact hv
-
-@[simp] private lemma coreInclusion_apply_val (hrt : r ≤ t) (i : Fin r) :
-    (coreInclusion hrt i).val = i.val :=
-  rfl
-
-end CycleCopy
-
 end Erdos63
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/SubdivisionExtremal.lean` -/
 
@@ -4838,8 +4055,6 @@ the same centre.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 universe u v
@@ -10160,14 +9375,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/PathCycles.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # Erdős Problem 63: paths, closing edges, and transport
 
@@ -10178,94 +9385,17 @@ gives convenience lemmas for transporting the exact-length predicates from
 `Defs` through copies, graph embeddings, containment, and subgraphs.
 -/
 
-open Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
-
-universe u v
-
-variable {V : Type u} {W : Type v}
-variable {G : SimpleGraph V} {H : SimpleGraph W}
-variable {x y : V} {n : ℕ}
-
-end Erdos63
-
-section
-open SimpleGraph.Walk
-
-open Erdos63
-
-universe u
-
-variable {V : Type u} {G : SimpleGraph V}
-variable {x y : V}
-
-end
-
-namespace Erdos63
-
-universe u v
-
-variable {V : Type u} {W : Type v}
-variable {G : SimpleGraph V} {H : SimpleGraph W}
-variable {x y : V} {n : ℕ}
 
 /-! ## Closing exact-length paths -/
 
 /-! ## Transport through copies and embeddings -/
 
-theorem HasPathBetweenLength.mapCopy (f : G.Copy H)
-    (h : HasPathBetweenLength G x y n) :
-    HasPathBetweenLength H (f x) (f y) n :=
-  h.map f.toHom f.injective
-
-theorem HasPathLength.mapCopy (f : G.Copy H) (h : HasPathLength G n) :
-    HasPathLength H n :=
-  h.map f.toHom f.injective
-
-theorem HasCycleLength.mapCopy (f : G.Copy H) (h : HasCycleLength G n) :
-    HasCycleLength H n :=
-  h.map f.toHom f.injective
-
-theorem HasPathBetweenLength.mapEmbedding (f : G ↪g H)
-    (h : HasPathBetweenLength G x y n) :
-    HasPathBetweenLength H (f x) (f y) n :=
-  h.map f.toHom f.injective
-
-theorem HasPathLength.mapEmbedding (f : G ↪g H) (h : HasPathLength G n) :
-    HasPathLength H n :=
-  h.map f.toHom f.injective
-
-theorem HasCycleLength.mapEmbedding (f : G ↪g H) (h : HasCycleLength G n) :
-    HasCycleLength H n :=
-  h.map f.toHom f.injective
-
-/-- A path in an induced graph is also a path in the original graph. -/
-theorem HasPathLength.of_induce (S : Set V) (h : HasPathLength (G.induce S) n) :
-    HasPathLength G n :=
-  h.mapCopy (Copy.induce G S)
-
-/-- A cycle in an induced graph is also a cycle in the original graph. -/
-theorem HasCycleLength.of_induce (S : Set V) (h : HasCycleLength (G.induce S) n) :
-    HasCycleLength G n :=
-  h.mapCopy (Copy.induce G S)
-
 /-! ## Parity in bipartite graphs -/
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/BipartiteHalf.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # A bipartite subgraph containing at least half the edges
@@ -10462,8 +9592,6 @@ theorem exists_bipartite_subgraph_half {V : Type u} [Fintype V]
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/ExpanderExtraction.lean` -/
 
 section
@@ -10484,8 +9612,6 @@ natural-logarithm formulation in Liu--Montgomery.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -10796,10 +9922,6 @@ lemma ksGamma_gap {t x : ℝ} (ht : 0 < t) (htx : t ≤ x) :
     _ ≤ L / (2 * A * B) :=
       div_le_div_of_nonneg_left hL hdenpos hdenle
     _ = (A⁻¹ - B⁻¹) / 2 := hdiff.symm
-
-@[simp] lemma averageDegree_empty [Fintype V] :
-    averageDegree (G := (⊥ : SimpleGraph V)) = 0 := by
-  simp [averageDegree]
 
 lemma averageDegree_eq_sum_degrees [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] :
@@ -11598,8 +10720,6 @@ path or of an auxiliary expansion.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 universe u v
@@ -12110,60 +11230,6 @@ private theorem exists_short_set_connector [Fintype V]
     exists_avoiding_path_between_of_large_balls
       G (W : Set V) A B (radius + 1) (radius + 1) (by omega)
   exact ⟨a, ha, b, hb, p, hp, by omega⟩
-
-private theorem exists_path_to_first_entry [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (epsilon kappa : ℝ)
-    (hexp : IsLMExpander G epsilon kappa)
-    (degreeScale : ℕ) (hdegree : ∀ v : V, degreeScale ≤ G.degree v)
-    {x y : V} {D L rE : ℕ}
-    (E : VertexExpansion G x D rE)
-    (F : VertexExpansion G y L rE)
-    (W : Finset V) (workspace radius : ℕ)
-    (hEW : Disjoint E.verts W) (hFW : Disjoint F.verts W)
-    (hEF : Disjoint E.verts F.verts)
-    (hW : W.card ≤ workspace)
-    (start : ℕ)
-    (hDseed : start ≤ D ∨ start + workspace ≤ degreeScale)
-    (hLseed : start ≤ L ∨ start + workspace ≤ degreeScale)
-    (growth : BallGrowthSchedule G epsilon kappa start workspace radius) :
-    ∃ b ∈ F.verts, ∃ p : G.Walk x b,
-      p.IsPath ∧ p.Avoids (W : Set V) (∅ : Set V) ∧
-        p.length ≤ rE + 2 * (radius + 1) ∧
-        (∀ z : V, z ∈ p.support → z ∈ F.verts → z = b) := by
-  let originalDecAdj : DecidableRel G.Adj := inferInstance
-  classical
-  letI : DecidableRel G.Adj := originalDecAdj
-  obtain ⟨a, ha, b0, hb0, raw, hraw, hrawlen⟩ :=
-    exists_short_set_connector G epsilon kappa hexp degreeScale hdegree
-      W E.verts F.verts start workspace radius hW hEW hFW
-      ⟨x, E.root_mem⟩ ⟨y, F.root_mem⟩
-      (hDseed.imp (fun h ↦ by simpa [E.card_verts] using h) id)
-      (hLseed.imp (fun h ↦ by simpa [F.card_verts] using h) id) growth
-  obtain ⟨px, hpx, hpxlen, hpxsupp⟩ := E.exists_path ha
-  let w : G.Walk x b0 := px.append raw
-  have hrawEmpty : raw.Avoids (W : Set V) (∅ : Set V) := by
-    apply Walk.avoids_empty_of_endpoints_outside hraw.2
-    · exact fun haW ↦ Finset.disjoint_left.1 hEW ha haW
-    · exact fun hbW ↦ Finset.disjoint_left.1 hFW hb0 hbW
-  have hwEmpty : w.Avoids (W : Set V) (∅ : Set V) := by
-    intro z hz hzW
-    change z ∈ (px.append raw).support at hz
-    rw [Walk.mem_support_append_iff] at hz
-    rcases hz with hz | hz
-    · exact (Finset.disjoint_left.1 hEW
-        (hpxsupp z hz) hzW).elim
-    · exact hrawEmpty z hz hzW
-  obtain ⟨b, hbF, p, hp, hplen, hpsub, hfirst⟩ :=
-    exists_first_entry_prefix_v1 w.bypass w.bypass_isPath F.verts (by
-      simpa using hb0)
-  refine ⟨b, hbF, p, hp, ?_, ?_, hfirst⟩
-  · intro z hz hzW
-    exact hwEmpty z (w.support_bypass_subset_support (hpsub hz)) hzW
-  · calc
-      p.length ≤ w.bypass.length := hplen
-      _ ≤ w.length := w.length_bypass_le_length
-      _ = px.length + raw.length := by simp [w]
-      _ ≤ rE + 2 * (radius + 1) := Nat.add_le_add hpxlen hrawlen
 
 /-! ## Enlarging four prescribed expansions (Lemma 3.13) -/
 
@@ -15751,9 +14817,6 @@ open Filter Asymptotics
 
 namespace Erdos63.Parameters
 
-/-- Lower bound for the endpoint in Liu--Montgomery Theorem 1.1. -/
-noncomputable def lmOutputScale (d : ℝ) : ℝ := d / (10 * Real.log d ^ 12)
-
 /-- The upper endpoint of the exact-path range for an `n`-vertex graph. -/
 noncomputable def lmPathScale (n : ℝ) : ℝ := n / Real.log n ^ 12
 
@@ -16645,14 +15708,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Claim46Growth.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # Sharp fresh expansion for Liu--Montgomery Claim 4.6
 
@@ -16668,9 +15723,6 @@ The seed has order `n/4`.  Writing
 `3C * (log_2(n/4)+1)`, with asymptotic coefficient
 `3*9216/log(2)`, strictly below one quarter of the simple-adjuster radius.
 -/
-
-open Finset Set SimpleGraph
-open scoped SimpleGraph
 
 namespace Erdos63
 
@@ -17021,8 +16073,6 @@ theorem exists_lm43_auxiliary_expansion [Fintype V]
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/AdjusterBase.lean` -/
 
 section
@@ -17044,8 +16094,6 @@ avoiding-connection lemmas developed in the preceding files.
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -17333,17 +16381,6 @@ private theorem Walk.avoids_empty_of_supported_disjoint {x y : V}
   intro z hz hzW
   exact (Finset.disjoint_left.1 hSW (hsupport z hz) hzW).elim
 
-private theorem Walk.avoids_empty_of_endpoints_outside_v1 {a b : V}
-    {p : G.Walk a b} {W : Finset V}
-    (hp : p.Avoids (W : Set V) ({a, b} : Set V))
-    (ha : a ∉ W) (hb : b ∉ W) : p.Avoids (W : Set V) ∅ := by
-  intro z hz hzW
-  have hzab := hp z hz hzW
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hzab
-  rcases hzab with rfl | rfl
-  · exact (ha hzW).elim
-  · exact (hb hzW).elim
-
 /-- A graph-free multiplicative growth curve for the two connectors in Lemma
 4.2.  It is the scalar content of `BallGrowthSchedule`, with the ambient order
 made an explicit natural number so eventual parameter proofs do not quantify
@@ -17375,63 +16412,6 @@ def LM42GrowthSchedule.toBallGrowthSchedule [Fintype V]
     intro i hi s hs hsN
     apply S.step i hi s hs
     simpa only [hN] using hsN
-
-/-- The direct Lemma 3.4 connector, extended through two vertex expansions
-to their roots.  The conclusion is still derived solely from the concrete
-Liu--Montgomery expander inequality. -/
-theorem exists_expansion_root_connector_of_lmExpander_growth [Fintype V]
-    {x y : V} {D₁ D₂ m₁ m₂ : ℕ}
-    (E : VertexExpansion G x D₁ m₁)
-    (F : VertexExpansion G y D₂ m₂)
-    (W : Finset V) (hEW : Disjoint E.verts W) (hFW : Disjoint F.verts W)
-    (epsilon k : ℝ) (hexp : IsLMExpander G epsilon k)
-    (q radius : ℕ)
-    (hElower : k / 2 ≤ (E.verts.card : ℝ))
-    (hFlower : k / 2 ≤ (F.verts.card : ℝ))
-    (hErate : ∀ s : ℕ, E.verts.card ≤ s → s ≤ Fintype.card V / 2 →
-      (((W.card + q : ℕ) : ℝ) ≤
-        expansionEpsilon epsilon k s * (s : ℝ)))
-    (hFrate : ∀ s : ℕ, F.verts.card ≤ s → s ≤ Fintype.card V / 2 →
-      (((W.card + q : ℕ) : ℝ) ≤
-        expansionEpsilon epsilon k s * (s : ℝ)))
-    (hEsteps : Fintype.card V / 2 + 1 ≤ E.verts.card + radius * q)
-    (hFsteps : Fintype.card V / 2 + 1 ≤ F.verts.card + radius * q) :
-    ∃ P : G.Walk x y,
-      P.IsPath ∧ P.Avoids (W : Set V) ∅ ∧
-        P.length ≤ m₁ + 2 * radius + m₂ := by
-  classical
-  obtain ⟨a, ha, b, hb, p, hp, hplen⟩ :=
-    exists_avoiding_path_between_of_lmExpander_growth
-      G epsilon k hexp W E.verts F.verts q radius
-      hElower hFlower hErate hFrate hEsteps hFsteps
-  obtain ⟨px, hpx, hpxlen, hpxsupport⟩ := E.exists_path ha
-  obtain ⟨py, hpy, hpylen, hpysupport⟩ := F.exists_path hb
-  have haW : a ∉ W := fun ha' ↦
-    Finset.disjoint_left.1 hEW ha ha'
-  have hbW : b ∉ W := fun hb' ↦
-    Finset.disjoint_left.1 hFW hb hb'
-  have hpxavoid : px.Avoids (W : Set V) ∅ :=
-    Walk.avoids_empty_of_supported_disjoint hpxsupport hEW
-  have hpyavoid : py.Avoids (W : Set V) ∅ :=
-    Walk.avoids_empty_of_supported_disjoint hpysupport hFW
-  have hpavoid : p.Avoids (W : Set V) ∅ :=
-    Walk.avoids_empty_of_endpoints_outside_v1 hp.2 haW hbW
-  let w : G.Walk x y := (px.append p).append py.reverse
-  have hwavoid : w.Avoids (W : Set V) ∅ := by
-    intro z hz hzW
-    change z ∈ ((px.append p).append py.reverse).support at hz
-    rw [Walk.mem_support_append_iff, Walk.mem_support_append_iff] at hz
-    rcases hz with (hz | hz) | hz
-    · exact hpxavoid z hz hzW
-    · exact hpavoid z hz hzW
-    · exact hpyavoid.reverse z hz hzW
-  refine ⟨w.bypass, w.bypass_isPath,
-    hwavoid.of_support_subset w.support_bypass_subset_support, ?_⟩
-  calc
-    w.bypass.length ≤ w.length := w.length_bypass_le_length
-    _ = px.length + p.length + py.length := by
-      simp [w, Walk.length_append]
-    _ ≤ m₁ + 2 * radius + m₂ := by omega
 
 /-- Multiplicative-growth version of the preceding root connector.  Each
 endpoint may either already meet the schedule's starting size or use the
@@ -17516,12 +16496,6 @@ noncomputable def VertexExpansion.ofBallAvoidingFrom [Fintype V]
       · exact subset_ballAvoidingFrom G forbidden E.verts radius
           (hpSupport z hzp)
       · exact support_subset_ballAvoidingFrom ha hq hqLength z hzq
-
-@[simp] theorem VertexExpansion.verts_ofBallAvoidingFrom [Fintype V]
-    {x : V} {D oldRadius : ℕ}
-    (E : VertexExpansion G x D oldRadius) (forbidden : Set V) (radius : ℕ) :
-    (E.ofBallAvoidingFrom forbidden radius).verts =
-      ballAvoidingFrom G forbidden E.verts radius := rfl
 
 /-- A set-ball misses its forbidden finset when every seed misses it. -/
 theorem disjoint_ballAvoidingFrom_forbidden [Fintype V]
@@ -17885,68 +16859,6 @@ theorem Adjuster.exists_replaceEnds_byTwoPathStars [Fintype V]
 /-! ### The two endpoint replacements in Claims 4.5 and 4.6 -/
 
 /-! ### Returning an adjuster from an extracted induced subgraph -/
-
-/-- Map an adjuster in an induced subgraph back to the ambient vertex type
-and then enlarge the edge relation along a specified graph inclusion.  This
-is the transport used in Claim 4.4 after Corollary 2.5 extracts an induced
-expander inside a bipartite subgraph of the original graph. -/
-noncomputable def Adjuster.ofInduceOfLE
-    {H : SimpleGraph V} {S : Set V} {D radius k : ℕ}
-    (A : Adjuster (H.induce S) D radius k) (hHG : H ≤ G) :
-    Adjuster G D radius k :=
-  (A.mapEmbedding (SimpleGraph.Embedding.induce S)).monoGraph hHG
-
-@[simp] theorem Adjuster.ofInduceOfLE_leftRoot
-    {H : SimpleGraph V} {S : Set V} {D radius k : ℕ}
-    (A : Adjuster (H.induce S) D radius k) (hHG : H ≤ G) :
-    (A.ofInduceOfLE hHG).leftRoot = A.leftRoot.1 := rfl
-
-@[simp] theorem Adjuster.ofInduceOfLE_rightRoot
-    {H : SimpleGraph V} {S : Set V} {D radius k : ℕ}
-    (A : Adjuster (H.induce S) D radius k) (hHG : H ≤ G) :
-    (A.ofInduceOfLE hHG).rightRoot = A.rightRoot.1 := rfl
-
-@[simp] theorem Adjuster.ofInduceOfLE_core
-    {H : SimpleGraph V} {S : Set V} {D radius k : ℕ}
-    (A : Adjuster (H.induce S) D radius k) (hHG : H ≤ G) :
-    (A.ofInduceOfLE hHG).core =
-      A.core.map (Function.Embedding.subtype S) := rfl
-
-@[simp] theorem Adjuster.ofInduceOfLE_verts
-    {H : SimpleGraph V} {S : Set V} {D radius k : ℕ}
-    (A : Adjuster (H.induce S) D radius k) (hHG : H ≤ G) :
-    (A.ofInduceOfLE hHG).verts =
-      A.verts.map (Function.Embedding.subtype S) := by
-  classical
-  rw [Adjuster.ofInduceOfLE, Adjuster.monoGraph_verts,
-    Adjuster.mapEmbedding_verts]
-  apply Finset.ext
-  intro v
-  simp only [Finset.mem_map]
-  constructor <;> rintro ⟨a, ha, rfl⟩ <;> exact ⟨a, ha, rfl⟩
-
-/-- Two-level version of `ofInduceOfLE`: an adjuster is first returned from
-an extracted induced expander to an ambient induced graph, and then embedded
-back into the original graph.  This is the exact transport shape produced by
-Corollary 2.5 in Claim 4.4. -/
-noncomputable def Adjuster.ofNestedInduceOfLE
-    {S : Set V} {H : SimpleGraph S} {T : Set S} {D radius k : ℕ}
-    (A : Adjuster (H.induce T) D radius k) (hHG : H ≤ G.induce S) :
-    Adjuster G D radius k :=
-  ((A.mapEmbedding (SimpleGraph.Embedding.induce T)).monoGraph hHG).mapEmbedding
-    (SimpleGraph.Embedding.induce S)
-
-@[simp] theorem Adjuster.ofNestedInduceOfLE_leftRoot
-    {S : Set V} {H : SimpleGraph S} {T : Set S} {D radius k : ℕ}
-    (A : Adjuster (H.induce T) D radius k) (hHG : H ≤ G.induce S) :
-    (A.ofNestedInduceOfLE hHG).leftRoot = A.leftRoot.1.1 := by
-  simp [Adjuster.ofNestedInduceOfLE]
-
-@[simp] theorem Adjuster.ofNestedInduceOfLE_rightRoot
-    {S : Set V} {H : SimpleGraph S} {T : Set S} {D radius k : ℕ}
-    (A : Adjuster (H.induce T) D radius k) (hHG : H ≤ G.induce S) :
-    (A.ofNestedInduceOfLE hHG).rightRoot = A.rightRoot.1.1 := by
-  simp [Adjuster.ofNestedInduceOfLE]
 
 /-! ## The subdivision-free high-contact bound -/
 
@@ -18943,12 +17855,6 @@ theorem card_biUnion_subtype_adjuster_verts_le_maxRadius
   classical
   simp [ends, A.adjuster.leftEnd.root_mem]
 
-@[simp] theorem rightRoot_mem_ends
-    (A : SmallSimpleAdjusterCandidate G minRadius maxRadius) :
-    A.adjuster.rightRoot ∈ A.ends := by
-  classical
-  simp [ends, A.adjuster.rightEnd.root_mem]
-
 /-- Eligibility for the family `A₀` in the paper: the whole adjuster avoids
 the ambient deletion, both ends avoid the high-degree set, and the ends are
 far from the protected low-degree vertices. -/
@@ -18968,23 +17874,6 @@ def ReachesAvoidingOwnCore
     (deleted target : Finset V) (radius : ℕ) : Prop :=
   HasShortAvoidingConnection G (deleted ∪ A.adjuster.core)
     A.ends target radius
-
-/-- The exceptional candidates that have a short connection to `target`. -/
-noncomputable def reachingSubfamily
-    (S : Finset (SmallSimpleAdjusterCandidate G minRadius maxRadius))
-    (deleted target : Finset V) (radius : ℕ) :
-    Finset (SmallSimpleAdjusterCandidate G minRadius maxRadius) := by
-  classical
-  exact S.filter fun A ↦ A.ReachesAvoidingOwnCore deleted target radius
-
-@[simp] theorem mem_reachingSubfamily
-    (S : Finset (SmallSimpleAdjusterCandidate G minRadius maxRadius))
-    (deleted target : Finset V) (radius : ℕ)
-    (A : SmallSimpleAdjusterCandidate G minRadius maxRadius) :
-    A ∈ reachingSubfamily S deleted target radius ↔
-      A ∈ S ∧ A.ReachesAvoidingOwnCore deleted target radius := by
-  classical
-  simp [reachingSubfamily]
 
 /-- The two ends of an eligible candidate avoid the ambient deletion
 together with their own core. -/
@@ -21100,209 +19989,6 @@ theorem exists_large_avoiding_ball_of_LM37CorrelatedScale
 
 namespace SmallSimpleAdjusterCandidate
 
-/-- Source-shaped Claim 4.5/4.6 application of correlated Lemma 3.7.
-
-The candidate geometry supplies C1--C5: the seed is the opposite end, `Bᵢ`
-is the core plus the selected internal arm, and `Cᵢ` is the globally shortest
-connection.  The remaining hypotheses are literal arithmetic bounds on the
-common profiles. -/
-theorem exists_large_reachingCandidate_ball_of_LM37CorrelatedScale
-    [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (epsilon kappa : ℝ) (hexp : IsLMExpander G epsilon kappa)
-    {deleted highDegree protectedSet targetSet : Finset V}
-    {separation connectionRadius ballRadius minRadius maxRadius : ℕ}
-    {S : Finset
-      {A : SmallSimpleAdjusterCandidate G minRadius maxRadius //
-        A.Eligible deleted highDegree protectedSet separation}}
-    (hpair : ((S : Set {A : SmallSimpleAdjusterCandidate G minRadius maxRadius //
-        A.Eligible deleted highDegree protectedSet separation}).Pairwise fun A B ↦
-      ¬ Conflict A.1 B.1 highDegree separation))
-    (deletedCap Icard M degreeInto : ℕ)
-    (scale : LM37CorrelatedScale (Fintype.card V) deletedCap Icard 2
-      ballRadius M degreeInto epsilon kappa)
-    (hdeleted : deleted.card ≤ deletedCap)
-    (hindex : Icard ≤
-      (reachingEligibleSubfamily S targetSet connectionRadius).card)
-    (hradius : ballRadius + ballRadius ≤ separation)
-    (hprotected : deleted ∪ manyNeighborsInto G deleted degreeInto ⊆
-      protectedSet)
-    (hball : ∀ i :
-        {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius},
-      ballAvoidingFrom G
-          ((deleted : Set V) ∪ (reachingCandidateBarrier i : Set V) ∪
-            (reachingCandidatePath i : Set V))
-          (reachingCandidateSeed i) ballRadius =
-        ballAvoidingFrom G
-          ((deleted : Set V) ∪ (highDegree : Set V) ∪
-            (reachingCandidateBarrier i : Set V) ∪
-            (reachingCandidatePath i : Set V))
-          (reachingCandidateSeed i) ballRadius)
-    (hstart : scale.growth 0 < minRadius ^ 2)
-    (hstartOne : scale.growth 1 < minRadius ^ 2)
-    (hminSize : scale.minSize ≤ minRadius ^ 2)
-    (hneighbor : ∀ ell s, 0 < ell → ell ≤ ballRadius →
-      scale.growth (ell - 1) < s →
-      scale.stepLoss ell + (11 * maxRadius + 1) + 2 * ell ≤
-        scale.neighborBudget s)
-    (hlargeBudgetSum : ∀
-      (J : Finset
-        {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius})
-      (f : {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius} → ℕ),
-      (∀ i ∈ J, scale.cutoff ≤ f i ∧ f i ≤ scale.D) →
-      ∑ i ∈ J, scale.neighborBudget (f i) ≤
-        scale.largeBudget (∑ i ∈ J, f i)) :
-    ∃ i : {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius},
-      M ≤ (ballAvoidingFrom G
-        ((deleted : Set V) ∪ (reachingCandidateBarrier i : Set V) ∪
-          (reachingCandidatePath i : Set V))
-        (reachingCandidateSeed i) ballRadius).card := by
-  let originalDecAdj : DecidableRel G.Adj := inferInstance
-  classical
-  letI : DecidableRel G.Adj := originalDecAdj
-  let I := {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius}
-  let Aseed : I → Finset V := fun i ↦ reachingCandidateSeed i
-  let Bset : I → Finset V := fun i ↦ reachingCandidateBarrier i
-  let Cset : I → Finset V := fun i ↦ reachingCandidatePath i
-  apply exists_large_avoiding_ball_of_LM37CorrelatedScale
-    G epsilon kappa hexp deleted Aseed Bset Cset deletedCap Icard 2
-      ballRadius M degreeInto scale hdeleted
-  · simpa [I] using hindex
-  · intro i
-    dsimp [Aseed]
-    rw [card_reachingCandidateSeed]
-    have hiradius := i.1.1.min_le
-    nlinarith
-  · intro i
-    have hseed : minRadius ^ 2 ≤ (reachingCandidateSeed i).card := by
-      rw [card_reachingCandidateSeed]
-      exact Nat.pow_le_pow_left i.1.1.min_le 2
-    have hsub := Finset.card_le_card (subset_ballAvoidingFrom G
-      ((deleted : Set V) ∪ (reachingCandidateBarrier i : Set V) ∪
-        (reachingCandidatePath i : Set V)) (reachingCandidateSeed i) 1)
-    exact hstartOne.trans_le (hseed.trans hsub)
-  · intro i
-    have hseed : minRadius ^ 2 ≤ (reachingCandidateSeed i).card := by
-      rw [card_reachingCandidateSeed]
-      exact Nat.pow_le_pow_left i.1.1.min_le 2
-    have hsub := Finset.card_le_card (subset_ballAvoidingFrom G
-      ((deleted : Set V) ∪ (reachingCandidateBarrier i : Set V) ∪
-        (reachingCandidatePath i : Set V)) (reachingCandidateSeed i) 1)
-    exact hminSize.trans (hseed.trans hsub)
-  · intro i
-    simpa [Aseed, Bset, Cset] using reachingCandidate_limitedContact_barrier i
-  · simpa [I, Aseed, Bset, Cset] using
-      pairwiseDisjoint_reachingCandidate_actual_barrier_balls
-        (G := G) hpair hradius hball
-  · intro i ell hell hellRadius hslow
-    dsimp [Bset]
-    have hbarrier := card_reachingCandidateBarrier_le i
-    have hbudget := hneighbor ell _ hell hellRadius hslow
-    have hbarrierMax : (reachingCandidateBarrier i).card ≤
-        11 * maxRadius + 1 :=
-      hbarrier.trans (Nat.add_le_add_right
-        (Nat.mul_le_mul_left 11 i.1.1.le_max) 1)
-    have hle : scale.stepLoss ell + (reachingCandidateBarrier i).card +
-        2 * ell ≤ scale.stepLoss ell + (11 * maxRadius + 1) + 2 * ell := by
-      exact Nat.add_le_add_right
-        (Nat.add_le_add_left hbarrierMax (scale.stepLoss ell)) (2 * ell)
-    exact hle.trans hbudget
-  · intro i v hv
-    dsimp [Aseed, Bset, Cset] at hv ⊢
-    exact reachingCandidate_degreeInto_deleted_le G i
-      (by omega) hprotected (hball i) v hv
-  · exact hlargeBudgetSum
-
-/-- Claim 4.6, with every numerical and separation estimate exposed.
-
-Here `S` is a subfamily surviving Claim 4.5, so none of its members has a
-short route to `highDegree \ deleted`.  If `R` members reached the auxiliary
-expansion `Z`, the second correlated Lemma 3.7 application would enlarge the
-opposite end; the preceding concrete expansion-attachment theorem would
-then construct the forbidden target adjuster. -/
-theorem card_reachingEligibleSubfamily_lt_of_no_targetAdjuster_expansion
-    [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (epsilon kappa : ℝ) (hexp : IsLMExpander G epsilon kappa)
-    {deleted highDegree protectedSet targetSet : Finset V}
-    {separation connectionRadius ballRadius highRadius minRadius maxRadius : ℕ}
-    {S : Finset
-      {A : SmallSimpleAdjusterCandidate G minRadius maxRadius //
-        A.Eligible deleted highDegree protectedSet separation}}
-    (hpair : ((S : Set {A : SmallSimpleAdjusterCandidate G minRadius maxRadius //
-        A.Eligible deleted highDegree protectedSet separation}).Pairwise fun A B ↦
-      ¬ Conflict A.1 B.1 highDegree separation))
-    (targetOrder totalRadius deletedCap R degreeInto farRadius : ℕ)
-    (scale : LM37CorrelatedScale (Fintype.card V) deletedCap R 2
-      ballRadius targetOrder degreeInto epsilon kappa)
-    (hdeleted : deleted.card ≤ deletedCap)
-    (hnoTarget : ¬ ∃ A : Adjuster G targetOrder totalRadius 1,
-      Disjoint deleted A.verts)
-    (hnoHigh : ∀ A ∈ S, ¬ A.1.ReachesAvoidingOwnCore deleted
-      (highDegree \ deleted) highRadius)
-    (hballHigh : ballRadius ≤ highRadius)
-    {center : V} (Z : VertexExpansion G center targetOrder farRadius)
-    (hTargetSet : targetSet ⊆ Z.verts)
-    (hZWorkspace : ∀ i :
-      {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius},
-      Disjoint Z.verts
-        (deleted ∪ (reachingCandidateConnectionData i).adjusted.core ∪
-          ballAvoidingFrom G
-            ((deleted : Set V) ∪ (reachingCandidateBarrier i : Set V) ∪
-              (reachingCandidatePath i : Set V))
-            (reachingCandidateSeed i) ballRadius))
-    (hradius : ballRadius + ballRadius ≤ separation)
-    (hprotected : deleted ∪ manyNeighborsInto G deleted degreeInto ⊆
-      protectedSet)
-    (hstart : scale.growth 0 < minRadius ^ 2)
-    (hstartOne : scale.growth 1 < minRadius ^ 2)
-    (hminSize : scale.minSize ≤ minRadius ^ 2)
-    (hneighbor : ∀ ell s, 0 < ell → ell ≤ ballRadius →
-      scale.growth (ell - 1) < s →
-      scale.stepLoss ell + (11 * maxRadius + 1) + 2 * ell ≤
-        scale.neighborBudget s)
-    (hlargeBudgetSum : ∀
-      (J : Finset
-        {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius})
-      (f : {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius} → ℕ),
-      (∀ i ∈ J, scale.cutoff ≤ f i ∧ f i ≤ scale.D) →
-      ∑ i ∈ J, scale.neighborBudget (f i) ≤
-        scale.largeBudget (∑ i ∈ J, f i))
-    (hTargetPos : 0 < targetOrder)
-    (hLeftRadius : maxRadius + connectionRadius + 2 * farRadius ≤ totalRadius)
-    (hRightRadius : maxRadius + ballRadius ≤ totalRadius) :
-    (reachingEligibleSubfamily S targetSet connectionRadius).card < R := by
-  by_contra hcard
-  have hindex : R ≤
-      (reachingEligibleSubfamily S targetSet connectionRadius).card := by
-    omega
-  have hball : ∀ i :
-      {A // A ∈ reachingEligibleSubfamily S targetSet connectionRadius},
-      ballAvoidingFrom G
-          ((deleted : Set V) ∪ (reachingCandidateBarrier i : Set V) ∪
-            (reachingCandidatePath i : Set V))
-          (reachingCandidateSeed i) ballRadius =
-        ballAvoidingFrom G
-          ((deleted : Set V) ∪ (highDegree : Set V) ∪
-            (reachingCandidateBarrier i : Set V) ∪
-            (reachingCandidatePath i : Set V))
-          (reachingCandidateSeed i) ballRadius := by
-    intro i
-    have hiS :=
-      ((mem_reachingEligibleSubfamily S targetSet connectionRadius i.1).1 i.2).1
-    exact reachingCandidate_ball_eq_highDegree_of_no_highConnection i
-      (hnoHigh i.1 hiS) hballHigh
-  obtain ⟨i, hiLarge⟩ :=
-    exists_large_reachingCandidate_ball_of_LM37CorrelatedScale
-      G epsilon kappa hexp hpair deletedCap R targetOrder degreeInto scale
-        hdeleted hindex hradius hprotected hball hstart hstartOne hminSize
-        hneighbor hlargeBudgetSum
-  have hfinishZ : (reachingCandidateConnectionData i).finish ∈ Z.verts :=
-    hTargetSet (reachingCandidateConnectionData i).finish_mem
-  obtain ⟨A, hA⟩ :=
-    exists_targetAdjuster_of_large_reachingCandidate_ball_expansion
-      i targetOrder totalRadius farRadius Z hfinishZ hiLarge (hZWorkspace i)
-        hTargetPos hLeftRadius hRightRadius
-  exact hnoTarget ⟨A, hA⟩
-
 /-- The counting step after Claim 4.5.  Starting from `4R` separated
 candidates and discarding fewer than `R` that reach the high-degree set,
 retain exactly `2R` candidates together with their pointwise non-reachability
@@ -21959,8 +20645,6 @@ part of the workspace at every round.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -22284,12 +20968,6 @@ theorem five_mul_lmGrowthRounds_le_lmRadius {N : ℕ} (hN : 32 ≤ N) :
     5 * lmGrowthRounds N ≤ Parameters.lmRadius (1 / 1024) N :=
   (by omega : 5 * lmGrowthRounds N ≤ 7 * lmGrowthRounds N) |>.trans
     (seven_mul_lmGrowthRounds_le_lmRadius hN)
-
-/-- Four-copy form of `seven_mul_lmGrowthRounds_le_lmRadius`. -/
-theorem four_mul_lmGrowthRounds_le_lmRadius {N : ℕ} (hN : 32 ≤ N) :
-    4 * lmGrowthRounds N ≤ Parameters.lmRadius (1 / 1024) N := by
-  have h47 : 4 * lmGrowthRounds N ≤ 7 * lmGrowthRounds N := by omega
-  exact h47.trans (seven_mul_lmGrowthRounds_le_lmRadius hN)
 
 /-- Two-copy form of `seven_mul_lmGrowthRounds_le_lmRadius`. -/
 theorem two_mul_lmGrowthRounds_le_lmRadius {N : ℕ} (hN : 32 ≤ N) :
@@ -23905,93 +22583,6 @@ private theorem lm311GeometryPackage_of_scaleBounds {n d : ℕ}
       attach_radius := by
         have hfit := S.local_fit
         omega }
-
-private structure LM311HighPackage (n d : ℕ) : Prop where
-  root_start : lm311CombinedGrowth n d (lm311AdaptiveSeed d) 0 ≤
-    lm311HighRootSeed d 2 0
-  hub_start : lm311CombinedGrowth n d (lm311CarrierStart n d) 0 ≤
-    lm311HighHubSeed n d (Parameters.lmExpansionOrder n ^ 2) 2 0
-      (3 * lmGrowthRounds n + 1)
-  root_next : ∀ i < Parameters.lm311AdaptiveRounds n + lmGrowthRounds n,
-    lm311CombinedGrowth n d (lm311AdaptiveSeed d) (i + 1) ≤
-      lm311CombinedGrowth n d (lm311AdaptiveSeed d) i +
-        lm311CombinedGain n d (lm311AdaptiveSeed d) i
-  hub_next : ∀ i < Parameters.lm311AdaptiveRounds n + lmGrowthRounds n,
-    lm311CombinedGrowth n d (lm311CarrierStart n d) (i + 1) ≤
-      lm311CombinedGrowth n d (lm311CarrierStart n d) i +
-        lm311CombinedGain n d (lm311CarrierStart n d) i
-  root_lower : ∀ i < Parameters.lm311AdaptiveRounds n + lmGrowthRounds n,
-    ((1 / 64) * (d : ℝ)) / 2 ≤
-      (lm311CombinedGrowth n d (lm311AdaptiveSeed d) i : ℝ)
-  hub_lower : ∀ i < Parameters.lm311AdaptiveRounds n + lmGrowthRounds n,
-    ((1 / 64) * (d : ℝ)) / 2 ≤
-      (lm311CombinedGrowth n d (lm311CarrierStart n d) i : ℝ)
-  root_half : n / 2 + 1 ≤ lm311CombinedGrowth n d (lm311AdaptiveSeed d)
-    (Parameters.lm311AdaptiveRounds n + lmGrowthRounds n)
-  hub_half : n / 2 + 1 ≤ lm311CombinedGrowth n d (lm311CarrierStart n d)
-    (Parameters.lm311AdaptiveRounds n + lmGrowthRounds n)
-  high_connector : 2 * (Parameters.lm311AdaptiveRounds n + lmGrowthRounds n + 1) <
-    3 * lmGrowthRounds n + 1
-  reservoir_lower : ∀ i < Parameters.lm311AdaptiveRounds n,
-    ((1 / 64) * (d : ℝ)) / 2 ≤
-      (lm311AdaptiveCurve d (lm311AdaptiveSeed d) i : ℝ)
-  reservoir_target : Parameters.lmExpansionOrder n ^ 2 ≤
-    lm311AdaptiveCurve d (lm311AdaptiveSeed d) (Parameters.lm311AdaptiveRounds n)
-
-private theorem lm311HighPackage_of_packages {n d : ℕ}
-    (S : LM311ScaleBounds n) (hd : lm311DegreeThreshold ≤ d)
-    (setup : LM311SetupPackage n d) : LM311HighPackage n d := by
-  have hseedCut := lm311AdaptiveSeed_cutoff d
-  have hcarrierSeed : lm311AdaptiveSeed d ≤ lm311CarrierStart n d := le_max_right _ _
-  have hcarrierCut : (d : ℝ) / 128 ≤ (lm311CarrierStart n d : ℝ) :=
-    hseedCut.trans (by exact_mod_cast hcarrierSeed)
-  have hlocalpos := setup.local_pos
-  have hwarmSeed : 2 * lmGrowthDivisor n ≤
-      lm311CombinedStart n (lm311AdaptiveSeed d) :=
-    S.warm_large.trans (le_max_left _ _)
-  have hwarmCarrier : 2 * lmGrowthDivisor n ≤
-      lm311CombinedStart n (lm311CarrierStart n d) :=
-    S.warm_large.trans (le_max_left _ _)
-  refine
-    { root_start := by
-        rw [lm311CombinedGrowth_zero hlocalpos]
-        exact setup.seed_sources.1
-      hub_start := by
-        rw [lm311CombinedGrowth_zero hlocalpos]
-        exact setup.carrier_high_hub
-      root_next := by
-        intro i hi
-        apply lm311Combined_next hd S.expansion_pos
-        rfl
-      hub_next := fun i _ ↦ lm311Combined_next hd S.expansion_pos hcarrierSeed
-      root_lower := by
-        intro i hi
-        rw [show ((1 / 64) * (d : ℝ)) / 2 = (d : ℝ) / 128 by ring]
-        exact lm311Combined_lower hseedCut
-      hub_lower := by
-        intro i hi
-        rw [show ((1 / 64) * (d : ℝ)) / 2 = (d : ℝ) / 128 by ring]
-        exact lm311Combined_lower hcarrierCut
-      root_half := lm311Combined_half S.card_large hwarmSeed
-      hub_half := lm311Combined_half S.card_large hwarmCarrier
-      high_connector := by
-        have hlocal := S.local_radius
-        have hfit := S.local_fit
-        omega
-      reservoir_lower := by
-        intro i hi
-        rw [show ((1 / 64) * (d : ℝ)) / 2 = (d : ℝ) / 128 by ring]
-        exact hseedCut.trans (by exact_mod_cast
-          lm311AdaptiveCurve_start_le d (lm311AdaptiveSeed d) i)
-      reservoir_target := by
-        have hwarm := lm311AdaptiveCurve_reaches_warmTarget
-          (n := n) (d := d) hd S.expansion_pos
-        have hDone : 1 ≤ Parameters.lmExpansionOrder n :=
-          Nat.succ_le_iff.2 S.expansion_pos
-        have hsq : Parameters.lmExpansionOrder n ^ 2 ≤
-            Parameters.lmExpansionOrder n ^ 4 :=
-          pow_le_pow_right₀ hDone (by omega)
-        exact hsq.trans hwarm }
 
 private noncomputable def lm311Numerics_of_packages {n d : ℕ}
     (S : LM311ScaleBounds n) (hd : lm311DegreeThreshold ≤ d)
@@ -26235,14 +24826,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Claim44Numerics.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # Numerical scales for Liu--Montgomery Claim 4.4
 
@@ -26251,9 +24834,6 @@ schedules used by Claim 4.4.  Both schedules follow the canonical
 `lmGrowthCurve`; the split square/cube workspaces are paid by one copy of the
 canonical gain and the curve increment by a second copy.
 -/
-
-open Finset Set SimpleGraph
-open scoped SimpleGraph
 
 namespace Erdos63
 
@@ -27497,8 +26077,6 @@ noncomputable def concreteLM44LM311Numerics {n d D : ℕ}
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/RadiusOneBootstrap.lean` -/
 
 section
@@ -27522,8 +26100,6 @@ shortest path attached to a reaching eligible adjuster candidate.
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -27531,8 +26107,6 @@ attribute [local instance] Classical.propDecidable Classical.decEq
 universe u
 
 variable {V : Type u}
-variable {G : SimpleGraph V}
-
 /-! ## The finite radius-one count -/
 
 /-- The radius-one bootstrap used in the source proof of Lemma 3.7.
@@ -27701,8 +26275,6 @@ failed set at all; the theorem records this as a separate alternative.
 -/
 
 open Filter Finset Set
-open scoped BigOperators
-
 namespace Erdos63.SourceLemma35Numerics
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -27711,16 +26283,9 @@ attribute [local instance] Classical.propDecidable Classical.decEq
 noncomputable def cutoff (N : ℕ) : ℕ :=
   ⌈Real.log (N : ℝ) ^ ((1 : ℝ) / 10)⌉₊
 
-/-- A convenient polylogarithmic upper size, equal to the square of the
-source cutoff and hence of order `log(N)^(1/5)`. -/
-noncomputable def maxFailedSize (N : ℕ) : ℕ := cutoff N ^ 2
-
 /-- The lower size of a failed set.  The maximum with one removes all
 small-`d` degeneracies without changing the eventual source scale. -/
 def minFailedSize (d : ℕ) : ℕ := max 1 (d / 1024)
-
-/-- The source large-set multiplicity. -/
-noncomputable def qLarge (N : ℕ) : ℕ := maxFailedSize N ^ 2
 
 /-- The source small-set multiplicity. -/
 def qSmall (r : ℕ) : ℕ := r ^ 2
@@ -27735,9 +26300,6 @@ noncomputable def deletionCap (N : ℕ) : ℕ :=
 /-- The number of failed vertices allowed by the source indexing argument. -/
 noncomputable def indexCard (N : ℕ) : ℕ :=
   ⌊(N : ℝ) ^ ((1 : ℝ) / 8)⌋₊
-
-theorem qSmall_pos {r : ℕ} (hr : 0 < r) : 0 < qSmall r := by
-  simp [qSmall, hr]
 
 theorem deletionCap_cast_le (N : ℕ) :
     (deletionCap N : ℝ) ≤
@@ -27999,14 +26561,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/SourceLemma37.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # The source small/large split in Liu--Montgomery Lemma 3.7
 
@@ -28023,9 +26577,6 @@ The small/large threshold is the natural-logarithm version of
 bootstrap scale `max 1 (d / 1024)`.  In particular, this interface does not
 use a sample multiplicity of order `d / r`.
 -/
-
-open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
 
 namespace Erdos63
 
@@ -28047,23 +26598,12 @@ arithmetic package used for the Lemma 3.5 pigeonhole estimates. -/
 noncomputable def lm37SourceCutoff (N : ℕ) : ℕ :=
   SourceLemma35Numerics.cutoff N
 
-/-- The large-regime sample in Lemma 3.5 consists of `D²` sets. -/
-def lm37SourceLargeSample (D : ℕ) : ℕ := D ^ 2
-
 /-- The small-regime sample at common size `r` consists of `r²` sets. -/
 def lm37SourceSmallSample (r : ℕ) : ℕ :=
   SourceLemma35Numerics.qSmall r
 
 theorem lm37SourceMinSize_pos (d : ℕ) : 0 < lm37SourceMinSize d := by
   simp [lm37SourceMinSize, SourceLemma35Numerics.minFailedSize]
-
-@[simp] theorem lm37SourceSmallSample_union_size (r : ℕ) :
-    lm37SourceSmallSample r * r = r ^ 3 := by
-  simp [lm37SourceSmallSample, SourceLemma35Numerics.qSmall, pow_succ]
-
-@[simp] theorem lm37SourceLargeSample_union_bound (D : ℕ) :
-    lm37SourceLargeSample D * D = D ^ 3 := by
-  simp [lm37SourceLargeSample, pow_succ]
 
 /-! ## A graph-free source package -/
 
@@ -28926,17 +27466,7 @@ end SmallSimpleAdjusterCandidate
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Claim43Numerics.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # Numerical scales for Liu--Montgomery Claims 4.5 and 4.6
@@ -28952,9 +27482,6 @@ The remaining large-set profile is the same one used throughout the project:
 discharges the family-dependent `largeBudgetSum` premise in Claims 4.5 and
 4.6.
 -/
-
-open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
 
 namespace Erdos63
 
@@ -28984,8 +27511,6 @@ def lm43Claim46WorkspaceCap
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/SourceLemma37Numerics.lean` -/
 
 section
@@ -29007,8 +27532,6 @@ profile, rather than order `log(N)^2`.
 -/
 
 open Filter Finset
-open scoped BigOperators
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -29543,8 +28066,6 @@ multiplicity `r^2`.
 -/
 
 open Filter Finset
-open scoped BigOperators
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -32269,8 +30790,6 @@ reductions is explicit.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -32281,14 +30800,6 @@ variable {V : Type u} {W : Type v}
 variable {G G' : SimpleGraph V} {H : SimpleGraph W}
 
 /-! ## Degree sums and edge counts -/
-
-/-- Passing to a denser spanning graph cannot decrease average degree. -/
-theorem AvgDegreeAtLeast.mono_graph [Fintype V]
-    (G G' : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel G'.Adj]
-    {d : ℕ} (hGG' : G ≤ G') (h : AvgDegreeAtLeast G d) :
-    AvgDegreeAtLeast G' d := by
-  rw [AvgDegreeAtLeast] at h ⊢
-  exact h.trans <| Finset.sum_le_sum fun x _ ↦ G.degree_le_of_le hGG'
 
 /-! ## A minimum-degree induced core -/
 
@@ -32328,8 +30839,6 @@ least `4R` members.
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -32631,14 +31140,6 @@ end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Claim46Aux.lean` -/
 
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
-
 /-!
 # The auxiliary expansion in Liu--Montgomery Claim 4.6
 
@@ -32654,9 +31155,6 @@ from every set occurring in the `hZWorkspace` premise of
 `card_reachingEligibleSubfamily_lt_of_no_targetAdjuster_expansion`.  All
 quantitative input is exposed below as literal natural-number inequalities.
 -/
-
-open Finset Set SimpleGraph
-open scoped SimpleGraph
 
 namespace Erdos63
 
@@ -32943,17 +31441,7 @@ end SmallSimpleAdjusterCandidate
 
 end Erdos63
 
-end
-
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/Claim43Final.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-Copyright (c) 2026 Boris Alexeev. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: OpenAI Codex
--/
 
 /-!
 # The final contradiction in Liu--Montgomery Lemma 4.3
@@ -32971,20 +31459,11 @@ as hypotheses.  `Claim43Numerics` supplies the former in the eventual
 application; the latter is the usual finite expander-growth certificate.
 -/
 
-open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
 
-universe u
-
-variable {V : Type u}
-
 end Erdos63
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos63/SourceRobustAdjuster.lean` -/
 
@@ -33011,8 +31490,6 @@ the final Lemma 3.4 connector.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -33506,8 +31983,6 @@ by one graph-free numerical package.
 -/
 
 open Finset Set SimpleGraph
-open scoped BigOperators SimpleGraph
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -34364,8 +32839,6 @@ on `lm37SourceMinSize d < M`: without this radius-one guard the literal
 -/
 
 open Filter Finset
-open scoped BigOperators
-
 namespace Erdos63
 
 attribute [local instance] Classical.propDecidable Classical.decEq
@@ -35652,8 +34125,6 @@ disjointness and avoidance conclusions of Corollary 3.15.
 -/
 
 open Finset Set SimpleGraph
-open scoped SimpleGraph
-
 namespace Erdos63
 
 universe u
@@ -36548,8 +35019,6 @@ Informal authors:
 Formal author:
 - OpenAI Codex
 -/
-
-open scoped BigOperators
 
 open Set Filter Topology
 
@@ -37541,13 +36010,6 @@ def IsFlexiblePiece {V : Type*} [Fintype V] (G : SimpleGraph V) (R : ℕ)
 
 /-! ### Transporting flexible pieces through graph embeddings -/
 
-/-- Push both the carrier and the graph of a packed piece through a graph
-embedding.  Vertices outside the image are isolated in the mapped graph. -/
-noncomputable def PackedSubgraph.mapEmbedding {V W : Type*}
-    [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W}
-    (f : G ↪g H) (P : PackedSubgraph V) : PackedSubgraph W :=
-  (P.1.map f.toEmbedding, P.2.map f.toEmbedding)
-
 /-- A two-coloring extends uniquely across the image of an embedding; the
 irrelevant isolated vertices are assigned color zero. -/
 noncomputable def mapColoring {V W : Type*} [Fintype V] [Fintype W]
@@ -37566,62 +36028,6 @@ noncomputable def mapColoring {V W : Type*} [Fintype V] [Fintype W]
     mapColoring f c (f v) = c v := by
   classical
   exact f.injective.extend_apply c (fun _ => 0) v
-
-/-- Flexibility is invariant under embedding the ambient graph.  The proof
-also transports the witnesses as actual mapped simple paths, so their support
-remains inside the mapped finite carrier. -/
-theorem IsFlexiblePiece.mapEmbedding {V W : Type*} [Fintype V] [Fintype W]
-    {G : SimpleGraph V} {H : SimpleGraph W} {R : ℕ}
-    {P : PackedSubgraph V} (hP : IsFlexiblePiece G R P) (f : G ↪g H) :
-    IsFlexiblePiece H R (P.mapEmbedding f) := by
-  classical
-  let e : V ↪ W := f.toEmbedding
-  change IsFlexiblePiece H R (P.1.map e, P.2.map e)
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · obtain ⟨v, hv⟩ := hP.1
-    exact ⟨e v, Finset.mem_map.mpr ⟨v, hv, rfl⟩⟩
-  · obtain ⟨a, ha⟩ := hP.2.1
-    induction a using Sym2.inductionOn with
-    | _ u v =>
-        refine ⟨s(e u, e v), ?_⟩
-        rw [SimpleGraph.mem_edgeSet]
-        exact (SimpleGraph.map_adj_apply (G := P.2) (f := e)).2 (by simpa using ha)
-  · intro u v huv
-    rw [SimpleGraph.map_adj] at huv
-    obtain ⟨u', v', huv', rfl, rfl⟩ := huv
-    exact f.toHom.map_adj (hP.2.2.1 huv')
-  · intro u v huv
-    rw [SimpleGraph.map_adj] at huv
-    obtain ⟨u', v', huv', rfl, rfl⟩ := huv
-    obtain ⟨hu', hv'⟩ := hP.2.2.2.1 huv'
-    exact ⟨Finset.mem_map.mpr ⟨u', hu', rfl⟩,
-      Finset.mem_map.mpr ⟨v', hv', rfl⟩⟩
-  · obtain ⟨c, ell, hell, hpaths⟩ := hP.2.2.2.2
-    refine ⟨mapColoring e c, ell, hell, ?_⟩
-    intro u hu v hv huv n hnlow hnhigh hnparity
-    rw [Finset.mem_map] at hu hv
-    obtain ⟨u', hu', rfl⟩ := hu
-    obtain ⟨v', hv', rfl⟩ := hv
-    have huv' : u' ≠ v' := fun h => huv (congrArg e h)
-    have hnparity' : Even n ↔ c u' = c v' := by
-      simpa using hnparity
-    obtain ⟨p, hp, hplen, hpsupport⟩ :=
-      hpaths u' hu' v' hv' huv' n hnlow hnhigh hnparity'
-    let ph : P.2 →g P.2.map e :=
-      { toFun := fun x => e x
-        map_rel' := by
-          intro a b h
-          exact (SimpleGraph.map_adj_apply (G := P.2) (f := e)).2 h }
-    let pmap : (P.2.map e).Walk (e u') (e v') := p.map ph
-    refine ⟨pmap, ?_, ?_, ?_⟩
-    · exact hp.map e.injective
-    · simpa only [pmap, SimpleGraph.Walk.length_map] using hplen
-    · intro x hx
-      have hsupp : pmap.support = p.support.map e := by
-        simpa [pmap, ph] using (SimpleGraph.Walk.support_map (f := ph) p)
-      rw [hsupp] at hx
-      obtain ⟨x', hx', rfl⟩ := List.mem_map.mp hx
-      exact Finset.mem_map.mpr ⟨x', hpsupport x' hx', rfl⟩
 
 /-- Push a packed piece through an injective graph homomorphism. -/
 noncomputable def PackedSubgraph.mapCopy {V W : Type*}
@@ -40293,43 +38699,6 @@ lemma auxPieceOrderSubtype_nodup {V : Type*} [Fintype V]
   apply List.Nodup.of_map Subtype.val
   rw [auxPieceOrderSubtype_map_val c hc]
   exact auxPieceOrder_nodup hc
-
-@[simp] lemma auxPieceOrderSubtype_toFinset {V : Type*} [Fintype V]
-    {A : Finset (PackedSubgraph V)} {T : ℕ}
-    {D : (P : ↥A) → FlexiblePathData T P.1}
-    {z : FamilyAuxVertex V A} (c : (familyAuxGraph D).Walk z z)
-    (hc : c.IsCycle) :
-    (auxPieceOrderSubtype c hc).toFinset = Finset.univ := by
-  ext P
-  simp [mem_auxPieceOrderSubtype_iff c hc P]
-
-/-- Selected pieces in the cyclic order inherited from the auxiliary
-cycle. -/
-noncomputable def auxSelectedOrder {V : Type*} [Fintype V]
-    {A : Finset (PackedSubgraph V)} {T : ℕ}
-    {D : (P : ↥A) → FlexiblePathData T P.1}
-    {z : FamilyAuxVertex V A} (c : (familyAuxGraph D).Walk z z)
-    (hc : c.IsCycle) (S : Finset ↥(auxPiecesInWalk c)) :
-    List ↥(auxPiecesInWalk c) :=
-  (auxPieceOrderSubtype c hc).filter fun P => P ∈ S
-
-@[simp] lemma mem_auxSelectedOrder_iff {V : Type*} [Fintype V]
-    {A : Finset (PackedSubgraph V)} {T : ℕ}
-    {D : (P : ↥A) → FlexiblePathData T P.1}
-    {z : FamilyAuxVertex V A} (c : (familyAuxGraph D).Walk z z)
-    (hc : c.IsCycle) (S : Finset ↥(auxPiecesInWalk c))
-    (P : ↥(auxPiecesInWalk c)) :
-    P ∈ auxSelectedOrder c hc S ↔ P ∈ S := by
-  simp [auxSelectedOrder, mem_auxPieceOrderSubtype_iff c hc P]
-
-@[simp] lemma auxSelectedOrder_toFinset {V : Type*} [Fintype V]
-    {A : Finset (PackedSubgraph V)} {T : ℕ}
-    {D : (P : ↥A) → FlexiblePathData T P.1}
-    {z : FamilyAuxVertex V A} (c : (familyAuxGraph D).Walk z z)
-    (hc : c.IsCycle) (S : Finset ↥(auxPiecesInWalk c)) :
-    (auxSelectedOrder c hc S).toFinset = S := by
-  ext P
-  simp [mem_auxSelectedOrder_iff c hc S P]
 
 /-- A two-valued parity label for the part of the auxiliary graph obtained
 when `P` is the only allowed piece node.  Ambient vertices receive their

@@ -25,53 +25,11 @@ Brindza and Erdős proved finiteness; Yu and Liu determined the solutions exactl
 sharper classification is available here as `erdos_405_classification`:
 `IsSolution p a k` holds iff `(p, a, k)` is `(3, 1, 1)`, `(3, 5, 3)` or `(5, 1, 2)` — that
 is, `2! + 1 ^ 2 = 3`, `2! + 5 ^ 2 = 3 ^ 3` and `4! + 1 ^ 4 = 5 ^ 2`.
+
+Declarations that `erdos_405` does not depend on have been removed.
 -/
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/ErdosProblems/Erdos405.lean` -/
-
-section
-/- leanprover/lean4:v4.33.0  mathlib v4.33.0 -/
-/-
-This is a Lean formalization of a solution to Erdős Problem 405.
-https://www.erdosproblems.com/forum/thread/405
-
-Informal authors:
-- Béla Brindza
-- Paul Erdős
-- Kunrui Yu
-- Dehua Liu
-- Maohua Le
-
-Formal authors:
-- Codex
-- GPT-5.6 Sol
-
-URLs:
-- https://github.com/plby/lean-proofs/blob/main/ErdosProblems/Erdos405.md
--/
-/-
-This is a Lean formalization of the resolution of Erdős Problem 405.
-https://www.erdosproblems.com/405
-
-Informal authors:
-- Béla Brindza
-- Paul Erdős
-- Kunrui Yu
-- Dehua Liu
-- Maohua Le
-
-Formal authors:
-- Codex
-
-The main theorem `erdos_405_classification` classifies all positive-integer solutions of
-
-  (p - 1)! + a^(p - 1) = p^k
-
-with `p` an odd prime.
--/
-
-
-
 
 /-- A positive-integer solution of the equation in Erdős Problem 405. -/
 def IsSolution (p a k : ℕ) : Prop :=
@@ -90,11 +48,6 @@ def exceptionalSolutions : Finset (ℕ × ℕ × ℕ) :=
 
 @[simp] theorem isSolution_five_one_two : IsSolution 5 1 2 := by
   norm_num [IsSolution, Nat.factorial]
-
-theorem isSolution_of_mem_exceptionalSolutions {p a k : ℕ}
-    (h : (p, a, k) ∈ exceptionalSolutions) : IsSolution p a k := by
-  simp only [exceptionalSolutions, Finset.mem_insert, Finset.mem_singleton] at h
-  rcases h with h | h | h <;> simp_all
 
 /-- The right-to-left direction of the final classification. -/
 theorem isSolution_of_eq_exceptional {p a k : ℕ}
@@ -861,8 +814,6 @@ theorem IsSolution.exists_factorial_eighth_power_difference
 
 end ElementaryReductions
 
-section Nagell
-
 /-! The fixed-base Nagell equation needed for `p = 3`.  We use the
 quadratic ring `ℤ[√-2]`, but prove the only factorization statement that is
 needed by an explicit descent on the norm; no unproved unique-factorization
@@ -876,9 +827,6 @@ private def nagellBetaBar : ZsqrtNegTwo := ⟨1, -1⟩
 
 @[simp] private theorem nagellBeta_re : nagellBeta.re = 1 := rfl
 @[simp] private theorem nagellBeta_im : nagellBeta.im = 1 := rfl
-@[simp] private theorem nagellBetaBar_re : nagellBetaBar.re = 1 := rfl
-@[simp] private theorem nagellBetaBar_im : nagellBetaBar.im = -1 := rfl
-
 private theorem nagellBeta_mul_bar : nagellBeta * nagellBetaBar = 3 := by
   ext <;> norm_num [nagellBeta, nagellBetaBar]
 
@@ -1286,10 +1234,6 @@ theorem IsSolution.eq_of_p_eq_three {p a k : ℕ} (h : IsSolution p a k)
   have heq := h.equation_of_p_eq_three hp
   have hkodd := h.k_odd_of_p_eq_three hp
   exact nagell_three_power h.a_pos hkodd heq
-
-end Nagell
-
-section ErdosOblath
 
 /-! Algebraic part of the Erdős--Obláth factorial power-difference
 theorems. -/
@@ -4004,8 +3948,6 @@ theorem erdosOblath_cubic {X Y n : ℕ}
             omega
       exact (not_lt_of_ge (hlower.trans hupper)) hnumeric
 
-end ErdosOblath
-
 /-! ## Assembly of the exact classification -/
 
 /-- Every positive-integer solution is one of the three exceptional triples. -/
@@ -4114,8 +4056,6 @@ theorem erdos_405 :
     Set.Finite {t : ℕ × ℕ × ℕ | IsSolution t.1 t.2.1 t.2.2} := by
   rw [solution_set_eq_exceptional]
   exact exceptionalSolutions.finite_toSet
-
-end
 
 #print axioms erdos_405
 -- 'Erdos405.erdos_405' depends on axioms: [propext, Classical.choice, Quot.sound]
