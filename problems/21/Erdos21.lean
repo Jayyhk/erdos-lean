@@ -7,9 +7,6 @@ set_option linter.style.setOption false
 
 namespace Erdos21
 
-attribute [local fun_prop] Real.continuous_fourierChar
-attribute [local fun_prop] measurable_coe_nnreal_ennreal
-
 /-
 # Problem Description
 
@@ -32,15 +29,12 @@ proof runs through `erdosLovaszF_le_of_dualConstruction`, which applies
 `IsErdosLovaszFamily n` and then bounds its cardinality, so the infimum is taken over a
 nonempty set exactly where the theorem asserts the bound. Families also exist for every
 `n ≥ 1` independently of the construction — for `n = 1`, `{{x}}` is one.
+
+Declarations that `erdos_21` does not depend on have been removed.
 -/
 
+attribute [local fun_prop] Real.continuous_fourierChar
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean` -/
-
-section
-
-open Filter Real
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Sobolev.lean` -/
 
@@ -67,8 +61,6 @@ structure W1 (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] wh
 
 abbrev W21 := W1 2 ℂ
 
-section lemmas
-
 noncomputable def funscale {E : Type*} (g : ℝ → E) (R x : ℝ) : E := g (R⁻¹ • x)
 
 lemma contDiff_ofReal : ContDiff ℝ ∞ ofReal := by
@@ -81,8 +73,6 @@ omit [NormedSpace ℝ E] in
 lemma tendsto_funscale {f : ℝ → E} (hf : ContinuousAt f 0) (x : ℝ) :
     Tendsto (fun R => funscale f R x) atTop (𝓝 (f 0)) :=
   hf.tendsto.comp (by simpa using tendsto_inv_atTop_zero.mul_const x)
-
-end lemmas
 
 namespace CS
 
@@ -426,10 +416,6 @@ section
 open FourierTransform Real Complex MeasureTheory Filter Topology BoundedContinuousFunction
   SchwartzMap VectorFourier BigOperators
 
-local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
-
-section lemmas
-
 @[simp]
 theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
   NNReal.coe_eq_one.mp z.norm_coe
@@ -437,22 +423,6 @@ theorem nnnorm_eq_of_mem_circle (z : Circle) : ‖z.val‖₊ = 1 :=
 @[simp]
 theorem nnnorm_circle_smul (z : Circle) (s : ℂ) : ‖z • s‖₊ = ‖s‖₊ := by
   simp [show z • s = z.val * s from rfl]
-
-noncomputable def e (u : ℝ) : ℝ →ᵇ ℂ where
-  toFun v := 𝐞 (-v * u)
-  map_bounded' :=
-    ⟨2, fun x y => (dist_le_norm_add_norm _ _).trans (by
-      simp only [Circle.norm_coe, one_add_one_eq_two]
-      exact le_rfl)⟩
-
-@[simp] lemma e_apply (u : ℝ) (v : ℝ) : e u v = 𝐞 (-v * u) := rfl
-
-set_option backward.isDefEq.respectTransparency false in
-theorem hasDerivAt_e {u x : ℝ} : HasDerivAt (e u) (-2 * π * u * I * e u x) x := by
-  have l2 : HasDerivAt (fun v => -v * u) (-u) x := by
-    simpa only [neg_mul_comm] using hasDerivAt_mul_const (-u)
-  simpa [Function.comp_def, e, mul_assoc, mul_left_comm, mul_comm] using
-    (hasDerivAt_fourierChar (-x * u)).scomp x l2
 
 @[simp] lemma F_neg {f : ℝ → ℂ} {u : ℝ} : 𝓕 (fun x => -f x) u = - 𝓕 f u := by
   simp [fourier_eq, integral_neg]
@@ -473,8 +443,6 @@ set_option backward.isDefEq.respectTransparency false in
   simp [fourier_real_eq, ← integral_const_mul, Real.fourierChar, Circle.exp,
     ← smul_mul_assoc, mul_smul_comm]
 
-end lemmas
-
 theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
     (1 + u ^ 2) * 𝓕 (f : ℝ → ℂ) u =
       𝓕 (fun u : ℝ => (f u - (1 / (4 * π ^ 2)) * deriv^[2] f u : ℂ)) u := by
@@ -485,105 +453,9 @@ theorem fourierIntegral_self_add_deriv_deriv (f : W21) (u : ℝ) :
   simp [f.hf, l1, add_mul, Real.fourier_deriv f.hf' l5 f.hf'', Real.fourier_deriv f.hf l4 f.hf']
   field_simp [pi_ne_zero] ; ring_nf ; simp
 
-@[simp] lemma deriv_ofReal : deriv ofReal = fun _ => 1 := by
-  ext x ; exact ((hasDerivAt_id x).ofReal_comp).deriv
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Defs.lean` -/
-
-section
-
-open ArithmeticFunction hiding log
-open Nat hiding log
-open Finset Topology
-open BigOperators Filter Real Asymptotics
-open MeasureTheory intervalIntegral
-open scoped ArithmeticFunction.Moebius
-open scoped ArithmeticFunction.Omega Chebyshev
-
-noncomputable abbrev Psi (x : ℝ) : ℝ := ψ x
-
-noncomputable def M (x : ℝ) : ℝ :=
-  ∑ n ∈ Iic ⌊x⌋₊, (μ n : ℝ)
-
-noncomputable def pi (x : ℝ) : ℝ :=
-  Nat.primeCounting ⌊x⌋₊
-
-noncomputable def pi_star (x : ℝ) : ℝ :=
-  ∑ n ∈ Finset.Ioc 1 ⌊x⌋₊, (Λ n : ℝ) / n
-
-noncomputable def Li (x : ℝ) : ℝ := ∫ t in 2..x, 1 / log t
-
-noncomputable def Eψ (x : ℝ) : ℝ := |ψ x - x| / x
-
-noncomputable def admissible_bound (A B C R : ℝ) (x : ℝ) :=
-  A * (log x / R) ^ B * exp (-C * (log x / R) ^ ((1 : ℝ) / (2 : ℝ)))
-
-def Eψ.bound (ε x₀ : ℝ) : Prop := ∀ x ≥ x₀, Eψ x ≤ ε
-
-noncomputable def Eπ (x : ℝ) : ℝ :=
-  |pi x - Li x| / (x / log x)
-
-noncomputable def Eπ_star (x : ℝ) : ℝ :=
-  |pi_star x - Li x| / (x / log x)
-
-def Eπ.bound (ε x₀ : ℝ) : Prop := ∀ x ≥ x₀, Eπ x ≤ ε
-
-def Eπ_star.bound (ε x₀ : ℝ) : Prop :=
-  ∀ x ≥ x₀, Eπ_star x ≤ ε
-
-lemma admissible_bound.mono
-    (A B C R : ℝ) (hA : 0 < A) (hB : 0 < B)
-    (hC : 0 < C) (hR : 0 < R) :
-    AntitoneOn (admissible_bound A B C R)
-      (Set.Ici (exp (R * (2 * B / C) ^ 2))) := by
-  intro a ha b _ hab
-  simp only [admissible_bound, mul_assoc]
-  have hua : (2 * B / C) ^ 2 ≤ log a / R := by
-    rw [le_div_iff₀ hR, mul_comm ((2 * B / C) ^ 2), ← log_exp (R * (2 * B / C) ^ 2)]
-    exact log_le_log (exp_pos _) (Set.mem_Ici.mp ha)
-  have huab : log a / R ≤ log b / R :=
-    div_le_div_of_nonneg_right
-      (log_le_log ((exp_pos _).trans_le (Set.mem_Ici.mp ha)) hab) hR.le
-  have hua₀ : 0 < log a / R :=
-    lt_of_lt_of_le (by positivity) hua
-  apply mul_le_mul_of_nonneg_left _ hA.le
-  rw [rpow_def_of_pos (hua₀.trans_le huab), rpow_def_of_pos hua₀,
-    ← exp_add, ← exp_add, exp_le_exp]
-  let sa := (log a / R) ^ ((1 : ℝ) / 2)
-  let sb := (log b / R) ^ ((1 : ℝ) / 2)
-  rw [show log (log b / R) = 2 * log sb from by
-      grind [log_rpow (hua₀.trans_le huab) ((1 : ℝ) / 2)],
-    show log (log a / R) = 2 * log sa from by
-      grind [log_rpow hua₀ ((1 : ℝ) / 2)]]
-  have hsab : sa ≤ sb :=
-    rpow_le_rpow (le_trans (by positivity) hua) huab (by positivity)
-  have : 2 * B / C ≤ sa := by
-    rw [show (2 * B / C : ℝ) = ((2 * B / C) ^ 2) ^ ((1 : ℝ) / 2) from by
-      rw [← rpow_natCast _ 2, ← rpow_mul (by positivity)]
-      norm_num [rpow_one]]
-    exact rpow_le_rpow (by positivity) hua (by positivity)
-  suffices h : AntitoneOn (fun t ↦ 2 * B * log t - C * t) (Set.Ici (2 * B / C)) by
-    grind [h (Set.mem_Ici.mpr this) (Set.mem_Ici.mpr (this.trans hsab)) hsab]
-  apply antitoneOn_of_deriv_nonpos (convex_Ici _)
-  · exact ((continuousOn_const.mul (continuousOn_log.mono fun t ht ↦
-        ne_of_gt ((div_pos (by positivity) hC).trans_le ht))).sub
-      (continuousOn_const.mul continuousOn_id))
-  · intro t ht
-    rw [interior_Ici] at ht
-    exact (((hasDerivAt_log ((div_pos (by positivity) hC).trans ht).ne').const_mul _).sub
-      ((hasDerivAt_id t).const_mul C)).differentiableAt.differentiableWithinAt
-  · intro t ht
-    rw [interior_Ici] at ht
-    have hdt : HasDerivAt (fun t ↦ 2 * B * log t - C * t) (2 * B * t⁻¹ - C * 1) t :=
-      ((hasDerivAt_log ((div_pos (by positivity) hC).trans ht).ne').const_mul _).sub
-        ((hasDerivAt_id t).const_mul C)
-    rw [hdt.deriv, mul_one, sub_nonpos, ← div_eq_mul_inv,
-      div_le_iff₀ ((div_pos (by positivity) hC).trans ht)]
-    linarith [(div_lt_iff₀ hC).mp ht, mul_comm C t]
-
-end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Mathlib/Analysis/Asymptotics/Asymptotics.lean` -/
 
@@ -600,18 +472,6 @@ variable {α : Type*} {β : Type*} {E : Type*} {F : Type*} {G : Type*} {E' : Typ
 
 variable [Norm E] [Norm F] [Norm G]
 
-variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddCommGroup G']
-  [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
-  [SeminormedRing R']
-
--- to replace existing `isLittleO_const_id_atTop`
-
--- to replace existing `isLittleO_const_id_atBot`
-
-private theorem _root_.Filter.Eventually.natCast {f : ℝ → Prop} (hf : ∀ᶠ x in atTop, f x) :
-    ∀ᶠ n : ℕ in atTop, f n :=
-  tendsto_natCast_atTop_atTop.eventually hf
-
 private theorem _root_.Asymptotics.IsBigO.natCast {f g : ℝ → E} (h : f =O[atTop] g) :
     (fun n : ℕ => f n) =O[atTop] fun n : ℕ => g n :=
   h.comp_tendsto tendsto_natCast_atTop_atTop
@@ -623,19 +483,12 @@ end
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Mathlib/Algebra/Notation/Support.lean` -/
 
 section
-
-section
 open Function
 
 variable {α : Type*} [Zero α]
 
 private theorem _root_.Function.support_id : support (id : α → α) = {0}ᶜ := by
   ext; simp
-
-private theorem _root_.Function.support_id' {α : Type*} [Zero α] : support (fun x : α ↦ x) = {0}ᶜ :=
-  support_id
-
-end
 
 end
 
@@ -681,54 +534,6 @@ lemma smooth_urysohn_support_Ioo {a b c d : ℝ} (h1 : a < b) (h3 : c < d) :
   · ext x
     simp only [Function.mem_support, ne_eq, mem_Ioo, ← hΨ0, not_or, not_le]
 
-lemma SmoothExistence :
-    ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-    ν.support ⊆ Icc (1 / 2) 2 ∧ ∫ x in Ici 0, ν x / x = 1 := by
-  suffices h : ∃ (ν : ℝ → ℝ), (ContDiff ℝ ∞ ν) ∧ (∀ x, 0 ≤ ν x) ∧
-      ν.support ⊆ Set.Icc (1 / 2) 2 ∧ 0 < ∫ x in Set.Ici 0, ν x / x by
-    obtain ⟨ν, hν, hνnonneg, hνsupp, hνpos⟩ := h
-    let c := (∫ x in Ici 0, ν x / x)
-    use fun y ↦ ν y / c
-    refine ⟨hν.div_const c, fun y ↦ div_nonneg (hνnonneg y) (le_of_lt hνpos), ?_, ?_⟩
-    · rw [Function.support_div, Function.support_const (ne_of_lt hνpos).symm, inter_univ]
-      convert hνsupp
-    · simp only [div_right_comm _ c _, integral_div c, div_self <| ne_of_gt hνpos, c]
-  have := smooth_urysohn_support_Ioo (a := 1 / 2) (b := 1) (c := 3 / 2) (d := 2)
-    (by linarith) (by linarith)
-  obtain ⟨ν, hνContDiff, _, hν0, hν1, hνSupport⟩ := this
-  use ν, hνContDiff
-  unfold indicator at hν0 hν1
-  simp only [mem_Icc, Pi.one_apply, Pi.le_def, mem_Ioo] at hν0 hν1
-  simp only [hνSupport, subset_def, mem_Ioo, mem_Icc, and_imp]
-  split_ands
-  · exact fun x ↦ le_trans (by simp [apply_ite]) (hν0 x)
-  · exact fun y hy hy' ↦ ⟨by linarith, by linarith⟩
-  · rw [integral_pos_iff_support_of_nonneg]
-    · simp only [Function.support_div, measurableSet_Ici, Measure.restrict_apply',
-        hνSupport, Function.support_id']
-      have : (Ioo (1 / 2 : ℝ) 2 ∩ {0}ᶜ ∩ Ici 0) = Ioo (1 / 2) 2 := by
-        ext x
-        simp only [one_div, mem_inter_iff, mem_Ioo, mem_compl_iff, mem_singleton_iff, mem_Ici]
-        bound
-      simp only [this, volume_Ioo, ENNReal.ofReal_pos, sub_pos, gt_iff_lt]
-      linarith
-    · simp_rw [Pi.le_def, Pi.zero_apply]
-      intro y
-      by_cases h : y ∈ Function.support ν
-      · apply div_nonneg <| le_trans (by simp [apply_ite]) (hν0 y)
-        rw [hνSupport, mem_Ioo] at h
-        linarith [h.left]
-      · simp only [Function.mem_support, ne_eq, not_not] at h
-        simp [h]
-    · have : (fun x ↦ ν x / x).support ⊆ Icc (1 / 2) 2 := by
-        rw [Function.support_div, hνSupport]
-        exact (inter_subset_left).trans Ioo_subset_Icc_self
-      apply (integrableOn_iff_integrable_of_support_subset this).mp
-      apply ContinuousOn.integrableOn_compact isCompact_Icc
-      apply hνContDiff.continuous.continuousOn.div continuousOn_id ?_
-      simp only [mem_Icc, ne_eq, and_imp, id_eq]
-      intros; linarith
-
 end
 
 /-! ### Upstream module `/tmp/plby-fresh/src/latest/PrimeNumberTheoremAnd/Wiener.lean` -/
@@ -752,8 +557,6 @@ variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : �
   [RCLike 𝕜]
 
 @[simp] lemma W21.ofCS2_toFun (ψ : CS 2 ℂ) : (W21.ofCS2 ψ).toFun = ψ.toFun := rfl
-
-@[simp] lemma W21.ofCS2_apply (ψ : CS 2 ℂ) (x : ℝ) : (W21.ofCS2 ψ : W21) x = ψ x := rfl
 
 @[simp] lemma W21.sub_toFun (f g : W21) : (f - g).toFun = f.toFun - g.toFun := rfl
 
@@ -1086,10 +889,6 @@ lemma cumsum_nonneg {u : ℕ → ℝ} (hu : 0 ≤ u) : 0 ≤ cumsum u :=
 
 omit [Sub α] in
 lemma neg_nabla [Ring E] {u : α → E} : -(nabla u) = nnabla u := by ext n ; simp [nabla, nnabla]
-
-omit [Sub α] in
-@[simp] lemma nabla_mul [Ring E] {u : α → E} {c : E} : nabla (fun n => c * u n) = c • nabla u := by
-  ext n ; simp [nabla, mul_sub]
 
 omit [Sub α] in
 @[simp] lemma nnabla_mul [Ring E] {u : α → E} {c : E} :
@@ -2421,10 +2220,6 @@ lemma wiener_ikehara_smooth' (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm 
 
 local instance {E : Type*} : Coe (E → ℝ) (E → ℂ) := ⟨fun f n => f n⟩
 
-@[norm_cast]
-theorem set_integral_ofReal {f : ℝ → ℝ} {s : Set ℝ} : ∫ x in s, (f x : ℂ) = ∫ x in s, f x :=
-  integral_ofReal
-
 lemma wiener_ikehara_smooth_real {f : ℕ → ℝ} {Ψ : ℝ → ℝ}
     (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
@@ -2785,40 +2580,6 @@ theorem WienerIkeharaTheorem' {f : ℕ → ℝ} (hpos : 0 ≤ f)
   have hmain : Tendsto (S f 0) atTop (𝓝 A) :=
     (tendsto_S_S_zero hpos hcheby).tendsto_of_eventually_tendsto h_event hlim
   exact hmain.congr' (Eventually.of_forall fun N => by simp [S, cumsum])
-
-theorem vonMangoldt_cheby : cheby Λ := by
-  use Real.log 4 + 4
-  intro N
-  by_cases! h : N = 0
-  · simp [h, cumsum]
-  simp only [cumsum, norm_real, norm_eq_abs]
-  rw [Nat.range_eq_Icc_zero_sub_one _ h, (by simp : N - 1 = ⌊(N : ℝ) - 1⌋₊)]
-  simp_rw [abs_of_nonneg vonMangoldt_nonneg]
-  rw [← Chebyshev.psi_eq_sum_Icc]
-  grw [Chebyshev.psi_le_const_mul_self <| sub_nonneg_of_le <| Nat.one_le_cast_iff_ne_zero.mpr h]
-  gcongr
-  linarith
-
--- Proof extracted from the `EulerProducts` project so we can adapt it to the
--- version of the Wiener-Ikehara theorem proved above (with the `cheby`
--- hypothesis)
-
-theorem WeakPNT : Tendsto (fun N ↦ cumsum Λ N / N) atTop (𝓝 1) := by
-  let F := vonMangoldt.LFunctionResidueClassAux (q := 1) 1
-  have hnv := riemannZeta_ne_zero_of_one_le_re
-  have l1 (n : ℕ) : 0 ≤ Λ n := vonMangoldt_nonneg
-  have l2 s (hs : 1 < s.re) : F s = LSeries Λ s - 1 / (s - 1) := by
-    have := vonMangoldt.eqOn_LFunctionResidueClassAux (q := 1) isUnit_one hs
-    simp only [F, this, vonMangoldt.residueClass, Nat.totient_one, Nat.cast_one, inv_one, one_div, sub_left_inj]
-    apply LSeries_congr
-    intro n _
-    simp only [ofReal_inj, indicator_apply_eq_self, mem_ofPred_eq]
-    exact fun hn ↦ absurd (Subsingleton.eq_one _) hn
-  have l3 : ContinuousOn F {s | 1 ≤ s.re} := vonMangoldt.continuousOn_LFunctionResidueClassAux 1
-  have l4 : cheby Λ := vonMangoldt_cheby
-  have l5 (σ' : ℝ) (hσ' : 1 < σ') : Summable (nterm Λ σ') := by
-    simpa only [← nterm_eq_norm_term] using (@ArithmeticFunction.LSeriesSummable_vonMangoldt σ' hσ').norm
-  apply WienerIkeharaTheorem' l1 l5 l4 l3 l2
 
 section auto_cheby
 
@@ -4340,8 +4101,6 @@ lemma Icc_zero_eq_insert (n : ℕ) : Icc 0 n = insert 0 (Icc 1 n) := by
 
 -- one could also consider adding a version with p < x instead of p \leq x
 
-noncomputable def R (x : ℝ) : ℝ := Psi x - x
-
 theorem chebyshev_asymptotic_pnt
     {q : ℕ} {a : ℕ} (hq : q ≥ 1) (ha : a.Coprime q) (ha' : a < q) :
     (fun x ↦ ∑ p ∈ filter Nat.Prime (Iic ⌊x⌋₊), if p % q = a then log p else 0) ~[atTop]
@@ -4750,20 +4509,6 @@ theorem PNT_fixed_modulus (q a : ℕ) (hq : 1 ≤ q) (haq : a < q)
   simpa only [primeIntervalAP, div_div, mul_div_assoc] using h
 
 /- Namespace-compatible adapter for the authors' public cover files. -/
-namespace ANT
-
-theorem PNT_fixed_modulus (q a : ℕ) (hq : 1 ≤ q) (haq : a < q)
-    (hcop : a.Coprime q) (δ : ℝ) (hδ : 0 < δ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ x₀ : ℝ, 3 ≤ x₀ ∧ ∀ x : ℝ, x₀ ≤ x →
-      ∀ u v : ℝ, x ≤ u → u < v → v ≤ 2 * x → δ * x ≤ v - u →
-        |(((Finset.Ioc ⌊u⌋₊ ⌊v⌋₊).filter
-            (fun p => p.Prime ∧ p % q = a)).card : ℝ)
-          - (v - u) / ((Nat.totient q : ℝ) * Real.log x)|
-        ≤ ε * (v - u) / ((Nat.totient q : ℝ) * Real.log x) :=
-  Erdos387.PNT_fixed_modulus q a hq haq hcop δ hδ ε hε
-
-end ANT
-
 end Erdos387
 
 end
@@ -5137,16 +4882,6 @@ lemma fiber_card (D : OrthogonalArray (k + 1) t)
       (Finset.card_image_of_injOn hinj).symm
     _ = t := by simp [hsurj]
 
-lemma hypergraph_regular (D : OrthogonalArray (k + 1) t) :
-    D.hypergraph.IsRegular t := by
-  intro ix
-  rcases ix with ⟨i, x⟩
-  have hinc : D.hypergraph.incident (i, x) = D.fiber i x := by
-    ext b
-    simp [IndexedHypergraph.incident, fiber]
-  rw [hinc]
-  exact D.fiber_card i x
-
 /-- The rows having one fixed value in the deleted column form a cover of
 exactly `t` rows. -/
 def parallelClass (D : OrthogonalArray (k + 1) t) (z : Fin t) :
@@ -5487,10 +5222,6 @@ def Incident {F : Type*} [Mul F] [Add F] [DecidableEq F] :
   | Sum.inr (Sum.inr _), Sum.inr (Sum.inl _) => True
   | Sum.inr (Sum.inr _), Sum.inr (Sum.inr _) => True
 
-@[simp] lemma incident_affine_graph {F : Type*} [Mul F] [Add F]
-    [DecidableEq F] (x y m b : F) :
-    Incident (affine x y) (graph m b) ↔ y = m * x + b := Iff.rfl
-
 @[simp] lemma incident_affine_vertical {F : Type*} [Mul F] [Add F]
     [DecidableEq F] (x y c : F) :
     Incident (affine x y) (verticalLine c) ↔ x = c := Iff.rfl
@@ -5613,11 +5344,6 @@ lemma assignedLine_fiber_subsingleton_after_affine
 noncomputable def pointsOnLine {F : Type*} [Fintype F] [Mul F] [Add F] [DecidableEq F]
     (l : Line F) : Finset (Point F) :=
   Finset.univ.filter fun p ↦ Incident p l
-
-@[simp] lemma mem_pointsOnLine_iff {F : Type*} [Fintype F]
-    [Mul F] [Add F] [DecidableEq F] (p : Point F) (l : Line F) :
-    p ∈ pointsOnLine l ↔ Incident p l := by
-  simp [pointsOnLine]
 
 /-- Every coordinate projective line is parametrized by the field together
 with its one point at infinity. -/
@@ -9145,9 +8871,6 @@ noncomputable local instance evenFieldDecidableEq : DecidableEq EvenField :=
 noncomputable local instance oddFieldField : Field OddField :=
   inferInstanceAs (Field (ZMod (mersenne 127)))
 
-local instance oddFieldFinite : Finite OddField :=
-  inferInstanceAs (Finite (ZMod (mersenne 127)))
-
 noncomputable local instance oddFieldFintype : Fintype OddField :=
   inferInstanceAs (Fintype (ZMod (mersenne 127)))
 
@@ -9238,22 +8961,6 @@ structure System (d t : ℕ) where
 namespace System
 
 variable {d t : ℕ}
-
-/-- Blocks in the first matching partition. -/
-def leftBlock (D : System d t) (x : Fin t) : Finset (Fin d × Fin t) :=
-  Finset.univ.filter fun v ↦ v.2 = x
-
-/-- Blocks in the second matching partition. -/
-def rightBlock (D : System d t) (y : Fin t) : Finset (Fin d × Fin t) :=
-  Finset.univ.filter fun v ↦ D.perm v.1 v.2 = y
-
-@[simp] lemma mem_leftBlock_iff (D : System d t) (v : Fin d × Fin t)
-    (x : Fin t) : v ∈ D.leftBlock x ↔ v.2 = x := by
-  simp [leftBlock]
-
-@[simp] lemma mem_rightBlock_iff (D : System d t) (v : Fin d × Fin t)
-    (y : Fin t) : v ∈ D.rightBlock y ↔ D.perm v.1 v.2 = y := by
-  simp [rightBlock]
 
 /-- Neighbours of a set in the first part. -/
 def rightNeighbors (D : System d t) (S : Finset (Fin t)) : Finset (Fin t) :=
@@ -9370,8 +9077,6 @@ end Expander
 /-! ## Finite counting for the expander input -/
 
 namespace Expander.Random
-
-open Equiv
 
 variable {t : ℕ}
 
@@ -10444,56 +10149,6 @@ local vertex.  `false` is the left partition and `true` the right one. -/
 def blockIndex {d t : ℕ} (D : Expander.System d t) (side : Bool)
     (v : Fin d × Fin t) : Fin t :=
   if side then D.perm v.1 v.2 else v.2
-
-/-- One original matching block. -/
-def originalBlock {d t : ℕ} (D : Expander.System d t) (side : Bool)
-    (x : Fin t) : Finset (Fin d × Fin t) :=
-  Finset.univ.filter fun v ↦ blockIndex D side v = x
-
-@[simp] lemma mem_originalBlock_iff {d t : ℕ} (D : Expander.System d t)
-    (side : Bool) (x : Fin t) (v : Fin d × Fin t) :
-    v ∈ originalBlock D side x ↔ blockIndex D side v = x := by
-  simp [originalBlock]
-
-@[simp] lemma originalBlock_false {d t : ℕ} (D : Expander.System d t)
-    (x : Fin t) : originalBlock D false x = D.leftBlock x := by
-  ext v
-  simp [originalBlock, blockIndex, Expander.System.leftBlock]
-
-@[simp] lemma originalBlock_true {d t : ℕ} (D : Expander.System d t)
-    (x : Fin t) : originalBlock D true x = D.rightBlock x := by
-  ext v
-  simp [originalBlock, blockIndex, Expander.System.rightBlock]
-
-/-- A compressed piece is the union of the one or two original blocks in a
-compression fibre. -/
-def compressedPiece {d q t : ℕ} (D : Expander.System d t)
-    (side : Bool) (hq : q ≤ t) (ht : t ≤ 2 * q) (c : Fin q) :
-    Finset (Fin d × Fin t) :=
-  Finset.univ.filter fun v ↦ index q t hq ht (blockIndex D side v) = c
-
-@[simp] lemma mem_compressedPiece_iff {d q t : ℕ}
-    (D : Expander.System d t) (side : Bool) (hq : q ≤ t)
-    (ht : t ≤ 2 * q) (c : Fin q) (v : Fin d × Fin t) :
-    v ∈ compressedPiece D side hq ht c ↔
-      index q t hq ht (blockIndex D side v) = c := by
-  simp [compressedPiece]
-
-/-- A packet is obtained by grouping compressed pieces according to a map on
-their `q` indices.  Surjectivity is not needed for membership or regularity;
-the packet maps used later are surjective. -/
-def packet {d q t h : ℕ} (D : Expander.System d t) (side : Bool)
-    (hq : q ≤ t) (ht : t ≤ 2 * q) (group : Fin q → Fin h) (e : Fin h) :
-    Finset (Fin d × Fin t) :=
-  Finset.univ.filter fun v ↦
-    group (index q t hq ht (blockIndex D side v)) = e
-
-@[simp] lemma mem_packet_iff {d q t h : ℕ} (D : Expander.System d t)
-    (side : Bool) (hq : q ≤ t) (ht : t ≤ 2 * q)
-    (group : Fin q → Fin h) (e : Fin h) (v : Fin d × Fin t) :
-    v ∈ packet D side hq ht group e ↔
-      group (index q t hq ht (blockIndex D side v)) = e := by
-  simp [packet]
 
 end Local
 
@@ -13521,12 +13176,6 @@ noncomputable def coverGamma {q t : ℕ} (a : Labeling F)
   if hp : p = (basePoint : Point F) then false
   else majoritySide a hqmod hqK C ⟨p, hp⟩
 
-@[simp] lemma coverGamma_base {q t : ℕ} (a : Labeling F)
-    (hqmod : q % 4 = 3) (hqK : 2 * Fintype.card F + 1 ≤ q)
-    (C : Finset (Edge F q t)) :
-    coverGamma a hqmod hqK C (basePoint : Point F) = false := by
-  simp [coverGamma]
-
 @[simp] lemma coverGamma_nonbase {q t : ℕ} (a : Labeling F)
     (hqmod : q % 4 = 3) (hqK : 2 * Fintype.card F + 1 ≤ q)
     (C : Finset (Edge F q t)) (x : BasePoint F) :
@@ -13887,11 +13536,6 @@ the line so that it can be used in ordinary (proof-free) finite sums. -/
 noncomputable def lineSide (a : Labeling F) (m : Line F)
     (z : BasePoint F) : Bool :=
   if hzm : Incident z.1 m then a m ⟨z.1, hzm⟩ else false
-
-@[simp] lemma lineSide_of_incident (a : Labeling F) (m : Line F)
-    (z : BasePoint F) (hzm : Incident z.1 m) :
-    lineSide a m z = a m ⟨z.1, hzm⟩ := by
-  simp [lineSide, hzm]
 
 lemma pencilLine_ne_exterior {x : Point F} {z : BasePoint F} {m : Line F}
     (hxm : ¬ Incident x m) (hzm : Incident z.1 m) :
