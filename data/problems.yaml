@@ -340,6 +340,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos83.lean"
+- number: "88"
+  proof:
+    path: "problems/88/"
+    theorem: "Erdos88.erdos_88"
+    state: "complete"
+    last_update: "2026-12-29"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos88.lean"
 - number: "90"
   proof:
     path: "problems/90/"
