@@ -670,6 +670,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/154#post-4218"
       - "https://github.com/Woett/Lean-files/blob/main/ErdosProblem154.lean"
+- number: "156"
+  proof:
+    path: "problems/156/"
+    theorem: "Erdos156.erdos_156"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/miraleung/formal-conjectures-proofs/blob/1c0bc1e398939d7f6bb512efbb0c844a60a33041/erdos-156/Solution.lean"
 - number: "157"
   proof:
     path: "problems/157/"
