@@ -3955,6 +3955,16 @@
     sources:
       - "https://github.com/CollinYuanjieRen/awards/blob/0e9e601721e330405a477dc7b33965349da9ffe4/submissions/jsp-000827-cyr/README.md"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos994.lean"
+- number: "995"
+  proof:
+    path: "problems/995/"
+    theorem: "Erdos995.erdos_995"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/saasom/Erdos995/blob/7754f40734a437cc0e9e5967461ae979c48ad9ef/Erdos/Problem995/Final.lean"
 - number: "997"
   proof:
     path: "problems/997/"
