@@ -2839,6 +2839,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/666#post-4221"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos666.lean"
+- number: "670"
+  proof:
+    path: "problems/670/"
+    theorem: "Erdos670.erdos_670"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/jjtripodo-lgtm/erdos-670-r29/blob/6d629227b1e8d21ab9f09d8a3a667015e78e468a/Solution.lean"
 - number: "673"
   proof:
     path: "problems/673/"
