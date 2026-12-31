@@ -3251,6 +3251,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/818#post-5890"
       - "https://gist.github.com/tomaz1502/d8f3632157bae289e5d0ed68ccdc9433#file-erdos_818-lean"
+- number: "823"
+  proof:
+    path: "problems/823/"
+    theorem: "Erdos823.erdos_823"
+    state: "complete"
+    last_update: "2026-12-30"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos823.lean"
 - number: "825"
   proof:
     path: "problems/825/"
