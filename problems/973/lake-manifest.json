@@ -3,6 +3,18 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "url": "https://github.com/leanprover-community/mathlib4.git",
+      "type": "git",
+      "subDir": null,
+      "scope": "",
+      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "name": "mathlib",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "inherited": false,
+      "configFile": "lakefile.lean"
+    },
+    {
       "url": "https://github.com/leanprover-community/plausible",
       "type": "git",
       "subDir": null,
@@ -97,18 +109,6 @@
       "inputRev": "v4.33.0",
       "inherited": true,
       "configFile": "lakefile.toml"
-    },
-    {
-      "url": "https://github.com/leanprover-community/mathlib4.git",
-      "type": "git",
-      "subDir": null,
-      "scope": "",
-      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
-      "name": "mathlib",
-      "manifestFile": "lake-manifest.json",
-      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
-      "inherited": false,
-      "configFile": "lakefile.lean"
     }
   ],
   "name": "erdos973",

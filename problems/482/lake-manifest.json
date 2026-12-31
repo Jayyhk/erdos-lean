@@ -3,6 +3,18 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "url": "https://github.com/leanprover-community/mathlib4.git",
+      "type": "git",
+      "subDir": null,
+      "scope": "",
+      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "name": "mathlib",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "inherited": false,
+      "configFile": "lakefile.lean"
+    },
+    {
       "url": "https://github.com/leanprover/lean4-cli",
       "type": "git",
       "subDir": null,
@@ -73,18 +85,6 @@
       "inputRev": "main",
       "inherited": true,
       "configFile": "lakefile.toml"
-    },
-    {
-      "url": "https://github.com/leanprover-community/mathlib4.git",
-      "type": "git",
-      "subDir": null,
-      "scope": "",
-      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
-      "name": "mathlib",
-      "manifestFile": "lake-manifest.json",
-      "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
-      "inherited": false,
-      "configFile": "lakefile.lean"
     },
     {
       "url": "https://github.com/leanprover-community/plausible",
