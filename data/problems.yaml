@@ -3551,6 +3551,16 @@
     mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
     sources:
       - "https://github.com/TWildberger/erdos-833-hypergraph-degree/blob/934f05d5015b1a1bf005272c3b27a86a42159c89/Solution.lean"
+- number: "836"
+  proof:
+    path: "problems/836/"
+    theorem: "Erdos836.erdos_836"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/linrock/math-proofs/blob/ad12db51383ed41ec8b6b54e0ffabfa828773d38/erdos-836/Solution.lean"
 - number: "841"
   proof:
     path: "problems/841/"
