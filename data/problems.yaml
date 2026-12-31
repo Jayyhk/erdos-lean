@@ -4181,6 +4181,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1010.lean"
+- number: "1012"
+  proof:
+    path: "problems/1012/"
+    theorem: "Erdos1012.erdos_1012"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/TWildberger/erdos-1012-woodall-cycle-thresholds/blob/b753da0fa134b37c65b59f2d6c24f14fd3e46366/Solution.lean"
 - number: "1014"
   proof:
     path: "problems/1014/"
