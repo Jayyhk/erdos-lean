@@ -1944,6 +1944,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/443#post-4149"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos443.lean"
+- number: "444"
+  proof:
+    path: "problems/444/"
+    theorem: "Erdos444.erdos_444"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos444.lean"
 - number: "447"
   proof:
     path: "problems/447/"
