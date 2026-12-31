@@ -4299,6 +4299,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1067#post-3898"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos1067.lean"
+- number: "1069"
+  proof:
+    path: "problems/1069/"
+    theorem: "Erdos1069.erdos_1069"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/viftode4/erdos1069-palomar/blob/887c21a69b2ba35d0a2bc1ff8a2e439dcc401beb/Erdos1069Solution.lean"
 - number: "1071"
   proof:
     path: "problems/1071/"
