@@ -2459,6 +2459,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/571/proof-claims#proof-claim-243"
       - "https://github.com/tadamcz/erdos571/blob/main/Erdos571/Resolutions/Erdos571_325usd_42h.lean"
+- number: "574"
+  proof:
+    path: "problems/574/"
+    theorem: "Erdos574.erdos_574"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/rexhaxyz/erdos-574-lean4/blob/3d44c34983b509b89719930b425b249ef9649135/Erdos574.lean"
 - number: "581"
   proof:
     path: "problems/581/"
