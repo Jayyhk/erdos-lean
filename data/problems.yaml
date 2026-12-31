@@ -1521,6 +1521,16 @@
     sources:
       - "https://github.com/CollinYuanjieRen/awards/blob/46ae0c27d3bb808ff4419cf0c88cac7afafa73f1/submissions/jsp-000285-cyr/README.md"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos344.lean"
+- number: "344"
+  proof:
+    path: "problems/344/"
+    theorem: "Erdos344.erdos_344"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos344.lean"
 - number: "347"
   proof:
     path: "problems/347/"
