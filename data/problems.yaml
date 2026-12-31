@@ -2253,6 +2253,16 @@
       - "https://www.erdosproblems.com/forum/thread/487#post-4327"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos487.lean"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos447.lean"
+- number: "489"
+  proof:
+    path: "problems/489/"
+    theorem: "Erdos489.erdos_489"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-489/F061/Erdos489.lean"
 - number: "490"
   proof:
     path: "problems/490/"
