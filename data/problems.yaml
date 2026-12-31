@@ -4141,6 +4141,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1028#post-3451"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos1028.lean"
+- number: "1033"
+  proof:
+    path: "problems/1033/"
+    theorem: "Erdos1033.erdos_1033"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/ukniusanqian-alt/erdos654-lean/blob/3146ec1b4c120e366c10bbb92dec8de596cd7aa1/Solution1033.lean"
 - number: "1034"
   proof:
     path: "problems/1034/"
