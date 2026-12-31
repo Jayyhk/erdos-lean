@@ -2407,6 +2407,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/548/proof-claims#proof-claim-245"
       - "https://github.com/tadamcz/erdos548/blob/main/Erdos548/Resolutions/Erdos548_192usd_21h.lean"
+- number: "549"
+  proof:
+    path: "problems/549/"
+    theorem: "Erdos549.erdos_549"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/8xp4jtb47i5h/erdos549-lean/blob/12543836e6946ac6ed74e81172bdd32c3b8d97b9/Solution.lean"
 - number: "550"
   proof:
     path: "problems/550/"
