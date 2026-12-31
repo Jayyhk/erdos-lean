@@ -851,6 +851,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/194#post-5430"
       - "https://gist.github.com/ster-oc/ffe9e4fa1b813111f40c0e417bbe8be0#file-erdos194-lean"
+- number: "196"
+  proof:
+    path: "problems/196/"
+    theorem: "Erdos196.erdos_196"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.0"
+    mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
+    sources:
+      - "https://github.com/lkruer/conjectures/blob/8ede860e8fc90a300207a2c17e8aefe6167b3086/problems/erdos-196/lean/Erdos196.lean"
 - number: "198"
   proof:
     path: "problems/198/"
