@@ -4623,6 +4623,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1197#post-5409"
       - "https://github.com/Tomodovodoo/Erdos_1197"
+- number: "1199"
+  proof:
+    path: "problems/1199/"
+    theorem: "Erdos1199.erdos_1199"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/miraleung/formal-conjectures-proofs/blob/fe89b6601e7a779f9a0a9832644ef2b1dbdcad17/erdos-1199/Solution.lean"
 - number: "1202"
   proof:
     path: "problems/1202/"
