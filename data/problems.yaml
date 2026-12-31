@@ -3520,6 +3520,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos816.lean"
+- number: "817"
+  proof:
+    path: "problems/817/"
+    theorem: "Erdos817.erdos_817"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.34.1"
+    mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+    sources:
+      - "https://zenodo.org/records/22638810"
 - number: "818"
   proof:
     path: "problems/818/"
