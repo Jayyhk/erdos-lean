@@ -2640,6 +2640,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos594.lean"
+- number: "603"
+  proof:
+    path: "problems/603/"
+    theorem: "Erdos603.erdos_603"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/TWildberger/erdos-96-convex-and-erdos-designs/blob/d11547acf61864d41874782ecf1b0348f5dc721b/Solution.lean"
 - number: "608"
   proof:
     path: "problems/608/"
