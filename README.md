@@ -20,7 +20,7 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-471 proofs in the catalog (out of 557[^1] Erdős problems with formalized solutions):
+471 proofs in the catalog (out of 568[^1] Erdős problems with formalized solutions):
 - 470 `complete`
 - 1 `axiomatic`
 
