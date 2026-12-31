@@ -2619,6 +2619,16 @@
     mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
     sources:
       - "https://github.com/rexhaxyz/erdos-574-lean4/blob/3d44c34983b509b89719930b425b249ef9649135/Erdos574.lean"
+- number: "575"
+  proof:
+    path: "problems/575/"
+    theorem: "Erdos575.erdos_575"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/linrock/math-proofs/blob/b135fd8f6e5ee25129c4855e06c93739dd80651d/erdos-575/Proofs/Erdos575.lean"
 - number: "581"
   proof:
     path: "problems/581/"
