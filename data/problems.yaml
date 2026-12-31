@@ -2909,6 +2909,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/698#post-3276"
       - "https://github.com/Woett/Lean-files/blob/main/ErdosProblem698.lean"
+- number: "701"
+  proof:
+    path: "problems/701/"
+    theorem: "Erdos701.erdos_701"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/boonsuan/chvatal/blob/c46f715af9d400523eb0d4c9c0d2335abbdc9fdd/Solution.lean"
 - number: "702"
   proof:
     path: "problems/702/"
