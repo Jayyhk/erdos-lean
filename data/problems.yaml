@@ -2645,6 +2645,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/621#post-5605"
       - "https://gist.github.com/LorenzoLuccioli/71247a0c86fa35cb1e000160baef0bba#file-erdos621-lean"
+- number: "624"
+  proof:
+    path: "problems/624/"
+    theorem: "Erdos624.erdos_624"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/yingchen066/erdos-624-lean/blob/01b50e4fd89b72f59d0fbd5755a04b02a225f564/Erdos624/RepairAndMain.lean"
 - number: "625"
   proof:
     path: "problems/625/"
