@@ -3330,6 +3330,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/798#post-6329"
       - "https://gist.github.com/Parcly-Taxel/757ca8323d74784da1a776795b9c90a9#file-erdos798-lean"
+- number: "800"
+  proof:
+    path: "problems/800/"
+    theorem: "Erdos800.erdos_800"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/TWildberger/jsp-000657-erdos800/blob/7ad2a7f59987b2242bed77da044fa0759cf2ccad/Erdos800/Embedding.lean"
 - number: "801"
   proof:
     path: "problems/801/"
