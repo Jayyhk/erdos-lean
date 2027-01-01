@@ -4901,6 +4901,16 @@
     sources:
       - "https://github.com/CollinYuanjieRen/awards/blob/791bf61df4366b60b6b47b9e062661ee65b3143b/submissions/jsp-000936-cyr/README.md"
       - "https://github.com/randyxian08/jsp000958-lean/tree/e1df51e950876056d8951f4a93fa7fef6863b422"
+- number: "1132"
+  proof:
+    path: "problems/1132/"
+    theorem: "Erdos1132.erdos_1132"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/plasma-ai/erdos-1132/blob/62bb47d2a37462e6416a67465f900bfda8cbbb60/Solution.lean"
 - number: "1134"
   proof:
     path: "problems/1134/"
