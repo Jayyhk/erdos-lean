@@ -3111,6 +3111,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/707#post-1350"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos707.lean"
+- number: "708"
+  proof:
+    path: "problems/708/"
+    theorem: "Erdos708.erdos_708"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/aliromman/math/blob/a287b97f4b89a8bcf8eba0d9c5994b817793a453/conjectures/ErdosSuranyi708/Proof.lean"
 - number: "716"
   proof:
     path: "problems/716/"
