@@ -22,7 +22,7 @@ n)^{6/5}(\log\log\log n)^{-1/5}$ for all sufficiently large non-square $n$. Erd≈
 question, whether $t_n \geq n^{1-o(1)}$ holds only on a set of density zero, is not stated
 separately.
 
-Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos841.lean`); the 34 modules forming
+Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos841.lean`); the 36 modules forming
 its import closure are flattened here in dependency order, with the upstream trust-base print lines
 and trailing `alias` removed. No mathematical content is changed.
 

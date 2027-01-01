@@ -20,7 +20,7 @@ for almost all $x\in (-1,1)$?
 The answer to both questions is **yes**. `erdos_1132` proves both for every sequence of distinct
 nodes, the first without the $O(1)$ loss.
 
-Formalised by Ryan Pettry (Plasma AI) in `plasma-ai/erdos-1132` (`Solution.lean`); the 104 modules
+Formalised by Ryan Pettry (Plasma AI) in `plasma-ai/erdos-1132` (`Solution.lean`); the 119 modules
 forming its import closure are flattened here in dependency order, with the `module` and `public`
 keywords removed. The proof of the second question uses the library `Anonymous1132`, published
 anonymously (doi:10.5281/zenodo.22646508, CC BY 4.0) and included in that repository. The final

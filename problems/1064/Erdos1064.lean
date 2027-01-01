@@ -12,10 +12,10 @@ The answer is **yes** to both. The first was proved by Luca and Pomerance, and t
 Grytczuk, Luca and Wójtowicz. `erdos_1064` proves both.
 
 Formalised by Skyler Niedzielski in `ChironTheCentaur/formal-conjectures-proofs`
-(`FormalConjecturesProofs/Erdos1064TotientInequalityFC.lean`, a single module). It is reproduced
-here with the `module` and `public` keywords removed. The final theorem `erdos_1064` combines
-upstream's theorem of that name, which is the first part, with a proof of the second from $n=30\cdot
-2^k$, following `google-deepmind/formal-conjectures`. No mathematical content is changed.
+(`FormalConjecturesProofs/Erdos1064TotientInequalityFC.lean`); the 5 modules forming its import
+closure are flattened here in dependency order, with the `module` and `public` keywords removed. The
+final theorem `erdos_1064` combines upstream's theorem of that name, which is the first part, with a
+proof of the second from $n=30\cdot 2^k$, following `google-deepmind/formal-conjectures`. No mathematical content is changed.
 
 Declarations that `erdos_1064` does not depend on have been removed.
 -/

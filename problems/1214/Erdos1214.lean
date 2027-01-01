@@ -11,9 +11,10 @@ equal to set of primes dividing $y^n-1$. Must $x=y$?
 Yes, as Corrales-Rodrigáñez and Schoof proved. `erdos_1214` shows that if $x, y \geq 1$ and, for
 every $n \geq 1$, $x^n - 1$ and $y^n - 1$ have the same prime divisors, then $x = y$.
 
-Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1214.lean`, a single module whose
-only import is `Mathlib`), with Codex and GPT-5.6 Sol as formal authors. It is reproduced here with
-the upstream trust-base print line and trailing `alias` removed. Proofs in one upstream module that
+Formalised in `plby/lean-proofs` (`src/latest/ErdosProblems/Erdos1214.lean`), with Codex and
+GPT-5.6 Sol as formal authors; the 15 modules forming its import closure, 14 of them from the
+library `CebotarevDensity`, are flattened here in dependency order, with the upstream trust-base
+print line and trailing `alias` removed. Proofs in one upstream module that
 does not compile at plby's pinned Lean and Mathlib versions were repaired, changing tactic steps
 only. No mathematical content is changed.
 
