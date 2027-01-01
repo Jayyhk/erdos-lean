@@ -483,6 +483,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos110.lean"
+- number: "111"
+  proof:
+    path: "problems/111/"
+    theorem: "Erdos111.erdos_111"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc3"
+    mathlib_revision: "c55e6e786f49471c72fbddbec5415808896aec1e"
+    sources:
+      - "https://github.com/plasma-ai/erdos-111/blob/de72caf0e388c729697b6813f4ea90bfe1617c7b/Solution.lean"
 - number: "113"
   proof:
     path: "problems/113/"
