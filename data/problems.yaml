@@ -4668,6 +4668,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1058.lean"
+- number: "1064"
+  proof:
+    path: "problems/1064/"
+    theorem: "Erdos1064.erdos_1064"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/ChironTheCentaur/formal-conjectures-proofs/blob/7d4eaab86231d7713825c2097e1280beb2075930/FormalConjecturesProofs/Erdos1064TotientInequalityFC.lean"
 - number: "1067"
   proof:
     path: "problems/1067/"
