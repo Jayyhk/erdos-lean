@@ -1636,6 +1636,16 @@
     sources:
       - "https://github.com/CollinYuanjieRen/awards/blob/8c4f1b2b4b9d1e7fb872340b7ae88dde5e862097/submissions/jsp-000264-cyr/README.md"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos318.lean"
+- number: "320"
+  proof:
+    path: "problems/320/"
+    theorem: "Erdos320.erdos_320"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/TWildberger/erdos-320-egyptian-subsums/blob/5958f5f19f385e86bc97f4763a8f4fcebe812b6e/Solution.lean"
 - number: "328"
   proof:
     path: "problems/328/"
