@@ -4928,6 +4928,16 @@
     mathlib_revision: "f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
     sources:
       - "https://www.erdosproblems.com/forum/thread/1051#post-3931"
+- number: "1054"
+  proof:
+    path: "problems/1054/"
+    theorem: "Erdos1054.erdos_1054"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/linrock/math-proofs/blob/0917cd01090b52088aa82b09c8c84689047b8171/Solution.lean"
 - number: "1058"
   proof:
     path: "problems/1058/"
