@@ -5183,6 +5183,16 @@
     mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
     sources:
       - "https://github.com/miraleung/formal-conjectures-proofs/blob/fe89b6601e7a779f9a0a9832644ef2b1dbdcad17/erdos-1199/Solution.lean"
+- number: "1201"
+  proof:
+    path: "problems/1201/"
+    theorem: "Erdos1201.erdos_1201"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/miraleung/formal-conjectures-proofs/blob/c1c94d8ad5cf4b2b9718d0fc8488249825257322/erdos-1201/Solution.lean"
 - number: "1202"
   proof:
     path: "problems/1202/"
