@@ -576,6 +576,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos127.lean"
+- number: "130"
+  proof:
+    path: "problems/130/"
+    theorem: "Erdos130.erdos_130"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-130/Research/Basic.lean"
 - number: "133"
   proof:
     path: "problems/133/"
