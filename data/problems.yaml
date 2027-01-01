@@ -2552,6 +2552,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/522/proof-claims#proof-claim-353"
       - "https://github.com/chreia/erdos-522/tree/03b373231dea614a8476aa0ab6623c15166cebf5/lean"
+- number: "524"
+  proof:
+    path: "problems/524/"
+    theorem: "Erdos524.erdos_524"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/saasom/Erdos524/blob/e8cc36f25e1e074690e341a2b01b7348cf9f2dcf/Solution.lean"
 - number: "525"
   proof:
     path: "problems/525/"
