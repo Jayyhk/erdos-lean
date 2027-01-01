@@ -2905,6 +2905,16 @@
     sources:
       - "https://github.com/CollinYuanjieRen/awards/blob/169af3b2c1a7abe50786e6276c0f56b895823a91/submissions/jsp-000527-cyr/README.md"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos651.lean"
+- number: "656"
+  proof:
+    path: "problems/656/"
+    theorem: "Erdos656.erdos_656"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/AItoBit/erdos-656-lean/blob/5f2ab8de0634f343917b0d122153640f293b0e20/Erdos656/Proof.lean"
 - number: "658"
   proof:
     path: "problems/658/"
