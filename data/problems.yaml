@@ -2770,6 +2770,16 @@
     mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
     sources:
       - "https://github.com/TWildberger/erdos-96-convex-and-erdos-designs/blob/d11547acf61864d41874782ecf1b0348f5dc721b/Solution.lean"
+- number: "604"
+  proof:
+    path: "problems/604/"
+    theorem: "Erdos604.erdos_604"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/MendozaLab/erdos-experiments/blob/09f72c57ed2d98906b9cf03bff2091f6fe73807f/proofs/erdos604/Erdos604Proof/ExternalApplication.lean"
 - number: "608"
   proof:
     path: "problems/608/"
