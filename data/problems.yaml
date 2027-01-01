@@ -1440,6 +1440,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos286.lean"
+- number: "289"
+  proof:
+    path: "problems/289/"
+    theorem: "Erdos289.erdos_289"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/lfsong-google/formal-conjectures/blob/ff33e501bb78a90ae4703e22e052f8bb38e10146/FormalConjectures/ErdosProblems/289.lean"
 - number: "290"
   proof:
     path: "problems/290/"
