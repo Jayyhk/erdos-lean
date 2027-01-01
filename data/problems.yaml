@@ -4969,6 +4969,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1116.lean"
+- number: "1118"
+  proof:
+    path: "problems/1118/"
+    theorem: "Erdos1118.erdos_1118"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/veljjanoski/erdos1118-palomar/blob/63b88e19d2d3d7d1e9fcb68058a0eaa3231dc699/Solution.lean"
 - number: "1121"
   proof:
     path: "problems/1121/"
