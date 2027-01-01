@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-539 proofs in the catalog (out of 568[^1] Erdős problems with formalized solutions):
-- 538 `complete`
+540 proofs in the catalog (out of 568[^1] Erdős problems with formalized solutions):
+- 539 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -208,6 +208,7 @@ lake build
 | [369](https://www.erdosproblems.com/369) | `complete` | [problems/369/](problems/369/) | |
 | [370](https://www.erdosproblems.com/370) | `complete` | [problems/370/](problems/370/) | |
 | [372](https://www.erdosproblems.com/372) | `complete` | [problems/372/](problems/372/) | |
+| [373](https://www.erdosproblems.com/373) | `complete` | [problems/373/](problems/373/) | |
 | [379](https://www.erdosproblems.com/379) | `complete` | [problems/379/](problems/379/) | |
 | [381](https://www.erdosproblems.com/381) | `complete` | [problems/381/](problems/381/) | |
 | [384](https://www.erdosproblems.com/384) | `axiomatic` | [problems/384/](problems/384/) | assumes the theorem of [Ecklund](https://jayyhk.github.io/papers/ecklund1969.pdf) (`ecklund`) |

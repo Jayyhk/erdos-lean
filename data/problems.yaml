@@ -1903,6 +1903,16 @@
     mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
     sources:
       - "https://github.com/tristan-mrtn/erdos-372-palomar/blob/258cbcd5602e67095105297d5c35a6846888a5e2/Solution.lean"
+- number: "373"
+  proof:
+    path: "problems/373/"
+    theorem: "Erdos373.erdos_373"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/markprizmic1-source/erdos373-lean/blob/95789428061ba23a3fcda5509c0dbede0acbbc17/Solution.lean"
 - number: "379"
   proof:
     path: "problems/379/"
