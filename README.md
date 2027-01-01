@@ -20,8 +20,8 @@ lake build
 ## Catalog
 
 <!-- TABLE:START -->
-537 proofs in the catalog (out of 568[^1] Erdős problems with formalized solutions):
-- 536 `complete`
+538 proofs in the catalog (out of 568[^1] Erdős problems with formalized solutions):
+- 537 `complete`
 - 1 `axiomatic`
 
 | # | State | Lean | Notes |
@@ -356,6 +356,7 @@ lake build
 | [725](https://www.erdosproblems.com/725) | `complete` | [problems/725/](problems/725/) | |
 | [728](https://www.erdosproblems.com/728) | `complete` | [problems/728/](problems/728/) | |
 | [729](https://www.erdosproblems.com/729) | `complete` | [problems/729/](problems/729/) | |
+| [730](https://www.erdosproblems.com/730) | `complete` | [problems/730/](problems/730/) | |
 | [733](https://www.erdosproblems.com/733) | `complete` | [problems/733/](problems/733/) | |
 | [735](https://www.erdosproblems.com/735) | `complete` | [problems/735/](problems/735/) | |
 | [737](https://www.erdosproblems.com/737) | `complete` | [problems/737/](problems/737/) | |
