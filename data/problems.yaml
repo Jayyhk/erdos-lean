@@ -3879,6 +3879,16 @@
     mathlib_revision: "8f9d9cff6bd728b17a24e163c9402775d9e6a365"
     sources:
       - "https://www.erdosproblems.com/forum/thread/871#post-2733"
+- number: "872"
+  proof:
+    path: "problems/872/"
+    theorem: "Erdos872.erdos_872"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.37.0"
+    mathlib_revision: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+    sources:
+      - "https://github.com/xa8zz/erdos-872-order-lean/blob/81a7c747c77d23c5fe6444d221736664a7d66bc7/Solution.lean"
 - number: "877"
   proof:
     path: "problems/877/"
