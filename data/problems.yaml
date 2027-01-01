@@ -4911,6 +4911,16 @@
     mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
     sources:
       - "https://github.com/plasma-ai/erdos-1132/blob/62bb47d2a37462e6416a67465f900bfda8cbbb60/Solution.lean"
+- number: "1133"
+  proof:
+    path: "problems/1133/"
+    theorem: "Erdos1133.erdos_1133"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/ChironTheCentaur/formal-conjectures-proofs/blob/ad457f7f3d77c13376a0b28090c851d00f10d9bd/FormalConjecturesProofs/Erdos1133RobustInterpolationFC.lean"
 - number: "1134"
   proof:
     path: "problems/1134/"
