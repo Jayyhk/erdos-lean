@@ -3291,6 +3291,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos682.lean"
+- number: "689"
+  proof:
+    path: "problems/689/"
+    theorem: "Erdos689.erdos_689"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/linrock/math-proofs/blob/54f272582dd71321ab9d458663d675edd3d0a463/Solution.lean"
 - number: "690"
   proof:
     path: "problems/690/"
