@@ -452,6 +452,16 @@
     mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
     sources:
       - "https://github.com/TWildberger/erdos-97-convex-equidistant/blob/85469e6dc37cd5c07c549cca83a3bb33592b616f/Solution.lean"
+- number: "98"
+  proof:
+    path: "problems/98/"
+    theorem: "Erdos98.erdos_98"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/DavidAvezzano/erdos-98-lean/blob/f407e59e5f60057d67b2a003d2c538127d8e75aa/Solution.lean"
 - number: "105"
   proof:
     path: "problems/105/"
