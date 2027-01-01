@@ -647,6 +647,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos136.lean"
+- number: "138"
+  proof:
+    path: "problems/138/"
+    theorem: "Erdos138.erdos_138"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.34.1"
+    mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+    sources:
+      - "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Combinatorics/ProgressionColoring/Main.lean"
 - number: "139"
   proof:
     path: "problems/139/"
