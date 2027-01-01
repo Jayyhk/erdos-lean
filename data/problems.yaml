@@ -4406,6 +4406,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/927#post-6850"
       - "https://gist.github.com/JohnEdwardJennings/24c9debc9854cb118fbc1314c70941c3#file-erdos927-lean"
+- number: "935"
+  proof:
+    path: "problems/935/"
+    theorem: "Erdos935.erdos_935"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/steven-khimba/palomar935/blob/8cfba7dcdb2d3a9d616c43e7e7aaf8e140fbfc25/Solution.lean"
 - number: "937"
   proof:
     path: "problems/937/"
