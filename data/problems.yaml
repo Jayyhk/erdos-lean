@@ -5233,6 +5233,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1197#post-5409"
       - "https://github.com/Tomodovodoo/Erdos_1197"
+- number: "1198"
+  proof:
+    path: "problems/1198/"
+    theorem: "Erdos1198.erdos_1198"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.37.0"
+    mathlib_revision: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+    sources:
+      - "https://github.com/alpalbayrak91-boop/erdos1198-smith-palomar/blob/21c391146ebb56124fb382b087eb78cc46fdc4ab/Solution.lean"
 - number: "1199"
   proof:
     path: "problems/1199/"
