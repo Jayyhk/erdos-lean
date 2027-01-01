@@ -5308,6 +5308,16 @@
       - "https://github.com/Woett/Lean-files/blob/main/MertensThird.lean"
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1141.lean"
       - "https://github.com/frenzymath/FormalPantheon/tree/main/BoundedGaps"
+- number: "1144"
+  proof:
+    path: "problems/1144/"
+    theorem: "Erdos1144.erdos_1144"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/saasom/Erdos1144/blob/697b6acea81a61f4016ae817c339863d94ffb0a2/Solution.lean"
 - number: "1147"
   proof:
     path: "problems/1147/"
