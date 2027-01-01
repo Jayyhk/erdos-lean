@@ -2888,6 +2888,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos641.lean"
+- number: "643"
+  proof:
+    path: "problems/643/"
+    theorem: "Erdos643.erdos_643"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/miraleung/formal-conjectures-proofs/blob/e9d5fe02a609187db84fd7e2d27c0199b09d4fd0/erdos-643-parts-i/Solution.lean"
 - number: "645"
   proof:
     path: "problems/645/"
