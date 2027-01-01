@@ -2794,6 +2794,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/619#post-6986"
       - "https://github.com/nick-kuhn/erdos-619"
+- number: "620"
+  proof:
+    path: "problems/620/"
+    theorem: "Erdos620.erdos_620"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/miraleung/formal-conjectures-proofs/blob/685fd7877cffea5a0bbdba88015276fabf0b84c0/erdos-620/Solution.lean"
 - number: "621"
   proof:
     path: "problems/621/"
