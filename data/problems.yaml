@@ -1843,6 +1843,16 @@
     mathlib_revision: "79e94a093aff4a60fb1b1f92d9681e407124c2ca"
     sources:
       - "https://www.erdosproblems.com/forum/thread/379#post-2350"
+- number: "381"
+  proof:
+    path: "problems/381/"
+    theorem: "Erdos381.erdos_381"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/TWildberger/jsp-000315-erdos381/blob/a601973abc71e3b361d15efcf1cb029a744bf16b/Erdos381.lean"
 - number: "384"
   proof:
     path: "problems/384/"
