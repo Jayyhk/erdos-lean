@@ -1078,6 +1078,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos211.lean"
+- number: "212"
+  proof:
+    path: "problems/212/"
+    theorem: "Erdos212.erdos_212"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/max-otc/crx-erdos-212/blob/730fd86d540a676e68fb07e9af8e95a85a53518d/Solution.lean"
 - number: "214"
   proof:
     path: "problems/214/"
