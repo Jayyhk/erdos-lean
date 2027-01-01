@@ -3641,6 +3641,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/818#post-5890"
       - "https://gist.github.com/tomaz1502/d8f3632157bae289e5d0ed68ccdc9433#file-erdos_818-lean"
+- number: "822"
+  proof:
+    path: "problems/822/"
+    theorem: "Erdos822.erdos_822"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/shaivsaga/formal-conjectures-proofs/blob/a2076ef0ec5f59b8b40386a34094f27a1ddb317b/bundles/PalomarShot2/PalomarShot2/Erdos822.lean"
 - number: "823"
   proof:
     path: "problems/823/"
