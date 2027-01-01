@@ -4044,6 +4044,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos915.lean"
+- number: "916"
+  proof:
+    path: "problems/916/"
+    theorem: "Erdos916.erdos_916"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/TWildberger/erdos-916-thomassen-wheel/blob/7edd20b3ca99b6f8f862b8188a51d3e586c25436/Solution.lean"
 - number: "920"
   proof:
     path: "problems/920/"
