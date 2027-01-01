@@ -2000,6 +2000,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/397#post-2940"
       - "https://gist.github.com/llllvvuu/40d68cfa9de9f43eece07ff4fdc3b0ef#file-397-lean"
+- number: "398"
+  proof:
+    path: "problems/398/"
+    theorem: "Erdos398.erdos_398"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/Tariolle/brocard-ramanujan/blob/064826230832ae3fdbad50cc0b242df1a528839b/Erdos398Pure.lean"
 - number: "399"
   proof:
     path: "problems/399/"
