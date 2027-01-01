@@ -801,6 +801,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos171.lean"
+- number: "173"
+  proof:
+    path: "problems/173/"
+    theorem: "Erdos173.erdos_173"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc3"
+    mathlib_revision: "c55e6e786f49471c72fbddbec5415808896aec1e"
+    sources:
+      - "https://github.com/plasma-ai/erdos-173/blob/4a368a652753fab53272f7a747755876f04bc2cc/Solution.lean"
 - number: "175"
   proof:
     path: "problems/175/"
