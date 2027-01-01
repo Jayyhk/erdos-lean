@@ -1028,6 +1028,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/209#post-7065"
       - "https://github.com/AxiomMath/erdos-public/blob/main/Erdos/Erdos209/solution.lean"
+- number: "210"
+  proof:
+    path: "problems/210/"
+    theorem: "Erdos210.erdos_210"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.37.0"
+    mathlib_revision: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+    sources:
+      - "https://github.com/alpalbayrak91-boop/erdos210-palomar/blob/c591a7113965077d4f4a8e30416be1d2bf8d2ff9/Solution.lean"
 - number: "211"
   proof:
     path: "problems/211/"
