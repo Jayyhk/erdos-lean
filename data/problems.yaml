@@ -1326,6 +1326,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/259#post-5683"
       - "https://gist.github.com/ster-oc/c7429943f6b3a634797dc8b2a3b01f2d#file-erdos259-lean"
+- number: "260"
+  proof:
+    path: "problems/260/"
+    theorem: "Erdos260.erdos_260"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/Hanziwww/erdos260/blob/1f2baf4547f2c2805cdd160611b0b983f43941aa/Erdos260/DeepMind.lean"
 - number: "262"
   proof:
     path: "problems/262/"
