@@ -3005,6 +3005,16 @@
     mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
     sources:
       - "https://github.com/ChironTheCentaur/formal-conjectures-proofs/blob/7d4eaab86231d7713825c2097e1280beb2075930/Palomar/Erdos652PlanarDistinctDistancesAndCrossingLemma/Solution.lean"
+- number: "654"
+  proof:
+    path: "problems/654/"
+    theorem: "Erdos654.erdos_654"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/dawncx0825/JSP000530-pinned-distances/blob/3a0a8faa45eb6dabb1c07875ac62d0543033a50c/lean/Solution.lean"
 - number: "655"
   proof:
     path: "problems/655/"
