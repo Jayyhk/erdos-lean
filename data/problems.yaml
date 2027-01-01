@@ -4894,6 +4894,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1138#post-6243"
       - "https://gist.github.com/LorenzoLuccioli/c7fbdd9809a616974b5587ee526c163b#file-erdos1138-lean"
+- number: "1139"
+  proof:
+    path: "problems/1139/"
+    theorem: "Erdos1139.erdos_1139"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/BruceLoveLee000/erdos-lean-proofs/blob/f63ced2fab6b2d90dd3cca59f0efad7f7208c702/palomar/erdos1139/Erdos1139/Proof.lean"
 - number: "1141"
   proof:
     path: "problems/1141/"
