@@ -3242,6 +3242,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos737.lean"
+- number: "738"
+  proof:
+    path: "problems/738/"
+    theorem: "Erdos738.erdos_738"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/dumbjack/erdos-738-lean/blob/c01d2030ce6c7541d08bf26ab0b5e8411e1a5fff/Erdos738Bridge.lean"
 - number: "740"
   proof:
     path: "problems/740/"
