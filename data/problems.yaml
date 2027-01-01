@@ -4774,6 +4774,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1037#post-3422"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos1037.lean"
+- number: "1041"
+  proof:
+    path: "problems/1041/"
+    theorem: "Erdos1041.erdos_1041"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/wcook04/plectis-erdos-lean/blob/587c48f213106c20ba2cdf3d585700c1394fc44f/verification/FC1041HausdorffCounterexample/lean/ErdosProblems/Erdos1041/Counterexample/HausdorffLength.lean"
 - number: "1043"
   proof:
     path: "problems/1043/"
