@@ -5009,6 +5009,16 @@
     mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
     sources:
       - "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Analysis/Littlewood/Main.lean"
+- number: "1153"
+  proof:
+    path: "problems/1153/"
+    theorem: "Erdos1153.erdos_1153"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0"
+    mathlib_revision: "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    sources:
+      - "https://github.com/ethn-y/erdos-1153-lean/blob/67354822f1d467f8efbefab33169dcdc73c7678a/Solution.lean"
 - number: "1161"
   proof:
     path: "problems/1161/"
