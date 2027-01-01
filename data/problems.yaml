@@ -4163,6 +4163,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/907#post-5277"
       - "https://gist.github.com/pitmonticone/f419ac0a78259498f93fd60d49c0b3ea#file-erdos907-lean"
+- number: "911"
+  proof:
+    path: "problems/911/"
+    theorem: "Erdos911.erdos_911"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.35.0-rc2"
+    mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
+    sources:
+      - "https://github.com/miraleung/formal-conjectures-proofs/blob/1c0bc1e398939d7f6bb512efbb0c844a60a33041/erdos-911/Solution.lean"
 - number: "914"
   proof:
     path: "problems/914/"
