@@ -4893,6 +4893,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/1080#post-2529"
       - "https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos1080.lean"
+- number: "1081"
+  proof:
+    path: "problems/1081/"
+    theorem: "Erdos1081.erdos_1081"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/haoruilee/jsp-000898-lean/blob/23eba0f60ecc2b3e7d2f5c380f048026dfab23f8/Solution.lean"
 - number: "1089"
   proof:
     path: "problems/1089/"
