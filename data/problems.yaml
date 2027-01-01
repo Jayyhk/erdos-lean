@@ -4252,6 +4252,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/967#post-2303"
       - "https://gist.github.com/llllvvuu/d25f037d1f1000bdabd6ca928c74c9bb#file-967-lean"
+- number: "968"
+  proof:
+    path: "problems/968/"
+    theorem: "Erdos968.erdos_968"
+    state: "complete"
+    last_update: "2026-12-31"
+    lean_toolchain: "leanprover/lean4:v4.34.1"
+    mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+    sources:
+      - "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/PrimeGaps/RatioCorollary.lean"
 - number: "973"
   proof:
     path: "problems/973/"
