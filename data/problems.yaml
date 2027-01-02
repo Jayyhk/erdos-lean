@@ -3991,6 +3991,16 @@
     sources:
       - "https://www.erdosproblems.com/forum/thread/818#post-5890"
       - "https://gist.github.com/tomaz1502/d8f3632157bae289e5d0ed68ccdc9433#file-erdos_818-lean"
+- number: "821"
+  proof:
+    path: "problems/821/"
+    theorem: "Erdos821.erdos_821"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.34.1"
+    mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+    sources:
+      - "https://github.com/cadamcat/totient-fibers-lean4/blob/dfce35707a67fce7362cb2bd95af8b80a0b0373e/Erdos821/Theorem.lean"
 - number: "822"
   proof:
     path: "problems/822/"
