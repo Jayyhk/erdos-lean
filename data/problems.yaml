@@ -4612,6 +4612,16 @@
     mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
     sources:
       - "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/PrimeGaps/RatioCorollary.lean"
+- number: "970"
+  proof:
+    path: "problems/970/"
+    theorem: "Erdos970.erdos_970"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.34.1"
+    mathlib_revision: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+    sources:
+      - "https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/NumberTheory/Jacobsthal/Conclusions/QuadraticBound.lean"
 - number: "973"
   proof:
     path: "problems/973/"
