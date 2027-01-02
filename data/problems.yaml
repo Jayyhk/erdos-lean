@@ -5693,6 +5693,16 @@
     mathlib_revision: "db584cd6d46c92f209a44c0f1c829460d327499d"
     sources:
       - "https://github.com/plby/lean-proofs/blob/main/src/latest/ErdosProblems/Erdos1211.lean"
+- number: "1212"
+  proof:
+    path: "problems/1212/"
+    theorem: "Erdos1212.erdos_1212"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.33.1"
+    mathlib_revision: "0df444a360eaa60ab8c11dca51a86af692955474"
+    sources:
+      - "https://github.com/crabsatellite/erdos-1212-visible-lattice-path/blob/400001f0847afe36a26c588d34445210dbdc116e/Erdos1212Kernel/AlgebraicCorridorPaperClose.lean"
 - number: "1213"
   proof:
     path: "problems/1213/"
