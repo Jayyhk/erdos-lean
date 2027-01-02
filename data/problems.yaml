@@ -3215,6 +3215,16 @@
     mathlib_revision: "065356127b1dc0016f66b7283ce0ce2c4055aa55"
     sources:
       - "https://github.com/AItoBit/erdos-656-lean/blob/5f2ab8de0634f343917b0d122153640f293b0e20/Erdos656/Proof.lean"
+- number: "657"
+  proof:
+    path: "problems/657/"
+    theorem: "Erdos657.erdos_657"
+    state: "complete"
+    last_update: "2027-01-01"
+    lean_toolchain: "leanprover/lean4:v4.36.0"
+    mathlib_revision: "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    sources:
+      - "https://github.com/DavidAvezzano/erdos-657-lean/blob/86686dc82bcd1b8fd0d67743334285a76080020f/Solution.lean"
 - number: "658"
   proof:
     path: "problems/658/"
